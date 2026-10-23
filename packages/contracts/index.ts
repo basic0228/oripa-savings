@@ -1,0 +1,25 @@
+export type Mode = { mode: 'MOCK'; realMoneyMoved: false }
+export type Envelope<T> = { meta: Mode & { requestId: string }; data: T }
+export type OpeningStatus = 'REQUESTED' | 'PROCESSING' | 'UNKNOWN' | 'FAILED' | 'TRANSFER_SUCCEEDED' | 'GRANTED' | 'REVEALED' | 'REVERSED'
+export type TransferStatus = 'REQUESTED' | 'PROCESSING' | 'UNKNOWN' | 'DEBIT_ONLY' | 'FAILED' | 'SUCCEEDED' | 'REVERSED'
+export type Scenario = 'SUCCESS' | 'FAILED' | 'UNKNOWN' | 'DEBIT_ONLY' | 'GRANT_DELAY'
+export interface Account { id: string; label: string; mask: string; role: 'SOURCE' | 'TARGET'; accountType: 'DEMAND' | 'FREE_INSTALLMENT_SAVINGS'; depositCapability: 'UNKNOWN' | 'ELIGIBLE' | 'INELIGIBLE'; sample: true }
+export interface Card { id: string; name: string; rarity: 'N' | 'R' | 'SR'; shape: 'orbit' | 'prism' | 'bloom'; color: string }
+export interface Pack { id: string; versionId: string; name: string; description: string; amountKrw: number; color: string; cards: Card[] }
+// No amount or userId accepted: the service owns amount and authenticated identity.
+export interface CreateOpeningRequest { packId: string; packVersionId: string; sourceAccountId: string; targetAccountId: string; clientRequestId: string }
+export interface Preview { pack: Pack; source: Account; target: Account; allowed: boolean; reason?: string }
+export interface Opening { id: string; userId: string; request: CreateOpeningRequest; payloadHash: string; providerKey: string; packName: string; amountKrw: number; sourceSnapshot: string; targetSnapshot: string; status: OpeningStatus; createdAt: string; transferSucceededAt?: string; revealedAt?: string; failureCode?: string; scenario: Scenario }
+export interface Transfer { id: string; openingId: string; providerKey: string; status: TransferStatus }
+export interface Grant { id: string; openingId: string; card: Card; status: 'ACTIVE' | 'REVOKED'; grantedAt: string }
+export interface OpeningView { opening: Opening; transfer: Transfer; grant?: Grant }
+export interface SavingsApi {
+  listPacks(): Promise<Envelope<Pack[]>>
+  listAccounts(): Promise<Envelope<Account[]>>
+  preview(input: Omit<CreateOpeningRequest, 'clientRequestId'>): Promise<Envelope<Preview>>
+  createOpening(input: CreateOpeningRequest): Promise<Envelope<OpeningView>>
+  getOpening(id: string): Promise<Envelope<OpeningView>>
+  getResult(id: string): Promise<Envelope<Grant | null>>
+  listHistory(): Promise<Envelope<OpeningView[]>>
+  listCollection(): Promise<Envelope<{ card: Card; count: number }[]>>
+}

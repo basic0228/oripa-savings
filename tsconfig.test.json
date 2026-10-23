@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "module": "NodeNext", "moduleResolution": "NodeNext", "noEmit": false, "outDir": ".test-build", "rootDir": "." },
+  "include": ["apps/mobile/src/api/**/*.ts", "packages/**/*.ts"]
+}

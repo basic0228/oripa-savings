@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.test-build/
+*.local
+.env
+test-results/
+.npm-cache/
+deliverables/
+.env.*
+!.env.example
+*.log
+__pycache__/
+*.pyc
+.library-upload/
