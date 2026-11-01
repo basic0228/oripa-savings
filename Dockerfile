@@ -6,7 +6,7 @@ COPY apps/mobile ./apps/mobile
 COPY packages/contracts ./packages/contracts
 COPY tests ./tests
 COPY scripts/build-server-ui.mjs ./scripts/build-server-ui.mjs
-RUN npm test && npm run build:server
+RUN npm test && VITE_CATALOG_PUBLISHED=true npm run build:server
 
 FROM maven:3.9-eclipse-temurin-17 AS backend
 WORKDIR /build

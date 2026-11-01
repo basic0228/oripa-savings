@@ -25,6 +25,12 @@ if($Action -eq 'Status'){
 }
 if($Action -eq 'Stop'){
   foreach($p in @($uiProcess,$apiProcess)){if($p){Stop-Process -Id $p.ProcessId -ErrorAction Stop}}
+  # Wait for only the just-stopped application ports; never kill a new listener.
+  $oripaStopDeadline=[DateTime]::UtcNow.AddSeconds(10)
+  while([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | Where-Object {$_.Port -in @(8087,5176)}){
+    if([DateTime]::UtcNow -ge $oripaStopDeadline){throw 'Application ports have not been released. Inspect actual state; no additional process was stopped.'}
+    Start-Sleep -Milliseconds 100
+  }
   if(Test-Path -LiteralPath $oripaState){Remove-Item -LiteralPath $oripaState}
   Write-Host 'Only recorded, command-verified ORIPA API/UI processes stopped. PostgreSQL remains running.'
   exit 0

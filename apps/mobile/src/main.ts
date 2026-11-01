@@ -7,6 +7,7 @@ import PackFlow from './pages/PackFlow.vue'
 import Transaction from './pages/Transaction.vue'
 import './style.css'
 import Auth from './pages/Auth.vue'
+import Catalog from './pages/Catalog.vue'
 import { useAuth } from './stores/auth.js'
 import { serverMode } from './api/mode.js'
 import { authPath, loginLocation, publicBrowsePath, safeReturnTo } from './api/navigation.js'
@@ -14,6 +15,7 @@ import { authPath, loginLocation, publicBrowsePath, safeReturnTo } from './api/n
 const pinia = createPinia()
 const router = createRouter({ history: createWebHashHistory(), routes: [
   { path: '/login', component: Auth }, { path: '/register', component: Auth },
+  { path: '/catalog', component: Catalog }, { path: '/catalog/packs/:id', component: Catalog },
   { path: '/', component: Dashboard }, { path: '/oripa', component: Dashboard },
   { path: '/my', component: Dashboard }, { path: '/collection', component: Dashboard },
   { path: '/history', component: Dashboard }, { path: '/accounts', component: PackFlow },

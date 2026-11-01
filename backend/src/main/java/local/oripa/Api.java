@@ -46,7 +46,7 @@ class LocalBoundary extends org.springframework.web.filter.OncePerRequestFilter 
     boolean hostOk=host!=null&&host.matches("(127\\.0\\.0\\.1|localhost)(:[0-9]+)?");
     boolean originOk=from==null||from.equals(policy.origin)||from.equals("http://127.0.0.1:"+req.getLocalPort());
     if(policy.publicMode){
-      res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+      res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"+(policy.catalogPublished?" https://cards.image.pokemonkorea.co.kr https://data1.pokemonkorea.co.kr https://pokemonkorea.co.kr https://www.pokemonkorea.co.kr":"")+"; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
       res.setHeader("Referrer-Policy","same-origin");res.setHeader("Permissions-Policy","camera=(), microphone=(), geolocation=()");
       if(req.isSecure())res.setHeader("Strict-Transport-Security","max-age=31536000");
       boolean health="GET".equals(req.getMethod())&&"/api/v1/mock/health".equals(req.getRequestURI())&&"healthcheck.railway.app".equals(host)&&from==null;

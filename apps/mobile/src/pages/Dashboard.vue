@@ -34,6 +34,7 @@ onMounted(() => store.refresh().catch(e => store.error = userMessage(e)))
     <div v-else class="empty">지금은 팩을 준비하고 있어요. 잠시 후 다시 둘러봐 주세요.</div>
     <section class="section-head"><div><p class="eyebrow">나에게 맞는 작은 시작</p><h2>어떤 시작이 끌리나요?</h2></div><RouterLink to="/oripa">팩 더 둘러보기 ↗</RouterLink></section>
     <div class="amount-links"><RouterLink v-for="p in packs" :key="p.id" :to="`/packs/${p.id}`"><span class="amount-symbol" :style="{background:p.color}">◇</span><div><small>{{ p.name }}</small><strong>{{ money(p.amountKrw) }}</strong></div><span>↗</span></RouterLink></div>
+    <section class="section-head"><div><p class="eyebrow">카드가 궁금하다면</p><h2>팩 속 카드, 먼저 둘러봐요.</h2></div><RouterLink to="/catalog">카드 도감 펼치기 ↗</RouterLink></section>
     <FirstPackPreview :signed-in="personal" :preparation-path="preparationPath" :accounts-unavailable="accountsUnavailable" />
   </template>
   <template v-else-if="route.path === '/oripa'">

@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @EnabledIfEnvironmentVariable(named="ORIPA_TEST_DB_URL",matches="jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/oripa_mock_test")
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"spring.datasource.url=${ORIPA_TEST_DB_URL}","oripa.worker-enabled=false","oripa.poll-delay-ms=0","oripa.grant-retry-ms=20","oripa.session-idle-seconds=3"})
+@org.junit.jupiter.api.extension.ExtendWith(OutboxIsolation.class)
 class AuthPostgresTest {
   @Autowired DataSource source;@Autowired TestRestTemplate http;@Autowired ObjectMapper json;@Autowired Db db;@Autowired OutboxWorker worker;@Autowired PasswordEncoder encoder;
   @BeforeEach void database()throws Exception{try(var c=source.getConnection()){assertEquals("PostgreSQL",c.getMetaData().getDatabaseProductName());assertEquals("oripa_mock_test",c.getCatalog());}}

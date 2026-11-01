@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="Catalog">
+ <select id="snapshot" resultType="map">SELECT snapshot_id FROM catalog_current WHERE singleton</select>
+ <!-- Imported cards include those whose box has no pack. Pending rights are disclosed;
+      public access requires explicit publication policy. No connection to financial rewards. -->
+ <sql id="visibleCard">c.rights_status='PENDING'</sql>
+ <sql id="cardFilter">
+  c.snapshot_id=#{snapshot} AND <include refid="visibleCard"/>
+  <if test="q != null and q != ''">AND (c.name ILIKE '%'||#{q}||'%' OR c.card_number ILIKE '%'||#{q}||'%')</if>
+  <if test="rarity != null and rarity != ''">AND COALESCE(NULLIF(trim(c.original_rarity),''),'미분류')=#{rarity}</if>
+  <if test="language != null and language != ''">AND c.language=#{language}</if>
+  <if test="pack != null">AND EXISTS(SELECT 1 FROM catalog_inclusion ci JOIN catalog_pack cp ON cp.snapshot_id=ci.snapshot_id AND cp.box_id=ci.box_id WHERE ci.snapshot_id=c.snapshot_id AND ci.card_id=c.id AND cp.id=#{pack})</if>
+ </sql>
+ <select id="cards" resultType="map">SELECT c.* FROM catalog_card c WHERE <include refid="cardFilter"/> AND c.source_record_id&gt;#{after} ORDER BY c.source_record_id LIMIT #{limit}</select>
+ <select id="cardCount" resultType="long">SELECT count(*) FROM catalog_card c WHERE <include refid="cardFilter"/></select>
+ <select id="card" resultType="map">SELECT c.* FROM catalog_card c WHERE c.snapshot_id=#{snapshot} AND c.id=#{id} AND <include refid="visibleCard"/></select>
+ <select id="pool" resultType="map">SELECT c.id FROM catalog_card c WHERE c.snapshot_id=#{snapshot} AND <include refid="visibleCard"/> ORDER BY c.source_record_id</select>
+ <select id="filters" resultType="map">SELECT DISTINCT COALESCE(NULLIF(trim(original_rarity),''),'미분류') rarity,language FROM catalog_card WHERE snapshot_id=#{snapshot} ORDER BY rarity,language</select>
+ <sql id="packRows">catalog_pack p JOIN catalog_box b ON b.snapshot_id=p.snapshot_id AND b.id=p.box_id JOIN catalog_series s ON s.snapshot_id=b.snapshot_id AND s.id=b.series_id</sql>
+ <sql id="visiblePack">EXISTS(SELECT 1 FROM catalog_inclusion i WHERE i.snapshot_id=p.snapshot_id AND i.box_id=p.box_id)</sql>
+ <sql id="packFilter">p.snapshot_id=#{snapshot} AND <include refid="visiblePack"/><if test="q != null and q != ''"> AND (p.name ILIKE '%'||#{q}||'%' OR s.name ILIKE '%'||#{q}||'%')</if></sql>
+ <select id="packs" resultType="map">SELECT p.*,b.name box_name,s.name series_name,(SELECT count(*) FROM catalog_inclusion i WHERE i.snapshot_id=p.snapshot_id AND i.box_id=p.box_id) card_count FROM <include refid="packRows"/> WHERE <include refid="packFilter"/> AND p.source_record_id&gt;#{after} ORDER BY p.source_record_id LIMIT #{limit}</select>
+ <select id="packCount" resultType="long">SELECT count(*) FROM <include refid="packRows"/> WHERE <include refid="packFilter"/></select>
+ <select id="pack" resultType="map">SELECT p.*,b.name box_name,s.name series_name,(SELECT count(*) FROM catalog_inclusion i WHERE i.snapshot_id=p.snapshot_id AND i.box_id=p.box_id) card_count FROM <include refid="packRows"/> WHERE p.snapshot_id=#{snapshot} AND p.id=#{id} AND <include refid="visiblePack"/></select>
+</mapper>

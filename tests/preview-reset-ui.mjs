@@ -21,6 +21,7 @@ async function fresh({signedIn=false,reducedMotion='no-preference',width=1280}={
  await context.route('**/*',async route=>{
   const req=route.request(),u=new URL(req.url())
   if(u.origin!==origin&&u.protocol!=='data:'){report.externalRequests.push(u.origin+u.pathname);return route.abort()}
+  if(u.pathname==='/api/v1/catalog/preview-pool')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(envelope({ids:[]}))})
   if(u.pathname.startsWith('/api/')&&req.method()!=='GET'){report.unexpectedWrites.push({method:req.method(),path:u.pathname});return route.abort()}
   if(signedIn){let data
    if(u.pathname==='/api/v1/auth/session')data={authenticated:true,member:{id:member,email:'preview-fixture@example.invalid',nickname:'체험 검수',emailVerified:false},csrfReady:true}

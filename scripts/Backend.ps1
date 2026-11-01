@@ -5,6 +5,13 @@ $oripaRoot=Split-Path -Parent $PSScriptRoot
 $oripaMaven=Join-Path $oripaRoot '.local\tools\apache-maven-3.10.0\bin\mvn.cmd'
 $oripaConfig=Join-Path $oripaRoot '.local\private\database.json'
 if(!(Test-Path -LiteralPath $oripaMaven)){throw 'Run Install-LocalTools.ps1 first.'}
+if($Action -eq 'test' -and !$UnitOnly){
+  $oripaRunningState=Join-Path $oripaRoot '.local\app-processes.json'
+  if(Test-Path -LiteralPath $oripaRunningState){
+    $oripaRunning=Get-Content -Raw -LiteralPath $oripaRunningState|ConvertFrom-Json
+    if($oripaRunning.database -eq 'oripa_mock_test' -and (Get-Process -Id $oripaRunning.apiPid -ErrorAction SilentlyContinue)){throw 'TEST_DATABASE_BUSY: stop the owned test API/UI before Java tests. No process was changed.'}
+  }
+}
 $configuration=$null
 if($UnitOnly -or !(Test-Path -LiteralPath $oripaConfig)){Remove-Item Env:ORIPA_TEST_DB_URL -ErrorAction SilentlyContinue}
 if(!$UnitOnly -and (Test-Path -LiteralPath $oripaConfig)){

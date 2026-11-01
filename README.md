@@ -97,3 +97,14 @@ Spring Boot·MyBatis·PostgreSQL 연결 코드와 서버 UI 모드를 추가했�
 - [검증 기록](docs/backend-validation_2026-10-27.md)
 
 DB 없이 Java/Mapper 검사: `powershell -File scripts/Backend.ps1 -Action test -UnitOnly -Offline`. PostgreSQL 통합 테스트는 skip되며 pass가 아닙니다. 기존 브라우저 저장 데이터는 서버 모드로 자동 이관하지 않습니다.
+
+## 2026-11-01 로컬 카드 도감
+
+Trading Card Manager의 카드·팩을 기존 기록과 분리된 로컬 도감으로 이관했습니다. 현재 실행 주소는 http://127.0.0.1:5176/#/catalog 입니다. 가져온 카드는 열람·무저장 미리보기용이며 저축 지급 상품으로 활성화하지 않았습니다.
+
+- [구조·이관·실행·원복 안내](docs/catalog-import-local-v1_2026-11-01.md)
+- [실제 검증 결과와 남은 경계](docs/catalog-validation_2026-11-01.md)
+
+시작: `scripts/Local-App.ps1 Start -Database dev`, 상태: `scripts/Local-App.ps1 Status`, 종료: `scripts/Local-App.ps1 Stop`. 사용자 5175 서버와 기존 DB를 변경하지 않습니다. 외부 이미지 권리는 확인 중이며 운영 반영/push는 하지 않았습니다.
+
+공개 카드 도감 배포 준비·보존 검사·백업 제한은 [카탈로그 공개 배포 기록](docs/catalog-publication_2026-11-01.md)을 참고하세요. 이 준비 변경은 운영 백업 경로 확인 전까지 원격 push하지 않습니다.

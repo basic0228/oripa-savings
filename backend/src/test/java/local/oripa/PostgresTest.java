@@ -15,6 +15,7 @@ import static local.oripa.Api.*;
 /** Runs ONLY against explicitly configured dedicated PostgreSQL test DB. No H2 fallback. */
 @EnabledIfEnvironmentVariable(named="ORIPA_TEST_DB_URL",matches="jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/oripa_mock_test")
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"spring.datasource.url=${ORIPA_TEST_DB_URL}","oripa.worker-enabled=false","oripa.poll-delay-ms=0","oripa.grant-retry-ms=20"})
+@org.junit.jupiter.api.extension.ExtendWith(OutboxIsolation.class)
 class PostgresTest {
   static final UUID USER=TestActors.DEMO;
   @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
