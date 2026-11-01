@@ -1,0 +1,125 @@
+package local.oripa;
+
+import java.util.*;
+import java.time.*;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import org.springframework.stereotype.Service;
+import static local.oripa.Api.*;
+
+@Service
+class LedgerService {
+  final Db db;
+  LedgerService(Db db){this.db=db;}
+  Map<String,Object> params(Object... values){return obj(values);}
+  List<Map<String,Object>> packs(){return db.list("packs",Map.of()).stream().map(this::packView).toList();}
+  Map<String,Object> packView(Map<String,Object> p){
+    UUID version=id(p,"pack_version_id");
+    List<Map<String,Object>> cards=db.list("pool",obj("version",version));
+    return obj("id",p.get("pack_id"),"versionId",version,"name",p.get("title"),"description",p.get("description"),"amountKrw",p.get("amount_krw"),"color",p.get("color"),"cards",cards.stream().map(this::card).toList());
+  }
+  Map<String,Object> card(Map<String,Object> c){return obj("id",c.get("id"),"name",c.get("name"),"rarity",c.get("rarity"),"shape",c.get("shape"),"color",c.get("color"));}
+  List<Map<String,Object>> accounts(){return db.list("accounts",obj("user",user())).stream().map(this::accountView).toList();}
+  Map<String,Object> accountView(Map<String,Object> a){return obj("id",a.get("account_id"),"label",a.get("product_name"),"mask",a.get("account_mask"),"role","WITHDRAWAL".equals(a.get("account_role"))?"SOURCE":"TARGET","accountType",a.get("account_type"),"depositCapability",a.get("deposit_capability"),"sample",true,"ownerVerified",a.get("owner_verified"),"linkStatus",a.get("link_status"));}
+  Map<String,Object> ownedAccount(UUID account){
+    Map<String,Object> a=db.one("account",obj("user",user(),"account",account));
+    if(a==null)throw fault(404,"RESOURCE_NOT_FOUND","가상 계좌를 찾을 수 없습니다.","BACK_TO_LIST");return a;
+  }
+  Map<String,Object> validPack(UUID pack,UUID version){
+    Map<String,Object> p=db.one("pack",obj("pack",pack,"version",version));
+    if(p==null)throw fault(409,"PACK_VERSION_CHANGED","팩 버전이 변경되었습니다. 다시 확인해 주세요.","REFRESH_PREVIEW");
+    if(!"LIVE".equals(p.get("pack_status"))||p.get("published_at")==null||Models.instant(p.get("starts_at")).isAfter(Instant.now())||
+        p.get("ends_at")!=null&&!Models.instant(p.get("ends_at")).isAfter(Instant.now())||
+        db.number("invalidAssets",obj("version",version))>0||db.list("pool",obj("version",version)).isEmpty())
+      throw fault(422,"PACK_UNAVAILABLE","사용할 수 없는 모의 팩입니다.","BACK_TO_PACK");
+    return p;
+  }
+  void eligible(Map<String,Object> a,String role){
+    if(!role.equals(a.get("account_role"))||!Boolean.TRUE.equals(a.get("owner_verified"))||!"ELIGIBLE".equals(a.get("deposit_capability"))||!"PASS".equals(a.get("receive_eligibility")))
+      throw fault(422,"ACCOUNT_NOT_ELIGIBLE","이 샘플 계좌는 모의 입금 가능성이 확인되지 않았습니다.","CHANGE_ACCOUNT");
+    if(!"ACTIVE".equals(a.get("link_status"))||db.number("consents",obj("user",user(),"account",a.get("account_id")))!=2)
+      throw fault(422,"CONSENT_EXPIRED","가상 계좌의 데모 동의가 만료되었습니다.","RECONNECT_ACCOUNT");
+  }
+  Map<String,Object> preview(UUID pack,UUID source,UUID target){
+    return db.tx(()->{
+      Map<String,Object> p=db.list("packs",Map.of()).stream().filter(x->pack.equals(x.get("pack_id"))).findFirst().orElseThrow(()->fault(422,"PACK_UNAVAILABLE","팩을 찾을 수 없습니다.","BACK_TO_PACK"));
+      validPack(pack,id(p,"pack_version_id"));Map<String,Object> s=ownedAccount(source),t=ownedAccount(target);
+      boolean allowed=true;String reason=null;
+      try{eligible(s,"WITHDRAWAL");eligible(t,"SAVINGS");}catch(Fault f){allowed=false;reason=f.getMessage();}
+      return obj("pack",packView(p),"source",accountView(s),"target",accountView(t),"allowed",allowed,"reason",reason,"eligibility",allowed?"ELIGIBLE":"BLOCKED");
+    });
+  }
+  record Created(UUID id,boolean fresh){}
+  Created create(Models.Create r){
+    return db.tx(()->{
+      Map<String,Object> u=db.one("lockUser",obj("user",user()));
+      if(u==null||!"ACTIVE".equals(u.get("status")))throw fault(401,"AUTH_REQUIRED","개발용 데모 사용자를 확인해 주세요.","SIGN_IN");
+      Map<String,Object> replay=db.one("replay",obj("user",user(),"key",r.clientRequestId()));
+      if(replay!=null){
+        if(!Arrays.equals((byte[])replay.get("request_payload_hash"),r.hash()))throw fault(409,"IDEMPOTENCY_CONFLICT","같은 요청 번호에 다른 내용이 있습니다. 원래 요청을 확인해 주세요.","USE_ORIGINAL_REQUEST");
+        return new Created(id(replay,"opening_id"),false);
+      }
+      Map<String,Object> pending=db.one("pending",obj("user",user()));
+      if(pending!=null)throw new Fault(409,"OPENING_IN_PROGRESS","결과가 확정되지 않은 모의 송금이 있습니다.","VIEW_EXISTING_OPENING",str(pending,"opening_id"));
+      Map<String,Object> p=validPack(r.packId(),r.packVersionId());
+      Map<String,Object> source=ownedAccount(r.sourceAccountId()),target=ownedAccount(r.targetAccountId());
+      eligible(source,"WITHDRAWAL");eligible(target,"SAVINGS");
+      UUID oid=UUID.randomUUID(),tid=UUID.randomUUID();String key="mock:"+oid;
+      String scenario=str(db.one("control",obj("user",user())),"fixture_event_code");
+      db.write("newOpening",obj("id",oid,"user",user(),"version",r.packVersionId(),"source",r.sourceAccountId(),"target",r.targetAccountId(),
+        "sourceDisplay",str(source,"product_name")+" "+str(source,"account_mask"),"targetDisplay",str(target,"product_name")+" "+str(target,"account_mask"),
+        "amount",p.get("amount_krw"),"key",r.clientRequestId(),"hash",r.hash(),"providerKey",key,"scenario",scenario));
+      db.write("newTransfer",obj("transferId",tid,"id",oid,"providerKey",key));task(oid,tid,"SUBMIT",0);
+      return new Created(oid,true);
+    });
+  }
+  void task(UUID oid,UUID tid,String type,long delay){db.write("task",obj("taskId",UUID.randomUUID(),"id",oid,"transferId",tid,"type",type,"taskKey",oid+":"+type,"delay",delay));}
+  Map<String,Object> view(UUID oid){return db.tx(()->lockedView(oid));}
+  private Map<String,Object> lockedView(UUID oid){
+    Map<String,Object> o=db.one("opening",obj("id",oid,"user",user()));
+    if(o==null)throw fault(404,"RESOURCE_NOT_FOUND","모의 거래를 찾을 수 없습니다.","BACK_TO_LIST");
+    Map<String,Object> t=db.one("transfer",obj("id",oid));Map<String,Object> g=db.one("grant",obj("id",oid));
+    Map<String,Object> req=obj("packId",o.get("pack_id"),"packVersionId",o.get("pack_version_id"),"sourceAccountId",o.get("source_account_id"),"targetAccountId",o.get("target_account_id"),"clientRequestId",o.get("client_request_id"));
+    String status=str(o,"status");
+    Map<String,Object> opening=obj("id",oid,"userId",user(),"request",req,"packName",o.get("title"),"amountKrw",o.get("amount_krw"),"sourceSnapshot",o.get("source_display_snapshot"),"targetSnapshot",o.get("target_display_snapshot"),"status",status,
+      "createdAt",Models.timestamp(o,"created_at"),"transferSucceededAt",Models.timestamp(o,"transfer_succeeded_at"),"revealedAt",Models.timestamp(o,"revealed_at"),"failureCode",t.get("failure_code"),"scenario",uiScenario(str(o,"mock_scenario")));
+    Map<String,Object> grant=null;
+    if(g!=null)grant=obj("id",g.get("grant_id"),"openingId",oid,"card",obj("id",g.get("card_id"),"name",g.get("card_name_snapshot"),"rarity",g.get("rarity_label_snapshot"),"shape",g.get("shape"),"color",g.get("color")),"status",g.get("status"),"grantedAt",Models.timestamp(g,"granted_at"));
+    String next=Set.of("GRANTED","REVEALED").contains(status)?"VIEW_RESULT":Set.of("FAILED","REVERSED").contains(status)?"BACK_TO_PACK":"POLL_STATUS";
+    return obj("opening",opening,"transfer",obj("id",t.get("transfer_id"),"openingId",oid,"status",t.get("status")),"grant",grant,
+      "openingId",oid,"openingStatus",status,"transferStatus",t.get("status"),"amountKrw",o.get("amount_krw"),"receiptConfirmed","SUCCEEDED".equals(t.get("status")),"grantStatus",g==null?"NONE":g.get("status"),"nextAction",next,"failureCode",t.get("failure_code"));
+  }
+  String uiScenario(String s){return switch(s){case "INSUFFICIENT_FUNDS","RECIPIENT_REJECTED"->"FAILED";case "GRANT_WRITE_FAILURE"->"GRANT_DELAY";case "TIMEOUT_THEN_SUCCESS","UNKNOWN"->"UNKNOWN";default->s;};}
+  Map<String,Object> detail(UUID pack){
+    Map<String,Object> p=packs().stream().filter(x->pack.equals(x.get("id"))).findFirst().orElseThrow(()->fault(404,"RESOURCE_NOT_FOUND","모의 팩을 찾을 수 없습니다.","BACK_TO_LIST"));
+    List<Map<String,Object>> pool=db.list("pool",obj("version",p.get("versionId")));BigDecimal sum=pool.stream().map(x->(BigDecimal)x.get("weight")).reduce(BigDecimal.ZERO,BigDecimal::add);
+    p.put("weights",pool.stream().map(x->obj("cardId",x.get("id"),"weight",x.get("weight"),"probability",((BigDecimal)x.get("weight")).divide(sum,12,java.math.RoundingMode.HALF_UP))).toList());p.put("weightTotal",sum);p.put("rightsStatus","APPROVED_OWN_ORIGINAL_DEMO");return p;
+  }
+  Map<String,Object> reveal(UUID oid){return db.tx(()->{
+    // Acquire an exclusive ownership-scoped lock first; avoid competing shared-lock upgrades.
+    if(db.one("lockOwnedOpening",obj("id",oid,"user",user()))==null)
+      throw fault(404,"RESOURCE_NOT_FOUND","모의 거래를 찾을 수 없습니다.","BACK_TO_LIST");
+    db.write("reveal",obj("id",oid));return view(oid);
+  });}
+  Map<String,Object> history(String month,String status,String cursor,int limit){
+    if(limit<1||limit>100)throw new IllegalArgumentException("limit");
+    if(status!=null&&!Set.of("CREATED","READY","REQUESTED","PROCESSING","UNKNOWN","DEBIT_ONLY","FAILED","SUCCEEDED","TRANSFER_SUCCEEDED","GRANTED","REVEALED","REVERSED").contains(status))throw new IllegalArgumentException("status");
+    Map<String,Object> q=obj("user",user(),"limit",limit+1,"status",status);
+    if(month!=null){String[] b=Models.monthBounds(month);q.put("start",b[0]);q.put("end",b[1]);}
+    if(cursor!=null){String[] c=new String(Base64.getUrlDecoder().decode(cursor),StandardCharsets.UTF_8).split("\\|",2);q.put("before",Instant.parse(c[0]).toString());q.put("beforeId",UUID.fromString(c[1]));}
+    List<Map<String,Object>> found=db.list("history",q);boolean more=found.size()>limit;
+    List<Map<String,Object>> items=found.stream().limit(limit).map(x->view(id(x,"opening_id"))).toList();
+    String next=null;
+    if(more){Map<String,Object> last=(Map<String,Object>)items.get(items.size()-1).get("opening");next=Base64.getUrlEncoder().withoutPadding().encodeToString((last.get("createdAt")+"|"+last.get("id")).getBytes(StandardCharsets.UTF_8));}
+    String[] b=Models.monthBounds(month);Map<String,Object> totals=db.one("totals",obj("user",user(),"start",b[0],"end",b[1]));
+    return obj("items",items,"nextCursor",next,"mockTotalKrw",totals.get("total"),"mockMonthTotalKrw",totals.get("monthly"));
+  }
+  List<Map<String,Object>> collection(UUID pack,String rarity){
+    if(rarity!=null&&!Set.of("N","R","SR").contains(rarity))throw new IllegalArgumentException("rarity");
+    return db.list("collection",obj("user",user(),"pack",pack,"rarity",rarity)).stream().map(c->obj("card",card(c),"count",c.get("quantity"),"quantity",c.get("quantity"))).toList();
+  }
+  void scenario(String code){
+    if(!Set.of("SUCCESS","INSUFFICIENT_FUNDS","RECIPIENT_REJECTED","TIMEOUT_THEN_SUCCESS","DEBIT_ONLY","GRANT_WRITE_FAILURE","UNKNOWN").contains(code))throw new IllegalArgumentException("fixture");
+    db.tx(()->{db.one("lockUser",obj("user",user()));db.write("scenario",obj("user",user(),"code",code));return null;});
+  }
+}

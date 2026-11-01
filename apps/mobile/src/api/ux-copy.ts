@@ -1,0 +1,39 @@
+/** Presentation only. Codes, HTTP behavior, ownership and financial state stay unchanged. */
+const messages: Record<string,string> = {
+  AUTH_REQUIRED: '내 기록을 보려면 로그인해 주세요.',
+  INVALID_CREDENTIALS: '이메일이나 비밀번호가 맞지 않아요. 다시 확인해 주세요.',
+  EMAIL_ALREADY_REGISTERED: '이미 가입한 이메일이에요. 로그인해 내 기록을 이어가세요.',
+  VALIDATION_ERROR: '입력한 내용을 한 번 더 확인해 주세요. 글자 수와 이메일 형식도 확인해 주세요.',
+  TOO_MANY_ATTEMPTS: '여러 번 시도했어요. 15분 뒤 다시 해주세요.',
+  CSRF_INVALID: '로그인 상태를 다시 확인해 주세요. 새로고침 후에도 같으면 다시 로그인해 주세요.',
+  AUTH_CONTEXT_CHANGED: '로그인 정보가 바뀌었어요. 다시 로그인해 내 기록을 확인해 주세요.',
+  STALE_RESPONSE: '로그인 정보가 바뀌었어요. 다시 로그인해 내 기록을 확인해 주세요.',
+  ACCESS_DENIED: '이 작업을 할 수 없어요. 로그인한 계정을 확인해 주세요.',
+  RESOURCE_NOT_FOUND: '이 기록을 찾을 수 없어요. 내 기록에서 다시 확인해 주세요.',
+  ACCOUNT_NOT_ELIGIBLE: '이 계좌로는 받을 수 없어요. 다른 체험 계좌를 골라 주세요.',
+  CONSENT_EXPIRED: '계좌 사용 확인이 필요해요. 체험 계좌를 다시 확인해 주세요.',
+  PACK_UNAVAILABLE: '이 팩은 지금 열 수 없어요. 다른 팩을 골라 주세요.',
+  PACK_VERSION_CHANGED: '팩 내용이 달라졌어요. 보낼 금액을 다시 확인해 주세요.',
+  OPENING_IN_PROGRESS: '결과를 확인 중인 기록이 있어요. 다시 보내지 말고 이전 결과를 확인해 주세요.',
+  IDEMPOTENCY_CONFLICT: '이전에 확인한 내용과 달라요. 새로 보내지 말고 이전 기록을 확인해 주세요.',
+  SERVER_UNAVAILABLE: '지금은 연결이 원활하지 않아요. 보낸 기록이 있다면 다시 보내지 말고 결과를 확인해 주세요.',
+  MOCK_TEMPORARILY_UNAVAILABLE: '지금은 결과를 확인하기 어려워요. 다시 보내지 말고 잠시 후 기록을 확인해 주세요.',
+  LIVE_DISABLED: '체험용 송금만 이용할 수 있어요. 실제 돈을 보낼 수는 없어요.',
+  STORAGE_CORRUPT: '이 기기의 체험 기록을 읽지 못했어요. 다시 보내지 말고 기존 기록을 확인해 주세요.',
+  STORAGE_UNAVAILABLE: '이 기기의 체험 기록을 읽지 못했어요. 다시 보내지 말고 기존 기록을 확인해 주세요.',
+  LOCK_UNAVAILABLE: '이 브라우저에서는 중복 보내기를 막기 어려워요. 다른 브라우저에서 이용해 주세요.',
+}
+export function userMessage(error: unknown): string {
+  const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : ''
+  return messages[code] ?? '지금은 내용을 확인하기 어려워요. 보낸 기록이 있다면 다시 보내지 말고 결과를 확인해 주세요.'
+}
+const labels: Record<string,string> = {
+  CREATED:'보내기 준비 중', READY:'준비 중', REQUESTED:'보내는 중', PROCESSING:'도착 확인 중',
+  UNKNOWN:'결과 확인 중', DEBIT_ONLY:'출금만 확인됨', FAILED:'보내지 못함',
+  TRANSFER_SUCCEEDED:'카드를 담는 중', SUCCEEDED:'도착 확인됨', GRANTED:'카드 준비 완료',
+  REVEALED:'카드 확인 완료', REVERSED:'되돌려짐', ACTIVE:'내 컬렉션에 보관 중', REVOKED:'되돌림으로 제외됨', NONE:'카드 없음',
+}
+export function statusText(status: string | undefined) { return labels[status ?? ''] ?? '결과 확인 중' }
+export function accountMessage(reason: string | undefined) {
+  return reason?.includes('동의') ? '이 체험 계좌는 사용 확인이 필요해요. 다른 계좌를 골라 주세요.' : '받을 수 있는지 확인되지 않은 체험 계좌예요. 다른 계좌를 골라 주세요.'
+}

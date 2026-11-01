@@ -1,5 +1,11 @@
-import type { Account, CreateOpeningRequest, Envelope, Grant, Opening, OpeningView, Pack, SavingsApi, Scenario, Transfer, TransferStatus } from '../../../../packages/contracts/index.js'
+import type { Account, CreateOpeningRequest, Envelope, Grant, Opening as PublicOpening, OpeningView as PublicOpeningView, Pack, SavingsApi, Scenario, Transfer as PublicTransfer, TransferStatus as PublicTransferStatus } from '../../../../packages/contracts/index.js'
 import { accounts, packs } from './fixtures.js'
+
+// Browser-only ledger retains its internal fixed keys; server DTOs omit them.
+type Opening = PublicOpening & { payloadHash: string; providerKey: string }
+type TransferStatus = Exclude<PublicTransferStatus, 'READY'>
+type Transfer = PublicTransfer & { providerKey: string; status: TransferStatus }
+type OpeningView = PublicOpeningView & { opening: Opening; transfer: Transfer }
 
 export interface StoragePort { getItem(key: string): string | null; setItem(key: string, value: string): void }
 export interface LockPort { run<T>(work: () => Promise<T>): Promise<T> }
@@ -176,7 +182,7 @@ export class MockSavingsApi implements SavingsApi {
   }
 }
 
-export function summary(rows: OpeningView[], month?: string) {
+export function summary(rows: PublicOpeningView[], month?: string) {
   return rows.filter(r => r.transfer.status === 'SUCCEEDED' && r.opening.transferSucceededAt && (!month || kstMonth(r.opening.transferSucceededAt) === month)).reduce((sum, r) => sum + r.opening.amountKrw, 0)
 }
 export function kstMonth(utc: string) { return new Date(Date.parse(utc) + 9 * 60 * 60 * 1000).toISOString().slice(0, 7) }

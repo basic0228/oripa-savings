@@ -1,0 +1,45 @@
+import type { Account, CreateOpeningRequest, Envelope, Grant, OpeningView, Pack, Preview, Scenario, SavingsApi } from '../../../../packages/contracts/index.js'
+import { ApiError } from './mock.js'
+import { apiRequest, currentMemberId } from './http.js'
+
+/** Explicit local server mode. Network failure never falls back to the browser ledger. */
+export class ServerSavingsApi implements SavingsApi {
+  totals = { total: 0, monthly: 0 }
+  resetTotals() { this.totals = {total:0,monthly:0} }
+  private request<T>(path: string, body?: object): Promise<Envelope<T>> { return apiRequest<T>(path,body) }
+  private async all<T>(path: string): Promise<Envelope<T[]>> {
+    const owner = currentMemberId()
+    const items: T[] = []
+    let cursor: string | undefined
+    let page: Envelope<{items: T[]; nextCursor?: string; mockTotalKrw?: number; mockMonthTotalKrw?: number}>
+    do {
+      page = await this.request(`${path}${path.includes('?') ? '&' : '?'}limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`)
+      if (owner !== currentMemberId()) throw new ApiError('STALE_RESPONSE','변경 전 회원의 목록은 표시하지 않습니다.',409)
+      items.push(...page.data.items)
+      if (page.data.mockTotalKrw !== undefined) this.totals = { total: Number(page.data.mockTotalKrw), monthly: Number(page.data.mockMonthTotalKrw) }
+      cursor = page.data.nextCursor
+    } while (cursor)
+    return { data: items, meta: page.meta }
+  }
+  listPacks() { return this.all<Pack>('/packs') }
+  listAccounts() { return this.request<Account[]>('/me/accounts') }
+  preview(input: Omit<CreateOpeningRequest, 'clientRequestId'>) {
+    return this.request<Preview>(`/packs/${input.packId}/transfer-preview?sourceAccountId=${input.sourceAccountId}&targetAccountId=${input.targetAccountId}`)
+  }
+  createOpening(input: CreateOpeningRequest) { return this.request<OpeningView>('/openings', input) }
+  getOpening(id: string) { return this.request<OpeningView>(`/openings/${id}`) }
+  async getResult(id: string): Promise<Envelope<Grant | null>> {
+    const result = await this.request<Grant | { openingStatus: string }>(`/openings/${id}/result`)
+    return { ...result, data: 'openingStatus' in result.data ? null : result.data }
+  }
+  listHistory() { return this.all<OpeningView>('/me/transfers') }
+  listCollection() { return this.all<{card: Grant['card']; count: number}>('/me/collection') }
+  reveal(id: string) { return this.request<OpeningView>(`/openings/${id}/revealed`, {}) }
+  injectEvent(id: string, code: 'SUCCESS' | 'FAILED' | 'RETURNED') {
+    return this.request<OpeningView>(`/mock/openings/${id}/events`, { fixtureEventCode: code === 'FAILED' ? 'INSUFFICIENT_FUNDS' : code })
+  }
+  async setScenario(code: Scenario) {
+    const fixtureEventCode = { SUCCESS: 'SUCCESS', FAILED: 'INSUFFICIENT_FUNDS', UNKNOWN: 'UNKNOWN', DEBIT_ONLY: 'DEBIT_ONLY', GRANT_DELAY: 'GRANT_WRITE_FAILURE' }[code]
+    await this.request('/mock/scenario', { fixtureEventCode })
+  }
+}

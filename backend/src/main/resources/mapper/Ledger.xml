@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="Ledger">
+  <select id="database" resultType="map">SELECT current_database() AS database,current_user AS role</select>
+  <select id="lockUser" resultType="map">SELECT * FROM app_user WHERE user_id=#{user} FOR UPDATE</select>
+  <select id="control" resultType="map">SELECT * FROM mock_control WHERE user_id=#{user}</select>
+  <update id="scenario">UPDATE mock_control SET fixture_event_code=#{code} WHERE user_id=#{user}</update>
+  <select id="packs" resultType="map">
+    SELECT p.pack_id,p.status,pv.* FROM pack p JOIN pack_version pv USING(pack_id)
+    WHERE p.status='LIVE' AND pv.published_at IS NOT NULL AND pv.starts_at&lt;=now() AND(pv.ends_at IS NULL OR pv.ends_at&gt;now()) ORDER BY p.sort_order
+  </select>
+  <select id="pack" resultType="map">SELECT p.status AS pack_status,pv.* FROM pack p JOIN pack_version pv USING(pack_id) WHERE pv.pack_version_id=#{version} AND p.pack_id=#{pack} FOR SHARE OF p,pv</select>
+  <select id="pool" resultType="map">
+    SELECT c.card_id AS id,p.card_name_snapshot AS name,p.rarity_label_snapshot AS rarity,c.shape,c.color,p.weight,p.asset_id_snapshot
+    FROM pack_card_pool p JOIN card_catalog c USING(card_id) JOIN media_asset a ON a.asset_id=p.asset_id_snapshot
+    WHERE p.pack_version_id=#{version} AND c.status='ACTIVE' AND a.rights_status='APPROVED' AND(a.rights_expires_at IS NULL OR a.rights_expires_at&gt;now()) ORDER BY c.card_code
+  </select>
+  <select id="invalidAssets" resultType="long">
+    SELECT count(*) FROM pack_version v JOIN media_asset a ON a.asset_id=v.cover_asset_id WHERE v.pack_version_id=#{version}
+    AND(a.rights_status&lt;&gt;'APPROVED' OR(a.rights_expires_at IS NOT NULL AND a.rights_expires_at&lt;=now()))
+  </select>
+  <select id="accounts" resultType="map">SELECT * FROM linked_account WHERE user_id=#{user} ORDER BY account_id</select>
+  <update id="reconnectAccount">UPDATE linked_account SET link_status='ACTIVE' WHERE account_id=#{account} AND user_id=#{user}</update>
+  <update id="reconnectConsent">UPDATE user_consent SET status='ACTIVE',expires_at=now()+interval '30 days',revoked_at=NULL WHERE user_id=#{user} AND account_id=#{account}</update>
+  <select id="account" resultType="map">SELECT * FROM linked_account WHERE account_id=#{account} AND user_id=#{user} FOR SHARE</select>
+  <select id="consents" resultType="long">
+    SELECT count(DISTINCT consent_type) FROM user_consent WHERE user_id=#{user} AND account_id=#{account} AND consent_type IN('ACCOUNT_LINK','TRANSFER') AND status='ACTIVE' AND(expires_at IS NULL OR expires_at&gt;now())
+  </select>
+  <select id="replay" resultType="map">SELECT * FROM opening WHERE user_id=#{user} AND client_request_id=#{key}</select>
+  <select id="pending" resultType="map">SELECT * FROM opening WHERE user_id=#{user} AND status IN('CREATED','REQUESTED','PROCESSING','UNKNOWN') LIMIT 1</select>
+  <select id="opening" resultType="map">SELECT o.*,p.pack_id,p.title FROM opening o JOIN pack_version p USING(pack_version_id) WHERE o.opening_id=#{id} AND o.user_id=#{user} FOR SHARE OF o</select>
+  <select id="lockOwnedOpening" resultType="map">SELECT * FROM opening WHERE opening_id=#{id} AND user_id=#{user} FOR UPDATE</select>
+  <select id="lockOpening" resultType="map">SELECT * FROM opening WHERE opening_id=#{id} FOR UPDATE</select>
+  <select id="transfer" resultType="map">SELECT * FROM transfer WHERE opening_id=#{id}</select>
+  <select id="lockTransfer" resultType="map">SELECT * FROM transfer WHERE opening_id=#{id} FOR UPDATE</select>
+  <select id="grant" resultType="map">SELECT g.*,c.shape,c.color FROM card_grant g JOIN card_catalog c USING(card_id) WHERE g.opening_id=#{id}</select>
+  <select id="draw" resultType="map">SELECT * FROM card_draw_result WHERE opening_id=#{id}</select>
+  <select id="history" resultType="map">
+    SELECT o.opening_id FROM opening o JOIN transfer t USING(opening_id) WHERE o.user_id=#{user}
+    <if test="before != null">AND (o.created_at,o.opening_id)&lt;(CAST(#{before} AS timestamptz),#{beforeId})</if>
+    <if test="start != null">AND o.created_at&gt;=CAST(#{start} AS timestamptz) AND o.created_at&lt;CAST(#{end} AS timestamptz)</if>
+    <if test="status != null">AND (o.status=#{status} OR t.status=#{status})</if>
+    ORDER BY o.created_at DESC,o.opening_id DESC LIMIT #{limit}
+  </select>
+  <select id="totals" resultType="map">
+    SELECT COALESCE(sum(o.amount_krw),0) AS total,
+    COALESCE(sum(o.amount_krw) FILTER(WHERE o.transfer_succeeded_at&gt;=CAST(#{start} AS timestamptz) AND o.transfer_succeeded_at&lt;CAST(#{end} AS timestamptz)),0) AS monthly
+    FROM opening o JOIN transfer t USING(opening_id) WHERE o.user_id=#{user} AND t.status='SUCCEEDED'
+  </select>
+  <select id="collection" resultType="map">
+    SELECT g.card_id AS id,g.card_name_snapshot AS name,g.rarity_label_snapshot AS rarity,c.shape,c.color,count(*) AS quantity
+    FROM card_grant g JOIN card_catalog c USING(card_id) JOIN pack_version p USING(pack_version_id)
+    WHERE g.user_id=#{user} AND g.status='ACTIVE'
+    <if test="pack != null">AND p.pack_id=#{pack}</if><if test="rarity != null">AND g.rarity_label_snapshot=#{rarity}</if>
+    GROUP BY g.card_id,g.card_name_snapshot,g.rarity_label_snapshot,c.shape,c.color ORDER BY g.card_id
+  </select>
+  <insert id="newOpening">
+    INSERT INTO opening(opening_id,user_id,pack_version_id,source_account_id,target_account_id,source_display_snapshot,target_display_snapshot,amount_krw,client_request_id,request_payload_hash,idempotency_key,mock_scenario)
+    VALUES(#{id},#{user},#{version},#{source},#{target},#{sourceDisplay},#{targetDisplay},#{amount},#{key},#{hash},#{providerKey},#{scenario})
+  </insert>
+  <insert id="newTransfer">INSERT INTO transfer(transfer_id,opening_id,provider_idempotency_key,route_type) VALUES(#{transferId},#{id},#{providerKey},'DIRECT')</insert>
+  <insert id="task">
+    INSERT INTO provider_outbox(outbox_id,opening_id,transfer_id,task_type,task_key,next_attempt_at)
+    VALUES(#{taskId},#{id},#{transferId},#{type},#{taskKey},now()+(#{delay}*interval '1 millisecond')) ON CONFLICT(task_key) DO NOTHING
+  </insert>
+  <update id="openingState">UPDATE opening SET status=#{status},transfer_succeeded_at=COALESCE(transfer_succeeded_at,CAST(#{receipt,jdbcType=VARCHAR} AS timestamptz)) WHERE opening_id=#{id}</update>
+  <update id="transferState">UPDATE transfer SET status=#{status},failure_code=#{failure,jdbcType=VARCHAR},provider_transfer_ref=COALESCE(provider_transfer_ref,#{ref,jdbcType=VARCHAR}),requested_at=COALESCE(requested_at,now()),finalized_at=CASE WHEN #{status} IN('SUCCEEDED','FAILED','REVERSED') THEN now() ELSE finalized_at END WHERE opening_id=#{id}</update>
+  <update id="reveal">UPDATE opening SET status='REVEALED',revealed_at=COALESCE(revealed_at,now()) WHERE opening_id=#{id} AND status='GRANTED'</update>
+  <insert id="drawInsert">
+    INSERT INTO card_draw_result(draw_id,opening_id,user_id,pack_version_id,card_id,card_name_snapshot,rarity_label_snapshot,asset_id_snapshot,algorithm_version)
+    VALUES(#{drawId},#{id},#{user},#{version},#{card},'snapshot','snapshot',#{asset},'secure-random-weighted-v1') ON CONFLICT(opening_id) DO NOTHING
+  </insert>
+  <insert id="grantInsert">
+    INSERT INTO card_grant(grant_id,opening_id,user_id,card_id,draw_id,card_name_snapshot,rarity_label_snapshot,asset_id_snapshot,pack_version_id)
+    SELECT #{grantId},opening_id,user_id,card_id,draw_id,card_name_snapshot,rarity_label_snapshot,asset_id_snapshot,pack_version_id FROM card_draw_result WHERE opening_id=#{id} ON CONFLICT(opening_id) DO NOTHING
+  </insert>
+  <update id="consumeGrantFailure">UPDATE opening SET mock_grant_failure_consumed=true WHERE opening_id=#{id}</update>
+  <update id="revoke">UPDATE card_grant SET status='REVOKED',revoked_at=now() WHERE opening_id=#{id} AND status='ACTIVE'</update>
+  <insert id="event">
+    INSERT INTO transfer_event(event_id,transfer_id,dedup_key,event_type,normalized_status,reason_code,occurred_at)
+    VALUES(#{eventId},#{transferId},#{dedup},'MOCK_FIXTURE',#{status},#{failure,jdbcType=VARCHAR},now()) ON CONFLICT(transfer_id,dedup_key) DO NOTHING
+  </insert>
+  <insert id="case">
+    INSERT INTO reconciliation_case(case_id,opening_id,transfer_id,case_type,status,details_code)
+    VALUES(#{caseId},#{id},#{transferId},#{caseType},'OPEN',#{details}) ON CONFLICT DO NOTHING
+  </insert>
+  <update id="resolveCases">UPDATE reconciliation_case SET status='RESOLVED',resolved_at=now() WHERE opening_id=#{id} AND status IN('OPEN','INVESTIGATING')</update>
+  <update id="recoverLeases">UPDATE provider_outbox SET status='PENDING',claim_token=NULL,claimed_until=NULL,next_attempt_at=now() WHERE status='CLAIMED' AND claimed_until&lt;now()</update>
+  <select id="claim" resultType="map">SELECT * FROM provider_outbox WHERE status='PENDING' AND next_attempt_at&lt;=now() ORDER BY next_attempt_at FOR UPDATE SKIP LOCKED LIMIT 1</select>
+  <update id="lease">UPDATE provider_outbox SET status='CLAIMED',claim_token=#{token},claimed_until=now()+interval '30 seconds',attempt_count=attempt_count+1 WHERE outbox_id=#{taskId}</update>
+  <update id="done">UPDATE provider_outbox SET status='DONE',claim_token=NULL,claimed_until=NULL,completed_at=now() WHERE outbox_id=#{taskId} AND status='CLAIMED' AND claim_token=#{token}</update>
+  <update id="retry">UPDATE provider_outbox SET status='PENDING',claim_token=NULL,claimed_until=NULL,next_attempt_at=now()+(#{delay}*interval '1 millisecond'),last_error_code=#{error,jdbcType=VARCHAR} WHERE outbox_id=#{taskId} AND status='CLAIMED' AND claim_token=#{token}</update>
+  <select id="provider" resultType="map">SELECT * FROM mock_provider_transfer WHERE provider_key=#{providerKey}</select>
+  <select id="providerLock" resultType="map">SELECT * FROM mock_provider_transfer WHERE provider_key=#{providerKey} FOR UPDATE</select>
+  <insert id="providerAccept">INSERT INTO mock_provider_transfer(provider_key,transfer_id,scenario,status) VALUES(#{providerKey},#{transferId},#{scenario},'PROCESSING') ON CONFLICT(provider_key) DO NOTHING</insert>
+  <update id="providerSettle">UPDATE mock_provider_transfer SET status=#{status},receipt_confirmed_at=CASE WHEN #{status}='SUCCEEDED' THEN COALESCE(receipt_confirmed_at,now()) ELSE receipt_confirmed_at END,event_version=event_version+1 WHERE provider_key=#{providerKey} AND status='PROCESSING'</update>
+  <update id="providerEvent">UPDATE mock_provider_transfer SET status=#{status},receipt_confirmed_at=CASE WHEN #{status}='SUCCEEDED' THEN COALESCE(receipt_confirmed_at,now()) ELSE receipt_confirmed_at END,event_version=event_version+1 WHERE provider_key=#{providerKey}</update>
+  <select id="diagnostics" resultType="map">
+    SELECT (SELECT count(*) FROM opening WHERE opening_id=#{id}) AS openings,
+    (SELECT count(*) FROM transfer WHERE opening_id=#{id}) AS transfers,
+    (SELECT count(*) FROM card_draw_result WHERE opening_id=#{id}) AS draws,
+    (SELECT count(*) FROM card_grant WHERE opening_id=#{id}) AS grants,
+    (SELECT count(*) FROM card_grant WHERE opening_id=#{id} AND status='ACTIVE') AS active_grants,
+    (SELECT COALESCE(sum(submissions),0) FROM mock_provider_transfer WHERE transfer_id IN(SELECT transfer_id FROM transfer WHERE opening_id=#{id})) AS provider_submissions
+  </select>
+  <select id="memberByEmail" resultType="map">SELECT * FROM app_user WHERE email_normalized=#{email}</select>
+  <select id="memberById" resultType="map">SELECT user_id,email_normalized,nickname,status,email_verified FROM app_user WHERE user_id=#{user}</select>
+  <insert id="insertMember">INSERT INTO app_user(user_id,identity_ref,status,email_normalized,nickname,password_hash) VALUES(#{user},'mock:member:'||CAST(#{user} AS text),'ACTIVE',#{email},#{nickname},#{hash})</insert>
+  <insert id="memberAccounts">
+    INSERT INTO linked_account(account_id,user_id,account_role,bank_code,account_type,product_name,account_mask,provider_account_ref,owner_verified,deposit_capability,receive_eligibility,link_status) VALUES
+    (#{source},#{user},'WITHDRAWAL','MOCK001','DEMAND','내 모의 생활 계좌','가상 **** 1001','mock:member:'||CAST(#{user} AS text)||':source',true,'ELIGIBLE','PASS','ACTIVE'),
+    (#{target},#{user},'SAVINGS','MOCK001','FREE_INSTALLMENT_SAVINGS','내 모의 저축 계좌','가상 **** 2001','mock:member:'||CAST(#{user} AS text)||':target',true,'ELIGIBLE','PASS','ACTIVE'),
+    (#{unknown},#{user},'SAVINGS','MOCK001','FREE_INSTALLMENT_SAVINGS','납입 미확정 샘플','가상 **** 2002','mock:member:'||CAST(#{user} AS text)||':unknown',true,'UNKNOWN','UNKNOWN','EXPIRED')
+  </insert>
+  <insert id="memberConsents">
+    INSERT INTO user_consent(consent_id,user_id,consent_type,account_id,document_version,provider_consent_ref,status,agreed_at,expires_at)
+    SELECT md5(a.account_id::text||c.type)::uuid,a.user_id,c.type,a.account_id,'mock-v1','mock:member-consent:'||a.account_id||c.type,'ACTIVE',now(),now()+interval '30 days'
+    FROM linked_account a CROSS JOIN(VALUES('ACCOUNT_LINK'),('TRANSFER'))c(type) WHERE a.user_id=#{user}
+  </insert>
+  <insert id="memberTerms">INSERT INTO user_consent(consent_id,user_id,consent_type,document_version,status,agreed_at) VALUES(#{consent},#{user},'TERMS','local-member-v1','ACTIVE',now())</insert>
+  <insert id="memberControl">INSERT INTO mock_control(user_id) VALUES(#{user})</insert>
+
+</mapper>

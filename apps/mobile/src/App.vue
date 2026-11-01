@@ -1,23 +1,43 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useDemo } from './stores/demo.js'
-const route = useRoute(), router = useRouter(), store = useDemo()
-const startupError = ref('')
+import { serverMode, useDemo } from './stores/demo.js'
+import { useAuth } from './stores/auth.js'
+import { userMessage } from './api/ux-copy.js'
+import { authPath, loginLocation, publicBrowsePath } from './api/navigation.js'
+const route = useRoute(), router = useRouter(), store = useDemo(), auth = useAuth()
+const startupError = ref(''), startupLoading = ref(true), logoutBusy = ref(false)
 const transaction = computed(() => route.path.startsWith('/transaction'))
-onMounted(async () => { try { const restored = await store.recover(); if (restored && !transaction.value) await router.replace(`/transaction/${restored.opening.id}`) } catch (e) { startupError.value = e instanceof Error ? e.message : '모의 기록을 복구할 수 없습니다.' } })
+async function restore() {
+  startupLoading.value = true; startupError.value = ''
+  try { const restored = await store.recover(!serverMode); if (!serverMode && restored && !transaction.value) await router.replace(`/transaction/${restored.opening.id}`) }
+  catch (e) { startupError.value = userMessage(e) }
+  finally { startupLoading.value = false }
+}
+onMounted(async () => { if (serverMode) { try { await auth.ensure() } catch (e) { auth.ready = true; startupError.value = userMessage(e) } finally { startupLoading.value = false } } else await restore() })
+watch(() => [auth.ready,auth.member?.id] as const, async ([ready,id]) => {
+  if (!serverMode || !ready) return
+  store.clearPrivate(); startupError.value = ''
+  if (id) await restore()
+  else { startupLoading.value = false; await router.isReady(); if (!logoutBusy.value && !publicBrowsePath(route.path) && !authPath(route.path)) await router.replace(loginLocation(route.path)) }
+}, {immediate: true})
+async function logout() {
+  if (logoutBusy.value) return
+  logoutBusy.value = true; store.clearPrivate()
+  try { await auth.logout(); await router.replace('/') } catch (e) { startupError.value = userMessage(e) }
+  finally { logoutBusy.value = false }
+}
 </script>
 <template>
   <div class="app-shell">
-    <header class="topbar"><RouterLink to="/" class="wordmark">oripa<span>◒</span></RouterLink><span class="edition">SAVINGS & LITTLE WONDERS</span><RouterLink to="/my" class="avatar" aria-label="마이">나</RouterLink></header>
-    <div class="mock-banner" role="note"><span class="status-dot"></span>모의 데이터 · 모의 송금 · 실제 돈이 이동하지 않습니다</div>
-    <div v-if="startupError" class="alert" role="alert">{{ startupError }} 안전을 위해 새 모의 송금을 진행하지 마세요.</div>
-    <main v-else><RouterView /></main>
-    <nav v-if="!transaction" class="bottom-nav" aria-label="주 메뉴">
-      <RouterLink to="/" :class="{ selected: route.path === '/' }"><span>⌂</span>홈</RouterLink>
-      <RouterLink to="/oripa" :class="{ selected: route.path === '/oripa' || route.path.startsWith('/packs') }"><span>◇</span>오리파</RouterLink>
-      <RouterLink to="/my" :class="{ selected: ['/my','/history','/collection','/accounts'].includes(route.path) }"><span>◉</span>마이</RouterLink>
+    <header class="topbar"><RouterLink to="/" class="wordmark">oripa<span>◒</span></RouterLink><span class="edition">저축에 발견을 더하다</span><div v-if="serverMode && auth.member" class="member-tools"><RouterLink to="/my">{{auth.member.nickname}}</RouterLink><button @click="logout" :disabled="logoutBusy">로그아웃</button></div><RouterLink v-else-if="serverMode" :to="loginLocation(publicBrowsePath(route.path) ? route.path : '/my')" class="text-link">로그인</RouterLink><RouterLink v-else to="/my" class="avatar" aria-label="마이">나</RouterLink></header>
+    <div class="mock-banner" role="note"><span class="status-dot"></span>체험용 서비스 · 실제 돈이 이동하지 않습니다</div>
+    <div v-if="startupError" class="alert" role="alert">{{startupError}}</div>
+    <main v-if="startupLoading || (serverMode && !auth.ready)" role="status">화면을 준비하고 있어요.</main>
+    <main v-else><RouterView :key="serverMode ? auth.member?.id ?? 'anonymous' : 'browser-demo'" /></main>
+    <nav v-if="!transaction && !authPath(route.path)" class="bottom-nav" aria-label="주 메뉴">
+      <RouterLink to="/" :class="{selected:route.path==='/'}"><span>⌂</span>홈</RouterLink><RouterLink to="/oripa" :class="{selected:route.path==='/oripa'||route.path.startsWith('/packs')}"><span>◇</span>오리파</RouterLink><RouterLink to="/my" :class="{selected:['/my','/history','/collection','/accounts'].includes(route.path)}"><span>◉</span>내 기록</RouterLink>
     </nav>
-    <footer class="site-note">LOCAL MOCK STUDIO · 기기 안에만 저장되는 시연 기록</footer>
   </div>
 </template>
+<style scoped>.member-tools{display:flex;align-items:center;gap:14px;font-size:12px}.member-tools button{border:1px solid #d4ddcf;border-radius:20px;padding:7px 12px;background:#fafbf6;color:#304d3e;cursor:pointer}</style>

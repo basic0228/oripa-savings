@@ -1,5 +1,22 @@
-# ORIPA · 모의 저축 스튜디오
+# ORIPA 로컬 모의 저축 앱
 
+> 2026-11-01 배포 준비: [Railway 설정·검증·차단 상태](docs/deployment-railway_2026-11-01.md). 새 Railway 프로젝트 생성이 무료 플랜 리소스 한도로 거절되어 공개 배포는 아직 완료되지 않았습니다. 로컬 데이터는 이전하지 않습니다.
+
+현재 메인 **http://127.0.0.1:5176/** 은 로그인 없이 볼 수 있습니다. 팩 소개는 공개이고 개인 계좌·모의 송금·컬렉션·내역을 선택하면 로그인 후 원래 준비/조회 화면으로 돌아옵니다. PostgreSQL·Spring Boot/MyBatis·Vue의 **회원별 데이터 분리**를 유지하며 로그인만으로 송금·개봉을 자동 실행하지 않습니다. 모든 금융 동작은 MOCK이며 실제 돈은 이동하지 않습니다.
+
+- 가입: **http://127.0.0.1:5176/#/register** / 로그인: **http://127.0.0.1:5176/#/login**
+- 미리 만든 공용 로그인 계정은 없습니다. 직접 가입하세요. 이메일 소유 확인·메일 발송·비밀번호 재설정은 미구현입니다.
+- 상태: `scripts/Local-App.ps1 -Action Status`, 시작/종료: `-Action Start` / `-Action Stop`, DB 종료: `scripts/Stop-LocalDb.ps1`.
+- [사용자 문구·정보 정리와 전후표](docs/ux-copy-v1_2026-10-27.md)
+- [첫 저축팩 미리보기 기획·검증](docs/first-pack-preview-v1_2026-10-27.md)
+- [최신 공개 탐색·로그인 복귀 흐름](docs/public-browse-v1_2026-10-27.md)
+- [회원·실행·API·보안·마이그레이션 안내](docs/auth-local-v1_2026-10-27.md) · [실제 검증 결과](docs/auth-verification_2026-10-27.md)
+
+기존5175 브라우저 데모와 localStorage 자료는 보존합니다. 새 회원은 본인 가상 계좌3개와 빈 컬렉션·내역으로 시작하며 기존 데모 자산을 자동 상속하지 않습니다. 서버 재시작 시 로그인은 다시 필요하고 DB 데이터는 유지됩니다.
+
+## 기존 BROWSER_MOCK 시연과 초기 산출물 기록
+
+아래의 브라우저 저장 방식·서버 미구현 설명·배포 ZIP은 초기 UI 시연에 관한 기록입니다. 최신 SERVER 모드 상태는 위 회원 안내를 기준으로 합니다. 서버 모드는 브라우저 원장을 진실 원천으로 사용하지 않습니다.
 Vue 3 / TypeScript로 만든 로컬 브라우저 시제품입니다. **모든 계좌·송금·저축액·카드는 모의 데이터이고 실제 돈이 움직이지 않습니다.** 샘플 팩 선택 → 가상 계좌 선택 → 슬라이더 확인 → 처리/성공/실패/미확정 → 저장된 카드 개봉 → 컬렉션·내역 흐름을 제공합니다.
 
 ## 실행
@@ -68,3 +85,15 @@ npm run test:cross-tab
 `deliverables/ORIPA-UI-Report.html`은 새 정적 빌드의 실제 화면 8장과 구현/미구현/검증 결과를 내장한 오프라인 보고서입니다. ZIP 안에도 같은 바이트의 보고서가 있습니다. 최종 ZIP 재추출·실행·파일별 무결성 결과와 실제 파일 경로/크기/SHA-256은 `deliverables/DELIVERY-VERIFICATION.json`, `deliverables/SHA256SUMS.txt`로 인계합니다.
 
 패키지 준비 도구는 `delivery-tools/`에만 추가했습니다. 실행 ZIP에는 node_modules, 개발 종속성, 캐시, 기존 설계 원문, 브라우저 저장 데이터, 다른 프로젝트 자료를 넣지 않았습니다. 로컬 실행기는 업무 API 서버가 아니며 서버/DB 단계로 범위를 확장하지 않았습니다.
+
+## 로컬 백엔드 추가 코드 (2026-10-27)
+
+Spring Boot·MyBatis·PostgreSQL 연결 코드와 서버 UI 모드를 추가했습니다. **실제 DB 초기화 및 통합 검증을 승인 후 완료했습니다. 최신 기록을 참조하세요.** 브라우저 데모 완료와 구분합니다.
+
+- [최신 회원 기능·실행 안내](docs/auth-local-v1_2026-10-27.md)
+- [인증 도입 전 DB 구축 기록](docs/local-backend-v2_2026-10-27.md)
+- [API 계약과 남은 차이](docs/api-backend-v1_2026-10-27.md)
+- [화면설계 v3 보완](docs/screen-v3-backend-supplement_2026-10-27.md)
+- [검증 기록](docs/backend-validation_2026-10-27.md)
+
+DB 없이 Java/Mapper 검사: `powershell -File scripts/Backend.ps1 -Action test -UnitOnly -Offline`. PostgreSQL 통합 테스트는 skip되며 pass가 아닙니다. 기존 브라우저 저장 데이터는 서버 모드로 자동 이관하지 않습니다.

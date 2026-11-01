@@ -10,7 +10,9 @@
     "test": "tsc -p tsconfig.test.json && node --test tests/*.test.mjs",
     "preview": "vite preview --config apps/mobile/vite.config.ts --host 127.0.0.1",
     "test:browser": "node tests/browser.mjs",
-    "test:cross-tab": "node tests/cross-tab.mjs"
+    "test:cross-tab": "node tests/cross-tab.mjs",
+    "dev:server": "node scripts/start-server-ui.mjs",
+    "build:server": "vue-tsc --noEmit && node scripts/build-server-ui.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

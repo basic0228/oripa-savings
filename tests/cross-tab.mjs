@@ -7,7 +7,7 @@ try{
  const context=await browser.newContext(),a=await context.newPage(),b=await context.newPage()
  await a.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded',timeout:30000})
  await b.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded',timeout:30000})
- await Promise.all([a.getByText('작은 저축이,').waitFor(),b.getByText('작은 저축이,').waitFor()])
+ await Promise.all([a.getByText('저축은 차곡차곡,').waitFor(),b.getByText('저축은 차곡차곡,').waitFor()])
  await a.setViewportSize({width:390,height:844});await a.screenshot({path:'test-results/mobile-home.png',fullPage:true})
  const r={packId:packs[0].id,packVersionId:packs[0].versionId,sourceAccountId:accounts[0].id,targetAccountId:accounts[1].id,clientRequestId:crypto.randomUUID()}
  const submit=(page)=>page.evaluate(async input=>{

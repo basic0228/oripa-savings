@@ -12,3 +12,9 @@ deliverables/
 __pycache__/
 *.pyc
 .library-upload/
+
+# Dedicated local backend runtimes, database and credentials
+.local/
+backend/target/
+backend/.m2/
+dist-server/
