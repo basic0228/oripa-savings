@@ -107,4 +107,4 @@ Trading Card Manager의 카드·팩을 기존 기록과 분리된 로컬 도감�
 
 시작: `scripts/Local-App.ps1 Start -Database dev`, 상태: `scripts/Local-App.ps1 Status`, 종료: `scripts/Local-App.ps1 Stop`. 사용자 5175 서버와 기존 DB를 변경하지 않습니다. 외부 이미지 권리는 확인 중이며 운영 반영/push는 하지 않았습니다.
 
-공개 카드 도감 배포 준비·보존 검사·백업 제한은 [카탈로그 공개 배포 기록](docs/catalog-publication_2026-11-01.md)을 참고하세요. 이 준비 변경은 운영 백업 경로 확인 전까지 원격 push하지 않습니다.
+공개 카드 도감 배포 준비·보존 검사·백업 제한은 [카탈로그 공개 배포 기록](docs/catalog-publication_2026-11-01.md)을 참고하세요. 운영 백업의 실제 복구와 임시 접근 해지를 확인한 뒤 Git 자동 배포로 반영합니다.
