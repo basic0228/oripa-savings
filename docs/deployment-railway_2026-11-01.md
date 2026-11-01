@@ -1,61 +1,72 @@
-# ORIPA GitHub/Railway 배포 준비 — 2026-11-01
+# ORIPA 공개 체험 배포 — 2026-11-01
 
-상태: **소스·배포 설정과 로컬 사전 검증 준비. Railway 신규 프로젝트 생성은 무료 플랜 리소스 한도로 거절됨. 공개 배포 성공 아님.**
+공개 주소: **https://oripa-app-production.up.railway.app/**
 
-대상 저장소는 비공개 `basic0228/oripa-savings`, 배포 브랜치는 `main`이다. 기존 GitHub/Railway 로그인 계정이 모두 basic0228임을 확인했다. 새 로그인·OAuth·토큰·플랜 변경을 수행하지 않았다. 소스 연결/자동 배포는 실제 Railway 서비스 생성 뒤 확인할 단계이며 아직 연결되었다고 표시하지 않는다.
+이 배포는 회원별 PostgreSQL 저장을 사용하는 MOCK 체험 서비스다. 실제 은행·송금·결제는 연결하지 않는다. 로컬 회원과 거래는 이전하지 않았으며, 신규 회원은 빈 컬렉션·내역과 본인 전용 합성 모의계좌 3개로 시작한다. 이메일 인증·비밀번호 찾기·소셜 로그인은 미구현이다. 사용자는 화면에서 직접 회원가입해야 한다. 미리 심은 공용 로그인 비밀번호는 없다.
 
-## 이번 변경
+## 배포 대상과 소스
 
-- 기존 LOCAL 실행은127.0.0.1과 전용 dev/test DB만 허용하는 상태를 유지한다.
-- `railway` Spring 프로필은 명시적 `RAILWAY_MOCK` 모드다. HTTPS Railway 출처, Secure 세션/CSRF 쿠키, 동일 출처 검사, private Railway PostgreSQL 및 `oripa_mock_public` DB명, SSL 연결을 요구한다. LIVE/실제 은행 URL·키 설정은 계속 거부한다.
-- 같은 Spring Boot 서비스가 Vue 정적 빌드와 `/api/v1`을 제공한다. 쿠키/CSRF와 API가 동일 출처다. 정적 공개 페이지와 공용 카탈로그만 비로그인 허용하며 기존 개인 API 소유권 검사를 유지한다.
-- 공개 응답에는 CSP·HSTS·프레임/출처 보호를 적용하고 health 응답의 DB명/역할은 숨긴다. Railway health 전용 hostname은 정확한 health GET에만 예외를 둔다.
-- `db/public`은 새 DB 전용 마이그레이션이다. 기존 V1/V3와 동일한 스키마/인증 정의, 카탈로그만 포함한 V2를 사용한다. 데모 회원·계좌·동의·거래·카드를 삽입하지 않는다. 가입한 회원에게만 본인 체험 계좌를 만든다.
-- 기존 `db/migration`의 바이트/이력과 로컬 데이터는 바꾸지 않았다. 두 초기화 경로를 섞거나 기존 DB에 공개 경로를 적용하지 않는다.
-- Dockerfile은 Node22 → Maven/Java17 → 비root Java17 런타임으로 빌드한다. `.dockerignore`와 명시적 COPY로 `.local`, DB/암호, 의존성, 캐시, 테스트 결과, 전달 ZIP을 제외한다. 금융 동작은 계속 프로세스 내부 MOCK이다.
-
-## 필요한 새 Railway 구성
-
-리소스 한도가 해결되어 생성이 가능한 경우에만 아래 단계로 이어간다. 기존 게임/포털/봄불 프로젝트를 재사용하거나 수정하지 않는다.
-
-1. 사용자 승인한 오리파 전용 프로젝트와 새 Postgres 서비스를 만든다. 기본 DB명을 `oripa_mock_public`으로 지정하고 저장 볼륨을 사용한다. 로컬 회원/거래/덤프를 가져오지 않는다. DB는 private networking만 사용하고 불필요한 public TCP 노출은 만들지 않는다.
-2. 빈 오리파 앱 서비스를 만들고 Dockerfile/healthcheck/단일 replica를 구성한다. 생성된 서비스의 HTTPS 도메인을 확인한 뒤 출처를 고정한다.
-3. 아래 환경 변수는 Railway의 서비스 참조로 설정한다. DB 비밀을 읽어 복사하거나 소스/로그에 기록하지 않는다. 생성된 DB의 실제 버전·기본 역할 권한은 프로비저닝 뒤 확인한다.
-
-| 변수 | 값/의미 |
+| 항목 | 확인한 값 |
 |---|---|
-| `ORIPA_PUBLIC_ORIGIN` | 생성된 앱의 정확한 `https://…up.railway.app` |
-| `ORIPA_DB_URL` | `jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/oripa_mock_public?sslmode=require` |
-| `ORIPA_DB_USER` | `${{Postgres.PGUSER}}` |
-| `ORIPA_DB_PASSWORD` | `${{Postgres.PGPASSWORD}}` — 참조만 사용 |
-| `FINANCE_PROVIDER` | `MOCK` |
-| `ALLOW_LIVE_TRANSFERS` | `false` |
+| Railway 계정·플랜 | basic0228 / HOBBY (사용자가 직접 구독, 읽기로 반영 확인) |
+| 전용 프로젝트 | oripa-savings / c1c801cb-29c7-4558-a2c0-a41db9af4457 |
+| 환경 | production / 5bc60a02-c262-4237-a7be-24b7eb0577bf |
+| 앱 서비스 | oripa-app / 25ffecad-1976-476b-a9dd-c926486fd5a8 |
+| 전용 새 DB 서비스 | Postgres / 8eb77ee6-741f-4dd1-8de3-dfc41e74c3c2 |
+| DB·볼륨 | oripa_mock_public / 116cf1f1-af81-4df0-b3ba-267e7f49e987, 5,000 MB 용량 |
+| GitHub | 비공개 basic0228/oripa-savings, main, 커밋 고정 없음 |
+| 배포 트리거 | 연결된 main에 push하면 앱 자동 빌드·배포 |
 
-서비스 이름 Postgres는 실제 생성 결과와 일치해야 한다. `.env`/로컬 DB 암호 파일을 업로드하지 않는다. 배포 이미지의 기본 Spring 프로필은 railway이며 PORT는 플랫폼 주입값을 사용한다. 실제 DB 기본 역할의 범위/최소 권한 분리는 실제 리소스가 생긴 뒤 검토할 항목이다. 현재 새 DB 자격증명 생성/앱 변수 설정 단계까지 도달하지 않았다.
+실제 최종 커밋·배포 ID와 상태는 로컬 `test-results/deployment-live-final.json` 및 Railway 배포 화면을 함께 확인한다. 프로젝트·서비스 이름이 비슷한 다른 리소스에 적용하지 않는다. 기존 철령·봄불·PostgreSQL과 로컬 5175/5176/8087은 보존했다.
 
-4. 기존 GitHub 앱 권한으로 저장소 `basic0228/oripa-savings`, 브랜치 `main`을 연결한다. 커밋 고정은 하지 않아 이후 push 자동 배포가 이어지게 한다. 새 OAuth/지속 접근 확대가 요구되면 그 단계에서 사용자에게 정확한 범위를 요청한다.
-5. 배포의 terminal SUCCESS, 소스 repo/branch와 실제 원격 SHA, 공개 HTTPS URL을 읽어 검증한다. 큐 접수/빌드 시작은 성공으로 세지 않는다.
-6. 새 회원 A/B의 빈 내역·컬렉션, Secure/HttpOnly/SameSite 세션과 CSRF, 로그아웃/만료, 타인 ID404, 동일 키·동시 요청1건/카드1회, 미확정/실패/환입, 순수 체험팩 API0건을 실제 URL에서 검증한다. 검수 계정은 합성 데이터로만 만들고 생성 수를 별도 기록한다.
-7. 앱 재시작 뒤 재로그인하여 같은 기록/카드가 DB에 남는지 확인한다. 메모리 세션 자체는 재시작 때 만료되는 현재 설계다. 운영/분산 세션이나 실제 금융 연결을 구현한 것으로 표시하지 않는다.
+## 현재 설정 방식
 
-## 이번 실제 검사
+새 Railway 서비스는 `railway.json`/`railway.toml` Config as Code를 받을 수 없다. 실제 설정 요청에서 이 제한을 확인했으므로 저장소의 기존 `railway.json`은 제거하고, 앱의 네이티브 서비스 설정에 아래 값을 적용했다. 참고용 값은 `docs/railway-service-settings_2026-11-01.json`에 보존한다. 이 참고 JSON은 Railway가 자동 읽는 설정 파일이 아니다.
 
-- 프런트: 타입 검사,37개 단위/전송/금융 규칙 검사, SERVER 정적 빌드 PASS.
-- Java:34개, 실패/오류/skip0. 기존 인증·회원 분리·실제 PostgreSQL 금융 회귀25개와 신규 공개 가드5개/공개 보안3개/공개 초기화1개다.
-- 새 공개 초기화 SQL은 PostgreSQL17.11의 전용 테스트 DB 안에 UUID로 분리한 임시 스키마에서 실행했다. app_user/linked_account/consent/opening/draw/grant 각각0, 카탈로그/팩 각각3을 확인한 뒤 해당 임시 스키마만 정리했다. 기존 원장 스키마나 dev DB는 초기화하지 않았다.
-- 공개 Host/Origin/HTTP 거절, health hostname 예외, CSRF 없는 POST 거절과 Secure/SameSite 쿠키 속성은 PostgreSQL-backed MockMvc에서 확인했다. 실제 Railway HTTPS/프록시에서의 동작은 미검증이다.
-- `public-web` Maven 프로필로 정적 UI 포함 JAR를 별도 `.local/deploy-check-*`에 만들었다. 기존 실행 JAR/프로세스는 교체하거나 종료하지 않았다. 재현 명령: `npm.cmd run build:server` 다음 `scripts/Verify-PublicBuild.ps1`.
-- Docker 엔진은 이 PC에 없어 Docker 이미지 빌드는 실행하지 않았다. Railway 빌드/새 템플릿 PostgreSQL18/공개 회원 흐름/원격 재시작 영속성도 미실행이다. 이를 로컬 검사 결과로 대체하지 않는다.
-- 첫 MockMvc 검사에서 응답 헤더 문자열이 Servlet 쿠키의 SameSite 속성을 생략해 단언1개가 실패했다. 실제 Cookie 속성으로 Secure/SameSite를 검증하도록 고쳤고 전체34개를 재실행했다. 실패 시 쿠키/요청을 자동 출력하는 MockMvc 덤프를 껐으며 로컬의 해당 실패 보고서에서 익명 테스트 CSRF 값도 가렸다. 운영 자격증명은 생성되지 않았다.
+- 루트 Dockerfile: Node22 UI 빌드 → Maven/Java17 JAR → 비root Java17 런타임. Vue와 API가 같은 HTTPS 출처에서 제공된다.
+- `Dockerfile`, health GET `/api/v1/mock/health`, 준비 제한 300초, ON_FAILURE 최대3회, iad 1 replica, PORT8080.
+- Java `railway` 프로필만 명시적으로 `RAILWAY_MOCK`을 허용한다. 정확한 HTTPS 호스트·Origin, Secure 세션/CSRF 쿠키, SameSite Strict, HttpOnly 세션, CSP/HSTS를 적용한다.
+- LIVE/실제 금융 URL·키는 기동 시 거부한다. 로컬 프로필의 loopback·dev/test DB 제한은 유지한다.
+- `db/public`의 카탈로그 전용 초기화 3개를 새 빈 DB에 실행했다. 원격 로그에서 Empty Schema와 PostgreSQL18.6의 마이그레이션 3개 성공을 확인했다. 기존 `db/migration`과 로컬 DB 이력은 바꾸지 않았다.
+- 새 DB는 private networking만 사용하며 공개 TCP 프록시는 0개다. 비밀번호를 읽거나 소스·로그에 복사하지 않았다. 앱은 Railway의 변수 참조로 연결한다.
 
-## 정확한 차단 상태
+| 앱 변수 | 설정 표현식 또는 비밀이 아닌 값 |
+|---|---|
+| ORIPA_PUBLIC_ORIGIN | https://oripa-app-production.up.railway.app |
+| ORIPA_DB_URL | jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/oripa_mock_public?sslmode=require |
+| ORIPA_DB_USER | ${{Postgres.PGUSER}} |
+| ORIPA_DB_PASSWORD | ${{Postgres.PGPASSWORD}} |
+| FINANCE_PROVIDER | MOCK |
+| ALLOW_LIVE_TRANSFERS | false |
+| PORT | 8080 |
 
-작업: Railway `oripa-savings` 신규 프로젝트 생성.
+위 비밀 참조를 `.env`의 실제 값으로 치환하거나 출력하지 않는다. 기본 DB 역할은 플랫폼 전용 Postgres 서비스의 기본 역할이며, 별도 런타임/마이그레이션 최소권한 역할 분리는 아직 하지 않았다. 새 인증정보·역할·OAuth 접근을 추가하지 않았다. 인프라 설정 변경은 앱 소스 push와 별개로 검토해 적용해야 한다. GitHub Actions용 토큰이나 IaC 자동적용 권한은 만들지 않았다.
 
-대상: basic0228 개인 workspace `5f5612d7-ce62-4dde-9691-cb9ada0a7e24`.
+## 확인한 실행과 검증
 
-결과: Railway가 `Free plan resource provision limit exceeded. Please upgrade to provision more resources!`로 거절했다. 재조회한 프로젝트 목록에도 ORIPA가 없었다. 프로젝트/서비스/DB/도메인/배포 ID는 없으며 불확실한 성공으로 처리하지 않는다. CLI나 다른 프로젝트 경유로 재시도/우회하지 않았다. 요금제/결제 변경, 기존 리소스 삭제/변경은 수행하지 않았다.
+- 로컬 사전검사: 타입 검사, 프런트37개, SERVER 빌드, 격리 Maven verify34개 실패·오류·skip0. PostgreSQL17.11 실제 실행을 사용했다.
+- Railway 실제 Docker 빌드 및 첫 앱·DB 배포 SUCCESS. 새 DB의 SQL3개 적용과 HTTPS health200을 확인했다.
+- 공개 브라우저 검사는 `tests/railway-ui.mjs`를 사용한다. 로컬 서버를 종료하거나 로컬 DB를 바꾸지 않고 전용 공개 주소만 검사한다. 합성 회원 2개를 매 실행마다 만든다. 비밀번호·쿠키·CSRF 값은 메모리에만 두고 결과에는 기록하지 않는다.
+- 익명 홈/공개 팩 유지, 보호 API401, 가입 후 빈 컬렉션·내역, 계좌 분리, 안전한 가입 복귀와 자동 송금 없음, Secure/HttpOnly/SameSite·CSRF·다른 Origin403.
+- 실제 UI 확인→모의 송금→카드 개봉→새로고침→컬렉션/내역. 동일 키 동시 초기 요청10회가 거래1개·지급1회로 수렴, 다른 payload409, 회원간 키 독립, 타인 상세/결과/개봉/환입/진단/계좌404.
+- 실패 카드0, 미확정 재진입 복구·새 송금 차단·성공 확인 후1회 지급, DEBIT_ONLY의 실패 확정 금지, 확정 환입의 카드REVOKED.
+- 익명·로그인 체험팩은 송금/추첨/지급뿐 아니라 전체 API 호출0·저장0. 30회 중복 클릭, 재체험, 320px/reduced-motion/키보드, 로그아웃·계정 전환·악성 returnTo를 확인한다.
+- `--pause-for-restart`에서는 검사가 대기할 때 **이 프로젝트의 앱 서비스만** 재시작하고 health200 확인 후 Enter를 누른다. DB·다른 서비스를 재시작하지 않는다. 세션 만료 후 로그인하여 기존 카드와 provider 제출1회를 확인한다.
 
-다음 필요한 조건은 리소스 한도 해소 또는 별도 승인된 플랫폼 용량 변경이다. 현재 사용자 승인은 유료 플랜 변경을 포함하지 않는다. 새로운 관련 확인이 오기 전에는 거절된 생성 작업을 재시도하지 않는다. GitHub의 실제 반영 SHA/파일 검사와 이후 상태는 `test-results/deployment-preflight-final.json` 및 부모 인계 결과를 기준으로 한다.
+```powershell
+Set-Location C:\workspace\oripa-savings
+$env:ORIPA_PUBLIC_URL = 'https://oripa-app-production.up.railway.app'
+node tests/railway-ui.mjs --pause-for-restart
+```
 
-설정 근거: [Railway healthcheck hostname/PORT](https://docs.railway.com/deployments/healthchecks), [Railway HTTPS networking](https://docs.railway.com/networking/public-networking), [Boot3.5의 프록시 전달 헤더](https://docs.spring.io/spring-boot/3.5/how-to/webserver.html#howto.webserver.use-behind-a-proxy-server). healthcheck는 배포 시 준비 검사이며 지속 모니터링의 증거는 아니다.
+최종 실제 결과는 `test-results/railway-ui.json`에 저장된다. 화면 캡처는 같은 폴더의 `railway-*.png`이며 Git·Docker 빌드에서 제외된다. 선행 5회 검수의 실패 기록을 railway-ui-attempt-*.json에 보존했다. 로그인 폼 대기, 비동기 로그아웃 전 다음 화면 이동, 계좌 확인 전 비활성 슬라이더 입력 등의 타이밍 문제가 있었고, 검사 헬퍼에 실제 새로고침과 준비 완료 대기를 추가했다. 제품 인증·거래 코드는 바뀌지 않았다. 최종 공개 HTTPS UI/API 검사는 11항목 PASS, 페이지 오류·다른 출처 요청 0건이다. 실제 앱 재시작 후 세션 만료와 A/B 재로그인·동일 카드 복구까지 확인했다.
+
+## 보존 및 남은 한계
+
+초기 DB에는 카탈로그만 넣었다. 공개 검수 때문에 합성 `배포검수A/B` 회원이 실행별로 남으며, 선행 검수와 최종 재검사에서 총12개를 생성했다. 이 회원들의 자산은 다른 회원에게 노출되지 않으며 로컬 회원 자료를 가져온 것이 아니다. 삭제 API나 이력 삭제를 추가하지 않았다.
+
+세션은 단일 앱 메모리에 있어 재시작 뒤 다시 로그인할 수 있다. 금융·카드 데이터는 PostgreSQL에 남는다. DB 서비스 자체의 재시작·장애복구·백업 복원·부하/침투 검사는 수행하지 않았다. Flyway는 PostgreSQL18.6이 해당 버전의 공식 검증 범위(17)보다 새롭다는 경고를 냈다. 실제 SQL3개 및 앱 흐름의 성공과 별개로 공급자의 전체 호환성 보장을 뜻하지 않는다.
+
+서비스는 체험 단계다. 실제 송금·은행 연결·결제·유료 전환·로컬 개인정보 이전을 하지 않았다. Railway 결제 설정·기존 서비스·방화벽을 변경하지 않았다. 실행 중인 로컬 앱을 원격 배포 결과로 교체하지 않았다.
+
+공식 근거: [Railway IaC와 Config as Code 지원 범위](https://docs.railway.com/infrastructure-as-code), [서비스와 GitHub 자동배포](https://docs.railway.com/services), [healthcheck](https://docs.railway.com/deployments/healthchecks).

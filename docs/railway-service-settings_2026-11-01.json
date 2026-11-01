@@ -1,0 +1,21 @@
+{
+  "purpose": "Non-secret reference for native Railway service settings; not auto-loaded by Railway",
+  "repository": "basic0228/oripa-savings",
+  "branch": "main",
+  "pinnedCommit": null,
+  "dockerfilePath": "Dockerfile",
+  "healthcheckPath": "/api/v1/mock/health",
+  "healthcheckTimeout": 300,
+  "restartPolicyType": "ON_FAILURE",
+  "restartPolicyMaxRetries": 3,
+  "regions": { "iad": { "numReplicas": 1 } },
+  "variables": {
+    "ORIPA_PUBLIC_ORIGIN": "https://oripa-app-production.up.railway.app",
+    "ORIPA_DB_URL": "jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/oripa_mock_public?sslmode=require",
+    "ORIPA_DB_USER": "${{Postgres.PGUSER}}",
+    "ORIPA_DB_PASSWORD": "${{Postgres.PGPASSWORD}}",
+    "FINANCE_PROVIDER": "MOCK",
+    "ALLOW_LIVE_TRANSFERS": "false",
+    "PORT": "8080"
+  }
+}
