@@ -29,3 +29,9 @@
 - Java 격리 공개 사전검수 scripts/Verify-PublicBuild.ps1 ; 프런트 npm test / npm run build / npm run build:server. 공개 QA는 ORIPA_PUBLIC_URL을 위 HTTPS origin으로 명시하고 node tests/virtual-rewards-public-ui.mjs --allow-synthetic-writes (새 합성 회원2·모의 거래1 생성, 승인된 검수 때만 실행).
 - 구현 docs/virtual-card-rewards_2026-11-01.md ; 릴리스 docs/virtual-rewards-release_2026-11-01.md ; 증거 test-results/virtual-rewards-production-backup.json, virtual-rewards-public-ui.json, virtual-rewards-deployment-final.json. 비밀값/백업/종속성/생성 결과는 Git에서 제외한다.
 - 후속 기능/운영 변경은 새 요청 범위에서 진행한다. 복구는 호환 앱과 이전 active pointer로 신규 선택만 되돌리고 기존 지급을 삭제하지 않는다. 전체 DB 복구나 새 임시 키 등록은 별도 판단·승인 없이 실행하지 않는다.
+
+## 후속 B안 — 로컬 완료/온라인 반영 승인
+
+PNG 전송은 Windows xattr 문제로 실패했고 직접 보지 못했다. 이후 전달된 검증된 원본 SVG 사양으로 B 둥근 무대를 구현했다. 공통 PackArtwork + 홈/목록/상세/개봉 전, 원본 이미지 contain·작은 회전·사각판 제거·모바일 세로 배치. 프런트41/41, UI13/13, 두 타입/빌드 PASS. 실제 API는 GET만, 개봉 검수는 합성 응답 fixture여서 DB/거래/추첨 변경0.
+
+로컬 http://127.0.0.1:5176/ 유지. 사용자가 23:51 UTC 온라인 반영을 승인했다. 기존 원격502c268을 기준으로 UI/관련 검수·문서만 커밋/main push한다. DB·보상·금액·확률·SSH·백업 접근은 변경하지 않는다. 데스크톱/375px 실제 비교 PNG4장을 test-results에 보존하고 픽셀 검수했다. 공식 Library 업로드 helper는 준비 기능을 찾지 못해 저장하지 못했고 ID없음/재시도없음. 상세/파일/해시는 docs/pack-stage-B_2026-11-01.md 및 test-results/pack-stage-b-final.json. 최종 원격 tip·Railway SUCCESS·공개 데스크톱/375px/중간폭/누락·긴제목/fixture 개봉 검수는 test-results/pack-stage-b-deployment-final.json을 우선 참조한다.
