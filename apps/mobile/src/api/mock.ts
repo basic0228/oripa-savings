@@ -80,13 +80,14 @@ export class MockSavingsApi implements SavingsApi {
     this.scenario = scenario
   }
   async listPacks() { return wrap(packs) }
+  async getPack(id:string) { const p=packs.find(p=>p.id===id);if(!p)throw new ApiError("RESOURCE_NOT_FOUND","팩을 찾지 못했어요.",404);return wrap(p) }
   async listAccounts() { return wrap(accounts) }
   async preview(input: Omit<CreateOpeningRequest, 'clientRequestId'>) { return wrap(this.validate(input)) }
   async createOpening(input: CreateOpeningRequest) {
     return this.lock.run(async () => {
       const keys = ['packId', 'packVersionId', 'sourceAccountId', 'targetAccountId', 'clientRequestId']
       if (Object.keys(input).length !== keys.length || keys.some(k => typeof input[k as keyof CreateOpeningRequest] !== 'string' || !input[k as keyof CreateOpeningRequest])) throw new ApiError('VALIDATION_ERROR', '송금 확인 항목을 다시 확인해 주세요.', 400)
-      if (keys.some(k => !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input[k as keyof CreateOpeningRequest]))) throw new ApiError('VALIDATION_ERROR', '유효한 가상 데이터 식별자가 필요합니다.', 400)
+      if (keys.some(k => !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input[k as keyof CreateOpeningRequest]!))) throw new ApiError('VALIDATION_ERROR', '유효한 가상 데이터 식별자가 필요합니다.', 400)
       const canonical = JSON.stringify({ packId: input.packId, packVersionId: input.packVersionId, sourceAccountId: input.sourceAccountId, targetAccountId: input.targetAccountId })
       const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical)))).map(b => b.toString(16).padStart(2, '0')).join('')
       const db = this.load()

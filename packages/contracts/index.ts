@@ -4,17 +4,18 @@ export type OpeningStatus = 'CREATED' | 'REQUESTED' | 'PROCESSING' | 'UNKNOWN' |
 export type TransferStatus = 'READY' | 'REQUESTED' | 'PROCESSING' | 'UNKNOWN' | 'DEBIT_ONLY' | 'FAILED' | 'SUCCEEDED' | 'REVERSED'
 export type Scenario = 'SUCCESS' | 'FAILED' | 'UNKNOWN' | 'DEBIT_ONLY' | 'GRANT_DELAY'
 export interface Account { id: string; label: string; mask: string; role: 'SOURCE' | 'TARGET'; accountType: 'DEMAND' | 'FREE_INSTALLMENT_SAVINGS'; depositCapability: 'UNKNOWN' | 'ELIGIBLE' | 'INELIGIBLE'; sample: true }
-export interface Card { id: string; name: string; rarity: 'N' | 'R' | 'SR'; shape: 'orbit' | 'prism' | 'bloom'; color: string }
-export interface Pack { id: string; versionId: string; name: string; description: string; amountKrw: number; color: string; cards: Card[] }
+export interface Card { id: string; name: string; rarity: string; sourceCardId?: string; sourceSnapshotId?: string; imageUrl?: string | null; originalRarity?: string | null; language?: string | null; cardNumber?: string | null; virtualOnly?: boolean; rightsStatus?: 'PENDING'; shape: 'orbit' | 'prism' | 'bloom'; color: string }
+export interface Pack { id: string; versionId: string; name: string; description: string; amountKrw: number; color: string; cards: Card[]; cardCount?: number; catalogPackId?: string; catalogPackName?: string; imageUrl?: string | null; sourcePacks?: {id:string;name:string}[]; probabilityPolicy?: string; virtualOnly?: boolean }
 // No amount or userId accepted: the service owns amount and authenticated identity.
-export interface CreateOpeningRequest { packId: string; packVersionId: string; sourceAccountId: string; targetAccountId: string; clientRequestId: string }
+export interface CreateOpeningRequest { packId: string; packVersionId: string; sourceAccountId: string; targetAccountId: string; clientRequestId: string; catalogPackId?: string }
 export interface Preview { pack: Pack; source: Account; target: Account; allowed: boolean; reason?: string }
-export interface Opening { id: string; userId: string; request: CreateOpeningRequest; payloadHash?: string; providerKey?: string; packName: string; amountKrw: number; sourceSnapshot: string; targetSnapshot: string; status: OpeningStatus; createdAt: string; transferSucceededAt?: string; revealedAt?: string; failureCode?: string; scenario: Scenario }
+export interface Opening { id: string; userId: string; request: CreateOpeningRequest; payloadHash?: string; providerKey?: string; packName: string; catalogPackId?: string; catalogPackImageUrl?: string | null; amountKrw: number; sourceSnapshot: string; targetSnapshot: string; status: OpeningStatus; createdAt: string; transferSucceededAt?: string; revealedAt?: string; failureCode?: string; scenario: Scenario }
 export interface Transfer { id: string; openingId: string; providerKey?: string; status: TransferStatus }
 export interface Grant { id: string; openingId: string; card: Card; status: 'ACTIVE' | 'REVOKED'; grantedAt: string }
 export interface OpeningView { opening: Opening; transfer: Transfer; grant?: Grant }
 export interface SavingsApi {
   listPacks(): Promise<Envelope<Pack[]>>
+  getPack(id:string,catalogPackId?:string): Promise<Envelope<Pack>>
   listAccounts(): Promise<Envelope<Account[]>>
   preview(input: Omit<CreateOpeningRequest, 'clientRequestId'>): Promise<Envelope<Preview>>
   createOpening(input: CreateOpeningRequest): Promise<Envelope<OpeningView>>

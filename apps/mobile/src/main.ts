@@ -19,7 +19,7 @@ const router = createRouter({ history: createWebHashHistory(), routes: [
   { path: '/', component: Dashboard }, { path: '/oripa', component: Dashboard },
   { path: '/my', component: Dashboard }, { path: '/collection', component: Dashboard },
   { path: '/history', component: Dashboard }, { path: '/accounts', component: PackFlow },
-  { path: '/packs/:id', component: PackFlow }, { path: '/transaction/:id', component: Transaction }
+  { path: '/packs/:id', component: PackFlow }, { path: '/packs/:id/source/:catalogPackId', component: PackFlow }, { path: '/transaction/:id', component: Transaction }
 ] })
 router.beforeEach(async to => {
   if (!serverMode) return true

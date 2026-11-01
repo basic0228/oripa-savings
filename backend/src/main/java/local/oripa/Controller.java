@@ -18,7 +18,7 @@ class Controller {
     List<Map<String,Object>> found=ledger.packs().stream().filter(p->(amountMin==null||((Number)p.get("amountKrw")).longValue()>=amountMin)&&(amountMax==null||((Number)p.get("amountKrw")).longValue()<=amountMax)&&(after==null||p.get("id").toString().compareTo(after.toString())>0)).toList();
     return ok(page(found,limit,"id"));
   }
-  @GetMapping("/packs/{id}") Map<String,Object> pack(@PathVariable UUID id){return ok(ledger.detail(id));}
+  @GetMapping("/packs/{id}") Map<String,Object> pack(@PathVariable UUID id,@RequestParam(required=false)UUID catalogPackId){return ok(ledger.detail(id,catalogPackId));}
   @GetMapping("/me/accounts") Map<String,Object> accounts(){return ok(ledger.accounts());}
   @PostMapping("/me/accounts") Map<String,Object> link(@Valid @RequestBody Models.Link body){
     return ok(ledger.db.tx(()->{
@@ -29,7 +29,7 @@ class Controller {
       ledger.db.write("reconnectAccount",obj("user",user(),"account",body.fixtureAccountId()));ledger.db.write("reconnectConsent",obj("user",user(),"account",body.fixtureAccountId()));return ledger.accountView(ledger.ownedAccount(body.fixtureAccountId()));
     }));
   }
-  @GetMapping("/packs/{id}/transfer-preview") Map<String,Object> preview(@PathVariable UUID id,@RequestParam UUID sourceAccountId,@RequestParam UUID targetAccountId){return ok(ledger.preview(id,sourceAccountId,targetAccountId));}
+  @GetMapping("/packs/{id}/transfer-preview") Map<String,Object> preview(@PathVariable UUID id,@RequestParam UUID sourceAccountId,@RequestParam UUID targetAccountId,@RequestParam(required=false)UUID catalogPackId){return ok(ledger.preview(id,sourceAccountId,targetAccountId,catalogPackId));}
   @PostMapping("/openings") ResponseEntity<?> create(@Valid @RequestBody Models.Create body){LedgerService.Created c=ledger.create(body);return ResponseEntity.status(c.fresh()?202:200).body(ok(ledger.view(c.id())));}
   @GetMapping("/openings/{id}") Map<String,Object> opening(@PathVariable UUID id){return ok(ledger.view(id));}
   @GetMapping("/openings/{id}/result") ResponseEntity<?> result(@PathVariable UUID id){Map<String,Object> v=ledger.view(id);Object grant=v.get("grant");return ResponseEntity.status(grant==null?202:200).body(ok(grant==null?obj("openingId",id,"openingStatus",v.get("openingStatus"),"nextAction",v.get("nextAction")):grant));}

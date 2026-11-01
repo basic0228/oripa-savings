@@ -6,3 +6,7 @@
 
 /* Imported catalog navigation */
 .bottom-nav{gap:0;justify-content:space-around;width:min(380px,100%)}.bottom-nav a{flex:1;min-width:0}
+
+/* Fixed-identity virtual catalog art in existing savings layouts. */
+.hero-art .reward-pack-cover{width:180px;transform:rotate(9deg)}.pack-stage .reward-pack-cover{max-width:190px}.detail-stage .reward-pack-cover{max-width:260px}.sealed-pack>.catalog-art{width:240px}.reveal-stage>.catalog-reward{width:260px}.candidate-section .collection-grid{align-items:start}.candidate-section .section-head{align-items:start;gap:16px;flex-wrap:wrap}
+@media(max-width:540px){.hero-art .reward-pack-cover{width:115px}.pack-stage .reward-pack-cover{max-width:135px}.detail-stage .reward-pack-cover{max-width:220px}.sealed-pack>.catalog-art,.reveal-stage>.catalog-reward{width:220px;max-width:100%}.reward-source-picker select{width:100%;font-size:12px}.candidate-section .muted{font-size:11px}}

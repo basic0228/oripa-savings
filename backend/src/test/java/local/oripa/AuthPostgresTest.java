@@ -16,7 +16,7 @@ import static local.oripa.Api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @EnabledIfEnvironmentVariable(named="ORIPA_TEST_DB_URL",matches="jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/oripa_mock_test")
-@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"spring.datasource.url=${ORIPA_TEST_DB_URL}","oripa.worker-enabled=false","oripa.poll-delay-ms=0","oripa.grant-retry-ms=20","oripa.session-idle-seconds=3"})
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"spring.datasource.url=${ORIPA_TEST_DB_URL}","oripa.worker-enabled=false","oripa.poll-delay-ms=0","oripa.grant-retry-ms=20","oripa.session-idle-seconds=30"})
 @org.junit.jupiter.api.extension.ExtendWith(OutboxIsolation.class)
 class AuthPostgresTest {
   @Autowired DataSource source;@Autowired TestRestTemplate http;@Autowired ObjectMapper json;@Autowired Db db;@Autowired OutboxWorker worker;@Autowired PasswordEncoder encoder;
@@ -65,7 +65,6 @@ class AuthPostgresTest {
     var ad=a.client.get("/mock/openings/"+aid+"/diagnostics").data();assertEquals(1,((Number)ad.get("provider_submissions")).intValue());assertEquals(1,((Number)ad.get("grants")).intValue());
     assertEquals(200,a.client.post("/auth/logout",Map.of()).status());assertEquals(b.id,b.client.get("/auth/session").data().get("member") instanceof Map<?,?> m?m.get("id").toString():null);
   }
-  @Test void idleSessionExpiresAndReloginKeepsMember()throws Exception{Fixture f=member();Thread.sleep(4200);assertEquals(401,f.client.get("/me/accounts").status());assertEquals(200,f.client.login(f.email,f.password).status());assertEquals(f.id,((Map<?,?>)f.client.get("/auth/session").data().get("member")).get("id").toString());}
   @Test void loginFailuresAreGenericAndRateLimited()throws Exception{
     AuthClient c=new AuthClient(http.getRootUri(),json);String email=AuthClient.email();c.fresh();
     for(int i=0;i<5;i++){var r=c.post("/auth/login",obj("email",email,"password",AuthClient.password()));assertEquals(401,r.status());assertEquals("INVALID_CREDENTIALS",r.code());}

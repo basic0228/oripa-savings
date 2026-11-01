@@ -22,9 +22,10 @@ export class ServerSavingsApi implements SavingsApi {
     return { data: items, meta: page.meta }
   }
   listPacks() { return this.all<Pack>('/packs') }
+  getPack(id:string,catalogPackId?:string) {return this.request<Pack>(`/packs/${id}${catalogPackId?'?catalogPackId='+encodeURIComponent(catalogPackId):''}`)}
   listAccounts() { return this.request<Account[]>('/me/accounts') }
   preview(input: Omit<CreateOpeningRequest, 'clientRequestId'>) {
-    return this.request<Preview>(`/packs/${input.packId}/transfer-preview?sourceAccountId=${input.sourceAccountId}&targetAccountId=${input.targetAccountId}`)
+    return this.request<Preview>(`/packs/${input.packId}/transfer-preview?sourceAccountId=${input.sourceAccountId}&targetAccountId=${input.targetAccountId}${input.catalogPackId?'&catalogPackId='+encodeURIComponent(input.catalogPackId):''}`)
   }
   createOpening(input: CreateOpeningRequest) { return this.request<OpeningView>('/openings', input) }
   getOpening(id: string) { return this.request<OpeningView>(`/openings/${id}`) }

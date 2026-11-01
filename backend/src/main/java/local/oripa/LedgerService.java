@@ -13,12 +13,22 @@ class LedgerService {
   LedgerService(Db db){this.db=db;}
   Map<String,Object> params(Object... values){return obj(values);}
   List<Map<String,Object>> packs(){return db.list("packs",Map.of()).stream().map(this::packView).toList();}
-  Map<String,Object> packView(Map<String,Object> p){
-    UUID version=id(p,"pack_version_id");
-    List<Map<String,Object>> cards=db.list("pool",obj("version",version));
-    return obj("id",p.get("pack_id"),"versionId",version,"name",p.get("title"),"description",p.get("description"),"amountKrw",p.get("amount_krw"),"color",p.get("color"),"cards",cards.stream().map(this::card).toList());
+  Map<String,Object> sourcePack(UUID version,UUID requested){
+    List<Map<String,Object>> rows=db.list("sourcePacks",obj("version",version));
+    if(rows.isEmpty()){if(requested!=null||db.one("rewardVersion",obj("version",version))!=null)throw fault(422,"PACK_UNAVAILABLE","구성이 확인된 팩을 다시 골라 주세요.","BACK_TO_PACK");return null;}
+    return requested==null?rows.get(0):rows.stream().filter(p->requested.equals(p.get("id"))).findFirst().orElseThrow(()->fault(422,"PACK_UNAVAILABLE","구성이 확인된 팩을 다시 골라 주세요.","BACK_TO_PACK"));
   }
-  Map<String,Object> card(Map<String,Object> c){return obj("id",c.get("id"),"name",c.get("name"),"rarity",c.get("rarity"),"shape",c.get("shape"),"color",c.get("color"));}
+  Map<String,Object> poolParams(UUID version,UUID source){return obj("version",version,"catalogPack",source);}
+  Map<String,Object> packView(Map<String,Object> p){return packView(p,null);}
+  Map<String,Object> packView(Map<String,Object> p,UUID selected){
+    UUID version=id(p,"pack_version_id");Map<String,Object> source=sourcePack(version,selected);
+    List<Map<String,Object>> cards=db.list("pool",poolParams(version,source==null?null:id(source,"id")));
+    Map<String,Object> result=obj("id",p.get("pack_id"),"versionId",version,"name",p.get("title"),"description",p.get("description"),"amountKrw",p.get("amount_krw"),"color",p.get("color"),"cards",cards.stream().map(this::card).toList(),"cardCount",cards.size());
+    if(source!=null){result.putAll(obj("catalogPackId",source.get("id"),"catalogPackName",source.get("name"),"imageUrl",CatalogController.imageUrl(source.get("image_url")),"probabilityPolicy","UNIFORM_CARD_WEIGHT_V1","virtualOnly",true,"sourcePacks",db.list("sourcePacks",obj("version",version)).stream().map(s->obj("id",s.get("id"),"name",s.get("name"))).toList()));}
+    return result;
+  }
+  Map<String,Object> card(Map<String,Object> c){Map<String,Object> result=obj("id",c.get("id"),"name",c.get("name"),"rarity",c.get("rarity"),"shape",c.get("shape"),"color",c.get("color"));
+    if(c.get("source_card_id")!=null)result.putAll(obj("sourceCardId",c.get("source_card_id"),"sourceSnapshotId",c.get("source_snapshot_id"),"imageUrl",CatalogController.imageUrl(c.get("image_url")),"originalRarity",c.get("original_rarity"),"language",c.get("language"),"cardNumber",c.get("card_number"),"virtualOnly",true,"rightsStatus","PENDING"));return result;}
   List<Map<String,Object>> accounts(){return db.list("accounts",obj("user",user())).stream().map(this::accountView).toList();}
   Map<String,Object> accountView(Map<String,Object> a){return obj("id",a.get("account_id"),"label",a.get("product_name"),"mask",a.get("account_mask"),"role","WITHDRAWAL".equals(a.get("account_role"))?"SOURCE":"TARGET","accountType",a.get("account_type"),"depositCapability",a.get("deposit_capability"),"sample",true,"ownerVerified",a.get("owner_verified"),"linkStatus",a.get("link_status"));}
   Map<String,Object> ownedAccount(UUID account){
@@ -27,10 +37,10 @@ class LedgerService {
   }
   Map<String,Object> validPack(UUID pack,UUID version){
     Map<String,Object> p=db.one("pack",obj("pack",pack,"version",version));
-    if(p==null)throw fault(409,"PACK_VERSION_CHANGED","팩 버전이 변경되었습니다. 다시 확인해 주세요.","REFRESH_PREVIEW");
+    if(p==null||p.get("active_version_id")!=null&&!version.equals(p.get("active_version_id")))throw fault(409,"PACK_VERSION_CHANGED","팩 버전이 변경되었습니다. 다시 확인해 주세요.","REFRESH_PREVIEW");
     if(!"LIVE".equals(p.get("pack_status"))||p.get("published_at")==null||Models.instant(p.get("starts_at")).isAfter(Instant.now())||
         p.get("ends_at")!=null&&!Models.instant(p.get("ends_at")).isAfter(Instant.now())||
-        db.number("invalidAssets",obj("version",version))>0||db.list("pool",obj("version",version)).isEmpty())
+        db.number("invalidAssets",obj("version",version))>0||db.list("pool",poolParams(version,Optional.ofNullable(sourcePack(version,null)).map(s->id(s,"id")).orElse(null))).isEmpty())
       throw fault(422,"PACK_UNAVAILABLE","사용할 수 없는 모의 팩입니다.","BACK_TO_PACK");
     return p;
   }
@@ -40,13 +50,14 @@ class LedgerService {
     if(!"ACTIVE".equals(a.get("link_status"))||db.number("consents",obj("user",user(),"account",a.get("account_id")))!=2)
       throw fault(422,"CONSENT_EXPIRED","가상 계좌의 데모 동의가 만료되었습니다.","RECONNECT_ACCOUNT");
   }
-  Map<String,Object> preview(UUID pack,UUID source,UUID target){
+  Map<String,Object> preview(UUID pack,UUID source,UUID target){return preview(pack,source,target,null);}
+  Map<String,Object> preview(UUID pack,UUID source,UUID target,UUID catalogPack){
     return db.tx(()->{
       Map<String,Object> p=db.list("packs",Map.of()).stream().filter(x->pack.equals(x.get("pack_id"))).findFirst().orElseThrow(()->fault(422,"PACK_UNAVAILABLE","팩을 찾을 수 없습니다.","BACK_TO_PACK"));
       validPack(pack,id(p,"pack_version_id"));Map<String,Object> s=ownedAccount(source),t=ownedAccount(target);
       boolean allowed=true;String reason=null;
       try{eligible(s,"WITHDRAWAL");eligible(t,"SAVINGS");}catch(Fault f){allowed=false;reason=f.getMessage();}
-      return obj("pack",packView(p),"source",accountView(s),"target",accountView(t),"allowed",allowed,"reason",reason,"eligibility",allowed?"ELIGIBLE":"BLOCKED");
+      return obj("pack",packView(p,catalogPack),"source",accountView(s),"target",accountView(t),"allowed",allowed,"reason",reason,"eligibility",allowed?"ELIGIBLE":"BLOCKED");
     });
   }
   record Created(UUID id,boolean fresh){}
@@ -64,11 +75,12 @@ class LedgerService {
       Map<String,Object> p=validPack(r.packId(),r.packVersionId());
       Map<String,Object> source=ownedAccount(r.sourceAccountId()),target=ownedAccount(r.targetAccountId());
       eligible(source,"WITHDRAWAL");eligible(target,"SAVINGS");
+      Map<String,Object> catalog=sourcePack(r.packVersionId(),r.catalogPackId());
       UUID oid=UUID.randomUUID(),tid=UUID.randomUUID();String key="mock:"+oid;
       String scenario=str(db.one("control",obj("user",user())),"fixture_event_code");
       db.write("newOpening",obj("id",oid,"user",user(),"version",r.packVersionId(),"source",r.sourceAccountId(),"target",r.targetAccountId(),
         "sourceDisplay",str(source,"product_name")+" "+str(source,"account_mask"),"targetDisplay",str(target,"product_name")+" "+str(target,"account_mask"),
-        "amount",p.get("amount_krw"),"key",r.clientRequestId(),"hash",r.hash(),"providerKey",key,"scenario",scenario));
+        "amount",p.get("amount_krw"),"key",r.clientRequestId(),"hash",r.hash(),"providerKey",key,"scenario",scenario,"catalogSnapshot",catalog==null?null:catalog.get("snapshot_id"),"catalogPack",catalog==null?null:catalog.get("id")));
       db.write("newTransfer",obj("transferId",tid,"id",oid,"providerKey",key));task(oid,tid,"SUBMIT",0);
       return new Created(oid,true);
     });
@@ -80,20 +92,24 @@ class LedgerService {
     if(o==null)throw fault(404,"RESOURCE_NOT_FOUND","모의 거래를 찾을 수 없습니다.","BACK_TO_LIST");
     Map<String,Object> t=db.one("transfer",obj("id",oid));Map<String,Object> g=db.one("grant",obj("id",oid));
     Map<String,Object> req=obj("packId",o.get("pack_id"),"packVersionId",o.get("pack_version_id"),"sourceAccountId",o.get("source_account_id"),"targetAccountId",o.get("target_account_id"),"clientRequestId",o.get("client_request_id"));
+    if(o.get("catalog_pack_id")!=null)req.put("catalogPackId",o.get("catalog_pack_id"));
     String status=str(o,"status");
-    Map<String,Object> opening=obj("id",oid,"userId",user(),"request",req,"packName",o.get("title"),"amountKrw",o.get("amount_krw"),"sourceSnapshot",o.get("source_display_snapshot"),"targetSnapshot",o.get("target_display_snapshot"),"status",status,
+    Map<String,Object> opening=obj("id",oid,"userId",user(),"request",req,"packName",o.get("catalog_pack_name_snapshot")==null?o.get("title"):o.get("catalog_pack_name_snapshot"),"amountKrw",o.get("amount_krw"),"sourceSnapshot",o.get("source_display_snapshot"),"targetSnapshot",o.get("target_display_snapshot"),"status",status,
       "createdAt",Models.timestamp(o,"created_at"),"transferSucceededAt",Models.timestamp(o,"transfer_succeeded_at"),"revealedAt",Models.timestamp(o,"revealed_at"),"failureCode",t.get("failure_code"),"scenario",uiScenario(str(o,"mock_scenario")));
+    if(o.get("catalog_pack_id")!=null)opening.putAll(obj("catalogPackId",o.get("catalog_pack_id"),"catalogPackImageUrl",CatalogController.imageUrl(o.get("catalog_image_url"))));
     Map<String,Object> grant=null;
-    if(g!=null)grant=obj("id",g.get("grant_id"),"openingId",oid,"card",obj("id",g.get("card_id"),"name",g.get("card_name_snapshot"),"rarity",g.get("rarity_label_snapshot"),"shape",g.get("shape"),"color",g.get("color")),"status",g.get("status"),"grantedAt",Models.timestamp(g,"granted_at"));
+    if(g!=null){Map<String,Object> gc=new HashMap<>(g);gc.put("id",g.get("card_id"));gc.put("name",g.get("card_name_snapshot"));gc.put("rarity",g.get("rarity_label_snapshot"));grant=obj("id",g.get("grant_id"),"openingId",oid,"card",card(gc),"status",g.get("status"),"grantedAt",Models.timestamp(g,"granted_at"));}
     String next=Set.of("GRANTED","REVEALED").contains(status)?"VIEW_RESULT":Set.of("FAILED","REVERSED").contains(status)?"BACK_TO_PACK":"POLL_STATUS";
     return obj("opening",opening,"transfer",obj("id",t.get("transfer_id"),"openingId",oid,"status",t.get("status")),"grant",grant,
       "openingId",oid,"openingStatus",status,"transferStatus",t.get("status"),"amountKrw",o.get("amount_krw"),"receiptConfirmed","SUCCEEDED".equals(t.get("status")),"grantStatus",g==null?"NONE":g.get("status"),"nextAction",next,"failureCode",t.get("failure_code"));
   }
   String uiScenario(String s){return switch(s){case "INSUFFICIENT_FUNDS","RECIPIENT_REJECTED"->"FAILED";case "GRANT_WRITE_FAILURE"->"GRANT_DELAY";case "TIMEOUT_THEN_SUCCESS","UNKNOWN"->"UNKNOWN";default->s;};}
-  Map<String,Object> detail(UUID pack){
+  Map<String,Object> detail(UUID pack){return detail(pack,null);}
+  Map<String,Object> detail(UUID pack,UUID catalogPack){
     Map<String,Object> p=packs().stream().filter(x->pack.equals(x.get("id"))).findFirst().orElseThrow(()->fault(404,"RESOURCE_NOT_FOUND","모의 팩을 찾을 수 없습니다.","BACK_TO_LIST"));
-    List<Map<String,Object>> pool=db.list("pool",obj("version",p.get("versionId")));BigDecimal sum=pool.stream().map(x->(BigDecimal)x.get("weight")).reduce(BigDecimal.ZERO,BigDecimal::add);
-    p.put("weights",pool.stream().map(x->obj("cardId",x.get("id"),"weight",x.get("weight"),"probability",((BigDecimal)x.get("weight")).divide(sum,12,java.math.RoundingMode.HALF_UP))).toList());p.put("weightTotal",sum);p.put("rightsStatus","APPROVED_OWN_ORIGINAL_DEMO");return p;
+    Map<String,Object> raw=db.one("pack",obj("pack",pack,"version",p.get("versionId")));p=packView(raw,catalogPack);
+    List<Map<String,Object>> pool=db.list("pool",poolParams((UUID)p.get("versionId"),(UUID)p.get("catalogPackId")));BigDecimal sum=pool.stream().map(x->(BigDecimal)x.get("weight")).reduce(BigDecimal.ZERO,BigDecimal::add);
+    p.put("weights",pool.stream().map(x->obj("cardId",x.get("id"),"weight",x.get("weight"),"probability",((BigDecimal)x.get("weight")).divide(sum,12,java.math.RoundingMode.HALF_UP))).toList());p.put("weightTotal",sum);p.put("rightsStatus",p.get("catalogPackId")==null?"APPROVED_OWN_ORIGINAL_DEMO":"PENDING_EXTERNAL_VIRTUAL_REFERENCE");return p;
   }
   Map<String,Object> reveal(UUID oid){return db.tx(()->{
     // Acquire an exclusive ownership-scoped lock first; avoid competing shared-lock upgrades.
@@ -115,7 +131,7 @@ class LedgerService {
     return obj("items",items,"nextCursor",next,"mockTotalKrw",totals.get("total"),"mockMonthTotalKrw",totals.get("monthly"));
   }
   List<Map<String,Object>> collection(UUID pack,String rarity){
-    if(rarity!=null&&!Set.of("N","R","SR").contains(rarity))throw new IllegalArgumentException("rarity");
+    if(rarity!=null&&(rarity.length()>80||rarity.chars().anyMatch(Character::isISOControl)))throw new IllegalArgumentException("rarity");
     return db.list("collection",obj("user",user(),"pack",pack,"rarity",rarity)).stream().map(c->obj("card",card(c),"count",c.get("quantity"),"quantity",c.get("quantity"))).toList();
   }
   void scenario(String code){

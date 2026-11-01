@@ -47,3 +47,5 @@ test('server adapter reports offline and invalid responses without changing brow
   globalThis.fetch=async ()=>new Response('',{status:502});await assert.rejects(new ServerSavingsApi().listHistory(),e=>e.code==='SERVER_UNAVAILABLE')
  } finally {globalThis.fetch=previous}
 })
+
+test('source pack identity is sent in create and preview without amount or user injection',async()=>{const previous=globalThis.fetch;try{const requests=[];globalThis.fetch=async(url,options)=>{requests.push({url,options});return json({opening:{id:'synthetic'}},url==='/api/v1/openings'?202:200)};const input=Object.fromEntries(['packId','packVersionId','sourceAccountId','targetAccountId','clientRequestId','catalogPackId'].map(k=>[k,crypto.randomUUID()]));const api=new ServerSavingsApi();await api.createOpening(input);await api.preview(input);assert.equal(JSON.parse(requests[0].options.body).catalogPackId,input.catalogPackId);assert.match(requests[1].url,new RegExp('catalogPackId='+input.catalogPackId));assert.equal('amountKrw' in JSON.parse(requests[0].options.body),false);assert.equal('userId' in JSON.parse(requests[0].options.body),false)}finally{globalThis.fetch=previous}})

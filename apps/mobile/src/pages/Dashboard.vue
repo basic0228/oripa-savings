@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import GeoCard from '../components/GeoCard.vue'
+import PackCover from '../components/PackCover.vue'
 import FirstPackPreview from '../components/FirstPackPreview.vue'
 import { userMessage, statusText } from '../api/ux-copy.js'
 import { serverMode, useDemo } from '../stores/demo.js'
@@ -28,7 +29,7 @@ onMounted(() => store.refresh().catch(e => store.error = userMessage(e)))
   <template v-if="route.path === '/'">
     <section class="intro"><h1>저축은 차곡차곡,<br>발견은 두근두근.</h1><p>저축을 기록하고, 마음에 드는 조각을 모아보세요.</p></section>
     <section v-if="packs.length" class="home-grid">
-      <RouterLink :to="`/packs/${packs[0].id}`" class="hero-panel"><div class="hero-copy"><span class="pill">가볍게 시작하기</span><h2>작은 시작,<br>새로운 발견.</h2><p>직접 만든 카드 3종 중 한 조각</p><strong>1,000원 <span>모의 저축</span></strong><span class="round-arrow">↗</span></div><div class="hero-art"><GeoCard pack /></div><span class="panel-number">01 — THE BEGINNING</span></RouterLink>
+      <RouterLink :to="`/packs/${packs[0].id}`" class="hero-panel"><div class="hero-copy"><span class="pill">가볍게 시작하기</span><h2>작은 시작,<br>새로운 발견.</h2><p>{{packs[0]?.catalogPackId?'도감 속 팩을 골라 가상 카드 수집':'직접 만든 카드 3종 중 한 조각'}}</p><strong>1,000원 <span>모의 저축</span></strong><span class="round-arrow">↗</span></div><div class="hero-art"><PackCover :pack="packs[0]" /></div><span class="panel-number">01 — THE BEGINNING</span></RouterLink>
       <aside v-if="personal" class="summary-panel"><span class="eyebrow">내가 쌓은 기록</span><p>이번 달 모의 저축액</p><h2>{{ money(store.monthly) }}</h2><RouterLink to="/history" class="text-link">내 기록 이어보기 ↗</RouterLink><div class="mini-orbit">✦</div></aside><aside v-else class="summary-panel guest-summary"><span class="eyebrow">나만의 작은 기록장</span><h2>작은 순간을<br>내 컬렉션으로.</h2><p class="muted">로그인하면 모은 카드와 내 기록을 볼 수 있어요.</p><RouterLink :to="loginLocation('/my')" class="text-link">로그인하고 내 공간 보기 ↗</RouterLink><div class="mini-orbit">✦</div></aside>
     </section>
     <div v-else class="empty">지금은 팩을 준비하고 있어요. 잠시 후 다시 둘러봐 주세요.</div>
@@ -40,7 +41,7 @@ onMounted(() => store.refresh().catch(e => store.error = userMessage(e)))
   <template v-else-if="route.path === '/oripa'">
     <section class="intro"><h1>마음에 드는 팩을 골라요.</h1><p>표시된 금액은 체험용이에요. 실제 돈은 보내지 않아요.</p></section>
     <div class="chips" aria-label="체험 금액 고르기"><button v-for="amount in [0,1000,5000,10000]" :key="amount" :class="{active:filter===amount}" @click="filter=amount">{{ amount ? money(amount) : '전체' }}</button></div>
-    <div class="pack-grid"><RouterLink v-for="p in visiblePacks" :key="p.id" :to="`/packs/${p.id}`" class="pack-item"><div class="pack-stage" :style="{background:p.color+'55'}"><GeoCard pack :color="p.color" compact /></div><p class="eyebrow">오리파가 직접 만든 카드</p><h2>{{ p.name }} <span>↗</span></h2><p>{{p.description}}</p><strong>{{money(p.amountKrw)}} <small>모의 송금</small></strong></RouterLink></div>
+    <div class="pack-grid"><RouterLink v-for="p in visiblePacks" :key="p.id" :to="`/packs/${p.id}`" class="pack-item"><div class="pack-stage" :style="{background:p.color+'55'}"><PackCover :pack="p" compact /></div><p class="eyebrow">{{p.catalogPackId?'도감에서 골라 가상 수집':'오리파가 직접 만든 카드'}}</p><h2>{{ p.name }} <span>↗</span></h2><p>{{p.description}}</p><strong>{{money(p.amountKrw)}} <small>모의 송금</small></strong></RouterLink></div>
   </template>
   <template v-else-if="route.path === '/my'">
     <section class="intro"><h1>내가 모은 순간들.</h1></section>
@@ -49,8 +50,8 @@ onMounted(() => store.refresh().catch(e => store.error = userMessage(e)))
 
   </template>
   <template v-else-if="route.path === '/collection'">
-    <section class="intro"><h1>내가 발견한 조각들.</h1><p>{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장 · 내 컬렉션</p></section>
-    <div class="chips"><button v-for="r in ['전체','N','R','SR']" :key="r" :class="{active:rarity===r}" @click="rarity=r">{{r}}</button></div>
+    <section class="intro"><h1>내가 발견한 조각들.</h1><p>{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장 · 내 컬렉션</p><p v-if="store.collection.some(c=>c.card.virtualOnly)" class="small-note">가상으로 모은 카드 기록이에요. 실물 상품은 지급되지 않아요.</p></section>
+    <div class="chips"><button v-for="r in ['전체',...new Set(store.collection.map(c=>c.card.rarity))]" :key="r" :class="{active:rarity===r}" @click="rarity=r">{{r}}</button></div>
     <div v-if="!visibleCollection.length" class="empty">여기는 아직 비어 있어요. 다른 등급을 고르거나 팩을 둘러보세요.<br><RouterLink to="/oripa">다음 조각 만나러 가기 →</RouterLink></div>
     <div v-else class="collection-grid"><article v-for="c in visibleCollection" :key="c.card.id"><GeoCard :card="c.card" /><h3>{{c.card.name}} <small>×{{c.count}}</small></h3><p>{{c.card.rarity}}</p><RouterLink to="/history">모은 기록 보기 →</RouterLink></article></div>
   </template>

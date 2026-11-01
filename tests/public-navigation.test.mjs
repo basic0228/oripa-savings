@@ -9,3 +9,5 @@ test('public browse and cancellation do not expose private screens; safe GET vie
  for(const path of ['/','/oripa','/packs/30000000-0000-4000-8000-000000000001']){assert.equal(publicBrowsePath(path),true);assert.equal(cancelLocation(path),path)}
  for(const path of ['/my','/history','/collection','/accounts','/transaction/60000000-0000-4000-8000-000000000001']){assert.equal(publicBrowsePath(path),false);assert.equal(safeReturnTo(path),path);assert.equal(cancelLocation(path),'/')}
 })
+
+test('selected source pack survives login as an internal preparation view',()=>{const path='/packs/30000000-0000-4000-8000-000000000001/source/11111111-1111-4111-8111-111111111111';assert.equal(safeReturnTo(path),path);assert.equal(publicBrowsePath(path),true);assert.equal(cancelLocation(path),path);for(const invalid of [path+'?open=true',path+'/../../history',path.replace('/source/','/source/%2f')])assert.equal(safeReturnTo(invalid),'/my')})
