@@ -1,40 +1,31 @@
 # ORIPA 이어가기 요약 — 2026-11-01
 
-이 파일은 프로젝트 인계 요약이다. 현재 도구에 실제 세션 컨텍스트 압축 명령은 없어서 컨텍스트 압축을 수행했다고 표시하지 않는다. 새 세션/프로젝트는 만들지 않았다. 게임 작업은 별도 담당이다.
+프로젝트 인계용 요약이다. 실제 컨텍스트 압축 기능은 제공되지 않아 실행하지 않았다. 새 세션을 만들지 않았다. 게임 작업은 별도 담당이다.
 
-## 요구·결정
+## 현재 기능·배포
 
-- C:\workspace\oripa-savings만 작업. 실제 돈/은행 연결/결제는 금지. 기존 회원·거래·획득 카드와 TCM 원본을 보존한다.
-- 사용자가 신규 팩 보상을 도감 카드로 바꾸도록 승인했다. 로컬 구현 후 16:06 UTC에 push/운영 적용도 승인됐다. 최신 운영 백업 경로를 확인 중이며 새 임시 SSH 키는 별도 승인 전 생성·등록하지 않는다.
-- 기존 1,000/5,000/10,000 모의 저축액 유지. 기존 weight=1 규칙 유지, 실제 원본 구성의 N장에 대해 1/N. 별도 희귀도 티어 설정은 원래 없었으며 가격/hitCard/pullRank는 사용하지 않는다. 가상 수집이며 실물·금전 보상은 없다.
+- 작업 폴더 C:\workspace\oripa-savings. 공개 주소 https://oripa-app-production.up.railway.app/ . GitHub private basic0228/oripa-savings main이 Railway 자동 배포 원본이다.
+- 기능 호환 커밋 46389957e8bf361f1f26b652b5526383b8516fb9 → 배포 f261d5f0-6404-4c3d-9c05-403e1491411e SUCCESS. 이후 활성화 커밋 786d3bdef62a8cd8bf803f3ed2e04590de3c40cc → 배포 3c74d753-a9a7-4f80-9b93-2c870f19f87b SUCCESS. 최신 문서·검수 보완 커밋까지 포함한 최종 tip/배포 ID는 test-results/virtual-rewards-deployment-final.json과 git log -1에서 확인한다.
+- Railway 프로젝트 c1c801cb-29c7-4558-a2c0-a41db9af4457 / production 5bc60a02-c262-4237-a7be-24b7eb0577bf / 앱 25ffecad-1976-476b-a9dd-c926486fd5a8 / DB 8eb77ee6-741f-4dd1-8de3-dfc41e74c3c2. 기존 PostgreSQL 배포·자격증명·서비스 설정·도메인은 변경하지 않았다.
+- 공개 Flyway V8 활성화 완료. 모의 저축액 1,000/5,000/10,000 유지, 실제 원본 구성이 있는 121팩의 10,413카드가 신규 가상 보상 후보다. 전체 도감/미리보기는 10,896카드, 빈 팩21·소속팩 없는 카드483은 지급 후보 제외. 가격/hitCard/pullRank는 금액·확률에 사용하지 않는다. 기존 weight=1을 유지해 선택 팩의 N장 각각 1/N이다. 별도 희귀도 티어를 발명하지 않았다.
+- 신규 개봉은 서버에서 카드 ID·이름·원본 ID·이미지 참조를 고정하고 결과/컬렉션/리로드에 같은 카드를 표시한다. 기존 GEO 카드·거래·draw/grant를 소급 변경하지 않는다. 실제 송금·구매·실물 상품 지급은 없다. 외부 이미지 URL 참조만 사용하며 이용 권리는 PENDING이다.
 
-## 현재 상태
+## 보존·임시 접근
 
-- 원격 main은 bd2c8316e58d898f0e94f9aa1b43dd9ac1f6f464다. 로컬 단계 1 호환 커밋은 46389957e8bf361f1f26b652b5526383b8516fb9이며, 그 다음 로컬 커밋에 공개 V8 활성화와 보존 검수를 분리했다. 모두 아직 미push다. 정확한 로컬 최종 커밋은 git log -1 또는 test-results/virtual-rewards-release-checkpoint.json에서 확인한다.
-- 온라인: https://oripa-app-production.up.railway.app/ ; Railway 앱 25ffecad-1976-476b-a9dd-c926486fd5a8, 프로젝트 c1c801cb-29c7-4558-a2c0-a41db9af4457. 배포 e0ea4170-0ff3-4438-bf0a-c92b44be39d1 SUCCESS, repo basic0228/oripa-savings main 자동 배포. 온라인에는 이전 도감/랜덤 미리보기 릴리스만 있으며 신규 실제 개봉 연결은 아직 없다.
-- 로컬: PostgreSQL 17.11 / localhost 55437 / oripa_mock_dev, API 8087, Vue 5176 실행 중. 실제 로컬 스키마 v6, 세 새 팩 버전 활성화 완료. 원본 구성 121팩 / 지급 후보 10,413장. 전체 도감·미리보기 10,896장, 구성 없는 팩 21개와 소속 팩 없는 카드 483장은 지급 후보 제외.
-- 기존 개발 데이터 8범주의 행 수·지문 동일. 기존 사용자 1/계좌3/opening1/transfer1/draw1/grant1/기존 카드3·팩버전3 보존. 개발 DB에는 신규 회원·거래를 만들지 않았다. 검수용 회원·거래는 전용 test DB에만 있다. test 활성 포인터는 기존 버전으로 복귀했다.
-- 기존 Railway 임시 SSH 키는 이전 배포 작업에서 해지·로컬 삭제 완료한 상태다. 이번 구현에는 새 키·자격증명·DB 역할·서비스·네트워크 설정을 만들지 않았다. 다른 프로젝트/5175 프로세스는 변경하지 않았다.
+- 최신 운영 백업 C:/workspace/oripa-savings/.local/private/virtual-rewards-backup-20261101-1631/oripa_mock_public-pre-virtual-rewards.dump (1354606 bytes), SHA256 a47ae261e951af225e5364bb3b8dd184f8cd158869f70cf502913136dea1bf7d. 현재 Windows 사용자만 접근할 수 있는 Git 제외 폴더다. PostgreSQL18 전체 archive를 별도 로컬 PostgreSQL17.11 DB에 실제 복구했고 FK 미검증0, V6/V7/V8도 실제 복구본에서 사전 실행했다. 복구용 임시 DB는 삭제했다.
+- 백업 시 기존 회원15/계좌45/opening37/transfer37/draw25/grant25, 기존 팩/카드3씩이었다. V8 트랜잭션은 원래 23개 핵심 테이블의 원래 행 지문과 새 거래·회원 미생성을 확인했다. 운영 로그 VIRTUAL_REWARD_RELEASE_VERIFIED 시각 2026-11-01T16:38:27.318185566Z. 이전 회원·결과와 세 저축액을 보존했다.
+- 이번 새 임시 SSH 키는 사용자가 16:31 UTC 승인했고 최신 백업·복구 검수 후 등록 해지 및 부재 확인, 개인/공개 키·task host pin 삭제를 완료했다. 실패 경로에도 해지하는 finally를 사용했다. 새 영구 접근/보안 설정 변경은 없다. 과거 인증 설정 파일 직접 읽기를 재시도하지 않았다.
+- 공개 QA는 새 합성 회원만 사용한다. 첫 실행은 합성 회원2/모의 opening1을 만들었다. 최종 전체 재검사 시 같은 수가 추가될 수 있으며 실제 결과 JSON에 기록한다. 검수 자격증명은 메모리에만 두고 출력/저장하지 않는다. 기존 사용자 및 원본 Trading Card Manager/다른 서비스는 변경하지 않았다.
 
-## 완료 변경·검증
+## 검증·한계
 
-- pack_active_version/reward_pack_version/reward_catalog_card와 opening 원본 팩 문맥을 추가. 로컬 V5/V6, 공개 준비 V6/V7 호환 스키마와 V8 활성화. 과거 published 버전과 draw/grant는 유지한다.
-- 선택 팩의 원본 포함관계만 서버 SecureRandom으로 선택. sourceCardId·sourceSnapshotId·이름·이미지 참조가 고정되며 DB 트리거가 구성 일치를 검사한다. 기존 요청 해시 호환, 새 catalogPackId도 멱등 비교에 포함.
-- 팩 선택→로그인 복귀→개봉/결과/컬렉션/재로그인 이미지 연결. 중복 입력 잠금, 이미지 로딩·오류/누락 대체, 모바일, 미리보기 무지급 분리. 이미지 권리 PENDING과 원본 URL 참조 유지.
-- 실제 PG Java 46/46, 프런트 41/41, 두 UI 타입·빌드 PASS. 실제 test DB 브라우저 10/10, 최종 dev 익명 GET 검수 3/3. FK 미검증0. 이름/이미지/ID 일치, 동시 요청 한 건, 이전 결과 보존, 실패·미확정 무지급, A/B 404를 검증했다. 전체 외부 이미지의 유효성·권리 검증은 하지 않았다. 이미지 URL 누락 항목은 UI fixture다.
+- 실제 PostgreSQL Java46/46, 프런트41/41, 두 UI 타입/빌드, 공개 실행 JAR 패키징 PASS. 공개 실제 개봉/중복 클릭/동시10회 재호출/CSRF/소유권/로그인 복귀/동일 이미지/컬렉션/리로드/320px/이미지 오류 확인. 미리보기는 금융 API·저장소 쓰기0이고 다시 체험은 닫힌 상태를 유지한다.
+- 첫 공개 전체 검사에서 핵심11개는 통과했으나 마지막 키보드 테스트가 로딩 중 disabled 버튼에 Enter를 먼저 보낸 검수 대기조건 문제로 끝났다. 제품 코드 변경 없이 검수 조건을 존재하고 활성화된 버튼 대기로 고쳤고, 별도 무쓰기 모바일/키보드 검사2개는 PASS. 원본 실패 기록을 보존했으며 최종 전체 재검사 결과는 virtual-rewards-public-ui.json / 최종 집계 JSON에서 확인한다.
+- 원본 공개 이미지 전체 유효성/이용 권리는 검증하지 않았다. 이미지 URL 누락은 UI 표시 fixture이며 서버 결과는 바꾸지 않는다. 별도 운영 DB/앱 재시작 명령은 수행하지 않았고 실제 자동 배포 및 브라우저 리로드/재로그인으로 저장을 확인한다. 정적 BrowserMock/과거 ZIP은 GEO3 시연을 유지한다.
 
-## 이어서 할 일·명령
+## 실행·관련 파일
 
-- 운영 반영은 승인됐다. 최신 백업 확보 전 원격 push/운영 활성화를 보류한다. 기존 14:03 UTC 백업은 복구 검증을 통과했지만 이후 신규 회원·거래를 포함하지 않아 현재 전체 복구용으로 부족하다. 현재 HOBBY 플랜, 관리형 백업 목록 0, SSH 키 0을 확인했다. 새 임시 SSH 키 생성·등록 → ORIPA DB 최신 dump → 별도 로컬 복구 검수 → 즉시 키 해지·부재 확인·로컬 키 삭제에 대한 새 승인이 필요하다. 과거 키 승인은 재사용하지 않는다.
-- 승인 후 최신 백업부터 검증하고, 단계 1 호환 커밋 46389957을 먼저 main에 push해 SUCCESS를 확인한다. 이어 단계 2 V8 포함 최종 로컬 HEAD를 push해 SUCCESS 및 VIRTUAL_REWARD_RELEASE_VERIFIED를 확인한다. 공개 실제 개봉/이미지/컬렉션/리로드/중복/로그인을 합성 계정으로 검수한다. V8은 기존 23개 핵심 테이블 원래 행과 저축액 보존을 트랜잭션으로 검사한다. 롤백은 호환 앱과 이전 active pointer를 사용하며 결과/지급을 지우지 않는다. 새 운영 검수는 아직 미실행이다.
-- 사용자 실행: http://127.0.0.1:5176/ 새로고침 → 회원가입/로그인 → 모의 저축 금액 선택 → 실제 도감 팩 선택 → 확인 후 가상 개봉. 기존 계정/컬렉션도 그대로다.
-- 상태/시작/종료: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Local-App.ps1 -Action Status|Start|Stop (Start에는 -Database dev). 다른 프로세스를 임의 종료하지 않는다.
-- 활성화/이전 포인터: scripts/Prepare-VirtualRewards.ps1 -Database dev -Apply ; 되돌리기는 -Legacy 추가. 데이터 삭제나 Flyway repair를 하지 않는다.
-- Java: scripts/Verify-PublicBuild.ps1 ; 프런트: npm test, npm run build, npm run build:server. test API와 Java 검사를 같은 test DB에 동시에 실행하지 않는다.
-- 상세: docs/virtual-card-rewards_2026-11-01.md ; 최종 결과 test-results/virtual-rewards-final.json ; UI/보존/활성화 로그도 test-results. 백업·런타임·인증정보는 기존 Git 제외 .local 아래이며 비밀값을 출력하지 않는다.
-
-정적 Browser Mock/기존 실행 ZIP은 기존 기하학 3종 시연을 유지한다. 새 도감 카드 지급은 PostgreSQL과 연결한 서버 모드 5176에서 사용한다.
-
-릴리스 순서와 현재 백업 경계는 docs/virtual-rewards-release_2026-11-01.md를 우선 참조한다. 호환 코드/스키마 배포 후 별도 활성화 마이그레이션으로 전환한다.
-
-최종 공개 배포 사전검수: 실제 PostgreSQL에서 46/46 PASS, V8 이전 완료된 기존 opening/transfer/draw/grant의 전체 행 지문 보존 포함. 공개 서버 타입 검사·번들·Spring Boot 실행 JAR 패키징 PASS. 검수는 격리된 복사본에서 실행해 현재 API JAR/프로세스를 교체하지 않았다. 새 키·운영 DB 쓰기·원격 push·신규 배포는 수행하지 않았다.
+- 로컬 http://127.0.0.1:5176/ / API8087 / PostgreSQL17.11 localhost55437 oripa_mock_dev. 시작·상태·종료: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Local-App.ps1 -Action Start|Status|Stop (Start에는 -Database dev). 사용자5175/다른 프로세스는 변경하지 않는다.
+- Java 격리 공개 사전검수 scripts/Verify-PublicBuild.ps1 ; 프런트 npm test / npm run build / npm run build:server. 공개 QA는 ORIPA_PUBLIC_URL을 위 HTTPS origin으로 명시하고 node tests/virtual-rewards-public-ui.mjs --allow-synthetic-writes (새 합성 회원2·모의 거래1 생성, 승인된 검수 때만 실행).
+- 구현 docs/virtual-card-rewards_2026-11-01.md ; 릴리스 docs/virtual-rewards-release_2026-11-01.md ; 증거 test-results/virtual-rewards-production-backup.json, virtual-rewards-public-ui.json, virtual-rewards-deployment-final.json. 비밀값/백업/종속성/생성 결과는 Git에서 제외한다.
+- 후속 기능/운영 변경은 새 요청 범위에서 진행한다. 복구는 호환 앱과 이전 active pointer로 신규 선택만 되돌리고 기존 지급을 삭제하지 않는다. 전체 DB 복구나 새 임시 키 등록은 별도 판단·승인 없이 실행하지 않는다.

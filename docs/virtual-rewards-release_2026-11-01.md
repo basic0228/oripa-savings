@@ -23,3 +23,11 @@ V8이 실패하면 활성화 트랜잭션은 롤백되고 기존 버전이 남�
 공개 V8 활성화 SQL은 기존 PK별 전체 행 지문·정확한 사용자 테이블 행 수, 세 저축액을 검증한다. 공개 초기화 테스트는 이미 완료된 기존 opening/transfer/draw/grant를 먼저 만든 후 V8을 적용해 동일 행 보존을 추가 확인한다.
 
 최종 공개 V8 포함 사전검수 완료: 실제 PostgreSQL Java 46/46(실패·오류·skip 0), 공개 SERVER 타입 검사·빌드 및 실행 JAR 패키징 PASS. 기존 완료된 opening/transfer/draw/grant의 전체 행 지문을 V8 전후 비교했다. 현재 실행 API JAR/프로세스를 교체하지 않았다. 상세 로그: test-results/virtual-rewards-release-preflight.log. 새 운영 릴리스·공개 개봉 QA는 최신 백업 접근 승인 전 미실행이다.
+
+## 운영 적용 완료 기록 (이전 대기 상태를 대체함)
+
+사용자가 16:31 UTC 새 일회 SSH 백업 접근을 승인했다. 최신 archive 1354606 bytes / SHA256 a47ae261e951af225e5364bb3b8dd184f8cd158869f70cf502913136dea1bf7d를 현재 사용자 전용 Git 제외 폴더에 확보했다. 별도 PostgreSQL17.11 DB 실제 복구와 V6/V7/V8 적용 검수, FK 검사를 통과했고 임시 DB를 삭제했다. SSH 등록 해지·부재 확인과 로컬 키/host pin 삭제도 완료했다.
+
+호환 46389957 배포 f261d5f0-6404-4c3d-9c05-403e1491411e, 활성화 786d3bde 배포 3c74d753-a9a7-4f80-9b93-2c870f19f87b 모두 SUCCESS. 운영 VIRTUAL_REWARD_RELEASE_VERIFIED (2026-11-01T16:38:27.318185566Z)로 기존23개 핵심 테이블 원래 행·세 금액 보존 확인. 신규 보상은121팩/10413카드이며 가격·순위·권리 상태를 확률/금전 가치로 바꾸지 않았다.
+
+공개 합성 회원 검사 핵심11개와 별도 무쓰기 키보드/모바일2개 통과. 마지막 Enter 검수에서 제품 로딩 완료 전 disabled 버튼을 누르던 대기 조건을 수정하고 공개 전체 재검사 스크립트를 보존한다. 최초 기록은 test-results/virtual-rewards-public-ui-initial.json, 최종 재검사는 virtual-rewards-public-ui.json, 원격 tip/최종 배포·검수 집계는 virtual-rewards-deployment-final.json을 참조한다. 별도 실제 송금·구매·원본 DB/다른 서비스 변경은 없다.
