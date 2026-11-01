@@ -13,7 +13,12 @@ function open() {
   state.value = 'opening'
   timer = setTimeout(() => { state.value = 'revealed'; timer = undefined }, 700)
 }
-function replay() { if (state.value !== 'revealed') return; state.value = 'closed'; open() }
+function replay() {
+  if (state.value !== 'revealed') return
+  clearTimeout(timer)
+  timer = undefined
+  state.value = 'closed'
+}
 onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
