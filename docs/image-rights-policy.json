@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "reviewDateKst": "2026-11-03",
+  "permissionGrantedByThisReview": false,
+  "groups": {
+    "POKEMON_CARD_ART": {
+      "reviewStatus": "PENDING_NO_PERMISSION_EVIDENCE",
+      "databaseRightsStatus": "PENDING",
+      "evidence": [],
+      "currentUse": ["catalog", "random-preview", "virtual-pack-candidates", "draw-results", "collection-records"],
+      "requiredScope": ["public-web-display", "direct-image-loading", "virtual-collection-and-reward-presentation", "character-and-card-names", "territory-and-duration", "attribution"],
+      "officialSources": ["https://pokemoncard.co.kr/member/apply", "https://pokemonkorea.co.kr/partner"]
+    },
+    "POKEMON_PACK_ART": {
+      "reviewStatus": "PENDING_NO_PERMISSION_EVIDENCE",
+      "databaseRightsStatus": null,
+      "evidence": [],
+      "currentUse": ["catalog-pack-cover", "source-pack-selector", "home-and-opening-pack-art"],
+      "requiredScope": ["public-web-display", "direct-image-loading", "virtual-pack-presentation", "product-and-series-names", "territory-and-duration", "attribution"],
+      "officialSources": ["https://pokemoncard.co.kr/member/apply", "https://pokemonkorea.co.kr/partner"]
+    },
+    "POKEMON_BOX_METADATA_ART": {
+      "reviewStatus": "PENDING_NO_PERMISSION_EVIDENCE",
+      "databaseRightsStatus": null,
+      "evidence": [],
+      "currentUse": ["imported-reference-metadata-not-a-separate-image-endpoint"],
+      "requiredScope": ["metadata-and-image-reference-storage", "public-web-display-if-reused"],
+      "officialSources": ["https://pokemoncard.co.kr/member/apply"]
+    },
+    "OWN_GEOMETRY_DEMO": {
+      "reviewStatus": "INTERNAL_ORIGINAL_RECORDED",
+      "databaseRightsStatus": "APPROVED",
+      "evidence": ["apps/mobile/src/components/GeoCard.vue", "backend/src/main/resources/db/public/V2__mock_provider_and_seed.sql"],
+      "currentUse": ["three-original-demo-cards", "original-demo-pack-cover"],
+      "note": "Internal source and seed attribution confirmed; this review does not establish an external license or resolve unrelated ownership contracts."
+    },
+    "UPGRADE_EFFECT_NAMING": {
+      "reviewStatus": "PENDING_EXTERNAL_NAME_SCOPE",
+      "databaseRightsStatus": null,
+      "labels": ["몬스터볼", "마스터볼"],
+      "evidence": [],
+      "implementationEvidence": ["apps/mobile/src/components/CollectionUpgrade.vue", "apps/mobile/src/components/GeoCard.vue"],
+      "currentUse": ["upgrade-confirmation-label", "collection-effect-badge"],
+      "requiredScope": ["name-and-trademark-use", "virtual-collection-context"],
+      "officialSources": ["https://pokemonkorea.co.kr/"],
+      "note": "Effects use locally written colored borders; external names require separate confirmation. No ball artwork is bundled by these components."
+    }
+  },
+  "approvalEvidenceRequired": ["authorized-rightsholder", "asset-list-or-covered-series", "approved-uses", "commercial-or-noncommercial-conditions", "territory", "duration", "attribution-and-brand-rules", "hosting-and-cache-permission", "proof-location-and-reviewer"],
+  "inquiry": {
+    "officialPage": "https://pokemonkorea.co.kr/partner",
+    "officialContact": "webmaster@pokemonkorea.co.kr",
+    "sent": false
+  }
+}
