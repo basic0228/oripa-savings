@@ -1,0 +1,19 @@
+{
+  "pronounceable_name": "ORIPA production health",
+  "url": "https://oripa-app-production.up.railway.app/api/v1/mock/health",
+  "monitor_type": "keyword",
+  "required_keyword": "\"status\":\"UP\"",
+  "http_method": "GET",
+  "check_frequency": 180,
+  "request_timeout": 10,
+  "confirmation_period": 360,
+  "recovery_period": 180,
+  "verify_ssl": true,
+  "follow_redirects": false,
+  "remember_cookies": false,
+  "email": true,
+  "sms": false,
+  "call": false,
+  "push": false,
+  "paused": true
+}
