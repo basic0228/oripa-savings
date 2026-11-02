@@ -21,7 +21,7 @@
     AND NOT mock_asset_allowed(a.asset_id)
   </select>
   <select id="rewardVersion" resultType="map">SELECT * FROM reward_pack_version WHERE pack_version_id=#{version}</select>
-  <select id="sourcePacks" resultType="map">SELECT p.id,p.name,p.payload-&gt;&gt;'imageUrl' AS image_url,r.snapshot_id FROM reward_pack_version r JOIN catalog_pack p ON p.snapshot_id=r.snapshot_id WHERE r.pack_version_id=#{version} AND EXISTS(SELECT 1 FROM catalog_inclusion i WHERE i.snapshot_id=p.snapshot_id AND i.box_id=p.box_id) ORDER BY p.source_record_id</select>
+  <select id="sourcePacks" resultType="map">SELECT p.id,p.name,p.payload-&gt;&gt;'imageUrl' AS image_url,r.snapshot_id FROM reward_pack_version r JOIN catalog_pack p ON p.snapshot_id=r.snapshot_id WHERE r.pack_version_id=#{version} AND(r.policy='UNIFORM_CARD_WEIGHT_V1' OR EXISTS(SELECT 1 FROM collection_probability_policy cpp WHERE cpp.pack_version_id=r.pack_version_id AND cpp.catalog_pack_id=p.id)) AND EXISTS(SELECT 1 FROM catalog_inclusion i WHERE i.snapshot_id=p.snapshot_id AND i.box_id=p.box_id) ORDER BY p.source_record_id</select>
   <select id="accounts" resultType="map">SELECT * FROM linked_account WHERE user_id=#{user} ORDER BY account_id</select>
   <update id="reconnectAccount">UPDATE linked_account SET link_status='ACTIVE' WHERE account_id=#{account} AND user_id=#{user}</update>
   <update id="reconnectConsent">UPDATE user_consent SET status='ACTIVE',expires_at=now()+interval '30 days',revoked_at=NULL WHERE user_id=#{user} AND account_id=#{account}</update>
@@ -31,7 +31,7 @@
   </select>
   <select id="replay" resultType="map">SELECT * FROM opening WHERE user_id=#{user} AND client_request_id=#{key}</select>
   <select id="pending" resultType="map">SELECT * FROM opening WHERE user_id=#{user} AND status IN('CREATED','REQUESTED','PROCESSING','UNKNOWN') LIMIT 1</select>
-  <select id="opening" resultType="map">SELECT o.*,p.pack_id,p.title,cp.payload-&gt;&gt;'imageUrl' AS catalog_image_url FROM opening o JOIN pack_version p USING(pack_version_id) LEFT JOIN catalog_pack cp ON cp.snapshot_id=o.catalog_snapshot_id AND cp.id=o.catalog_pack_id WHERE o.opening_id=#{id} AND o.user_id=#{user} FOR SHARE OF o</select>
+  <select id="opening" resultType="map">SELECT o.*,cop.policy_id AS probability_policy_id,p.pack_id,p.title,cp.payload-&gt;&gt;'imageUrl' AS catalog_image_url FROM opening o JOIN pack_version p USING(pack_version_id) LEFT JOIN collection_opening_policy cop ON cop.opening_id=o.opening_id LEFT JOIN catalog_pack cp ON cp.snapshot_id=o.catalog_snapshot_id AND cp.id=o.catalog_pack_id WHERE o.opening_id=#{id} AND o.user_id=#{user} FOR SHARE OF o</select>
   <select id="lockOwnedOpening" resultType="map">SELECT * FROM opening WHERE opening_id=#{id} AND user_id=#{user} FOR UPDATE</select>
   <select id="lockOpening" resultType="map">SELECT * FROM opening WHERE opening_id=#{id} FOR UPDATE</select>
   <select id="transfer" resultType="map">SELECT * FROM transfer WHERE opening_id=#{id}</select>
@@ -53,7 +53,7 @@
   <select id="collection" resultType="map">
     SELECT g.card_id AS id,g.card_name_snapshot AS name,g.rarity_label_snapshot AS rarity,c.shape,c.color,r.source_card_id,r.snapshot_id AS source_snapshot_id,r.image_url,r.original_rarity,r.language,r.card_number,count(*) AS quantity
     FROM card_grant g JOIN card_catalog c USING(card_id) JOIN pack_version p USING(pack_version_id) LEFT JOIN reward_catalog_card r ON r.card_id=g.card_id AND r.asset_id=g.asset_id_snapshot
-    WHERE g.user_id=#{user} AND g.status='ACTIVE'
+    WHERE g.user_id=#{user} AND (g.status='ACTIVE' OR EXISTS(SELECT 1 FROM collection_active_upgrade a WHERE a.user_id=g.user_id AND a.card_id=g.card_id))
     <if test="pack != null">AND p.pack_id=#{pack}</if><if test="rarity != null">AND g.rarity_label_snapshot=#{rarity}</if>
     GROUP BY g.card_id,g.card_name_snapshot,g.rarity_label_snapshot,c.shape,c.color,r.source_card_id,r.snapshot_id,r.image_url,r.original_rarity,r.language,r.card_number ORDER BY g.card_id
   </select>
@@ -71,7 +71,7 @@
   <update id="reveal">UPDATE opening SET status='REVEALED',revealed_at=COALESCE(revealed_at,now()) WHERE opening_id=#{id} AND status='GRANTED'</update>
   <insert id="drawInsert">
     INSERT INTO card_draw_result(draw_id,opening_id,user_id,pack_version_id,card_id,card_name_snapshot,rarity_label_snapshot,asset_id_snapshot,algorithm_version)
-    VALUES(#{drawId},#{id},#{user},#{version},#{card},'snapshot','snapshot',#{asset},'secure-random-weighted-v1') ON CONFLICT(opening_id) DO NOTHING
+    VALUES(#{drawId},#{id},#{user},#{version},#{card},'snapshot','snapshot',#{asset},#{algorithm}) ON CONFLICT(opening_id) DO NOTHING
   </insert>
   <insert id="grantInsert">
     INSERT INTO card_grant(grant_id,opening_id,user_id,card_id,draw_id,card_name_snapshot,rarity_label_snapshot,asset_id_snapshot,pack_version_id)
@@ -107,7 +107,7 @@
     (SELECT COALESCE(sum(submissions),0) FROM mock_provider_transfer WHERE transfer_id IN(SELECT transfer_id FROM transfer WHERE opening_id=#{id})) AS provider_submissions
   </select>
   <select id="memberByEmail" resultType="map">SELECT * FROM app_user WHERE email_normalized=#{email}</select>
-  <select id="memberById" resultType="map">SELECT user_id,email_normalized,nickname,status,email_verified FROM app_user WHERE user_id=#{user}</select>
+  <select id="memberById" resultType="map">SELECT user_id,email_normalized,nickname,status,email_verified,credential_version FROM app_user WHERE user_id=#{user}</select>
   <insert id="insertMember">INSERT INTO app_user(user_id,identity_ref,status,email_normalized,nickname,password_hash) VALUES(#{user},'mock:member:'||CAST(#{user} AS text),'ACTIVE',#{email},#{nickname},#{hash})</insert>
   <insert id="memberAccounts">
     INSERT INTO linked_account(account_id,user_id,account_role,bank_code,account_type,product_name,account_mask,provider_account_ref,owner_verified,deposit_capability,receive_eligibility,link_status) VALUES
@@ -123,4 +123,37 @@
   <insert id="memberTerms">INSERT INTO user_consent(consent_id,user_id,consent_type,document_version,status,agreed_at) VALUES(#{consent},#{user},'TERMS','local-member-v1','ACTIVE',now())</insert>
   <insert id="memberControl">INSERT INTO mock_control(user_id) VALUES(#{user})</insert>
 
+
+  <select id="mailMemberLock" resultType="map">SELECT * FROM app_user WHERE user_id=#{user} FOR UPDATE</select>
+  <select id="mailTokenLookup" resultType="map">SELECT user_id FROM member_mail_token WHERE token_hash=#{hash}</select>
+  <select id="mailTokenLock" resultType="map">SELECT * FROM member_mail_token WHERE token_hash=#{hash} FOR UPDATE</select>
+  <update id="mailSupersede">UPDATE member_mail_token SET superseded_at=#{now} WHERE user_id=#{user} AND purpose=#{purpose} AND consumed_at IS NULL AND superseded_at IS NULL</update>
+  <update id="mailSupersedeAll">UPDATE member_mail_token SET superseded_at=#{now} WHERE user_id=#{user} AND consumed_at IS NULL AND superseded_at IS NULL</update>
+  <insert id="mailTokenInsert">INSERT INTO member_mail_token(token_id,user_id,purpose,token_hash,email_hash,credential_version,created_at,expires_at) VALUES(#{id},#{user},#{purpose},#{hash},#{emailHash},#{version},#{now},#{expires})</insert>
+  <update id="mailTokenConsume">UPDATE member_mail_token SET consumed_at=#{now} WHERE token_id=#{id} AND consumed_at IS NULL AND superseded_at IS NULL</update>
+  <update id="mailMarkVerified">UPDATE app_user SET email_verified=true,email_verified_at=#{now} WHERE user_id=#{user}</update>
+  <update id="mailSetPassword">UPDATE app_user SET password_hash=#{hash},credential_version=credential_version+1,password_changed_at=#{now} WHERE user_id=#{user}</update>
+
+  <select id="probabilityPolicy" resultType="map">SELECT * FROM collection_probability_policy WHERE pack_version_id=#{version} AND catalog_pack_id=#{catalogPack}</select>
+  <select id="policyPool" resultType="map">
+   SELECT c.card_id AS id,pp.card_name_snapshot AS name,pp.rarity_label_snapshot AS rarity,c.shape,c.color,pp.weight,pp.asset_id_snapshot,
+    r.source_card_id,r.snapshot_id AS source_snapshot_id,r.image_url,r.original_rarity,r.language,r.card_number,pc.policy_id,pc.group_code,pc.group_mass
+   FROM collection_probability_candidate pc JOIN pack_card_pool pp ON pp.pack_version_id=pc.pack_version_id AND pp.card_id=pc.card_id
+   JOIN card_catalog c ON c.card_id=pc.card_id JOIN reward_catalog_card r ON r.card_id=pc.card_id
+   WHERE pc.policy_id=#{policy} ORDER BY c.card_code
+  </select>
+  <sql id="upgradeHoldingSelect">SELECT g.*,r.source_card_id,EXISTS(SELECT 1 FROM collection_used_material m WHERE m.grant_id=g.grant_id) AS used FROM card_grant g LEFT JOIN reward_catalog_card r ON r.card_id=g.card_id WHERE g.user_id=#{user} AND g.card_id=#{card}</sql>
+  <select id="upgradeHoldings" resultType="map"><include refid="upgradeHoldingSelect"/> ORDER BY g.granted_at,g.grant_id</select>
+  <select id="upgradeHoldingsLock" resultType="map"><include refid="upgradeHoldingSelect"/> ORDER BY g.granted_at,g.grant_id FOR UPDATE OF g</select>
+  <select id="upgradeActiveActions" resultType="map">
+   SELECT a.*,EXISTS(SELECT 1 FROM card_grant g WHERE g.grant_id=a.base_grant_id AND g.status='ACTIVE') AND NOT EXISTS(SELECT 1 FROM collection_material m JOIN card_grant g USING(grant_id) WHERE m.action_id=a.action_id AND g.status&lt;&gt;'ACTIVE') AS valid FROM collection_active_upgrade a WHERE a.user_id=#{user} AND a.card_id=#{card} ORDER BY a.sequence_no
+  </select>
+  <select id="upgradeReplay" resultType="map">SELECT * FROM collection_action WHERE user_id=#{user} AND request_id=#{key}</select>
+  <select id="upgradeAction" resultType="map">SELECT * FROM collection_action WHERE user_id=#{user} AND action_id=#{id}</select>
+  <select id="upgradeReturnCount" resultType="map">SELECT count(*) AS quantity FROM collection_material m JOIN card_grant g USING(grant_id) WHERE m.action_id=#{id} AND g.status='ACTIVE'</select>
+  <insert id="upgradeActionInsert">INSERT INTO collection_action(action_id,user_id,card_id,request_id,kind,target_action_id,from_level,to_level,material_count,available_after,base_grant_id) VALUES(#{id},#{user},#{card},#{key},#{kind},#{target,jdbcType=OTHER},#{from},#{to},#{cost},#{after},#{base})</insert>
+  <insert id="upgradeMaterialInsert">INSERT INTO collection_material VALUES(#{id},#{user},#{card},#{grant})</insert>
+
+<select id="policyUnavailable" resultType="long">SELECT count(*) FROM collection_probability_candidate pc JOIN pack_card_pool pp ON pp.pack_version_id=pc.pack_version_id AND pp.card_id=pc.card_id JOIN card_catalog c ON c.card_id=pc.card_id WHERE pc.policy_id=#{policy} AND(c.status&lt;&gt;'ACTIVE' OR NOT mock_asset_allowed(pp.asset_id_snapshot))</select>
+<insert id="confirmOpeningPolicy">INSERT INTO collection_opening_policy(opening_id,policy_id) VALUES(#{id},#{policy})</insert>
 </mapper>

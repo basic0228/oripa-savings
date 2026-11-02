@@ -7,14 +7,16 @@ import java.util.*;
 import jakarta.validation.constraints.NotNull;
 
 final class Models {
-  record Create(@NotNull UUID packId,@NotNull UUID packVersionId,@NotNull UUID sourceAccountId,@NotNull UUID targetAccountId,@NotNull UUID clientRequestId,UUID catalogPackId) {
+  record Create(@NotNull UUID packId,@NotNull UUID packVersionId,@NotNull UUID sourceAccountId,@NotNull UUID targetAccountId,@NotNull UUID clientRequestId,UUID catalogPackId,UUID probabilityVersionId) {
+    Create(UUID packId,UUID packVersionId,UUID sourceAccountId,UUID targetAccountId,UUID clientRequestId,UUID catalogPackId){this(packId,packVersionId,sourceAccountId,targetAccountId,clientRequestId,catalogPackId,null);}
     Create(UUID packId,UUID packVersionId,UUID sourceAccountId,UUID targetAccountId,UUID clientRequestId){this(packId,packVersionId,sourceAccountId,targetAccountId,clientRequestId,null);}
     byte[] hash(){
       String s="{\"packId\":\""+packId+"\",\"packVersionId\":\""+packVersionId+"\",\"sourceAccountId\":\""+sourceAccountId+"\",\"targetAccountId\":\""+targetAccountId+"\"}";
       if(catalogPackId!=null)s=s.substring(0,s.length()-1)+",\"catalogPackId\":\""+catalogPackId+"\"}";
+      if(probabilityVersionId!=null)s=s.substring(0,s.length()-1)+",\"probabilityVersionId\":\""+probabilityVersionId+"\"}";
       try{return MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8));}catch(Exception e){throw new IllegalStateException(e);}
     }
-    Map<String,Object> json(){Map<String,Object> m=Api.obj("packId",packId,"packVersionId",packVersionId,"sourceAccountId",sourceAccountId,"targetAccountId",targetAccountId,"clientRequestId",clientRequestId);if(catalogPackId!=null)m.put("catalogPackId",catalogPackId);return m;}
+    Map<String,Object> json(){Map<String,Object> m=Api.obj("packId",packId,"packVersionId",packVersionId,"sourceAccountId",sourceAccountId,"targetAccountId",targetAccountId,"clientRequestId",clientRequestId);if(catalogPackId!=null)m.put("catalogPackId",catalogPackId);if(probabilityVersionId!=null)m.put("probabilityVersionId",probabilityVersionId);return m;}
   }
   record Fixture(@NotNull String fixtureEventCode){}
   record Link(@NotNull UUID fixtureAccountId,@NotNull String role){}

@@ -32,9 +32,9 @@ class AuthService {
     String hash=row==null?dummyHash:str(row,"password_hash");
     boolean valid=password!=null&&password.getBytes(StandardCharsets.UTF_8).length<=72&&passwords.matches(password,hash);
     if(!valid||row==null||!"ACTIVE".equals(row.get("status")))throw invalid();
-    return new SecurityConfig.Member(id(row,"user_id"),str(row,"email_normalized"),str(row,"nickname"));
+    return new SecurityConfig.Member(id(row,"user_id"),str(row,"email_normalized"),str(row,"nickname"),((Number)row.get("credential_version")).longValue());
   }
   Fault invalid(){return fault(401,"INVALID_CREDENTIALS","이메일 또는 비밀번호를 확인해 주세요.","SIGN_IN");}
-  Map<String,Object> view(Map<String,Object> row){return obj("id",row.get("user_id"),"email",row.get("email_normalized"),"nickname",row.get("nickname"),"emailVerified",false);}
+  Map<String,Object> view(Map<String,Object> row){return obj("id",row.get("user_id"),"email",row.get("email_normalized"),"nickname",row.get("nickname"),"emailVerified",Boolean.TRUE.equals(row.get("email_verified")));}
   Map<String,Object> me(){Map<String,Object> row=db.one("memberById",obj("user",SecurityConfig.currentUser()));if(row==null||!"ACTIVE".equals(row.get("status")))throw fault(401,"AUTH_REQUIRED","다시 로그인해 주세요.","SIGN_IN");return view(row);}
 }

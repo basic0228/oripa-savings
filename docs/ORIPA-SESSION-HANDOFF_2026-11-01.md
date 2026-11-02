@@ -1,37 +1,67 @@
-# ORIPA 이어가기 요약 — 2026-11-01
+# ORIPA 이어가기 요약 — 2026-11-02 갱신
 
-프로젝트 인계용 요약이다. 실제 컨텍스트 압축 기능은 제공되지 않아 실행하지 않았다. 새 세션을 만들지 않았다. 게임 작업은 별도 담당이다.
+이는 프로젝트 인계 문서이며 실제 세션 압축 기능을 실행했다는 뜻이 아니다. 다른 게임 작업은 별도 담당이다.
 
-## 현재 기능·배포
+> 최신 정책 상태: 사용자가 적용을 승인했고 로컬 구현·검증을 완료했다. 운영은 미반영이다. [정책 적용 기록](collection-policy-implementation_2026-11-02.md)을 우선 참고한다.
 
-- 작업 폴더 C:\workspace\oripa-savings. 공개 주소 https://oripa-app-production.up.railway.app/ . GitHub private basic0228/oripa-savings main이 Railway 자동 배포 원본이다.
-- 기능 호환 커밋 46389957e8bf361f1f26b652b5526383b8516fb9 → 배포 f261d5f0-6404-4c3d-9c05-403e1491411e SUCCESS. 이후 활성화 커밋 786d3bdef62a8cd8bf803f3ed2e04590de3c40cc → 배포 3c74d753-a9a7-4f80-9b93-2c870f19f87b SUCCESS. 최신 문서·검수 보완 커밋까지 포함한 최종 tip/배포 ID는 test-results/virtual-rewards-deployment-final.json과 git log -1에서 확인한다.
-- Railway 프로젝트 c1c801cb-29c7-4558-a2c0-a41db9af4457 / production 5bc60a02-c262-4237-a7be-24b7eb0577bf / 앱 25ffecad-1976-476b-a9dd-c926486fd5a8 / DB 8eb77ee6-741f-4dd1-8de3-dfc41e74c3c2. 기존 PostgreSQL 배포·자격증명·서비스 설정·도메인은 변경하지 않았다.
-- 공개 Flyway V8 활성화 완료. 모의 저축액 1,000/5,000/10,000 유지, 실제 원본 구성이 있는 121팩의 10,413카드가 신규 가상 보상 후보다. 전체 도감/미리보기는 10,896카드, 빈 팩21·소속팩 없는 카드483은 지급 후보 제외. 가격/hitCard/pullRank는 금액·확률에 사용하지 않는다. 기존 weight=1을 유지해 선택 팩의 N장 각각 1/N이다. 별도 희귀도 티어를 발명하지 않았다.
-- 신규 개봉은 서버에서 카드 ID·이름·원본 ID·이미지 참조를 고정하고 결과/컬렉션/리로드에 같은 카드를 표시한다. 기존 GEO 카드·거래·draw/grant를 소급 변경하지 않는다. 실제 송금·구매·실물 상품 지급은 없다. 외부 이미지 URL 참조만 사용하며 이용 권리는 PENDING이다.
+## 현재 상태와 경계
 
-## 보존·임시 접근
+- C:/workspace/oripa-savings. GitHub private basic0228/oripa-savings main. 로컬HEAD/원격/public 기준7432e88c509b19c0b158d4a321e8d01939821b72, Railway49b9a7bb-ad9c-437f-a046-337b237697ae SUCCESS를2026-11-02 읽기로 확인했다. https://oripa-app-production.up.railway.app/ . 이번 auth/ops 변경은 **로컬 미커밋/미배포**다.
+- Railway project c1c801cb-29c7-4558-a2c0-a41db9af4457 / env5bc60a02-c262-4237-a7be-24b7eb0577bf / app25ffecad-1976-476b-a9dd-c926486fd5a8 / DB8eb77ee6-741f-4dd1-8de3-dfc41e74c3c2. 다른 서비스·원본TCM·운영 데이터 불변. 실제 금융/구매/실물 지급 없음.
+- 공개 도감10896/공개121팩/신규 가상 보상 후보10413, 금액1000/5000/10000·각팩 균등1/N 유지. 기존GEO/획득/거래를 소급 변경하지 않는다. 랜덤 체험은 열 때1회 선택/다시체험은 닫힘/지급·저장0. 개봉/결과/컬렉션 이미지와 B둥근 무대는 이미 운영 완료. 이미지 외부URL 참조·이용권리PENDING.
+- 사용자5175/기존브라우저데이터/DB역할/암호/ACL/서비스/네트워크/SSH 변경 금지. 현재 승인 범위는 로컬 인증·운영 준비 및 읽기 audit와 정책제안. push/배포·실제 발송·새 외부접근·운영정리/백업 설정은 후속 승인 필요.
 
-- 최신 운영 백업 C:/workspace/oripa-savings/.local/private/virtual-rewards-backup-20261101-1631/oripa_mock_public-pre-virtual-rewards.dump (1354606 bytes), SHA256 a47ae261e951af225e5364bb3b8dd184f8cd158869f70cf502913136dea1bf7d. 현재 Windows 사용자만 접근할 수 있는 Git 제외 폴더다. PostgreSQL18 전체 archive를 별도 로컬 PostgreSQL17.11 DB에 실제 복구했고 FK 미검증0, V6/V7/V8도 실제 복구본에서 사전 실행했다. 복구용 임시 DB는 삭제했다.
-- 백업 시 기존 회원15/계좌45/opening37/transfer37/draw25/grant25, 기존 팩/카드3씩이었다. V8 트랜잭션은 원래 23개 핵심 테이블의 원래 행 지문과 새 거래·회원 미생성을 확인했다. 운영 로그 VIRTUAL_REWARD_RELEASE_VERIFIED 시각 2026-11-01T16:38:27.318185566Z. 이전 회원·결과와 세 저축액을 보존했다.
-- 이번 새 임시 SSH 키는 사용자가 16:31 UTC 승인했고 최신 백업·복구 검수 후 등록 해지 및 부재 확인, 개인/공개 키·task host pin 삭제를 완료했다. 실패 경로에도 해지하는 finally를 사용했다. 새 영구 접근/보안 설정 변경은 없다. 과거 인증 설정 파일 직접 읽기를 재시도하지 않았다.
-- 공개 QA는 새 합성 회원만 사용한다. 첫 실행은 합성 회원2/모의 opening1을 만들었다. 최종 전체 재검사 시 같은 수가 추가될 수 있으며 실제 결과 JSON에 기록한다. 검수 자격증명은 메모리에만 두고 출력/저장하지 않는다. 기존 사용자 및 원본 Trading Card Manager/다른 서비스는 변경하지 않았다.
+## 이번 완료한 로컬 작업
 
-## 검증·한계
+- 이메일 인증/비밀번호 재설정 API+Vue, hash-only 만료/일회성/재발급/동시소모1회/credential version 세션무효화/CSRF/기존회원 호환. 기본DISABLED, LOCAL_STUB은 전용testDB JVM만 허용, 실제 발송기 없음. 로컬 V7/공개 V9는 additive이며 testDB/격리 public schema에서만 적용. 개발/운영DB 및 API8087 JAR은 그대로.
+- 요청ID/5xx·429 민감정보 제거 로그, loopback/공개 GET health 로컬 경고, WindowsDPAPI local backup·별도 임시DB 실제 복구. 스케줄/외부 알림/운영 자동 백업/독립키 재해복구는 미설정. 새 자격증명·SSH·ACL 변경0.
+- 최종 Java55/55 실제 PostgreSQL17.11+random HTTP, 프런트42/42, 두 모드 타입/빌드·공개JAR PASS. Vue메일7/7은 응답fixture이며 실제발송0/DB쓰기0. backup검수4/4+실제 test snapshot 복구(회원200/opening337/grant288/FK미검증0/임시DB삭제). 최종 상세 test-results/mail-ops-final.json 및 docs/mail-security-local_2026-11-02.md, operations-readiness_2026-11-02.md.
 
-- 실제 PostgreSQL Java46/46, 프런트41/41, 두 UI 타입/빌드, 공개 실행 JAR 패키징 PASS. 공개 실제 개봉/중복 클릭/동시10회 재호출/CSRF/소유권/로그인 복귀/동일 이미지/컬렉션/리로드/320px/이미지 오류 확인. 미리보기는 금융 API·저장소 쓰기0이고 다시 체험은 닫힌 상태를 유지한다.
-- 첫 공개 전체 검사에서 핵심11개는 통과했으나 마지막 키보드 테스트가 로딩 중 disabled 버튼에 Enter를 먼저 보낸 검수 대기조건 문제로 끝났다. 제품 코드 변경 없이 검수 조건을 존재하고 활성화된 버튼 대기로 고쳤고, 별도 무쓰기 모바일/키보드 검사2개는 PASS. 원본 실패 기록을 보존했으며 최종 전체 재검사 결과는 virtual-rewards-public-ui.json / 최종 집계 JSON에서 확인한다.
-- 원본 공개 이미지 전체 유효성/이용 권리는 검증하지 않았다. 이미지 URL 누락은 UI 표시 fixture이며 서버 결과는 바꾸지 않는다. 별도 운영 DB/앱 재시작 명령은 수행하지 않았고 실제 자동 배포 및 브라우저 리로드/재로그인으로 저장을 확인한다. 정적 BrowserMock/과거 ZIP은 GEO3 시연을 유지한다.
+## audit·정책에서 남은 것
 
-## 실행·관련 파일
+- 공개 로그인 복귀: 알려진 내부 path는 복귀/외부return차단/취소·실패·재시도/자동POST없음. 원래 query/hash는 버려지는 제한 발견, 임의 수정하지 않음. 이번 실제 성공로그인 재검수는 기존QA암호 미보관 때문에 미실행; 성공 UI 검사는 fixture. 과거 실제 A/B/IDOR/재로그인·개봉·리로드 검수 기록은 유지.
+- 실제폰 surface/adb 등을 찾지 못해 실제폰 검수 미실행;375px자동검사를 실제폰이라고 하지 않는다. docs/audit-four-items_2026-11-02.md에 최소절차. 우리 QA18명은 생성 증거로 식별했으나 현재 DB 건수 SELECT/삭제0. 기존Railway 콘솔은 Login/404이므로 새접근 없이 중단. 추정삭제/원장트리거우회 금지, 현재목록+영향+최신복구본+action-time 확인 필요.
+- 이미지4허용호스트 직접img/no-referrer/contain/lazy. 앱복제/프록시/자체CDN없음, 원본sourceURL저장/개별UI링크없음. Catalog.vue:38 “저축 보상으로 지급되지 않아요”는 최신 가상지급과 혼동하는 오래된 문구; 읽기audit에서만 지적하고 미수정.
+- 정책은 후속 “정책적용해줘” 요청으로 승인됐다. 70/20/8/2, 미분류41팩 균등 유지, 기본1장 보존+3+5장 강화, 마지막 단계 되돌리기를 로컬 구현/검증했다. 개발/운영에는 미반영이다. docs/collection-policy-implementation_2026-11-02.md.
 
-- 로컬 http://127.0.0.1:5176/ / API8087 / PostgreSQL17.11 localhost55437 oripa_mock_dev. 시작·상태·종료: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Local-App.ps1 -Action Start|Status|Stop (Start에는 -Database dev). 사용자5175/다른 프로세스는 변경하지 않는다.
-- Java 격리 공개 사전검수 scripts/Verify-PublicBuild.ps1 ; 프런트 npm test / npm run build / npm run build:server. 공개 QA는 ORIPA_PUBLIC_URL을 위 HTTPS origin으로 명시하고 node tests/virtual-rewards-public-ui.mjs --allow-synthetic-writes (새 합성 회원2·모의 거래1 생성, 승인된 검수 때만 실행).
-- 구현 docs/virtual-card-rewards_2026-11-01.md ; 릴리스 docs/virtual-rewards-release_2026-11-01.md ; 증거 test-results/virtual-rewards-production-backup.json, virtual-rewards-public-ui.json, virtual-rewards-deployment-final.json. 비밀값/백업/종속성/생성 결과는 Git에서 제외한다.
-- 후속 기능/운영 변경은 새 요청 범위에서 진행한다. 복구는 호환 앱과 이전 active pointer로 신규 선택만 되돌리고 기존 지급을 삭제하지 않는다. 전체 DB 복구나 새 임시 키 등록은 별도 판단·승인 없이 실행하지 않는다.
+## 실행·검증 재현
 
-## 후속 B안 — 로컬 완료/온라인 반영 승인
+- 기존UI http://127.0.0.1:5176/ / API8087 / PostgreSQL localhost55437. 시작·상태·종료: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Local-App.ps1 -Action Start|Status|Stop (Start -Database dev). 이번에는 기존 프로세스를 재시작하지 않았다.5175는 최종조회에서 LISTENING없음이나 우리 작업에서 종료하지 않았다.
+- npm test / npm run build / npm run build:server; powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Verify-PublicBuild.ps1 (기존개발API JAR대신 .local/deploy-check에 격리).
+- 로컬UI메일fixture: node tests/member-mail-ui.mjs. PowerShell7 backup/health 명령은 operations-readiness 문서. 비밀/백업/생성물/test-results는Git제외. 현재 공개 QA를 다시생성하는 --allow-synthetic-writes 명령은 별도 승인 없이 실행하지 않는다.
+- 이전 운영백업 .local/private/virtual-rewards-backup-20261101-1631/oripa_mock_public-pre-virtual-rewards.dump SHA256 a47ae261e951af225e5364bb3b8dd184f8cd158869f70cf502913136dea1bf7d, 실제분리복구 완료/임시SSH 해지·로컬키삭제 완료. 이후 생성 QA를 모두포함한 최신운영백업은 아니므로 전체덮어쓰기에 사용하지 않는다. 새SSH 승인으로 재사용 금지.
 
-PNG 전송은 Windows xattr 문제로 실패했고 직접 보지 못했다. 이후 전달된 검증된 원본 SVG 사양으로 B 둥근 무대를 구현했다. 공통 PackArtwork + 홈/목록/상세/개봉 전, 원본 이미지 contain·작은 회전·사각판 제거·모바일 세로 배치. 프런트41/41, UI13/13, 두 타입/빌드 PASS. 실제 API는 GET만, 개봉 검수는 합성 응답 fixture여서 DB/거래/추첨 변경0.
+## 다음 결정
 
-로컬 http://127.0.0.1:5176/ 유지. 사용자가 23:51 UTC 온라인 반영을 승인했다. 기존 원격502c268을 기준으로 UI/관련 검수·문서만 커밋/main push한다. DB·보상·금액·확률·SSH·백업 접근은 변경하지 않는다. 데스크톱/375px 실제 비교 PNG4장을 test-results에 보존하고 픽셀 검수했다. 공식 Library 업로드 helper는 준비 기능을 찾지 못해 저장하지 못했고 ID없음/재시도없음. 상세/파일/해시는 docs/pack-stage-B_2026-11-01.md 및 test-results/pack-stage-b-final.json. 최종 원격 tip·Railway SUCCESS·공개 데스크톱/375px/중간폭/누락·긴제목/fixture 개봉 검수는 test-results/pack-stage-b-deployment-final.json을 우선 참조한다.
+메일업체/발신도메인/키·발송권한/비동기outbox, 운영백업 실행주체·독립암호화/보관·알림수신자 및 필요접근, 실제폰검수, 정확한QA정리대상·행위, 확률/중복소모정책을 구분해 확인한다. 현재 소스를 운영에 반영하려면 별도 검토·배포 승인을 먼저 받아야 한다. 기존회원 인증을 강제로 막지 않는다.
+
+## 2026-11-02 후속: 운영 전 구성안 준비
+
+사용자는 운영 전 남은 일을 순서대로 진행하고 확률/중복 정책 제안서를 보여달라고 요청했다. 메일업체·발신 도메인, 백업 보관 장소, 장애 알림 채널이 아직 없으므로 우선 구성안을 준비하도록 답했다. 따라서 신규 가입·도메인/DNS·키/비용·운영 설정을 확정한 것으로 해석하지 않는다.
+
+- docs/preproduction-configuration-proposal_2026-11-02.md 작성: Resend와 소유 발신 도메인→운영 백업 지원 확인/R2 암호문 보관→Better Stack health/heartbeat 이메일 알림→실제폰→배포 검토 순서. 공식 가격/제한과 실제 구현이 더 필요한 항목을 명시했다.
+- 기존 docs/virtual-collection-policy-proposal_2026-11-02.md 원문과 70/20/8/2, 중복3+5·기본1장 보존 요약을 제공했다. 정책 승인·적용은 아니다.
+- 현재 소스로 npm test 42/42, npm run build, npm run build:server, 격리 Verify-PublicBuild Java55/55(실패/오류/skip0)·공개 JAR PASS. 로그 test-results/preproduction-verify_2026-11-02.log, 새 격리 빌드 .local/deploy-check-f1888862b1234ce384fea44d50874062. 기존 API JAR/프로세스는 교체하지 않았다. 전용 PostgreSQL은 상태 재확인에서 이미 실행 중이어서 재시작하지 않았다.
+- 이번 후속에는 실제 메일·운영 백업·외부 알림·새 운영 QA·실제폰 검수·push/배포를 실행하지 않았다. 실제폰 검수는 기존 미완료 상태이며 새 PC UI 검사를 실제폰 증거로 추가하지 않았다.
+- 다음 준비 정보: 소유하거나 마련할 도메인, 발신/회신 주소, 알림 수신 이메일, 서비스 계정·예상 비용 한도. 비밀은 채팅으로 받지 않는다. 현재 메일 모드는 DISABLED 유지. Resend 어댑터·암호화 outbox와 공유 발송 제한은 구성안의 후속 구현으로 남아 있다.
+
+
+## 2026-11-02 후속: 승인된 정책 로컬 구현 완료
+
+- 확률: 새 팩 버전/고정 후보·그룹 질량/정수 SecureRandom/개별 확률 공개. 실제 공개 카탈로그80차등+41균등, 3개 금액별363정책·31239후보 행 검증. 기존 pools/draw/grant와 금액 보존.
+- 강화: 같은 카드의 기본1장 보존+3장/5장, 수동 확인, 별도 append-only UPGRADE/UNDO/재료 원장, 단계 역순 되돌리기, 환입 시 효과 중지, 회원·카드 잠금 및 멱등 처리. 컬렉션에 획득/사용/보유와 효과를 표시한다.
+- 전환 보호: 새 Create의 probabilityVersionId·별도 opening 확정 기록 필수, 새 draw의 secure-random-group-v1 필수. 구버전 UI/API/worker가 새 정책을 균등으로 처리하면 거래 commit 또는 draw를 차단한다. 과거 요청 해시 형식은 유지한다.
+- 로컬 V8/V9/V10, 공개 V10/V11 추가. 적용은 전용 testDB와 새 격리 공개 schema에서만 수행했다. 테스트 종료 시 원래 활성 포인터 복원. 개발/운영DB·기존 API JAR/프로세스 교체·운영 쓰기·push/배포0.
+- 최종 Java65/65, frontend42/42, Vue fixture8/8, 두 모드 빌드와 공개 JAR PASS. 증거 test-results/collection-policy-java-verified_2026-11-02.log 및 collection-policy-final.json. 현재 backend와 검증 스냅샷 해시 일치 확인. 이전 문자열 작성/컴파일 실패 로그는 별도 보존했다.
+- 사용자 확인이 이미 끝난 정책 수치·매핑·소모 비용을 다시 미승인으로 취급하지 않는다. 남은 운영 반영은 최신 운영 백업/복구·메일/알림 구성·실제폰 검수·호환 배포 절차이며 별도 운영 배포 요청 전에는 실행하지 않는다. 원래 구버전 앱으로 rollback하면 소모분을 잘못 표시할 수 있으므로 호환 빌드가 필요하다.
+
+
+## 2026-11-02 후속: 운영 배포 승인·백업 접근 대기
+
+사용자가 “운영에 반영”으로 배포를 승인했다. 현재 GitHub/Railway 인증·운영7432e88 SUCCESS·미적용 인프라 변경0을 확인했다. 메일은 DISABLED 유지한다. 계정 전체의 접근 설정을 바꾸는 신규 SSH 키 등록은 별도 질문에 아직 답이 없어 실행하지 않았다.
+
+- 운영 플랜 HOBBY, 현재 관리형 백업0, 등록 SSH키0. 수동 백업 생성1회가 Pro 전용이라는 공식 API 오류로 거절됐다. 요금제 변경0. test-results/production-managed-backup-attempt_2026-11-02.json.
+- 호환 릴리스는 Railway Flyway target10으로 준비했다. V9메일 비활성 스키마와 V10정책 스키마/호환 코드만 먼저 적용한다. 새 V11 파일은 있어도 이 단계에서는 실행되지 않는다. 기존 replica가 제거된 뒤 target11 활성화 릴리스를 진행한다.
+- V11에23개 핵심 테이블 원래 PK별 전체 행 지문 보존/행 수 검사·불변 감사 마커를 추가했다. 공개 격리 bootstrap에서 COLLECTION_POLICY_RELEASE_VERIFIED와 Java65/65(오류/실패/skip0), JAR PASS. 로그 collection-policy-production-preflight_2026-11-02.log.
+- scripts/Production-PolicyBackup.ps1은 Plan 기본값이며 -ApprovedOneTimeSsh 없는 실행은 자격증명 읽기/키 등록 전에 거부한다. 명시 승인 시 ORIPA DB 전용 일회 덤프→DPAPI 암호화→등록키 즉시 해지·개인키/host pin 삭제→새 로컬 임시DB 실제복구/V9~V11 검수/임시DB정리만 수행한다. 계획·승인 거부 가드 검증 완료. 실제 BackupAndRehearse 미실행.
+- 배포 실행 순서와 정확한 백업 접근 범위는 docs/collection-policy-production-release_2026-11-02.md. 원격 push·운영 migration/정책활성화는 최신 백업·복구 확인 전까지 수행하지 않는다. 로컬 호환 커밋은 준비하며 실제 SHA는 git log와 test-results/collection-policy-production-prepared.json을 참조한다.

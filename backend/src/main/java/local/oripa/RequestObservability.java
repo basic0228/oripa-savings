@@ -1,0 +1,8 @@
+package local.oripa;
+import java.io.IOException;import java.util.UUID;import jakarta.servlet.*;import jakarta.servlet.http.*;import org.springframework.stereotype.Component;import org.springframework.core.annotation.Order;import org.springframework.web.filter.OncePerRequestFilter;import org.springframework.web.servlet.HandlerMapping;import org.slf4j.*;
+/** Correlates errors without logging bodies, query strings, identities, credentials or exception messages. */
+@Component @Order(org.springframework.core.Ordered.HIGHEST_PRECEDENCE+10)
+class RequestObservability extends OncePerRequestFilter {
+ static final Logger log=LoggerFactory.getLogger(RequestObservability.class);
+ @Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain)throws ServletException,IOException{String id=UUID.randomUUID().toString();long start=System.nanoTime();MDC.put("oripaRequestId",id);MDC.remove("oripaErrorCode");res.setHeader("X-Request-Id",id);try{chain.doFilter(req,res);}finally{String route=String.valueOf(req.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE));if(route.equals("null"))route="UNMATCHED";String code=MDC.get("oripaErrorCode");if(code==null||!code.matches("[A-Z0-9_]{1,64}"))code="HTTP_"+res.getStatus();if(res.getStatus()>=500)log.error("request_failed requestId={} status={} code={} route={} durationMs={}",id,res.getStatus(),code,route,(System.nanoTime()-start)/1000000);else if(res.getStatus()==429)log.warn("request_limited requestId={} status=429 code={} route={}",id,code,route);MDC.remove("oripaRequestId");MDC.remove("oripaErrorCode");}}
+}

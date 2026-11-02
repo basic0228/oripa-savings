@@ -1,4 +1,4 @@
-import type { Account, CreateOpeningRequest, Envelope, Grant, OpeningView, Pack, Preview, Scenario, SavingsApi } from '../../../../packages/contracts/index.js'
+import type { Account, CollectionEntry, CreateOpeningRequest, Envelope, Grant, OpeningView, Pack, Preview, Scenario, SavingsApi } from '../../../../packages/contracts/index.js'
 import { ApiError } from './mock.js'
 import { apiRequest, currentMemberId } from './http.js'
 
@@ -34,7 +34,7 @@ export class ServerSavingsApi implements SavingsApi {
     return { ...result, data: 'openingStatus' in result.data ? null : result.data }
   }
   listHistory() { return this.all<OpeningView>('/me/transfers') }
-  listCollection() { return this.all<{card: Grant['card']; count: number}>('/me/collection') }
+  listCollection() { return this.all<CollectionEntry>('/me/collection') }
   reveal(id: string) { return this.request<OpeningView>(`/openings/${id}/revealed`, {}) }
   injectEvent(id: string, code: 'SUCCESS' | 'FAILED' | 'RETURNED') {
     return this.request<OpeningView>(`/mock/openings/${id}/events`, { fixtureEventCode: code === 'FAILED' ? 'INSUFFICIENT_FUNDS' : code })

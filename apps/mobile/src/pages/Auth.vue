@@ -35,7 +35,8 @@ async function submit() {
     </form>
     <RouterLink :to="loginLocation(destination, registering ? '/login' : '/register')" class="text-link">{{registering ? '이미 계정이 있나요? 로그인' : '처음인가요? 회원가입'}}</RouterLink>
     <RouterLink :to="cancel" class="text-link cancel-auth" replace>취소하고 둘러보기 →</RouterLink>
-    <div class="auth-notice"><p>가입하면 내 체험 계좌가 준비돼요. 실제 은행과는 연결되지 않아요.</p><p>이메일 인증·비밀번호 찾기는 아직 지원하지 않아요.</p></div>
+    <RouterLink v-if="!registering && auth.mail.passwordReset" to="/forgot-password" class="text-link cancel-auth">비밀번호를 잊으셨나요?</RouterLink>
+    <div class="auth-notice"><p>가입하면 내 체험 계좌가 준비돼요. 실제 은행과는 연결되지 않아요.</p><p v-if="!auth.mail.emailVerification&&!auth.mail.passwordReset">이메일 인증·비밀번호 찾기는 아직 준비 중이에요.</p></div>
   </section>
   <section v-else class="intro"><h1>이 기기에서 가볍게 체험 중이에요</h1><p>가입하고 내 기록을 보관하려면 회원용 화면으로 이동해 주세요.</p><a href="http://127.0.0.1:5176/">회원용 화면 열기</a></section>
 </template>

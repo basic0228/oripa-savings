@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import GeoCard from '../components/GeoCard.vue'
+import CollectionUpgrade from '../components/CollectionUpgrade.vue'
 import PackCover from '../components/PackCover.vue'
 import FirstPackPreview from '../components/FirstPackPreview.vue'
 import { userMessage, statusText } from '../api/ux-copy.js'
@@ -46,6 +47,7 @@ onMounted(() => store.refresh().catch(e => store.error = userMessage(e)))
   <template v-else-if="route.path === '/my'">
     <section class="intro"><h1>내가 모은 순간들.</h1></section>
     <section class="my-summary"><p>지금까지 쌓은 모의 저축액</p><h1>{{money(store.total)}}</h1><span>이번 달 {{money(store.monthly)}}</span><small>실제 은행 잔액과는 달라요.</small></section>
+    <RouterLink v-if="serverMode&&(auth.mail.emailVerification||auth.mail.passwordReset)" to="/account/security" class="text-link">내 계정과 이메일 확인 →</RouterLink>
     <div class="my-links"><RouterLink to="/history"><span>↗</span>저축 기록 <b>{{store.history.length}}건 →</b></RouterLink><RouterLink to="/collection"><span>◇</span>카드 컬렉션 <b>{{store.collection.reduce((n,c)=>n+c.count,0)}}장 →</b></RouterLink><RouterLink to="/accounts"><span>▤</span>체험 계좌 <b>내 계좌 확인 →</b></RouterLink></div>
 
   </template>
@@ -53,7 +55,7 @@ onMounted(() => store.refresh().catch(e => store.error = userMessage(e)))
     <section class="intro"><h1>내가 발견한 조각들.</h1><p>{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장 · 내 컬렉션</p><p v-if="store.collection.some(c=>c.card.virtualOnly)" class="small-note">가상으로 모은 카드 기록이에요. 실물 상품은 지급되지 않아요.</p></section>
     <div class="chips"><button v-for="r in ['전체',...new Set(store.collection.map(c=>c.card.rarity))]" :key="r" :class="{active:rarity===r}" @click="rarity=r">{{r}}</button></div>
     <div v-if="!visibleCollection.length" class="empty">여기는 아직 비어 있어요. 다른 등급을 고르거나 팩을 둘러보세요.<br><RouterLink to="/oripa">다음 조각 만나러 가기 →</RouterLink></div>
-    <div v-else class="collection-grid"><article v-for="c in visibleCollection" :key="c.card.id"><GeoCard :card="c.card" /><h3>{{c.card.name}} <small>×{{c.count}}</small></h3><p>{{c.card.rarity}}</p><RouterLink to="/history">모은 기록 보기 →</RouterLink></article></div>
+    <div v-else class="collection-grid"><article v-for="c in visibleCollection" :key="c.card.id"><GeoCard :card="c.card" :effect-level="c.upgrade?.level" /><h3>{{c.card.name}} <small>×{{c.count}}</small></h3><p>{{c.card.rarity}}</p><CollectionUpgrade v-if="serverMode&&c.upgrade?.supported" :entry="c" /><RouterLink to="/history">모은 기록 보기 →</RouterLink></article></div>
   </template>
   <template v-else-if="route.path === '/history'">
     <section class="intro"><h1>내 저축 이야기.</h1><p>도착이 확인된 금액만 더해요. 실패·확인 중·되돌린 금액은 빠져요.</p></section>

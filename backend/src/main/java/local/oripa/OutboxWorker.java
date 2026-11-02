@@ -86,12 +86,10 @@ class OutboxWorker {
       Map<String,Object> o=db.one("lockOpening",obj("id",oid)),t=db.one("lockTransfer",obj("id",oid));
       if(!"TRANSFER_SUCCEEDED".equals(o.get("status"))||!"SUCCEEDED".equals(t.get("status"))){done(j);return false;}
       if(db.one("draw",obj("id",oid))==null){
-        List<Map<String,Object>> pool=db.list("pool",ledger.poolParams(id(o,"pack_version_id"),(UUID)o.get("catalog_pack_id")));
+        List<Map<String,Object>> pool=ledger.pool(id(o,"pack_version_id"),(UUID)o.get("catalog_pack_id"));
         if(pool.isEmpty()){openCase(oid,id(t,"transfer_id"),"MISSING_GRANT","POOL_UNAVAILABLE");throw new IllegalStateException("pool unavailable");}
-        BigDecimal total=pool.stream().map(c->(BigDecimal)c.get("weight")).reduce(BigDecimal.ZERO,BigDecimal::add);
-        double pick=random.nextDouble()*total.doubleValue();Map<String,Object> card=pool.get(pool.size()-1);
-        for(Map<String,Object> c:pool){pick-=((BigDecimal)c.get("weight")).doubleValue();if(pick<0){card=c;break;}}
-        db.write("drawInsert",obj("drawId",UUID.randomUUID(),"id",oid,"user",o.get("user_id"),"version",o.get("pack_version_id"),"card",card.get("id"),"asset",card.get("asset_id_snapshot")));
+        Map<String,Object> card=CollectionProbability.choose(pool,random);
+        db.write("drawInsert",obj("drawId",UUID.randomUUID(),"id",oid,"user",o.get("user_id"),"version",o.get("pack_version_id"),"card",card.get("id"),"asset",card.get("asset_id_snapshot"),"algorithm",card.get("policy_id")==null?"secure-random-weighted-v1":"secure-random-group-v1"));
       }
       return true;
     });

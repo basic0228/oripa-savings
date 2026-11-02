@@ -5,7 +5,7 @@ import { ServerSavingsApi } from '../api/server.js'
 import { currentMemberId } from '../api/http.js'
 import { serverMode } from '../api/mode.js'
 import { userMessage } from '../api/ux-copy.js'
-import type { Account, Pack, Card, CreateOpeningRequest, OpeningView } from '../../../../packages/contracts/index.js'
+import type { Account, Pack, CollectionEntry, CreateOpeningRequest, OpeningView } from '../../../../packages/contracts/index.js'
 export { serverMode }
 const provider = import.meta.env.VITE_FINANCE_PROVIDER ?? 'MOCK'
 if (provider !== 'MOCK' || import.meta.env.VITE_ALLOW_LIVE_TRANSFERS === 'true') throw new Error('LIVE_DISABLED')
@@ -13,7 +13,7 @@ if (!['SERVER', 'BROWSER_MOCK'].includes(import.meta.env.VITE_DATA_MODE ?? 'BROW
 export const api = serverMode ? new ServerSavingsApi() : new MockSavingsApi(localStorage, browserLock())
 export const useDemo = defineStore('demo', () => {
   const packs = ref<Pack[]>([]), accounts = ref<Account[]>([]), history = ref<OpeningView[]>([])
-  const collection = ref<{ card: Card; count: number }[]>([]), serverTotals = ref({total: 0, monthly: 0})
+  const collection = ref<CollectionEntry[]>([]), serverTotals = ref({total: 0, monthly: 0})
   const busy = ref(false), error = ref(''), recovered = ref(false)
   let epoch = 0
   const owner = () => serverMode ? currentMemberId() : 'browser-mock'

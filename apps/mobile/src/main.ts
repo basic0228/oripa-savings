@@ -7,13 +7,16 @@ import PackFlow from './pages/PackFlow.vue'
 import Transaction from './pages/Transaction.vue'
 import './style.css'
 import Auth from './pages/Auth.vue'
+import EmailActions from './pages/EmailActions.vue'
+import AccountSecurity from './pages/AccountSecurity.vue'
 import Catalog from './pages/Catalog.vue'
 import { useAuth } from './stores/auth.js'
 import { serverMode } from './api/mode.js'
-import { authPath, loginLocation, publicBrowsePath, safeReturnTo } from './api/navigation.js'
+import { authPath, accountActionPath, loginLocation, publicBrowsePath, safeReturnTo } from './api/navigation.js'
 
 const pinia = createPinia()
 const router = createRouter({ history: createWebHashHistory(), routes: [
+  {path:'/forgot-password',component:EmailActions},{path:'/reset-password',component:EmailActions},{path:'/verify-email',component:EmailActions},{path:'/account/security',component:AccountSecurity},
   { path: '/login', component: Auth }, { path: '/register', component: Auth },
   { path: '/catalog', component: Catalog }, { path: '/catalog/packs/:id', component: Catalog },
   { path: '/', component: Dashboard }, { path: '/oripa', component: Dashboard },
@@ -26,7 +29,7 @@ router.beforeEach(async to => {
   const auth = useAuth(pinia)
   try { await auth.ensure() } catch { auth.ready = true; return publicBrowsePath(to.path) || authPath(to.path) ? true : loginLocation(to.path) }
   if (!auth.member && !publicBrowsePath(to.path) && !authPath(to.path)) return loginLocation(to.path)
-  if (auth.member && authPath(to.path)) return safeReturnTo(to.query.returnTo)
+  if (auth.member && authPath(to.path) && !accountActionPath(to.path)) return safeReturnTo(to.query.returnTo)
   return true
 })
 createApp(App).use(pinia).use(router).mount('#app')

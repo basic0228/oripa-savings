@@ -23,7 +23,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Configuration
 class SecurityConfig {
-  record Member(UUID id,String email,String nickname) implements java.io.Serializable {}
+  record Member(UUID id,String email,String nickname,long credentialVersion) implements java.io.Serializable { Member(UUID id,String email,String nickname){this(id,email,nickname,0);} }
   static Member memberOrNull(){Authentication a=SecurityContextHolder.getContext().getAuthentication();return a!=null&&a.isAuthenticated()&&a.getPrincipal() instanceof Member m?m:null;}
   static UUID currentUser(){Member m=memberOrNull();if(m==null)throw Api.fault(401,"AUTH_REQUIRED","로그인이 필요하거나 세션이 만료되었습니다.","SIGN_IN");return m.id();}
   @Bean PasswordEncoder passwordEncoder(){return new BCryptPasswordEncoder(12);}
@@ -34,16 +34,17 @@ class SecurityConfig {
     CookieCsrfTokenRepository r=CookieCsrfTokenRepository.withHttpOnlyFalse();r.setCookieName("ORIPA_XSRF");r.setHeaderName("X-ORIPA-CSRF");
     r.setCookieCustomizer(c->c.path("/").sameSite("Strict").secure(policy.secureCookies));return r;
   }
-  @Bean SecurityFilterChain security(HttpSecurity http,CookieCsrfTokenRepository csrf,SecurityContextRepository contexts,ObjectMapper json,RuntimePolicy policy)throws Exception {
+  @Bean SecurityFilterChain security(HttpSecurity http,CookieCsrfTokenRepository csrf,SecurityContextRepository contexts,ObjectMapper json,RuntimePolicy policy,AuthService authService)throws Exception {
     AuthenticationEntryPoint unauthorized=(req,res,e)->write(json,res,Api.fault(401,"AUTH_REQUIRED","로그인이 필요하거나 세션이 만료되었습니다.","SIGN_IN"));
     http.cors(c->c.configurationSource(req->{CorsConfiguration cc=new CorsConfiguration();cc.setAllowedOrigins(policy.publicMode?List.of(policy.origin):List.of(policy.origin,"http://127.0.0.1:8087"));cc.setAllowedMethods(List.of("GET","POST","OPTIONS"));cc.setAllowedHeaders(List.of("Content-Type","X-ORIPA-CSRF"));cc.setAllowCredentials(true);cc.setMaxAge(600L);return cc;}))
       .csrf(c->c.csrfTokenRepository(csrf).csrfTokenRequestHandler(new SpaCsrfHandler()))
       .securityContext(c->c.securityContextRepository(contexts).requireExplicitSave(true))
+      .addFilterAfter(new SessionVersionFilter(authService,json),org.springframework.security.web.context.SecurityContextHolderFilter.class)
       .requestCache(AbstractHttpConfigurer::disable)
       .formLogin(AbstractHttpConfigurer::disable).httpBasic(AbstractHttpConfigurer::disable)
       .authorizeHttpRequests(a->{if(policy.publicMode)a.requestMatchers(HttpMethod.GET,"/","/index.html","/assets/**","/favicon.ico").permitAll();a.requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
         .requestMatchers(HttpMethod.GET,"/api/v1/mock/health","/api/v1/auth/session","/api/v1/packs","/api/v1/packs/*","/api/v1/catalog/**").permitAll()
-        .requestMatchers(HttpMethod.POST,"/api/v1/auth/register","/api/v1/auth/login").permitAll()
+        .requestMatchers(HttpMethod.POST,"/api/v1/auth/register","/api/v1/auth/login","/api/v1/auth/password-reset/request","/api/v1/auth/password-reset/confirm","/api/v1/auth/email-verification/confirm").permitAll()
         .anyRequest().authenticated();})
       .exceptionHandling(e->e.authenticationEntryPoint(unauthorized).accessDeniedHandler((req,res,ex)->write(json,res,Api.fault(403,ex instanceof CsrfException?"CSRF_INVALID":"ACCESS_DENIED",ex instanceof CsrfException?"보안 세션을 새로 확인한 뒤 다시 시도해 주세요.":"접근할 수 없습니다.",ex instanceof CsrfException?"REFRESH_SESSION":"NONE"))))
       .logout(l->l.logoutUrl("/api/v1/auth/logout").invalidateHttpSession(true).clearAuthentication(true).addLogoutHandler((req,res,auth)->res.addHeader("Set-Cookie",org.springframework.http.ResponseCookie.from("ORIPA_SESSION","").path("/api").httpOnly(true).sameSite("Strict").secure(policy.secureCookies).maxAge(0).build().toString()))

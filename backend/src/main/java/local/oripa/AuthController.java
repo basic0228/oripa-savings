@@ -24,13 +24,13 @@ class AuthController {
   record Signup(@NotBlank @Size(max=254)String email,@NotNull @Size(max=72)String password,@NotBlank @Size(max=24)String nickname){}
   record Login(@NotBlank @Size(max=254)String email,@NotNull @Size(max=72)String password){}
   final AuthService auth;final SecurityContextRepository contexts;final CookieCsrfTokenRepository csrf;final int idleSeconds;
-  final Attempts attempts=new Attempts();
-  AuthController(AuthService auth,SecurityContextRepository contexts,CookieCsrfTokenRepository csrf,@Value("${oripa.session-idle-seconds:1800}")int idleSeconds){this.auth=auth;this.contexts=contexts;this.csrf=csrf;if(idleSeconds<2||idleSeconds>86400)throw new IllegalArgumentException("Session interval out of range");this.idleSeconds=idleSeconds;}
+  final Attempts attempts=new Attempts();final MemberMailService mail;
+  AuthController(AuthService auth,SecurityContextRepository contexts,CookieCsrfTokenRepository csrf,MemberMailService mail,@Value("${oripa.session-idle-seconds:1800}")int idleSeconds){this.mail=mail;this.auth=auth;this.contexts=contexts;this.csrf=csrf;if(idleSeconds<2||idleSeconds>86400)throw new IllegalArgumentException("Session interval out of range");this.idleSeconds=idleSeconds;}
   @GetMapping("/session") Map<String,Object> session(HttpServletRequest req){
     boolean expired=req.getRequestedSessionId()!=null&&!req.isRequestedSessionIdValid();
     req.getSession(true); // Anonymous session also participates in fixation protection.
     SecurityConfig.Member member=SecurityConfig.memberOrNull();
-    return ok(obj("authenticated",member!=null,"member",member==null?null:auth.me(),"csrfReady",true,"sessionExpired",expired));
+    return ok(obj("authenticated",member!=null,"member",member==null?null:auth.me(),"csrfReady",true,"sessionExpired",expired,"mailCapabilities",mail.capabilities()));
   }
   @PostMapping("/register") ResponseEntity<?> register(@Valid @RequestBody Signup input,HttpServletRequest req){
     attempts.check("register:"+req.getRemoteAddr(),20);attempts.failure("register:"+req.getRemoteAddr());

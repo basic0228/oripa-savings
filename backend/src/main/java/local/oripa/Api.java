@@ -22,9 +22,9 @@ final class Api {
     for(int i=0;i<pairs.length;i+=2) if(pairs[i+1]!=null)m.put((String)pairs[i],pairs[i+1]);
     return m;
   }
-  static Map<String,Object> meta(){SecurityConfig.Member m=SecurityConfig.memberOrNull();return obj("mode","MOCK","realMoneyMoved",false,"requestId",UUID.randomUUID().toString(),"memberId",m==null?null:m.id());}
+  static Map<String,Object> meta(){SecurityConfig.Member m=SecurityConfig.memberOrNull();return obj("mode","MOCK","realMoneyMoved",false,"requestId",org.slf4j.MDC.get("oripaRequestId")==null?UUID.randomUUID().toString():org.slf4j.MDC.get("oripaRequestId"),"memberId",m==null?null:m.id());}
   static Map<String,Object> ok(Object data){Map<String,Object> m=obj("meta",meta());m.put("data",data);return m;}
-  static Map<String,Object> error(Fault f){return obj("error",obj("code",f.code,"message",f.getMessage(),"retryable",f.retryable,"nextAction",f.next,"openingId",f.openingId),"meta",meta());}
+  static Map<String,Object> error(Fault f){if(org.slf4j.MDC.get("oripaRequestId")!=null)org.slf4j.MDC.put("oripaErrorCode",f.code);return obj("error",obj("code",f.code,"message",f.getMessage(),"retryable",f.retryable,"nextAction",f.next,"openingId",f.openingId),"meta",meta());}
   static Fault fault(int status,String code,String msg,String next){return new Fault(status,code,msg,next,null);}
   static String str(Map<String,Object> row,String key){return Objects.toString(row.get(key),null);}
   static UUID id(Map<String,Object> row,String key){return (UUID)row.get(key);}

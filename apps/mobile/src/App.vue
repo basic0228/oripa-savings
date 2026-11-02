@@ -15,7 +15,7 @@ async function restore() {
   finally { startupLoading.value = false }
 }
 onMounted(async () => { if (serverMode) { try { await auth.ensure() } catch (e) { auth.ready = true; startupError.value = userMessage(e) } finally { startupLoading.value = false } } else await restore() })
-watch(() => [auth.ready,auth.member?.id] as const, async ([ready,id]) => {
+watch([() => auth.ready, () => auth.member?.id] as const, async ([ready,id]) => {
   if (!serverMode || !ready) return
   store.clearPrivate(); startupError.value = ''
   if (id) await restore()
@@ -36,7 +36,7 @@ async function logout() {
     <main v-if="startupLoading || (serverMode && !auth.ready)" role="status">화면을 준비하고 있어요.</main>
     <main v-else><RouterView :key="serverMode ? auth.member?.id ?? 'anonymous' : 'browser-demo'" /></main>
     <nav v-if="!transaction && !authPath(route.path)" class="bottom-nav" aria-label="주 메뉴">
-      <RouterLink to="/" :class="{selected:route.path==='/'}"><span>⌂</span>홈</RouterLink><RouterLink to="/oripa" :class="{selected:route.path==='/oripa'||route.path.startsWith('/packs')}"><span>◇</span>오리파</RouterLink><RouterLink to="/catalog" :class="{selected:route.path.startsWith('/catalog')}"><span>▧</span>카드 도감</RouterLink><RouterLink to="/my" :class="{selected:['/my','/history','/collection','/accounts'].includes(route.path)}"><span>◉</span>내 기록</RouterLink>
+      <RouterLink to="/" :class="{selected:route.path==='/'}"><span>⌂</span>홈</RouterLink><RouterLink to="/oripa" :class="{selected:route.path==='/oripa'||route.path.startsWith('/packs')}"><span>◇</span>오리파</RouterLink><RouterLink to="/catalog" :class="{selected:route.path.startsWith('/catalog')}"><span>▧</span>카드 도감</RouterLink><RouterLink to="/my" :class="{selected:['/my','/history','/collection','/accounts','/account/security'].includes(route.path)}"><span>◉</span>내 기록</RouterLink>
     </nav>
   </div>
 </template>
