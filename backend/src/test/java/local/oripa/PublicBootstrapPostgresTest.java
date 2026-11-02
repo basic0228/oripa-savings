@@ -16,7 +16,7 @@ class PublicBootstrapPostgresTest {
     try(Connection c=DriverManager.getConnection(url,user,password)){
       assertEquals("PostgreSQL",c.getMetaData().getDatabaseProductName());assertEquals("oripa_mock_test",c.getCatalog());
       try{
-        for(String name:List.of("V1__ledger_schema.sql","V2__mock_provider_and_seed.sql","V3__local_members.sql","V4__imported_catalog.sql","V5__publish_catalog.sql","V6__virtual_catalog_rewards.sql","V7__catalog_reward_activation.sql","V8__activate_virtual_catalog_rewards.sql","V9__member_mail_security.sql","V10__collection_policy.sql","V11__activate_collection_policy.sql"))try(var in=getClass().getClassLoader().getResourceAsStream("db/public/"+name)){assertNotNull(in);Files.writeString(scripts.resolve(name),new String(in.readAllBytes(),StandardCharsets.UTF_8).replace("oripa_mock",schema));}
+        for(String name:List.of("V1__ledger_schema.sql","V2__mock_provider_and_seed.sql","V3__local_members.sql","V4__imported_catalog.sql","V5__publish_catalog.sql","V6__virtual_catalog_rewards.sql","V7__catalog_reward_activation.sql","V8__activate_virtual_catalog_rewards.sql","V9__member_mail_security.sql","V10__collection_policy.sql","V11__activate_collection_policy.sql","V12__member_mail_outbox.sql"))try(var in=getClass().getClassLoader().getResourceAsStream("db/public/"+name)){assertNotNull(in);Files.writeString(scripts.resolve(name),new String(in.readAllBytes(),StandardCharsets.UTF_8).replace("oripa_mock",schema));}
         var migrations=Flyway.configure().dataSource(url,user,password).defaultSchema(history).schemas(history).cleanDisabled(true).locations("filesystem:"+scripts.toAbsolutePath().toString().replace('\\','/'));
         migrations.target("4").load().migrate();
         UUID priorUser=UUID.randomUUID();try(var stmt=c.prepareStatement("INSERT INTO "+schema+".app_user(user_id,identity_ref,status) VALUES (?,?,'ACTIVE')")){stmt.setObject(1,priorUser);stmt.setString(2,"mock:publication-preservation-fixture");stmt.executeUpdate();}
@@ -47,6 +47,8 @@ class PublicBootstrapPostgresTest {
         migrations.target("8").load().migrate();
         migrations.target("9").load().migrate();
         migrations.target("11").load().migrate();
+        migrations.target("12").load().migrate();
+        for(String table:List.of("member_mail_outbox","member_mail_rate_limit"))try(var rs=c.createStatement().executeQuery("SELECT count(*) FROM "+schema+"."+table)){assertTrue(rs.next());assertEquals(0,rs.getInt(1));}
         try(var rs=c.createStatement().executeQuery("SELECT preserved_core_tables,core_unchanged,active_plans,grouped_source_packs,uniform_source_packs FROM "+schema+".collection_policy_release_audit")){assertTrue(rs.next());assertEquals(23,rs.getInt(1));assertTrue(rs.getBoolean(2));assertEquals(3,rs.getInt(3));assertEquals(80,rs.getInt(4));assertEquals(41,rs.getInt(5));}
         try(var rs=c.createStatement().executeQuery("SELECT mode,count(*) FROM "+schema+".collection_probability_policy GROUP BY mode")){int kinds=0;while(rs.next()){assertEquals(rs.getString(1).equals("RARITY_GROUP_V1")?240:123,rs.getInt(2));kinds++;}assertEquals(2,kinds);}
         try(var rs=c.createStatement().executeQuery("SELECT count(*) FROM "+schema+".collection_probability_candidate")){rs.next();assertEquals(31239,rs.getInt(1));}
