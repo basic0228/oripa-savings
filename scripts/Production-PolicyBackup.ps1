@@ -30,12 +30,19 @@ function Native([string]$File,[string[]]$Arguments,[byte[]]$InputBytes=$null,[ha
   if($InputBytes){$proc.StandardInput.BaseStream.Write($InputBytes,0,$InputBytes.Length)}
   $proc.StandardInput.Close()
   if(-not $proc.WaitForExit(90000)){try{$proc.Kill($true)}catch{};throw 'OWNED_PROCESS_TIMEOUT'}
-  $stdout.GetAwaiter().GetResult()|Out-Null;$stderr.GetAwaiter().GetResult()|Out-Null
-  if($proc.ExitCode -ne 0){throw 'OWNED_PROCESS_FAILED'}
+  $stdout.GetAwaiter().GetResult()|Out-Null;$oripaError=$stderr.GetAwaiter().GetResult()
+  if($proc.ExitCode -ne 0){
+   $script:oripaReport.processExitCode=$proc.ExitCode
+   if($script:oripaReport.stage -in @('REGISTER_ONE_TIME_KEY','READ_REMOTE_DUMP_VERSION')){
+    $oripaSafeError=$oripaError -replace '[\x1b]\[[0-9;]*m',''
+    $script:oripaReport.accessError=$oripaSafeError.Substring(0,[Math]::Min(1200,$oripaSafeError.Length))
+   }
+   throw 'OWNED_PROCESS_FAILED'
+  }
   $bytes=$memory.ToArray();return [pscustomobject]@{Bytes=$bytes;Text=[Text.Encoding]::UTF8.GetString($bytes)}
  }finally{$memory.Dispose();$proc.Dispose()}
 }
-function Cli([string[]]$Arguments){return (Native (Get-Command node).Source (@($oripaCli)+$Arguments)).Text.Trim()}
+function Invoke-OripaRailway([string[]]$Arguments){return (Native (Get-Command node).Source (@($oripaCli)+$Arguments)).Text.Trim()}
 function Digest([byte[]]$Bytes){return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($Bytes)).ToLowerInvariant()}
 $oripaConfig=$null
 function Pg([string]$Tool,[string[]]$Arguments,[bool]$Owner=$false,[byte[]]$InputBytes=$null){
@@ -61,18 +68,23 @@ try{
  if(-not $oripaFingerprint){throw 'KEY_FINGERPRINT_REQUIRED'}
  $oripaReport.fingerprint=$oripaFingerprint
  # No connection, global SSH config write, or automatic key registration occurs in dry-run.
- $oripaConnection=Cli @('ssh','config','--project',$oripaProject,'--environment',$oripaEnvironment,'--service',$oripaService,'--identity-file',$oripaKey,'--dry-run')
+ $oripaConnection=Invoke-OripaRailway @('ssh','config','--project',$oripaProject,'--environment',$oripaEnvironment,'--service',$oripaService,'--identity-file',$oripaKey,'--dry-run')
  if($oripaConnection -notmatch ('# BEGIN railway:'+ $oripaProject+':'+$oripaEnvironment+':'+$oripaService) -or $oripaConnection -notmatch '(?m)^\s*HostName ssh\.railway\.com\s*$'){throw 'UNEXPECTED_SSH_TARGET'}
  $oripaTarget=[regex]::Match($oripaConnection,'(?m)^\s*User ([a-f0-9-]{36})\s*$').Groups[1].Value
  if(-not $oripaTarget){throw 'SERVICE_INSTANCE_REQUIRED'}
  try{
-  Cli @('ssh','keys','add','--key',($oripaKey+'.pub'),'--name',$oripaLabel)|Out-Null
-  $oripaKeys=Cli @('ssh','keys','list')
+  $oripaReport.stage='REGISTER_ONE_TIME_KEY'
+  $oripaKeyVariables=@{input=@{name=$oripaLabel;publicKey=[IO.File]::ReadAllText($oripaKey+'.pub').Trim()}}|ConvertTo-Json -Compress
+  $oripaRegistered=Invoke-OripaRailway @('api','mutation($input:SshPublicKeyCreateInput!){sshPublicKeyCreate(input:$input){id name fingerprint}}','--variables',$oripaKeyVariables,'--compact')|ConvertFrom-Json
+  if($oripaRegistered.errors){throw 'ONE_TIME_KEY_REGISTRATION_REJECTED'}
+  $oripaKeys=Invoke-OripaRailway @('ssh','keys','list')
   if(-not($oripaKeys.Contains($oripaFingerprint) -or $oripaKeys.Contains($oripaLabel))){throw 'REGISTERED_KEY_NOT_VERIFIED'}
   $oripaSshArgs=@('-T','-F','NUL','-i',$oripaKey,'-o','BatchMode=yes','-o','IdentitiesOnly=yes','-o','UpdateHostKeys=no','-o','StrictHostKeyChecking=accept-new','-o',('UserKnownHostsFile='+$oripaPin),'-o','ConnectTimeout=15',($oripaTarget+'@ssh.railway.com'))
+  $oripaReport.stage='READ_REMOTE_DUMP_VERSION'
   $oripaClient=(Native (Get-Command ssh).Source ($oripaSshArgs+@('pg_dump --version'))).Text.Trim()
   if($oripaClient -notmatch '^pg_dump \(PostgreSQL\) 18[.]'){throw 'NATIVE_POSTGRES_18_DUMP_REQUIRED'}
   $oripaReport.dumpClient=$oripaClient
+  $oripaReport.stage='READ_REMOTE_BACKUP'
   $oripaRaw=(Native (Get-Command ssh).Source ($oripaSshArgs+@('exec pg_dump -h 127.0.0.1 -U "$PGUSER" -d oripa_mock_public --format=custom --no-owner --no-acl'))).Bytes
   if($oripaRaw.Length -lt 5 -or $oripaRaw.Length -gt 67108864 -or [Text.Encoding]::ASCII.GetString($oripaRaw,0,5) -ne 'PGDMP'){throw 'UNEXPECTED_PRODUCTION_ARCHIVE'}
   Add-Type -AssemblyName System.Security.Cryptography.ProtectedData
@@ -87,11 +99,11 @@ try{
  }finally{
   # Revoke this exact task key immediately, even if add/download had an uncertain outcome.
   if($oripaFingerprint){
-   $oripaKeys=Cli @('ssh','keys','list')
+   $oripaKeys=Invoke-OripaRailway @('ssh','keys','list')
    if($oripaKeys.Contains($oripaFingerprint) -or $oripaKeys.Contains($oripaLabel)){
     Native (Get-Command node).Source @($oripaCli,'ssh','keys','remove',$oripaFingerprint) ([Text.Encoding]::UTF8.GetBytes("y`n"))|Out-Null
    }
-   $oripaKeys=Cli @('ssh','keys','list');$oripaReport.keyRevoked=-not($oripaKeys.Contains($oripaFingerprint) -or $oripaKeys.Contains($oripaLabel))
+   $oripaKeys=Invoke-OripaRailway @('ssh','keys','list');$oripaReport.keyRevoked=-not($oripaKeys.Contains($oripaFingerprint) -or $oripaKeys.Contains($oripaLabel))
    if(-not $oripaReport.keyRevoked){throw 'ONE_TIME_KEY_REVOCATION_NOT_VERIFIED'}
   }
   foreach($oripaOwnedFile in @($oripaKey,($oripaKey+'.pub'),$oripaPin)){
@@ -101,6 +113,7 @@ try{
   $oripaReport.hostPinRemoved=-not(Test-Path -LiteralPath $oripaPin)
  }
  # Verify the saved ciphertext and actual decryption before restoring the archive.
+ $oripaReport.stage='LOCAL_RESTORE_REHEARSAL'
  $oripaSavedCipher=[IO.File]::ReadAllBytes($oripaArchive)
  if((Digest $oripaSavedCipher) -ne $oripaManifest.cipherSha256){throw 'BACKUP_HASH_MISMATCH'}
  [Array]::Clear($oripaRaw)
@@ -126,7 +139,7 @@ try{
  $oripaReport.restoredCounts=$oripaCounts;$oripaReport.rehearsalAudit=$oripaAudit
  Pg 'dropdb' @('-h','127.0.0.1','-p','55437','-U',$oripaConfig.owner,$oripaRestore) $true|Out-Null;$oripaCreated=$false;$oripaReport.restoreDatabaseRemoved=$true
  $oripaReport.ok=$true
-}catch{$oripaReport.code=$_.Exception.Message;if($oripaReport.code -notmatch '^[A-Z0-9_]+$'){$oripaReport.code='PRODUCTION_BACKUP_REHEARSAL_FAILED'}}finally{
+}catch{$oripaReport.errorType=$_.Exception.GetType().Name;$oripaReport.errorLine=$_.InvocationInfo.ScriptLineNumber;$oripaReport.code=$_.Exception.Message;if($oripaReport.code -notmatch '^[A-Z0-9_]+$'){$oripaReport.code='PRODUCTION_BACKUP_REHEARSAL_FAILED'}}finally{
  # Also cover failures before registration, and revocation failures that interrupted inner cleanup.
  if($oripaKey){
   foreach($oripaOwnedFile in @($oripaKey,($oripaKey+'.pub'))){if(Test-Path -LiteralPath $oripaOwnedFile){Remove-Item -LiteralPath $oripaOwnedFile}}
