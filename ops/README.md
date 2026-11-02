@@ -2,6 +2,13 @@
 
 운영자가 지정한 기본 알림 이메일: `basic0228@gmail.com`.
 
+## 실제 적용 상태 — 2026-11-02
+
+- 자동 백업 배포와 첫 실행 완료. 서비스 `91fe0b0a-8fad-47d8-b115-c8c7b46eb818`, 비공개 버킷 `48df03e5-5bfb-44e6-8b7e-c3f270274a11`, 소스 브랜치 `ops-backup-alerts`. 앱 main과 분리한다.
+- 첫 운영 백업 `2026-11-02T14:33:33Z`, 암호문7,761,811 bytes. 저장소 GET→hash→복호화→새 로컬 DB 복원 검증 통과. 회원19/개봉39/이체39/추첨27/획득27, FK오류0, Flyway11, 정책 audit23/3/80/41 확인. 임시 DB 삭제 완료. 증거 `test-results/automatic-backup-restore.json`.
+- 만료 백업 자동 삭제 설정은 자동 승인 검토에서 처음 거절됐다. 이후 사용자가 일별14일·주별56일 보관을 명시적으로 승인했고 `BACKUP_PRUNE_AFTER_VERIFIED_RESTORE=true` 적용에 성공했다. 원본 DB/수동 백업/다른 경로에는 적용하지 않는다.
+- Better Stack 무료 가입·약관동의·지정 이메일로 가입 링크 발송을 사용자가 승인했다. 실제 화면에서 메일 발송을 확인했고 이메일 인증 전 상태다. 후속 “감시까지 해야해?” 질문에 현재 모의 서비스 단계에서는 선택 사항이라고 설명했다. 외부 감시 연결은 사용자 방향 확인까지 대기한다. 감시 리소스/heartbeat/실제 장애 메일 수신은 아직 없다. 가입 절차를 임의로 계속하거나 계정·기존 메일을 삭제하지 않는다.
+
 ## 구성
 
 - 기존 Railway production의 전용 `oripa-backup` cron 서비스. 앱과 분리하며 공개 도메인/DB 프록시/새 SSH 키를 만들지 않는다.
@@ -9,7 +16,7 @@
 - `pg_dump18` custom 결과를 파이프로 `age1.3.2` 공개키 암호화한다. 디스크에는 암호문만 쓴다. DB 연결은 기존 앱 변수 참조이며 worker는 read-only 세션으로 실행한다. 별도 읽기 전용 DB 역할을 새로 만들거나 기존 역할 권한을 변경하지 않았다.
 - 비공개 `oripa-backups` 저장소(sjc)에 암호문과 manifest를 저장하고 모두 GET하여 SHA-256/길이를 재검증한다. 기존 iad DB 볼륨과 다른 지역이지만 같은 Railway 계정이므로 독립 사업자/계정 재해복구 복제는 아니다.
 - 성공을 확인한 뒤에만 heartbeat를 보낸다. 덤프/암호화/업로드/GET 검증 실패는 성공으로 표시하지 않고 `/fail`로 알린다. heartbeat 주소가 없으면 `NOT_CONFIGURED`로 명시하고 백업 자체는 실행한다.
-- 일별14일, 한국시간 일요일 주별56일(8개) 보존. 첫 실제 저장소 복구 검증 후 `BACKUP_PRUNE_AFTER_VERIFIED_RESTORE=true`로 활성화한다. 삭제 대상은 이 작업의 전용 prefix와 producer·manifest가 확인된 만료 백업뿐이다. DB 원본, 기존 수동 백업, 다른 경로는 삭제하지 않는다.
+- 일별14일, 한국시간 일요일 주별56일(정규 주기8회, 수동 재실행분 추가 가능) 보존. 첫 실제 저장소 복구 검증 후 `BACKUP_PRUNE_AFTER_VERIFIED_RESTORE=true`로 활성화한다. 삭제 대상은 이 작업의 전용 prefix와 producer·manifest가 확인된 만료 백업뿐이다. DB 원본, 기존 수동 백업, 다른 경로는 삭제하지 않는다.
 
 저장소·업로드·작업 실행은 기존 Railway 종량제 요금에 포함된다. 신규 유료 플랜 구독은 하지 않는다. [저장소와 요금/제약](https://docs.railway.com/storage-buckets), [예약 백업 작업](https://railway.com/guides/postgres-backups-restores).
 
