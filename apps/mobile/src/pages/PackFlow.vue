@@ -26,9 +26,8 @@ const accountsOnly = computed(() => route.path === '/accounts')
 const submitting=ref(false)
 const confirm = ref(false), slider = ref(0), eligible = ref(false), reason = ref(''), error = ref('')
 const scenario = ref<Scenario>('SUCCESS')
-const accountSection=ref<HTMLElement>(),candidateOpen=ref(false)
+const candidateOpen=ref(false)
 const listLocation=computed(()=>({path:'/oripa',query:route.query.amount?{amount:String(route.query.amount)}:{}}))
-function showAccounts(){accountSection.value?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});accountSection.value?.querySelector<HTMLElement>('h2')?.focus({preventScroll:true})}
 const cardChance=(id:string)=>((pack.value.weights?.find(w=>w.cardId===id)?.probability??1/pack.value.cards.length)*100).toLocaleString('ko-KR',{maximumFractionDigits:6})+'%'
 const money = (n: number) => `${n.toLocaleString('ko-KR')}원`
 const payload = () => ({ packId: pack.value.id, packVersionId: pack.value.versionId, sourceAccountId: sourceId.value, targetAccountId: targetId.value, ...(pack.value.catalogPackId?{catalogPackId:pack.value.catalogPackId}:{}),...(pack.value.probabilityVersionId?{probabilityVersionId:pack.value.probabilityVersionId}:{}) })
@@ -80,13 +79,13 @@ async function completeSlider() {
       <ol class="flow-steps" aria-label="모의저축 준비 순서"><li>1. 팩 확인</li><li>2. 계좌 선택</li><li>3. 최종 확인</li></ol>
       <div class="detail-grid">
         <div class="detail-stage" :style="!pack.catalogPackId&&!pack.originalSeriesId?{background:pack.color+'66'}:undefined"><PackCover :pack="pack" /></div>
-        <div class="detail-copy"><h1>{{pack.catalogPackName??pack.name}}</h1><p>{{pack.description}}</p><div class="detail-amount"><small>이 팩의 모의저축 금액</small><strong>{{money(pack.amountKrw)}}</strong></div><p class="small-note">도착 확인 후 카드 한 장이 내 컬렉션에 담겨요.<br>{{pack.cards.length}}종 · 같은 카드가 다시 나올 수 있어요.</p><button v-if="personal" class="secondary" @click="showAccounts" :disabled="detailLoading||!detailReady">계좌 선택하기 ↓</button><button v-else class="primary" @click="openConfirm" :disabled="detailLoading||!detailReady">로그인하고 계좌 확인 →</button></div>
+        <div class="detail-copy"><h1>{{pack.catalogPackName??pack.name}}</h1><p>{{pack.description}}</p><div class="detail-amount"><small>이 팩의 모의저축 금액</small><strong>{{money(pack.amountKrw)}}</strong></div><p class="small-note">도착 확인 후 카드 한 장이 내 컬렉션에 담겨요.<br>{{pack.cards.length}}종 · 같은 카드가 다시 나올 수 있어요.</p><button v-if="!personal" class="primary" @click="openConfirm" :disabled="detailLoading||!detailReady">로그인하고 계좌 확인 →</button></div>
       </div>
     </template>
     <section v-if="!accountsOnly && (pack.sourcePacks?.length??0)>1" class="reward-source-picker"><label>어떤 팩을 열어볼까요?<select :value="pack.catalogPackId" @change="chooseSource" :disabled="detailLoading||!detailReady||store.busy||!!store.pending" aria-label="가상 수집 팩 선택"><option v-for="p in pack.sourcePacks" :key="p.id" :value="p.id">{{p.name}}</option></select></label><p>가상 카드 기록이 컬렉션에 담겨요. 실물 상품은 지급되지 않아요.</p></section>
     <p v-if="error" class="alert" role="alert">{{error}}</p><p v-if="detailLoading" role="status">팩 속 카드를 불러오고 있어요.</p>
-    <section v-if="personal && source && target" ref="accountSection" class="account-section">
-      <div class="section-head"><h2 tabindex="-1">보내고 받을 체험 계좌</h2></div>
+    <section v-if="personal && source && target" class="account-section">
+      <div class="section-head"><h2>보내고 받을 체험 계좌</h2></div>
       <div class="account-panel">
         <div class="account-grid"><label class="account-box"><span>보낼 계좌</span><select v-model="sourceId" aria-label="보낼 체험 계좌"><option v-for="a in accounts.filter(a=>a.role==='SOURCE')" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select><small>이 계좌에서 모의저축 금액을 보내요.</small></label><label class="account-box"><span>받을 계좌</span><select v-model="targetId" aria-label="받을 체험 계좌"><option v-for="a in accounts.filter(a=>a.role==='TARGET')" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select><small>{{target.depositCapability==='ELIGIBLE'?'이 체험 계좌로 받을 수 있어요.':'이 계좌는 받을 수 있는지 확인되지 않았어요.'}}</small></label></div>
         <p v-if="reason" class="alert" role="alert">{{reason}}</p><p class="small-note">실제 은행과 연결되지 않은 체험 계좌예요.</p>
