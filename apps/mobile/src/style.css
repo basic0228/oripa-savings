@@ -20,3 +20,4 @@
 
 /* Flat product stage. */
 .pack-stage,.detail-stage{background:#fff}.hero-art .reward-pack-cover{transform:none}
+@media(max-width:540px){.pack-stage{height:200px;min-height:200px;align-self:start}}

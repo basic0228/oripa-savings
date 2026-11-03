@@ -45,7 +45,7 @@ onMounted(() => store.refresh().catch(e => store.error = userMessage(e)))
     <section class="intro"><h1>마음에 드는 팩을 골라요.</h1><p>표시된 금액은 체험용이에요. 실제 돈은 보내지 않아요.</p></section>
     <OriginalSeriesShelf/>
     <div class="chips" aria-label="체험 금액 고르기"><button v-for="amount in [0,1000,5000,10000]" :key="amount" :class="{active:filter===amount}" @click="filter=amount">{{ amount ? money(amount) : '전체' }}</button></div>
-    <div class="pack-grid"><RouterLink v-for="p in visiblePacks" :key="p.id" :to="`/packs/${p.id}`" class="pack-item"><div class="pack-stage" :style="!p.catalogPackId?{background:p.color+'55'}:undefined"><PackCover :pack="p" variant="list" compact /></div><p class="eyebrow">{{p.catalogPackId?'도감에서 골라 가상 수집':'오리파가 직접 만든 카드'}}</p><h2>{{ p.name }} <span>↗</span></h2><p>{{p.description}}</p><strong>{{money(p.amountKrw)}} <small>모의 송금</small></strong></RouterLink></div>
+    <div class="pack-grid"><RouterLink v-for="p in visiblePacks" :key="p.id" :to="`/packs/${p.id}`" class="pack-item"><div class="pack-stage" :style="!p.catalogPackId&&!p.originalSeriesId?{background:p.color+'55'}:undefined"><PackCover :pack="p" variant="list" compact /></div><p class="eyebrow">{{p.catalogPackId?'도감에서 골라 가상 수집':'오리파가 직접 만든 카드'}}</p><h2>{{ p.name }} <span>↗</span></h2><p>{{p.description}}</p><strong>{{money(p.amountKrw)}} <small>모의 송금</small></strong></RouterLink></div>
   </template>
   <template v-else-if="route.path === '/my'">
     <section class="intro"><h1>내가 모은 순간들.</h1></section>
