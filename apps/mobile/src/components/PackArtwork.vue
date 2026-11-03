@@ -4,9 +4,9 @@ withDefaults(defineProps<{imageUrl?:string|null;name:string;variant?:'hero'|'lis
 </script>
 <template><div class="pack-artwork" :class="'pack-artwork--'+variant" data-pack-stage="clean"><CatalogArt class="pack-artwork__media" :image-url="imageUrl??undefined" :name="name" pack /></div></template>
 <style scoped>
-.pack-artwork{--pack-height:245px;display:grid;place-items:center;width:100%;height:296px;min-width:0;margin-inline:auto;background:#fff}
-.pack-artwork--hero{--pack-height:253px;width:228px;height:280px;max-width:100%;background:transparent}
-.pack-artwork--list{--pack-height:210px;height:260px;position:relative;isolation:isolate;background:transparent}
+.pack-artwork{--pack-height:245px;display:grid;place-items:center;width:100%;height:296px;min-width:0;margin-inline:auto;background:transparent}
+.pack-artwork--hero{--pack-height:253px;width:228px;height:280px;max-width:100%}
+.pack-artwork--list{--pack-height:210px;height:260px;position:relative;isolation:isolate}
 .pack-artwork--list::before{content:'';position:absolute;left:50%;top:50%;width:min(210px,calc(100% - 16px));aspect-ratio:1;border-radius:50%;background:#dce6cf;transform:translate(-50%,-50%);pointer-events:none;z-index:0}
 .pack-artwork--list>.pack-artwork__media{position:relative;z-index:1}
 .pack-artwork--sealed{max-width:588px;border-radius:20px}

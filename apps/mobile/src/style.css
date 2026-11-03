@@ -19,5 +19,5 @@
 @media(max-width:419px){.hero-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-height:0;padding:26px 26px 44px}.hero-copy{width:100%;max-width:none}.hero-copy h2{font-size:29px;margin:18px 0 10px}.hero-copy p{max-width:none;font-size:11px}.hero-art{position:static;width:100%;height:260px;transform:none}.hero-art .reward-pack-cover{width:100%}.hero-footer{position:static;gap:15px;width:100%;margin-top:2px}.hero-footer>strong{font-size:20px}.panel-number{left:26px;bottom:14px}}
 
 /* Calm list stage with its decorative circle; product art stays upright. */
-.pack-stage{background:#f8f8f3}.detail-stage{background:#fff}.hero-art .reward-pack-cover{transform:none}
+.pack-stage{background:#f8f8f3}.detail-stage{background:transparent}.hero-art .reward-pack-cover{transform:none}
 @media(max-width:540px){.pack-stage{height:200px;min-height:200px;align-self:start}}
