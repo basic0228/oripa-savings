@@ -1,0 +1,138 @@
+{
+  "series": "SF01",
+  "cards": 50,
+  "reference": "C:/workspace/springfire-expedition/src/assets/springfire/springfire-atlas.png",
+  "prompt": "docs/springfire-series-01-prompt.txt",
+  "externalPokemonImagesUsed": 0,
+  "originalGameWrites": 0,
+  "assets": [
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/background.webp",
+      "bytes": 544824,
+      "sha256": "2156758c0b9dc9c3aee123efe41a209630727eae7459605b47881b7ec4589d84",
+      "source": "C:/workspace/springfire-expedition/src/assets/springfire/optimized/springfire-background.webp",
+      "sourceSha256": "2156758c0b9dc9c3aee123efe41a209630727eae7459605b47881b7ec4589d84",
+      "method": "EXISTING_GAME_ART_COPY"
+    },
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/bowl.webp",
+      "bytes": 613686,
+      "sha256": "1759d3a72b33269585a0f981683628f2c63fedbeb9544eba326f0be60d1a04c6",
+      "source": "C:/workspace/springfire-expedition/src/assets/springfire/optimized/springfire-bowl.webp",
+      "sourceSha256": "1759d3a72b33269585a0f981683628f2c63fedbeb9544eba326f0be60d1a04c6",
+      "method": "EXISTING_GAME_ART_COPY"
+    },
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/characters.webp",
+      "bytes": 837600,
+      "sha256": "c4de53ed38add57ce10629fc369037c99a7bc39002cd371587519cd7025fa42d",
+      "source": "C:/workspace/springfire-expedition/src/assets/springfire/optimized/springfire-atlas.webp",
+      "sourceSha256": "c4de53ed38add57ce10629fc369037c99a7bc39002cd371587519cd7025fa42d",
+      "method": "EXISTING_GAME_ART_COPY"
+    },
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/forest.webp",
+      "bytes": 621992,
+      "sha256": "ddd0e454b82b4487fdeaa935e90a0c9e737321d13a039bc4ae67125769d14502",
+      "source": "C:/workspace/springfire-expedition/src/assets/springfire/optimized/springfire-forest.webp",
+      "sourceSha256": "ddd0e454b82b4487fdeaa935e90a0c9e737321d13a039bc4ae67125769d14502",
+      "method": "EXISTING_GAME_ART_COPY"
+    },
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/garden.webp",
+      "bytes": 607706,
+      "sha256": "217bd074fabd1e76f3e2c34cdaa710873109ef1b04f8d4dabee225ce08e36e37",
+      "source": "C:/workspace/springfire-expedition/src/assets/springfire/optimized/springfire-garden.webp",
+      "sourceSha256": "217bd074fabd1e76f3e2c34cdaa710873109ef1b04f8d4dabee225ce08e36e37",
+      "method": "EXISTING_GAME_ART_COPY"
+    },
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/guardian.webp",
+      "bytes": 565356,
+      "sha256": "b501b3062c301fa63a868e65249c3b19b8ae4b43962cc8e69b87cee9802bec65",
+      "source": "C:/workspace/springfire-expedition/src/assets/springfire/optimized/springfire-guardian-fixed.webp",
+      "sourceSha256": "b501b3062c301fa63a868e65249c3b19b8ae4b43962cc8e69b87cee9802bec65",
+      "method": "EXISTING_GAME_ART_COPY"
+    },
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/mountain.webp",
+      "bytes": 605574,
+      "sha256": "7fdf0cb7d1e1ff84ff0fa4184b569c0f7696728768a9714a5c02244a92038273",
+      "source": "C:/workspace/springfire-expedition/src/assets/springfire/optimized/springfire-mountain.webp",
+      "sourceSha256": "7fdf0cb7d1e1ff84ff0fa4184b569c0f7696728768a9714a5c02244a92038273",
+      "method": "EXISTING_GAME_ART_COPY"
+    },
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/mukwoon.webp",
+      "bytes": 451076,
+      "sha256": "0f9bd4b79c82e17a50ce88c330ee820a2b05be09721c55d32fab36ecabdfe29e",
+      "source": "C:/workspace/springfire-expedition/src/assets/springfire/optimized/springfire-mukwoon.webp",
+      "sourceSha256": "0f9bd4b79c82e17a50ce88c330ee820a2b05be09721c55d32fab36ecabdfe29e",
+      "method": "EXISTING_GAME_ART_COPY"
+    },
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/pack-front.png",
+      "bytes": 3773027,
+      "sha256": "338fce84159e05f598ed06966708c8c2bd4a040238e8eeb0f7544abcdfece698",
+      "source": "C:/Users/lilie/.codex/generated_images/01a19b81-8cd1-7c03-bf8e-c1ecceddf23a/exec-42a38df4-c3be-4225-ac3e-0889149891d8.png",
+      "sourceSha256": "338fce84159e05f598ed06966708c8c2bd4a040238e8eeb0f7544abcdfece698",
+      "method": "BUILT_IN_IMAGEGEN"
+    },
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/pine.webp",
+      "bytes": 618228,
+      "sha256": "929409eaf196ad005b7f8f4a29b4fed5ec3f0017846997783bf88bc76f38b93e",
+      "source": "C:/workspace/springfire-expedition/src/assets/springfire/optimized/springfire-pine.webp",
+      "sourceSha256": "929409eaf196ad005b7f8f4a29b4fed5ec3f0017846997783bf88bc76f38b93e",
+      "method": "EXISTING_GAME_ART_COPY"
+    },
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/river-props.webp",
+      "bytes": 726592,
+      "sha256": "33bee5a67dc6ccf6a7ff8baada35356e95f51217dabf45350eae8bc2eadf5970",
+      "source": "C:/workspace/springfire-expedition/src/assets/springfire/optimized/springfire-river-props.webp",
+      "sourceSha256": "33bee5a67dc6ccf6a7ff8baada35356e95f51217dabf45350eae8bc2eadf5970",
+      "method": "EXISTING_GAME_ART_COPY"
+    },
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/river.webp",
+      "bytes": 626218,
+      "sha256": "fb847bfd2492f184a029a7e4063aeb1859269dcc3813d24a443b896e22d1b655",
+      "source": "C:/workspace/springfire-expedition/src/assets/springfire/optimized/springfire-river.webp",
+      "sourceSha256": "fb847bfd2492f184a029a7e4063aeb1859269dcc3813d24a443b896e22d1b655",
+      "method": "EXISTING_GAME_ART_COPY"
+    },
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/royal-props.webp",
+      "bytes": 943442,
+      "sha256": "1717aeb20dd03d091880c1af857ddf3c6d725c02aba6874ad396a3242c16fe74",
+      "source": "C:/workspace/springfire-expedition/src/assets/springfire/optimized/springfire-royal-props.webp",
+      "sourceSha256": "1717aeb20dd03d091880c1af857ddf3c6d725c02aba6874ad396a3242c16fe74",
+      "method": "EXISTING_GAME_ART_COPY"
+    },
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/sluice.webp",
+      "bytes": 626910,
+      "sha256": "dc8ae57cb7cbad3e60d4c616ec4b05e0904378f79bc912adca760843c1ed5ca9",
+      "source": "C:/workspace/springfire-expedition/src/assets/springfire/optimized/springfire-sluice.webp",
+      "sourceSha256": "dc8ae57cb7cbad3e60d4c616ec4b05e0904378f79bc912adca760843c1ed5ca9",
+      "method": "EXISTING_GAME_ART_COPY"
+    },
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/trail.webp",
+      "bytes": 626098,
+      "sha256": "4e5f9fc48b0f534f744f32b90368d587055f79f27148a9cb0492b8cfd92257f9",
+      "source": "C:/workspace/springfire-expedition/src/assets/springfire/optimized/springfire-trail.webp",
+      "sourceSha256": "4e5f9fc48b0f534f744f32b90368d587055f79f27148a9cb0492b8cfd92257f9",
+      "method": "EXISTING_GAME_ART_COPY"
+    },
+    {
+      "file": "apps/mobile/public/assets/originals/springfire/village.webp",
+      "bytes": 673864,
+      "sha256": "b715a407ceb27727e631d42632f859b98fedced4a6e30ba1bb8a043da31d12be",
+      "source": "C:/workspace/springfire-expedition/src/assets/springfire/optimized/springfire-village.webp",
+      "sourceSha256": "b715a407ceb27727e631d42632f859b98fedced4a6e30ba1bb8a043da31d12be",
+      "method": "EXISTING_GAME_ART_COPY"
+    }
+  ]
+}

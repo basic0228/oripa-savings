@@ -23,6 +23,7 @@ function product(row:CatalogCard|CatalogPack){return row as CatalogPack}
 <template>
  <section class="intro"><p class="eyebrow">발견하는 즐거움</p><h1>{{pack?.name??'마음에 드는 카드를 찾아요.'}}</h1><p>카드 도감 · 모의 저축 팩에서 일부 카드를 가상으로 모을 수 있어요. 실물 상품은 지급되지 않아요.</p></section>
  <RouterLink v-if="packId" to="/catalog" class="text-link">← 팩 목록</RouterLink>
+ <RouterLink v-if="!packId" to="/catalog/series/springfire" class="springfire-catalog-link">오리파 오리지널 · 봄불 원정대 신규 팩과 카드 50종 만나기 ↗</RouterLink>
  <div v-else class="chips"><button @click="kind='packs'" :class="{active:kind==='packs'}">팩 둘러보기</button><button @click="kind='cards'" :class="{active:kind==='cards'}">카드 찾기</button></div>
  <form class="catalog-controls" @submit.prevent="load()"><label>이름·번호<input v-model="q" maxlength="80" placeholder="궁금한 카드를 찾아보세요" /></label><label v-if="kind==='cards'||packId">희귀도<select v-model="rarity" aria-label="희귀도"><option value="">전체</option><option v-for="r in filters.rarities" :key="r">{{r}}</option></select></label><label v-if="kind==='cards'||packId">언어<select v-model="language" aria-label="언어"><option value="">전체</option><option v-for="l in filters.languages" :key="l">{{l}}</option></select></label><button type="submit" :disabled="loading">찾아보기</button></form>
  <p role="status" aria-live="polite" class="muted">{{loading?'도감을 펼치고 있어요.':`${total.toLocaleString('ko-KR')}개 중 ${rows.length}개`}}</p>
@@ -38,5 +39,6 @@ function product(row:CatalogCard|CatalogPack){return row as CatalogPack}
  <p class="catalog-source">출처: 포켓몬코리아 · 이미지는 원본 사이트에서 불러와요. 이미지는 도감·미리보기·가상 수집 기록에 표시돼요. 실물 카드나 금전적 보상은 지급되지 않아요.</p>
 </template>
 <style scoped>
+.springfire-catalog-link{display:block;padding:17px 20px;margin-bottom:20px;border:1px solid #c5b58a;border-radius:9px;background:#eeeddf;color:#435b3d;font-size:13px;line-height:1.8}
 .catalog-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:22px 0}.catalog-controls label{display:grid;gap:7px;font-size:12px;min-width:0}.catalog-controls input,.catalog-controls select{padding:12px;border:1px solid #d4ddcf;border-radius:7px;max-width:100%;background:#fff}.catalog-controls button,.catalog-more{background:#345140;color:#fff;border-radius:8px;padding:13px 18px;cursor:pointer}.catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px;margin:24px 0}.catalog-item{min-width:0}.catalog-item h2{font-size:16px;margin:12px 0 6px;overflow-wrap:anywhere}.catalog-item p,.catalog-item small{font-size:11px;color:#6a7868;overflow-wrap:anywhere}.catalog-source{font-size:11px;line-height:1.8;color:#74806d;margin:32px 0 60px}.catalog-more{display:block;margin:28px auto}@media(max-width:700px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.catalog-controls label:first-child{width:100%}.catalog-controls input{width:100%;box-sizing:border-box}.catalog-controls label{flex:1}.catalog-controls button{font-size:12px}.catalog-item h2{font-size:14px}}
 </style>

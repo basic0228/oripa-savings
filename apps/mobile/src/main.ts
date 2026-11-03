@@ -10,6 +10,7 @@ import Auth from './pages/Auth.vue'
 import EmailActions from './pages/EmailActions.vue'
 import AccountSecurity from './pages/AccountSecurity.vue'
 import Catalog from './pages/Catalog.vue'
+import Springfire from './pages/Springfire.vue'
 import { useAuth } from './stores/auth.js'
 import { serverMode } from './api/mode.js'
 import { authPath, accountActionPath, loginLocation, publicBrowsePath, safeReturnTo } from './api/navigation.js'
@@ -19,6 +20,7 @@ const router = createRouter({ history: createWebHashHistory(), routes: [
   {path:'/forgot-password',component:EmailActions},{path:'/reset-password',component:EmailActions},{path:'/verify-email',component:EmailActions},{path:'/account/security',component:AccountSecurity},
   { path: '/login', component: Auth }, { path: '/register', component: Auth },
   { path: '/catalog', component: Catalog }, { path: '/catalog/packs/:id', component: Catalog },
+  { path: '/catalog/series/springfire', component: Springfire },
   { path: '/', component: Dashboard }, { path: '/oripa', component: Dashboard },
   { path: '/my', component: Dashboard }, { path: '/collection', component: Dashboard },
   { path: '/history', component: Dashboard }, { path: '/accounts', component: PackFlow },
