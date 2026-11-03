@@ -11,8 +11,8 @@
   </select>
   <select id="pack" resultType="map">SELECT p.status AS pack_status,pv.*,av.pack_version_id AS active_version_id FROM pack p JOIN pack_version pv USING(pack_id) LEFT JOIN pack_active_version av ON av.pack_id=p.pack_id WHERE pv.pack_version_id=#{version} AND p.pack_id=#{pack} FOR SHARE OF p,pv</select>
   <select id="pool" resultType="map">
-    SELECT c.card_id AS id,p.card_name_snapshot AS name,p.rarity_label_snapshot AS rarity,c.shape,c.color,p.weight,p.asset_id_snapshot,r.source_card_id,r.snapshot_id AS source_snapshot_id,r.image_url,r.original_rarity,r.language,r.card_number
-    FROM pack_card_pool p JOIN card_catalog c USING(card_id) JOIN media_asset a ON a.asset_id=p.asset_id_snapshot LEFT JOIN reward_catalog_card r ON r.card_id=c.card_id AND r.asset_id=p.asset_id_snapshot
+    SELECT c.card_id AS id,p.card_name_snapshot AS name,p.rarity_label_snapshot AS rarity,c.shape,c.color,p.weight,p.asset_id_snapshot,r.source_card_id,r.snapshot_id AS source_snapshot_id,r.image_url,r.original_rarity,r.language,r.card_number,oc.render_json::text AS original_render
+    FROM pack_card_pool p JOIN card_catalog c USING(card_id) JOIN media_asset a ON a.asset_id=p.asset_id_snapshot LEFT JOIN reward_catalog_card r ON r.card_id=c.card_id AND r.asset_id=p.asset_id_snapshot LEFT JOIN original_reward_card oc ON oc.card_id=c.card_id AND oc.asset_id=p.asset_id_snapshot
     WHERE p.pack_version_id=#{version} AND c.status='ACTIVE' AND mock_asset_allowed(a.asset_id)
     <if test="catalogPack != null">AND EXISTS(SELECT 1 FROM catalog_pack cp JOIN catalog_inclusion ci ON ci.snapshot_id=cp.snapshot_id AND ci.box_id=cp.box_id WHERE cp.snapshot_id=r.snapshot_id AND cp.id=#{catalogPack} AND ci.card_id=r.source_card_id)</if> ORDER BY c.card_code
   </select>
@@ -21,6 +21,7 @@
     AND NOT mock_asset_allowed(a.asset_id)
   </select>
   <select id="rewardVersion" resultType="map">SELECT * FROM reward_pack_version WHERE pack_version_id=#{version}</select>
+  <select id="originalVersion" resultType="map">SELECT * FROM original_reward_version WHERE pack_version_id=#{version}</select>
   <select id="sourcePacks" resultType="map">SELECT p.id,p.name,p.payload-&gt;&gt;'imageUrl' AS image_url,r.snapshot_id FROM reward_pack_version r JOIN catalog_pack p ON p.snapshot_id=r.snapshot_id WHERE r.pack_version_id=#{version} AND(r.policy='UNIFORM_CARD_WEIGHT_V1' OR EXISTS(SELECT 1 FROM collection_probability_policy cpp WHERE cpp.pack_version_id=r.pack_version_id AND cpp.catalog_pack_id=p.id)) AND EXISTS(SELECT 1 FROM catalog_inclusion i WHERE i.snapshot_id=p.snapshot_id AND i.box_id=p.box_id) ORDER BY p.source_record_id</select>
   <select id="accounts" resultType="map">SELECT * FROM linked_account WHERE user_id=#{user} ORDER BY account_id</select>
   <update id="reconnectAccount">UPDATE linked_account SET link_status='ACTIVE' WHERE account_id=#{account} AND user_id=#{user}</update>
@@ -36,7 +37,7 @@
   <select id="lockOpening" resultType="map">SELECT * FROM opening WHERE opening_id=#{id} FOR UPDATE</select>
   <select id="transfer" resultType="map">SELECT * FROM transfer WHERE opening_id=#{id}</select>
   <select id="lockTransfer" resultType="map">SELECT * FROM transfer WHERE opening_id=#{id} FOR UPDATE</select>
-  <select id="grant" resultType="map">SELECT g.*,c.shape,c.color,r.source_card_id,r.snapshot_id AS source_snapshot_id,r.image_url,r.original_rarity,r.language,r.card_number FROM card_grant g JOIN card_catalog c USING(card_id) LEFT JOIN reward_catalog_card r ON r.card_id=g.card_id AND r.asset_id=g.asset_id_snapshot WHERE g.opening_id=#{id}</select>
+  <select id="grant" resultType="map">SELECT g.*,c.shape,c.color,r.source_card_id,r.snapshot_id AS source_snapshot_id,r.image_url,r.original_rarity,r.language,r.card_number,oc.render_json::text AS original_render FROM card_grant g JOIN card_catalog c USING(card_id) LEFT JOIN reward_catalog_card r ON r.card_id=g.card_id AND r.asset_id=g.asset_id_snapshot LEFT JOIN original_reward_card oc ON oc.card_id=g.card_id AND oc.asset_id=g.asset_id_snapshot WHERE g.opening_id=#{id}</select>
   <select id="draw" resultType="map">SELECT * FROM card_draw_result WHERE opening_id=#{id}</select>
   <select id="history" resultType="map">
     SELECT o.opening_id FROM opening o JOIN transfer t USING(opening_id) WHERE o.user_id=#{user}
@@ -51,11 +52,11 @@
     FROM opening o JOIN transfer t USING(opening_id) WHERE o.user_id=#{user} AND t.status='SUCCEEDED'
   </select>
   <select id="collection" resultType="map">
-    SELECT g.card_id AS id,g.card_name_snapshot AS name,g.rarity_label_snapshot AS rarity,c.shape,c.color,r.source_card_id,r.snapshot_id AS source_snapshot_id,r.image_url,r.original_rarity,r.language,r.card_number,count(*) AS quantity
-    FROM card_grant g JOIN card_catalog c USING(card_id) JOIN pack_version p USING(pack_version_id) LEFT JOIN reward_catalog_card r ON r.card_id=g.card_id AND r.asset_id=g.asset_id_snapshot
+    SELECT g.card_id AS id,g.card_name_snapshot AS name,g.rarity_label_snapshot AS rarity,c.shape,c.color,r.source_card_id,r.snapshot_id AS source_snapshot_id,r.image_url,r.original_rarity,r.language,r.card_number,oc.render_json::text AS original_render,count(*) AS quantity
+    FROM card_grant g JOIN card_catalog c USING(card_id) JOIN pack_version p USING(pack_version_id) LEFT JOIN reward_catalog_card r ON r.card_id=g.card_id AND r.asset_id=g.asset_id_snapshot LEFT JOIN original_reward_card oc ON oc.card_id=g.card_id AND oc.asset_id=g.asset_id_snapshot
     WHERE g.user_id=#{user} AND (g.status='ACTIVE' OR EXISTS(SELECT 1 FROM collection_active_upgrade a WHERE a.user_id=g.user_id AND a.card_id=g.card_id))
     <if test="pack != null">AND p.pack_id=#{pack}</if><if test="rarity != null">AND g.rarity_label_snapshot=#{rarity}</if>
-    GROUP BY g.card_id,g.card_name_snapshot,g.rarity_label_snapshot,c.shape,c.color,r.source_card_id,r.snapshot_id,r.image_url,r.original_rarity,r.language,r.card_number ORDER BY g.card_id
+    GROUP BY g.card_id,g.card_name_snapshot,g.rarity_label_snapshot,c.shape,c.color,r.source_card_id,r.snapshot_id,r.image_url,r.original_rarity,r.language,r.card_number,oc.render_json::text ORDER BY g.card_id
   </select>
   <insert id="newOpening">
     INSERT INTO opening(opening_id,user_id,pack_version_id,source_account_id,target_account_id,source_display_snapshot,target_display_snapshot,amount_krw,client_request_id,request_payload_hash,idempotency_key,mock_scenario,catalog_snapshot_id,catalog_pack_id)

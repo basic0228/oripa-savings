@@ -27,7 +27,17 @@ const scenario = ref<Scenario>('SUCCESS')
 const cardChance=(id:string)=>((pack.value.weights?.find(w=>w.cardId===id)?.probability??1/pack.value.cards.length)*100).toLocaleString('ko-KR',{maximumFractionDigits:6})+'%'
 const money = (n: number) => `${n.toLocaleString('ko-KR')}원`
 const payload = () => ({ packId: pack.value.id, packVersionId: pack.value.versionId, sourceAccountId: sourceId.value, targetAccountId: targetId.value, ...(pack.value.catalogPackId?{catalogPackId:pack.value.catalogPackId}:{}),...(pack.value.probabilityVersionId?{probabilityVersionId:pack.value.probabilityVersionId}:{}) })
-async function preview() { if(!personal.value || !detailReady.value || !pack.value || !sourceId.value || !targetId.value) return; try { const v = (await api.preview(payload())).data; if(v.pack.versionId!==pack.value.versionId){detail.value=v.pack;eligible.value=false;confirm.value=false;error.value='팩 구성이 변경됐어요. 확률을 확인하고 다시 진행해 주세요.';return}; eligible.value=v.allowed; reason.value=v.allowed ? '' : accountMessage(v.reason); } catch(e) {eligible.value=false; error.value=userMessage(e)} }
+async function preview() {
+  if(!personal.value || !detailReady.value || !pack.value || !sourceId.value || !targetId.value) return
+  const input=payload(),run=detailRun,owner=currentMemberId()
+  const current=()=>run===detailRun && owner===currentMemberId() && input.packId===pack.value.id && input.packVersionId===pack.value.versionId && input.sourceAccountId===sourceId.value && input.targetAccountId===targetId.value
+  try {
+    const v=(await api.preview(input)).data
+    if(!current())return
+    if(v.pack.versionId!==input.packVersionId){detail.value=v.pack;eligible.value=false;confirm.value=false;error.value='팩 구성이 변경됐어요. 확률을 확인하고 다시 진행해 주세요.';return}
+    eligible.value=v.allowed;reason.value=v.allowed?'':accountMessage(v.reason)
+  } catch(e){if(current()){eligible.value=false;error.value=userMessage(e)}}
+}
 watch(targetId, () => { if (targetKey) localStorage.setItem(targetKey,targetId.value); void preview() })
 onMounted(async () => {
   try {
@@ -60,6 +70,7 @@ async function completeSlider() {
   <RouterLink :to="accountsOnly ? '/my' : '/oripa'" class="back-link">← {{accountsOnly?'내 기록':'팩 목록'}}</RouterLink>
   <section v-if="accountsOnly" class="intro"><h1>어디에 차곡차곡 모아볼까요?</h1><p>준비된 체험 계좌만 골라 주세요. 실제 계좌번호는 입력하지 않아요.</p></section>
   <div v-else class="detail-grid"><div class="detail-stage" :style="!pack.catalogPackId?{background:pack.color+'66'}:undefined"><PackCover :pack="pack" /></div><div class="detail-copy"><h1>{{pack.catalogPackName??pack.name}}</h1><p>{{pack.description}}</p><div class="detail-amount"><small>체험으로 보낼 금액</small><strong>{{money(pack.amountKrw)}}</strong></div><p class="small-note">도착이 확인되면,<br>카드 한 장이 내 컬렉션에 담겨요.</p><button class="primary" @click="openConfirm" :disabled="!!store.pending||detailLoading||!detailReady">보낼 금액 확인 →</button><RouterLink v-if="store.pending" :to="`/transaction/${store.pending.opening.id}`" class="text-link">이전 결과 이어보기 →</RouterLink></div></div>
+  <section v-if="!accountsOnly && pack.originalSeriesId" class="original-amount-picker"><h2>모의저축 금액 선택</h2><div class="chips"><RouterLink v-for="plan in packs.filter(p=>p.originalSeriesId===pack.originalSeriesId).sort((a,b)=>a.amountKrw-b.amountKrw)" :key="plan.id" :to="`/packs/${plan.id}`" class="secondary inline" :aria-current="plan.id===pack.id?'page':undefined">{{money(plan.amountKrw)}}</RouterLink></div><p class="small-note">모든 금액에서 한 장 · 50종 각각 2%예요. 금액을 높여도 지급 수량과 확률은 같아요.</p></section>
   <section v-if="!accountsOnly && pack.sourcePacks?.length" class="reward-source-picker"><label>어떤 팩을 열어볼까요?<select :value="pack.catalogPackId" @change="chooseSource" :disabled="detailLoading||!detailReady||store.busy||!!store.pending" aria-label="가상 수집 팩 선택"><option v-for="p in pack.sourcePacks" :key="p.id" :value="p.id">{{p.name}}</option></select></label><p>가상 카드 기록이 컬렉션에 담겨요. 실물 상품은 지급되지 않아요.</p></section>
   <p v-if="error" class="alert" role="alert">{{error}}</p><p v-if="detailLoading" role="status">팩 속 카드를 불러오고 있어요.</p>
   <section v-if="personal && source && target" class="account-section"><div class="section-head"><h2>보내고 받을 체험 계좌</h2></div><div class="account-grid"><label class="account-box"><span>보낼 계좌</span><select v-model="sourceId" aria-label="보낼 체험 계좌"><option v-for="a in accounts.filter(a=>a.role==='SOURCE')" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select></label><label class="account-box"><span>받을 계좌</span><select v-model="targetId" aria-label="받을 체험 계좌"><option v-for="a in accounts.filter(a=>a.role==='TARGET')" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select><small>{{target.depositCapability==='ELIGIBLE'?'이 체험 계좌로 받을 수 있어요.':'이 계좌는 받을 수 있는지 확인되지 않았어요.'}}</small></label></div><p v-if="reason" class="alert" role="alert">{{reason}}</p><p class="small-note">실제 은행과 연결되지 않은 체험 계좌예요.</p><RouterLink v-if="accountsOnly" to="/oripa" class="primary inline">마음에 드는 팩 고르기 →</RouterLink></section>
@@ -68,4 +79,4 @@ async function completeSlider() {
   </div>
 </template>
 
-<style scoped>.reward-source-picker{margin:28px 0}.reward-source-picker label{display:grid;gap:10px;max-width:600px}.reward-source-picker select{max-width:100%;min-width:0;padding:12px;background:#fff;border:1px solid #c8d2c3;border-radius:8px}.reward-source-picker p{font-size:12px;line-height:1.7;margin-top:10px;color:#66755f}.candidate-section .muted{overflow-wrap:anywhere;white-space:normal}</style>
+<style scoped>.original-amount-picker{margin:28px 0}.original-amount-picker h2{font-size:18px;margin-bottom:12px}.original-amount-picker a[aria-current=page]{background:#36543c;color:#fff}.reward-source-picker{margin:28px 0}.reward-source-picker label{display:grid;gap:10px;max-width:600px}.reward-source-picker select{max-width:100%;min-width:0;padding:12px;background:#fff;border:1px solid #c8d2c3;border-radius:8px}.reward-source-picker p{font-size:12px;line-height:1.7;margin-top:10px;color:#66755f}.candidate-section .muted{overflow-wrap:anywhere;white-space:normal}</style>

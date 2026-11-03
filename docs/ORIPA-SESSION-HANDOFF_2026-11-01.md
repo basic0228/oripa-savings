@@ -2,6 +2,8 @@
 
 이는 프로젝트 인계 문서이며 실제 세션 압축 기능을 실행했다는 뜻이 아니다. 다른 게임 작업은 별도 담당이다.
 
+> 2026-11-03 저축 보상 연결: 사용자가 추천 계획대로 진행을 승인했다. [오리지널 보상 연결 기록](original-reward-integration_2026-11-03.md)의 범위는 세 시리즈 각50종/3개 금액/성공 한 건당 한 장/각2%/중복 수량 누적/회수 연결이다. 기존 팩·정책·이력은 유지한다. 공개 V13에서 DRAFT 등록 후 호환 앱 확인, V14에서 별도 활성화한다. 최신 실제 상태는 `test-results/original-rewards-production-release.json` 및 단계별 `original-rewards-production-*.json`을 우선하며, 아래 이전 “지급 미연결/target11”은 당시 기록이다. 메일·실제 은행·외부 감시는 활성화하지 않는다. 메일 브랜치의 미적용 공개 V12는 향후 V15 이상으로 재번호해야 한다.
+
 > 2026-11-03 운영 반영 요청: 사용자가 세 오리지널 팩150종의 도감·미리보기 공개 배포를 승인했다. [배포 기록](original-series-production-release_2026-11-03.md)의 범위로 기존 앱/main에 반영한다. backend/DB migration·지급 규칙은 운영a905960과 같고 target11을 유지한다. 아래의 “운영 미반영”은 제작 당시 기록이며, 현재의 실제 완료 상태·운영 커밋·배포ID·공개 검증은 `test-results/original-series-production-release.json`을 우선한다. 실제 저축 보상 연결·메일 활성화는 이번 배포 범위가 아니다.
 
 > 2026-11-03 최신 추가 제작: 사용자가 추천한 [달빛나루·눈꽃산성 SF02/SF03](springfire-series-02-03_2026-11-03.md) 제작을 승인했다. 각각50종, 신규100종이며 SF01 포함 세 팩150종이다. 새 표지2·배경2·atlas2를 내장imagegen으로 생성하고 자체 기존 아트를 조합했다. 두 신규 공개 열람 경로는 `/catalog/series/moonharbor`, `/catalog/series/snowfort`이며 기존SF01과 같이 선택·분류·팩 미리보기를 제공한다. 기본260px/내보내기630×880 유지, 미리보기만 각2% 균등이고 실제 지급·컬렉션 쓰기·운영 배포0이다. 원본 봄불 게임·기존 금융/DB·포켓몬 권리 상태 변경0이다. 작업 브랜치 `springfire-series-02-03`; 최종 검수와 커밋은 `test-results/springfire-series-02-03-final.json`을 기준으로 한다.

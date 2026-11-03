@@ -1,26 +1,5 @@
-export interface SpringfireCard {
-  id: string
-  name: string
-  role: string
-  rarity: 'N' | 'R' | 'SR' | 'UR'
-  color: string
-  scene: string
-  image?: string
-  viewBox?: string
-  sheetWidth?: number
-  sheetHeight?: number
-  team?: boolean
-  symbol?: 'seed'
-  category?: string
-  theme?: 'spring' | 'moon' | 'snow'
-  seriesName?: string
-  seriesTitle?: string
-  seriesNumber?: string
-  scenePosition?: string
-  sceneSize?: string
-  quote: string
-  story: string
-}
+import type {OriginalCardArt} from '../../../../packages/contracts/index.js'
+export interface SpringfireCard extends OriginalCardArt {}
 const root = '/assets/originals/springfire/'
 export const springfireSeries = {
   id: 'springfire', name: '봄불 원정대', title: '다시 나누는 봄', number: '01',

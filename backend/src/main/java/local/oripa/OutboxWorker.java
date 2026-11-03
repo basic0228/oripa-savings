@@ -89,7 +89,7 @@ class OutboxWorker {
         List<Map<String,Object>> pool=ledger.pool(id(o,"pack_version_id"),(UUID)o.get("catalog_pack_id"));
         if(pool.isEmpty()){openCase(oid,id(t,"transfer_id"),"MISSING_GRANT","POOL_UNAVAILABLE");throw new IllegalStateException("pool unavailable");}
         Map<String,Object> card=CollectionProbability.choose(pool,random);
-        db.write("drawInsert",obj("drawId",UUID.randomUUID(),"id",oid,"user",o.get("user_id"),"version",o.get("pack_version_id"),"card",card.get("id"),"asset",card.get("asset_id_snapshot"),"algorithm",card.get("policy_id")==null?"secure-random-weighted-v1":"secure-random-group-v1"));
+        db.write("drawInsert",obj("drawId",UUID.randomUUID(),"id",oid,"user",o.get("user_id"),"version",o.get("pack_version_id"),"card",card.get("id"),"asset",card.get("asset_id_snapshot"),"algorithm",card.get("original_render")!=null?"secure-random-original-v1":card.get("policy_id")==null?"secure-random-weighted-v1":"secure-random-group-v1"));
       }
       return true;
     });

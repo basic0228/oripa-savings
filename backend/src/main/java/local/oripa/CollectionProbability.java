@@ -11,6 +11,7 @@ final class CollectionProbability {
  static int mass(List<Map<String,Object>> group){return ((Number)group.get(0).get("group_mass")).intValue();}
  static Map<String,Object> choose(List<Map<String,Object>> pool,RandomGenerator random){
   if(pool.isEmpty())throw new IllegalStateException("empty probability snapshot");
+  if(pool.get(0).get("original_render")!=null)return pool.get(random.nextInt(pool.size()));
   if(pool.get(0).get("policy_id")!=null){var groups=groups(pool);int total=groups.values().stream().mapToInt(CollectionProbability::mass).sum(),pick=random.nextInt(total);for(var group:groups.values()){pick-=mass(group);if(pick<0)return group.get(random.nextInt(group.size()));}throw new IllegalStateException("invalid group snapshot");}
   double total=pool.stream().map(c->((Number)c.get("weight")).doubleValue()).mapToDouble(Double::doubleValue).sum(),pick=random.nextDouble()*total;
   for(var c:pool){pick-=((Number)c.get("weight")).doubleValue();if(pick<0)return c;}return pool.get(pool.size()-1);
