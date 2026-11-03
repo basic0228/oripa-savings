@@ -1,0 +1,52 @@
+package local.oripa.kftc.token;
+
+import java.net.URI;
+import java.time.*;
+import java.util.*;
+import com.fasterxml.jackson.databind.JsonNode;
+import local.oripa.kftc.common.*;
+import local.oripa.kftc.config.KftcSettings;
+import local.oripa.kftc.http.*;
+
+/** Standard OAuth codecs; transport refuses them until the provider-specific contract is confirmed. */
+public final class KftcTokenApi {
+    private final KftcSettings settings;
+    private final KftcTransport transport;
+    public KftcTokenApi(KftcSettings settings,KftcTransport transport) { this.settings=settings;this.transport=transport; }
+    public KftcRequest prepareExchange(SecretValue code,URI callback) {
+        var fields=credentials();fields.put("grant_type","authorization_code");fields.put("code",code.reveal());
+        fields.put("redirect_uri",KftcValues.callback(callback));return KftcRequest.form(KftcOperation.TOKEN,fields);
+    }
+    public KftcRequest prepareRefresh(SecretValue refreshToken) {
+        var fields=credentials();fields.put("grant_type","refresh_token");fields.put("refresh_token",refreshToken.reveal());
+        return KftcRequest.form(KftcOperation.TOKEN,fields);
+    }
+    private Map<String,Object> credentials() {
+        var fields=new LinkedHashMap<String,Object>();fields.put("client_id",settings.clientId().reveal());
+        fields.put("client_secret",settings.clientSecret().reveal());return fields;
+    }
+    public Tokens exchange(SecretValue code,URI callback,Instant now) {
+        KftcOperation.TOKEN.requireExecutableContract();return decode(transport.send(prepareExchange(code,callback)),now);
+    }
+    public Tokens refresh(SecretValue refreshToken,Instant now) {
+        KftcOperation.TOKEN.requireExecutableContract();return decode(transport.send(prepareRefresh(refreshToken)),now);
+    }
+    public static Tokens decode(JsonNode body,Instant now) {
+        try {
+            if(body==null||!body.isObject()||body.has("error")||now==null)throw KftcFailure.invalidResponse();
+            if(!"Bearer".equalsIgnoreCase(KftcResponses.text(body,"token_type",20)))throw KftcFailure.invalidResponse();
+            JsonNode duration=body.get("expires_in");
+            if(duration==null||(!duration.isIntegralNumber()&&!duration.isTextual())||!duration.asText().matches("[0-9]{1,9}"))throw KftcFailure.invalidResponse();
+            long seconds=Long.parseLong(duration.asText());if(seconds<1||seconds>31536000)throw KftcFailure.invalidResponse();
+            var access=SecretValue.of(KftcResponses.text(body,"access_token",32768));
+            var refresh=body.hasNonNull("refresh_token")?SecretValue.of(KftcResponses.text(body,"refresh_token",32768)):null;
+            String scope=KftcResponses.optionalText(body,"scope",200);
+            Set<String> scopes=scope.isBlank()?Set.of():Set.copyOf(Arrays.asList(scope.split(" +")));
+            return new Tokens(access,refresh,now.plusSeconds(seconds),scopes);
+        } catch(KftcFailure|DateTimeException|NumberFormatException e) { throw KftcFailure.invalidResponse(); }
+    }
+    public record Tokens(SecretValue accessToken,SecretValue refreshToken,Instant expiresAt,Set<String> scopes) {
+        public Tokens { scopes=Set.copyOf(scopes); }
+        @Override public String toString() { return "KftcTokens[REDACTED]"; }
+    }
+}

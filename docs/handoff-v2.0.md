@@ -123,7 +123,7 @@ Mock용 제안 기본값: UI 상태조회 2초, 30초 후 SC-12 미확정 안내
 
 ### 2026-11-03 추가: 계좌 연결·관리 1차
 
-사용자가 승인한 1차 범위는 계좌 연결 흐름·목록·선택·해제의 설계와 구현이다. 금융결제원 기준으로 준비하되 현재 개발자 계정과 API 발급 정보는 없다. 실제 은행 HTTP 어댑터는 아직 구현하지 않았으며 `UnconfiguredBankLinkGateway`가 기본이다. 이 상태에서는 실계좌가 연결된 것처럼 표시하지 않고 ‘준비 중’ 화면을 제공한다. 금융결제원 상세 관리 API 문서는 개발자 로그인이 필요하므로 확인되지 않은 계좌 등록 해지·토큰 명세를 추정해 구현하지 않는다.
+사용자가 승인한 1차 범위는 계좌 연결 흐름·목록·선택·해제의 설계와 구현이다. 2026-11-03 사용자가 금융결제원 개발자사이트의 오픈뱅킹 신청, 키 발급과 콜백 등록 완료를 알렸다. 키의 실제 값은 전달받거나 읽지 않았다. 사용자 계좌 연결 흐름에는 아직 금융결제원 Gateway를 연결하지 않았으며 `UnconfiguredBankLinkGateway`가 기본이다. 이 상태에서는 실계좌가 연결된 것처럼 표시하지 않고 ‘준비 중’ 화면을 제공한다. 2026-11-04에 추가한 독립 API 패키지의 구현 범위와 미확인 규격은 아래에 구분한다.
 
 - `/accounts/linked`: 내 기록의 ‘계좌 연결·관리’. 기존 `/accounts` 체험 계좌와 별도이며 선택한 실계좌를 모의 송금에 사용하지 않는다. 기본 선택은 조회용 계좌1개다.
 - `GET /api/v1/me/bank-links`: 제공 가능 여부·마스킹된 계좌·선택 상태. 미설정이면 실제 계좌 저장소를 조회하지 않고 `available=false`를 반환한다.
@@ -139,11 +139,41 @@ Mock용 제안 기본값: UI 상태조회 2초, 30초 후 SC-12 미확정 안내
 
 검증: 독립 PostgreSQL17 테스트 클러스터에서 계좌·암호화·기존 기동 경계23개 검사 통과. UI는 연결 후 복귀·ticket 제거·목록·선택·확인 후 해제·오류/재시도·320/390/1280px 배치를 합성 API로 검증했다. 실제 은행 인증·API 호출·계좌 연결·실제 송금은 실행하지 않았다.
 
-다음 준비: 금융결제원 개발자 가입과 이용 가능한 테스트 API 확인, 로그인 후 공식 상세 명세 확인, 읽기 전용 인증 범위와 계좌별 해제 규격의 어댑터 구현, 테스트용 앱·콜백 등록. 콜백 후보는 `https://oripa-app-production.up.railway.app/api/v1/bank-links/callback`이며 앱 등록 시 제공자의 허용 조건을 확인한다. 현재 단계에서 API 키나 비밀번호를 채팅에 전달하지 않는다.
+다음 준비: 로그인 후 공식 상세 명세(사용자인증·토큰 발급/갱신·사용자정보 및 등록계좌 조회·계좌등록해지) 확보, 서버 비밀변수 등록, 테스트용 읽기 전용 인증 범위와 계좌별 해제 규격의 어댑터 구현·검증. 사용자가 등록 완료했다고 알린 콜백 주소는 `https://oripa-app-production.up.railway.app/api/v1/bank-links/callback`이다. 현재 단계에서 API 키나 비밀번호를 채팅에 전달하지 않는다.
+
+2026-11-04 공개 안내 확인: 사용자도 ‘문서’ 메뉴에 접근하지 못해 공개 `/dev/openapi/open-banking/oauth` 안내를 기준으로 조사했다. OAuth 안내는 Authorization Code 방식, 계좌등록 페이지 이용, 핀테크이용번호의 역할을 설명한다. `/dev/openapi/open-banking/mgrapi`는 사용자정보조회·계좌해지를 소개하고 상세 규격은 ‘자료실의 API 명세서’에서 확인하도록 안내한다. 공개 HTML에 토큰 발급/갱신·사용자정보조회·계좌해지의 전체 요청/응답 규격은 없으므로 이 안내만으로 HTTP 어댑터 구현·검증이 완료됐다고 보지 않는다. 문서 메뉴와 별도로 공식 `지원 → 자료실`의 명세서 접근 가능 여부를 확인할 수 있다. 현재 연결·목록·선택·해제에는 OAuth 인증과 관리API가 우선이며, 잔액·거래내역 조회와 실제 입금·출금 이체는 후속 범위다.
+
+사용자가 같은 공개 메뉴의 입금이체 요청 명세표를 보여 주어 `/dev/openapi/open-banking/deposit`의 HTTP URL, 필수 항목, 요청·응답 예제를 직접 확인했다. 공개 페이지에 있는 명세표는 공식 구현 근거로 활용할 수 있으며 페이지별 공개 범위가 다르다. 입금이체 표를 인증·토큰·등록계좌 조회·등록해지 규격으로 대체하지 않는다. 공개 표는 개발 쪽에서 직접 읽고, 사용자에게 전체 페이지 캡처나 접근할 수 없는 문서 PDF를 반복 요청하지 않는다.
+
+키 변수명은 `ORIPA_KFTC_CLIENT_ID`, `ORIPA_KFTC_CLIENT_SECRET`이다. Railway `oripa-savings / production / oripa-app / Variables`에 사용자가 직접 등록하며 Client Secret은 Seal로 보호한다. 신규 패키지는 설정값을 읽지만 키 등록만으로 은행 연결이나 외부 요청이 활성화되지 않는다. 확인 시 변수 이름만 조회한다. `ORIPA_BANK_LINK_KEY`는 API 키와 별개의 저장 암호화 키이므로 계좌 Gateway·마이그레이션 활성화 단계에서 별도로 준비한다. 기존 이체 차단 설정이나 DB target은 키 등록 때문에 변경하지 않는다.
 
 사용자 사전 준비: 개발자사이트 회원가입·본인 인증, 사업자 등록 여부(없음/개인사업자/법인), 시험할 은행1~2곳과 계좌 종류. 계좌번호·인증서·비밀번호는 전달하지 않는다. API 발급 화면에서는 필요한 항목의 이름만 공유하고 실제 키는 후속 보안 설정으로 등록한다. 서비스 소개와 콜백 주소는 개발 쪽에서 준비한다. 도메인 구매는 공개 전에 진행하되 임시 주소의 테스트 등록 가능 여부를 먼저 확인한다. 개발 테스트와 실제 서비스 이용신청·계약은 별도 단계이며 서비스별 자격·요구서류는 공식 안내로 확인한다.
 
 공식 근거: [이용절차](https://openapi.kftc.or.kr/intro/useProcedure), [OAuth 인증](https://developers.kftc.or.kr/dev/openapi/open-banking/oauth), [관리 API 안내](https://developers.kftc.or.kr/dev/openapi/open-banking/mgrapi).
+
+### 2026-11-04 추가: 금융결제원 API별 Java 패키지
+
+사용자의 ‘각각 금융결제원 API 관련 패키지를 만들어 구현’ 요청에 따라 현재 계좌 연동·저축 흐름에 필요한 API를 `backend/src/main/java/local/oripa/kftc/` 아래에 분리했다. 카드·보험·대출 등 별도 상품 API 전체를 구현한 것은 아니다. 신규 HTTP 컨트롤러, 계좌 서비스의 Gateway 선택, DB 승격, 운영 환경변수 변경, 외부 은행 호출은 추가하지 않았다.
+
+| 패키지 | 구현 및 현재 실행 범위 |
+|---|---|
+| `auth` | RFC6749 기준 읽기 권한 인가 URL 준비·콜백/state 검증. 금융결제원 전용 필수 필드 확인 전 실제 인가 실행은 `SPECIFICATION_REQUIRED`로 차단한다. |
+| `token` | 인증 코드 교환·갱신 요청 준비, Bearer 응답·만료 시간·토큰 마스킹 처리. 표준 코덱이며 업체 전용 규격이 확인되기 전 전송하지 않는다. |
+| `account` | 정규화한 계좌 모델과 목록 API 경계. 공개 관리 안내에 없는 경로·필드를 추정하지 않고 목록 호출을 차단한다. |
+| `unlink` | 계좌별 해제 API 경계. 규격 미확인 시 해제 성공을 반환하지 않는다. |
+| `balance` | 공개된 핀테크이용번호 잔액조회 요청·응답. 거래번호·계좌 참조가 요청과 일치하는지 확인하고 금액을 정수로 처리한다. |
+| `transaction` | 공개 거래내역 조회, 날짜/시간 구분·방향·정렬·추적정보, 최대25건과 다음 페이지 처리. 자동 전체 페이지 조회나 재시도는 하지 않는다. |
+| `deposit` | 공개 핀테크이용번호 입금이체의 필수 필드, SHA512 암호문구 형식, 요청1건, 응답과 요청의 거래번호·계좌·금액 일치 검사. 실행은 항상 `TRANSFER_DISABLED`. |
+| `withdraw` | 공개 핀테크이용번호 출금이체의 필수 필드와 응답 일치 검사. 실행은 항상 `TRANSFER_DISABLED`. |
+| `common/config/http/transfer` | 비밀값 마스킹, 입력 검증, 설정/Bean 구성, 공통 자료형, 제한된 HTTP 통신. |
+
+기본 설정은 `ORIPA_KFTC_ENVIRONMENT=DISABLED`, `ORIPA_KFTC_SANDBOX_QUERIES_ENABLED=false`다. 내부 조회 클라이언트를 명시적으로 시험할 때만 `SANDBOX`와 조회 활성화, 두 키를 함께 지정한다. HTTP 호스트는 `https://testapi.openbanking.or.kr`로 고정되어 있고 운영 금융 호스트는 선택할 수 없다. 미확인 계약과 이체는 설정으로 우회 활성화할 수 없다. 이 스위치는 기존 모의 송금 제공자나 계좌 화면을 활성화하지 않는다.
+
+HTTP는 연결5초·전체 응답10초 제한, 최대256KiB 응답, JSON만 허용, 리다이렉트·자동 재시도 없음, 허용된 조회 필드만 전송한다. 요청 본문·토큰·계좌·업체 메시지를 예외나 로그로 내보내지 않는다. 요청 데이터는 중첩 목록까지 불변이며 이체 거래번호는 호출자가 제공한 값을 유지한다. DTO의 이체 응답 검사는 원장 확정이나 카드 보상 지급이 아니다. 나중에 앱에서 조회 API를 사용할 때에도 회원 소유권 확인과 암호화된 자격정보 조회를 기존 계좌 서비스에서 수행해야 한다.
+
+공개 근거: [잔액조회](https://developers.kftc.or.kr/dev/openapi/open-banking/balance), [거래내역조회](https://developers.kftc.or.kr/dev/openapi/open-banking/transaction), [입금이체](https://developers.kftc.or.kr/dev/openapi/open-banking/deposit), [출금이체](https://developers.kftc.or.kr/dev/openapi/open-banking/withdraw), [OAuth2 표준](https://www.rfc-editor.org/rfc/rfc6749.html). 공개 표와 예제의 `print_content/printed_content`, 건수 필드 뒤 공백 등 차이는 표의 정식 필드명을 기준으로 구현했다. 테스트는 합성 응답과 테스트 전용 DB만 사용하며 실제 키·은행 계좌로 연결 성공을 확인했다는 뜻이 아니다.
+
+검증 결과: 신규 패키지29개와 기존 계좌·암호화·기동 경계23개, 총52개 통과(실패·오류·건너뜀0). 전용 PostgreSQL17 테스트 클러스터를 사용한 Spring 전체 기동과 회원별 연결/해제 회귀 검사를 포함한다. 검사 후 작업 소유 테스트 DB 프로세스를 종료했다. 단위 검사 명령은 `mvn -f backend/pom.xml '-Dtest=Kftc*Test' test`다. 이번 패키지 변경은 운영에 배포하지 않았다.
 
 기존 AT-01~AT-12를 Mock fixture로 반복한다. 추가: AT-13 같은 키+같은payload 동시10회→opening/transfer 각1; AT-14 같은 키+다른payload→409; AT-15 서버의 opening 저장후 worker시작전 재기동→outbox복구1회; AT-16 provider수락후 응답유실→lookup으로 기존건복구; AT-17 중복/역순이벤트→상태후퇴없음; AT-18 DEBIT_ONLY→합계0·카드0·재출금0; AT-19 draw저장후 grant실패→동일draw로1회지급; AT-20 환입과지급경합→활성grant0; AT-21 계좌조회PASS지만depositCapabilityUNKNOWN→차단; AT-22 다른사용자opening/account→404; AT-23 LIVE설정/실계좌입력/API키→거부; AT-24 KST월경계·환입·중복카드집계; AT-25 모든금융화면Mock표시·결제/전환버튼비노출; AT-26 구버전팩·동의만료→서버재검증차단.
 
