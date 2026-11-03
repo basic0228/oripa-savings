@@ -52,6 +52,6 @@ export async function uiGuideFixture(){
   })
   let navigation=0
   async function go(route,selector){await page.goto(origin+'/?qa='+(++navigation)+'#'+route);await page.locator(selector).first().waitFor();await page.evaluate(()=>scrollTo(0,0))}
-  async function painted(){await page.evaluate(async()=>{await Promise.all([...document.images].filter(i=>{const r=i.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}).map(i=>i.decode().catch(()=>{})));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})}
+  async function painted(){await page.evaluate(async()=>{await Promise.all([...document.images].filter(i=>{const r=i.getBoundingClientRect();return i.checkVisibility()&&r.height>0&&r.bottom>0&&r.top<innerHeight}).map(i=>Promise.race([i.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,2000))])));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})}
   return {page,state,data,own,moon,snow,external,oid,collection,go,painted,close:async()=>{await browser.close();await new Promise(resolve=>server.close(resolve))}}
 }
