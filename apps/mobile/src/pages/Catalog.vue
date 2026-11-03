@@ -9,25 +9,26 @@ const route=useRoute(),kind=ref<'cards'|'packs'>('packs'),q=ref(''),rarity=ref('
 const rows=ref<(CatalogCard|CatalogPack)[]>([]),total=ref(0),cursor=ref<string>(),loading=ref(false),error=ref(''),pack=ref<CatalogPack>()
 const filters=ref({rarities:[] as string[],languages:[] as string[]})
 const packId=computed(()=>typeof route.params.id==='string'?route.params.id:undefined)
-let generation=0
+const effectiveKind=computed(()=>packId.value?'cards':kind.value)
+let generation=0,screenGeneration=0
 async function load(more=false){
  const current=++generation;loading.value=true;error.value='';if(!more){rows.value=[];cursor.value=undefined}
  try{const params:Record<string,string>={};if(q.value.trim())params.q=q.value.trim();if(rarity.value)params.rarity=rarity.value;if(language.value)params.language=language.value;if(packId.value)params.packId=packId.value;if(more&&cursor.value)params.cursor=cursor.value
  const page=await catalogPage(packId.value?'cards':kind.value,params);if(current!==generation)return;rows.value=more?[...rows.value,...page.items]:page.items;total.value=page.total;cursor.value=page.nextCursor
  }catch{if(current===generation)error.value='카드 도감을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.'}finally{if(current===generation)loading.value=false}
 }
-watch([kind,packId],async()=>{q.value='';rarity.value='';language.value='';pack.value=undefined;if(packId.value){try{pack.value=await catalogPack(packId.value)}catch{}}await load()})
-onMounted(async()=>{try{filters.value=await catalogFilters();if(packId.value)pack.value=await catalogPack(packId.value)}catch{}await load()})
+watch([kind,packId],async()=>{const run=++screenGeneration;generation++;q.value='';rarity.value='';language.value='';pack.value=undefined;rows.value=[];total.value=0;cursor.value=undefined;if(packId.value){try{const result=await catalogPack(packId.value);if(run!==screenGeneration)return;pack.value=result}catch{}}if(run===screenGeneration)await load()},{immediate:true})
+onMounted(async()=>{try{filters.value=await catalogFilters()}catch{}})
 function card(row:CatalogCard|CatalogPack){return row as CatalogCard}
 function product(row:CatalogCard|CatalogPack){return row as CatalogPack}
 </script>
 <template>
- <section class="intro"><p class="eyebrow">발견하는 즐거움</p><h1>{{pack?.name??'마음에 드는 카드를 찾아요.'}}</h1><p>카드 도감 · 모의 저축 팩에서 일부 카드를 가상으로 모을 수 있어요. 실물 상품은 지급되지 않아요.</p></section>
+ <section class="intro"><p class="eyebrow">발견하는 즐거움</p><h1>{{pack?.name??(effectiveKind==='packs'?'마음에 드는 팩을 찾아요.':'마음에 드는 카드를 찾아요.')}}</h1><p>{{packId?'이 팩의 구성 카드를 둘러봐요.':'팩과 카드를 나누어 찾아볼 수 있어요.'}} 실물 상품은 지급되지 않아요.</p></section>
  <RouterLink v-if="packId" to="/catalog" class="text-link">← 팩 목록</RouterLink>
  <RouterLink v-if="pack?.rewardPackId" :to="`/packs/${pack.rewardPackId}`" class="primary inline catalog-saving">{{pack.amountKrw?.toLocaleString('ko-KR')}}원 모의저축으로 이 팩 열기 →</RouterLink>
- <OriginalSeriesShelf v-if="!packId"/>
- <div v-else class="chips"><button @click="kind='packs'" :class="{active:kind==='packs'}">팩 둘러보기</button><button @click="kind='cards'" :class="{active:kind==='cards'}">카드 찾기</button></div>
- <form class="catalog-controls" @submit.prevent="load()"><label>이름·번호<input v-model="q" maxlength="80" placeholder="궁금한 카드를 찾아보세요" /></label><label v-if="kind==='cards'||packId">희귀도<select v-model="rarity" aria-label="희귀도"><option value="">전체</option><option v-for="r in filters.rarities" :key="r">{{r}}</option></select></label><label v-if="kind==='cards'||packId">언어<select v-model="language" aria-label="언어"><option value="">전체</option><option v-for="l in filters.languages" :key="l">{{l}}</option></select></label><button type="submit" :disabled="loading">찾아보기</button></form>
+ <div v-if="!packId" class="chips catalog-kind" aria-label="도감 탐색 대상"><button @click="kind='packs'" :class="{active:kind==='packs'}" :aria-pressed="kind==='packs'">팩 둘러보기</button><button @click="kind='cards'" :class="{active:kind==='cards'}" :aria-pressed="kind==='cards'">카드 찾기</button></div>
+ <OriginalSeriesShelf v-if="!packId && kind==='packs'" compact/>
+ <form class="catalog-controls" @submit.prevent="load()"><label>{{effectiveKind==='packs'?'팩 이름':'카드 이름·번호'}}<input v-model="q" maxlength="80" :placeholder="effectiveKind==='packs'?'궁금한 팩 이름을 입력해 주세요':'카드 이름이나 번호를 입력해 주세요'" /></label><label v-if="effectiveKind==='cards'">희귀도<select v-model="rarity" aria-label="희귀도"><option value="">전체</option><option v-for="r in filters.rarities" :key="r">{{r}}</option></select></label><label v-if="effectiveKind==='cards'">언어<select v-model="language" aria-label="언어"><option value="">전체</option><option v-for="l in filters.languages" :key="l">{{l}}</option></select></label><button type="submit" :disabled="loading">찾아보기</button></form>
  <p role="status" aria-live="polite" class="muted">{{loading?'도감을 펼치고 있어요.':`${total.toLocaleString('ko-KR')}개 중 ${rows.length}개`}}</p>
  <div v-if="error" role="alert" class="alert">{{error}} <button @click="load()">다시 확인하기</button></div>
  <div v-else-if="!loading&&!rows.length" class="empty">찾는 카드를 만나지 못했어요. 다른 이름이나 조건으로 찾아보세요.</div>
@@ -42,5 +43,5 @@ function product(row:CatalogCard|CatalogPack){return row as CatalogPack}
 </template>
 <style scoped>.catalog-saving{margin:16px 0}
 .springfire-catalog-link{display:block;padding:17px 20px;margin-bottom:20px;border:1px solid #c5b58a;border-radius:9px;background:#eeeddf;color:#435b3d;font-size:13px;line-height:1.8}
-.catalog-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:22px 0}.catalog-controls label{display:grid;gap:7px;font-size:12px;min-width:0}.catalog-controls input,.catalog-controls select{padding:12px;border:1px solid #d4ddcf;border-radius:7px;max-width:100%;background:#fff}.catalog-controls button,.catalog-more{background:#345140;color:#fff;border-radius:8px;padding:13px 18px;cursor:pointer}.catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px;margin:24px 0}.catalog-item{min-width:0}.catalog-item h2{font-size:16px;margin:12px 0 6px;overflow-wrap:anywhere}.catalog-item p,.catalog-item small{font-size:11px;color:#6a7868;overflow-wrap:anywhere}.catalog-source{font-size:11px;line-height:1.8;color:#74806d;margin:32px 0 60px}.catalog-more{display:block;margin:28px auto}@media(max-width:700px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.catalog-controls label:first-child{width:100%}.catalog-controls input{width:100%;box-sizing:border-box}.catalog-controls label{flex:1}.catalog-controls button{font-size:12px}.catalog-item h2{font-size:14px}}
+.catalog-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:22px 0}.catalog-controls label{display:grid;gap:7px;font-size:14px;min-width:0}.catalog-controls input,.catalog-controls select{padding:12px;border:1px solid #d4ddcf;border-radius:7px;max-width:100%;background:#fff}.catalog-controls button,.catalog-more{background:#345140;color:#fff;border-radius:8px;padding:13px 18px;cursor:pointer}.catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px;margin:24px 0}.catalog-item{min-width:0}.catalog-item h2{font-size:16px;margin:12px 0 6px;overflow-wrap:anywhere}.catalog-item p,.catalog-item small{font-size:13px;color:#6a7868;overflow-wrap:anywhere}.catalog-source{font-size:13px;line-height:1.8;color:#74806d;margin:32px 0 60px}.catalog-more{display:block;margin:28px auto}@media(max-width:700px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.catalog-controls label:first-child{width:100%}.catalog-controls input{width:100%;box-sizing:border-box}.catalog-controls label{flex:1}.catalog-controls button{font-size:14px}.catalog-item h2{font-size:16px}}
 </style>

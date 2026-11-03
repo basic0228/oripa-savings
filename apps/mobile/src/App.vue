@@ -5,6 +5,7 @@ import { serverMode, useDemo } from './stores/demo.js'
 import { useAuth } from './stores/auth.js'
 import { userMessage } from './api/ux-copy.js'
 import { authPath, loginLocation, publicBrowsePath } from './api/navigation.js'
+import UiIcon from './components/UiIcon.vue'
 const route = useRoute(), router = useRouter(), store = useDemo(), auth = useAuth()
 const startupError = ref(''), startupLoading = ref(true), logoutBusy = ref(false)
 const transaction = computed(() => route.path.startsWith('/transaction'))
@@ -34,9 +35,9 @@ async function logout() {
     <div class="mock-banner" role="note"><span class="status-dot"></span>체험용 서비스 · 실제 돈이 이동하지 않습니다</div>
     <div v-if="startupError" class="alert" role="alert">{{startupError}}</div>
     <main v-if="startupLoading || (serverMode && !auth.ready)" role="status">화면을 준비하고 있어요.</main>
-    <main v-else><RouterView :key="serverMode ? auth.member?.id ?? 'anonymous' : 'browser-demo'" /></main>
+    <main v-else :class="{'with-navigation':!transaction && !authPath(route.path)}"><RouterView :key="serverMode ? auth.member?.id ?? 'anonymous' : 'browser-demo'" /></main>
     <nav v-if="!transaction && !authPath(route.path)" class="bottom-nav" aria-label="주 메뉴">
-      <RouterLink to="/" :class="{selected:route.path==='/'}"><span>⌂</span>홈</RouterLink><RouterLink to="/oripa" :class="{selected:route.path==='/oripa'||route.path.startsWith('/packs')}"><span>◇</span>오리파</RouterLink><RouterLink to="/catalog" :class="{selected:route.path.startsWith('/catalog')}"><span>▧</span>카드 도감</RouterLink><RouterLink to="/my" :class="{selected:['/my','/history','/collection','/accounts','/account/security'].includes(route.path)}"><span>◉</span>내 기록</RouterLink>
+      <RouterLink to="/" :class="{selected:route.path==='/'}"><UiIcon name="home"/>홈</RouterLink><RouterLink to="/oripa" :class="{selected:route.path==='/oripa'||route.path.startsWith('/packs')}"><UiIcon name="pack"/>오리파</RouterLink><RouterLink to="/catalog" :class="{selected:route.path.startsWith('/catalog')}"><UiIcon name="catalog"/>카드 도감</RouterLink><RouterLink to="/my" :class="{selected:['/my','/history','/collection','/accounts','/account/security'].includes(route.path)}"><UiIcon name="history"/>내 기록</RouterLink>
     </nav>
   </div>
 </template>

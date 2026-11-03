@@ -1,0 +1,4 @@
+<script setup lang="ts">
+defineProps<{name:'home'|'pack'|'catalog'|'history'|'accounts'|'collection'}>()
+</script>
+<template><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><template v-if="name==='home'"><path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/></template><template v-else-if="name==='pack'"><path d="M6 3h12v18H6zM6 7h12M6 17h12"/><path d="m12 9 3 3-3 3-3-3Z"/></template><template v-else-if="name==='catalog'||name==='collection'"><rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v14h12M11 7h5M11 11h5"/></template><template v-else-if="name==='history'"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></template><template v-else><path d="m3 8 9-5 9 5ZM4 21h16M6 11v6M12 11v6M18 11v6"/></template></svg></template>

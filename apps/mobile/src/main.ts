@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard.vue'
 import PackFlow from './pages/PackFlow.vue'
 import Transaction from './pages/Transaction.vue'
 import './style.css'
+import './design-system.css'
 import Auth from './pages/Auth.vue'
 import EmailActions from './pages/EmailActions.vue'
 import AccountSecurity from './pages/AccountSecurity.vue'
@@ -16,7 +17,7 @@ import { serverMode } from './api/mode.js'
 import { authPath, accountActionPath, loginLocation, publicBrowsePath, safeReturnTo } from './api/navigation.js'
 
 const pinia = createPinia()
-const router = createRouter({ history: createWebHashHistory(), routes: [
+const router = createRouter({ history: createWebHashHistory(), scrollBehavior(to,from,saved){return saved??(to.path===from.path?false:{top:0})}, routes: [
   {path:'/forgot-password',component:EmailActions},{path:'/reset-password',component:EmailActions},{path:'/verify-email',component:EmailActions},{path:'/account/security',component:AccountSecurity},
   { path: '/login', component: Auth }, { path: '/register', component: Auth },
   { path: '/catalog', component: Catalog }, { path: '/catalog/packs/:id', component: Catalog },

@@ -1,6 +1,7 @@
 import type { Account, CollectionEntry, CreateOpeningRequest, Envelope, Grant, OpeningView, Pack, Preview, Scenario, SavingsApi } from '../../../../packages/contracts/index.js'
 import { ApiError } from './mock.js'
 import { apiRequest, currentMemberId } from './http.js'
+import {simulationControlsEnabled} from './mode.js'
 
 /** Explicit local server mode. Network failure never falls back to the browser ledger. */
 export class ServerSavingsApi implements SavingsApi {
@@ -37,9 +38,11 @@ export class ServerSavingsApi implements SavingsApi {
   listCollection() { return this.all<CollectionEntry>('/me/collection') }
   reveal(id: string) { return this.request<OpeningView>(`/openings/${id}/revealed`, {}) }
   injectEvent(id: string, code: 'SUCCESS' | 'FAILED' | 'RETURNED') {
+    if(!simulationControlsEnabled)throw new ApiError('MOCK_ONLY','체험 환경에서만 결과를 바꿀 수 있어요.',403)
     return this.request<OpeningView>(`/mock/openings/${id}/events`, { fixtureEventCode: code === 'FAILED' ? 'INSUFFICIENT_FUNDS' : code })
   }
   async setScenario(code: Scenario) {
+    if(!simulationControlsEnabled)throw new ApiError('MOCK_ONLY','체험 환경에서만 결과를 고를 수 있어요.',403)
     const fixtureEventCode = { SUCCESS: 'SUCCESS', FAILED: 'INSUFFICIENT_FUNDS', UNKNOWN: 'UNKNOWN', DEBIT_ONLY: 'DEBIT_ONLY', GRANT_DELAY: 'GRANT_WRITE_FAILURE' }[code]
     await this.request('/mock/scenario', { fixtureEventCode })
   }
