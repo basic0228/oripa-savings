@@ -1,0 +1,1927 @@
+{
+  "inspected": 106,
+  "catalogPacks": 121,
+  "sourceFilesModified": 0,
+  "method": "Original pixels displayed through reviewed SVG clip rectangles; shared product sheets select the named pack",
+  "rows": [
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2023/03/2023-03-20_13-45-32-57955-1679287532.png",
+      "names": [
+        "스칼렛 ex 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          252,
+          58,
+          648,
+          847
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2026/06/2026-06-04_13-37-18-11403-1780547838.png",
+      "names": [
+        "어비스아이 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          266,
+          61,
+          631,
+          837
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2026/04/2026-04-03_16-28-57-18746-1775201337.png",
+      "names": [
+        "닌자스피너 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          267,
+          61,
+          632,
+          837
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2026/02/2026-02-19_10-47-15-17514-1771465635.png",
+      "names": [
+        "니힐제로 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          267,
+          61,
+          632,
+          837
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2025/11/2025-11-05_14-18-14-89295-1762319894.png",
+      "names": [
+        "인페르노X 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          267,
+          61,
+          632,
+          837
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2025/09/2025-09-04_19-10-23-72498-1756980623.png",
+      "names": [
+        "메가브레이브 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          267,
+          61,
+          632,
+          837
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2025/09/2025-09-04_19-09-25-19256-1756980565.png",
+      "names": [
+        "메가심포니아 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          267,
+          61,
+          632,
+          837
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2025/07/2025-07-10_16-51-13-13534-1752133873.png",
+      "names": [
+        "블랙볼트 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          254,
+          56,
+          647,
+          842
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2025/07/2025-07-10_16-51-40-50682-1752133900.png",
+      "names": [
+        "화이트플레어 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          254,
+          56,
+          647,
+          842
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2025/05/2025-05-28_17-24-50-69720-1748420690.png",
+      "names": [
+        "로켓단의 영광 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          254,
+          56,
+          647,
+          842
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2025/04/2025-04-16_17-03-55-83045-1744790635.png",
+      "names": [
+        "열풍의 아레나 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          254,
+          56,
+          647,
+          842
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2025/02/2025-02-19_14-48-06-72993-1739944086.png",
+      "names": [
+        "배틀파트너즈 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          253,
+          55,
+          648,
+          843
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2024/11/2024-11-08_18-12-04-80523-1731057124.png",
+      "names": [
+        "초전브레이커 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          253,
+          55,
+          648,
+          843
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2024/10/2024-10-08_16-37-12-71372-1728373032.png",
+      "names": [
+        "낙원드래고나 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          253,
+          55,
+          648,
+          843
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2024/08/2024-08-23_10-19-28-23364-1724375968.png",
+      "names": [
+        "스텔라미라클 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          253,
+          55,
+          648,
+          843
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2024/07/2024-07-19_18-38-46-20537-1721381926.png",
+      "names": [
+        "나이트원더러 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          253,
+          55,
+          648,
+          843
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2024/06/2024-06-05_18-31-47-27996-1717579907.png",
+      "names": [
+        "변환의 가면 팩"
+      ],
+      "width": 1125,
+      "height": 1125,
+      "regions": [
+        [
+          315,
+          69,
+          810,
+          1057
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2024/05/2024-05-09_10-02-06-92768-1715216526.png",
+      "names": [
+        "크림슨헤이즈 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          253,
+          59,
+          648,
+          846
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2024/02/2024-02-21_17-50-13-57832-1708505413.png",
+      "names": [
+        "와일드포스 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          253,
+          59,
+          648,
+          846
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2024/02/2024-02-21_17-45-14-54933-1708505114.png",
+      "names": [
+        "사이버저지 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          253,
+          59,
+          648,
+          846
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2023/11/2023-11-20_10-30-47-46597-1700443847.png",
+      "names": [
+        "고대의 포효 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          254,
+          61,
+          645,
+          841
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2023/11/2023-11-17_18-30-43-72211-1700213443.png",
+      "names": [
+        "미래의 일섬 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          253,
+          59,
+          648,
+          846
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2023/10/2023-10-10_19-38-31-50929-1696934311.png",
+      "names": [
+        "레이징서프 팩"
+      ],
+      "width": 500,
+      "height": 500,
+      "regions": [
+        [
+          140,
+          34,
+          359,
+          471
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2025/03/2025-03-28_15-16-28-22396-1743142588.png",
+      "names": [
+        "스노해저드 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          248,
+          50,
+          652,
+          856
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2023/06/2023-06-07_14-03-41-77039-1686114221.png",
+      "names": [
+        "클레이버스트 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          247,
+          49,
+          653,
+          856
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2023/04/2023-04-21_15-16-01-13152-1682057761.png",
+      "names": [
+        "트리플렛비트 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          247,
+          49,
+          653,
+          856
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2023/03/2023-03-20_13-45-25-84143-1679287525.png",
+      "names": [
+        "바이올렛 ex 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          252,
+          58,
+          648,
+          847
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2022/10/2022-10-06_18-14-27-98043-1665047667.png",
+      "names": [
+        "백열의 아르카나 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          259,
+          68,
+          642,
+          831
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2022/08/2022-08-26_18-33-40-36466-1661506420.png",
+      "names": [
+        "로스트어비스 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          259,
+          68,
+          642,
+          831
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2022/07/2022-07-18_14-26-37-61722-1658121997.png",
+      "names": [
+        "다크판타스마 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          259,
+          68,
+          641,
+          831
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2022/06/2022-06-09_17-20-14-11650-1654762814.png",
+      "names": [
+        "Pokémon GO 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          263,
+          77,
+          637,
+          823
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2022/05/2022-05-19_17-21-18-82300-1652948478.png",
+      "names": [
+        "타임게이저 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          263,
+          77,
+          637,
+          823
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2022/04/2022-04-21_16-42-42-37997-1650526962.png",
+      "names": [
+        "배틀리전 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          263,
+          77,
+          637,
+          823
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2022/02/2022-02-18_15-17-47-21906-1645165067.png",
+      "names": [
+        "스타버스 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          263,
+          77,
+          637,
+          823
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2021/11/2021-11-19_18-00-03-99266-1637312403.png",
+      "names": [
+        "퓨전아츠 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          263,
+          78,
+          636,
+          823
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2021/10/2021-10-15_16-01-01-13015-1634281261.png",
+      "names": [
+        "25th ANNIVERSARY COLLECTION 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          263,
+          78,
+          636,
+          823
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2021/08/2021-08-31_11-22-21-59233-1630376541.png",
+      "names": [
+        "마천퍼펙트 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          262,
+          78,
+          635,
+          823
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2021/07/2021-07-22_11-54-15-63258-1626922455.png",
+      "names": [
+        "이브이 히어로즈 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          263,
+          78,
+          634,
+          822
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2021/05/2021-05-12_15-03-18-80959-1620799398.png",
+      "names": [
+        "백은의 랜스 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          263,
+          78,
+          634,
+          823
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2021/05/2021-05-12_15-02-00-25111-1620799320.png",
+      "names": [
+        "칠흑의 가이스트 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          264,
+          77,
+          635,
+          822
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2021/04/2021-04-06_17-45-17-83293-1617698717.png",
+      "names": [
+        "쌍벽의 파이터 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          263,
+          78,
+          634,
+          823
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2021/01/2021-01-28_15-19-19-81846-1611814759.png",
+      "names": [
+        "일격마스터 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          263,
+          78,
+          634,
+          823
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2021/01/2021-01-28_14-56-56-52460-1611813416.png",
+      "names": [
+        "연격마스터 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          263,
+          78,
+          634,
+          823
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2020/10/2020-10-07_18-03-37-36741-1602061417.png",
+      "names": [
+        "앙천의 볼트태클 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          264,
+          78,
+          636,
+          820
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2020/09/2020-09-09_11-56-00-27651-1599620160.png",
+      "names": [
+        "전설의 고동 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          263,
+          77,
+          637,
+          822
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2020/07/2020-07-10_18-14-20-33148-1594372460.png",
+      "names": [
+        "무한존 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          262,
+          76,
+          636,
+          823
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2020/06/2020-06-03_09-51-03-72811-1591145463.png",
+      "names": [
+        "폭염워커 팩"
+      ],
+      "width": 900,
+      "height": 900,
+      "regions": [
+        [
+          262,
+          76,
+          636,
+          824
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2020/04/2020-04-09_15-43-53-72986-1586414633.png",
+      "names": [
+        "반역크래시 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          90,
+          12,
+          219,
+          268
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2020/03/2020-03-10_10-13-14-18944-1583802794.png",
+      "names": [
+        "VMAX라이징 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          89,
+          11,
+          220,
+          269
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2020/01/2020-01-21_18-29-43-51796-1579598983.gif",
+      "names": [
+        "소드 팩",
+        "실드 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          85,
+          6,
+          225,
+          276
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2019/11/2019-11-27_15-03-02-87345-1574834582.png",
+      "names": [
+        "얼터제네시스 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          86,
+          5,
+          224,
+          275
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2019/10/2019-10-28_09-44-42-25011-1572223482.png",
+      "names": [
+        "드림리그 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          88,
+          7,
+          223,
+          273
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2019/09/2019-09-03_18-06-17-97895-1567501577.png",
+      "names": [
+        "리믹스바우트 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          86,
+          5,
+          224,
+          275
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2019/09/2019-09-03_18-02-37-10300-1567501357.png",
+      "names": [
+        "미라클트윈 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          87,
+          6,
+          223,
+          274
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2019/07/2019-07-04_10-07-35-51073-1562202455.jpg",
+      "names": [
+        "스카이레전드 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          86,
+          5,
+          224,
+          276
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2019/06/2019-06-11_17-37-45-86708-1560242265.jpg",
+      "names": [
+        "GG엔드 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          86,
+          5,
+          224,
+          275
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2019/05/2019-05-02_11-39-44-89132-1556764784.jpg",
+      "names": [
+        "더블블레이즈 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          86,
+          5,
+          224,
+          276
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2019/04/2019-04-03_13-33-26-54609-1554266006.png",
+      "names": [
+        "풀메탈월 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          85,
+          5,
+          226,
+          275
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2019/03/2019-03-13_10-30-00-72260-1552440600.jpg",
+      "names": [
+        "나이트유니슨 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          86,
+          5,
+          225,
+          275
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2019/01/2019-01-08_16-09-33-68309-1546931373.jpg",
+      "names": [
+        "태그볼트 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          86,
+          5,
+          224,
+          275
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2018/12/2018-12-05_18-06-00-22434-1544000760.jpg",
+      "names": [
+        "다크오더 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          86,
+          5,
+          224,
+          275
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2018/11/2018-11-06_11-51-00-98193-1541472660.JPG",
+      "names": [
+        "플라스마 스파크 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          86,
+          5,
+          224,
+          275
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2018/10/2018-10-08_19-57-06-78252-1538996226.JPG",
+      "names": [
+        "버스트임팩트 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          86,
+          5,
+          224,
+          275
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2018/09/2018-09-07_15-25-20-29988-1536301520.png",
+      "names": [
+        "페어리라이즈 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          86,
+          5,
+          223,
+          275
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2018/07/2018-07-17_18-24-50-70357-1531819490.png",
+      "names": [
+        "창공의 카리스마 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          87,
+          4,
+          223,
+          276
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2018/06/2018-06-22_18-47-50-16043-1529660870.png",
+      "names": [
+        "챔피언로드 팩"
+      ],
+      "width": 646,
+      "height": 584,
+      "regions": [
+        [
+          183,
+          24,
+          466,
+          573
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2018/05/2018-05-25_18-22-58-38459-1527240178.png",
+      "names": [
+        "드래곤스톰 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          86,
+          4,
+          224,
+          274
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2018/03/2018-03-27_14-42-19-96152-1522129339.PNG",
+      "names": [
+        "금단의 빛 팩"
+      ],
+      "width": 646,
+      "height": 584,
+      "regions": [
+        [
+          181,
+          9,
+          467,
+          575
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2018/03/2018-03-27_14-45-15-66896-1522129515.PNG",
+      "names": [
+        "울트라포스 팩"
+      ],
+      "width": 646,
+      "height": 584,
+      "regions": [
+        [
+          182,
+          9,
+          467,
+          575
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2018/01/2018-01-08_10-25-24-68181-1515374724.png",
+      "names": [
+        "울트라썬 팩",
+        "울트라문 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          27,
+          22,
+          148,
+          259
+        ],
+        [
+          162,
+          22,
+          283,
+          259
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2017/11/2017-11-23_17-15-43-42091-1511424943.png",
+      "names": [
+        "GX 배틀부스트 팩"
+      ],
+      "width": 646,
+      "height": 584,
+      "regions": [
+        [
+          188,
+          24,
+          458,
+          560
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2017/10/2017-10-24_18-33-58-94770-1508837638.png",
+      "names": [
+        "빛나는 전설 팩"
+      ],
+      "width": 646,
+      "height": 584,
+      "regions": [
+        [
+          188,
+          23,
+          461,
+          561
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2017/10/2017-10-13_12-21-56-80638-1507864916.png",
+      "names": [
+        "각성의 용사 팩",
+        "초차원의 침략자 팩"
+      ],
+      "width": 646,
+      "height": 584,
+      "regions": [
+        [
+          65,
+          50,
+          308,
+          533
+        ],
+        [
+          339,
+          50,
+          581,
+          533
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2017/06/2017-06-23_18-41-13-36790-1498210873.png",
+      "names": [
+        "어둠을 밝힌 무지개 팩",
+        "빛을 삼킨 어둠 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          32,
+          27,
+          148,
+          255
+        ],
+        [
+          161,
+          26,
+          277,
+          254
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2017/05/2017-05-18_18-45-01-25775-1495100701.png",
+      "names": [
+        "새로운 시련 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          86,
+          5,
+          224,
+          275
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2017/04/2017-04-10_15-40-13-85123-1491806413.jpg",
+      "names": [
+        "알로라의 햇빛 팩",
+        "알로라의 달빛 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          30,
+          23,
+          149,
+          258
+        ],
+        [
+          161,
+          23,
+          280,
+          258
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2017/03/2017-03-17_18-01-43-92605-1489741303.jpg",
+      "names": [
+        "썬&문 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          85,
+          3,
+          226,
+          279
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2017/01/2017-01-30_14-43-58-88992-1485755038.png",
+      "names": [
+        "썬 컬렉션 팩",
+        "문 컬렉션 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          30,
+          29,
+          142,
+          251
+        ],
+        [
+          168,
+          29,
+          280,
+          251
+        ]
+      ],
+      "alphaBackground": true
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2016/09/2016-09-20_13-45-22-59022-1474346722.jpg",
+      "names": [
+        "BASE PACK 20th Anniversary 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          7,
+          47,
+          100,
+          228
+        ],
+        [
+          107,
+          47,
+          200,
+          228
+        ],
+        [
+          210,
+          47,
+          302,
+          228
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://data1.pokemonkorea.co.kr/2016/07/2016-07-22_17-32-13-69898-1469176333.jpg",
+      "names": [
+        "타오르는 투사 팩",
+        "냉혹한 반역자 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          23,
+          17,
+          150,
+          269
+        ],
+        [
+          161,
+          17,
+          287,
+          267
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/CP4_main_1.jpg",
+      "names": [
+        "프리미엄 챔피언팩 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          86,
+          9,
+          225,
+          274
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/CP3_main_OuZo_EO_3.jpg",
+      "names": [
+        "포켓심쿵 컬렉션 팩"
+      ],
+      "width": 310,
+      "height": 280,
+      "regions": [
+        [
+          88,
+          9,
+          221,
+          274
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/XY10_main_OuZo_4.jpg",
+      "names": [
+        "초능력의 제왕 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          88,
+          9,
+          221,
+          275
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/XY9_main_2.jpg",
+      "names": [
+        "천공의 분노 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          94,
+          17,
+          218,
+          264
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/uO_CP2_IEIAaA_1.jpg",
+      "names": [
+        "레전드 컬렉션 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          24,
+          17,
+          150,
+          265
+        ],
+        [
+          163,
+          17,
+          287,
+          265
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/XY8_main_6.jpg",
+      "names": [
+        "푸른 충격 팩",
+        "붉은 섬광 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          25,
+          17,
+          149,
+          265
+        ],
+        [
+          163,
+          17,
+          287,
+          265
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/XY7_main_3.jpg",
+      "names": [
+        "밴디트링 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          95,
+          18,
+          217,
+          263
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/XY6_main_2.jpg",
+      "names": [
+        "에메랄드 브레이크 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          94,
+          18,
+          218,
+          264
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/CP1_main_1.jpg",
+      "names": [
+        "마그마단vs아쿠아단 더블크라이시스 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          94,
+          18,
+          217,
+          262
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/XY5_main.jpg",
+      "names": [
+        "가이아 볼케이노 팩",
+        "타이달스톰 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          25,
+          18,
+          149,
+          264
+        ],
+        [
+          161,
+          18,
+          284,
+          263
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/XY4_main_5.jpg",
+      "names": [
+        "팬텀게이트 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          93,
+          18,
+          216,
+          263
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/XY3_main_6.jpg",
+      "names": [
+        "라이징피스트 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          92,
+          18,
+          215,
+          264
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/XY2_main_7.jpg",
+      "names": [
+        "와일드 블레이즈 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          93,
+          17,
+          218,
+          266
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/XYitem.jpg",
+      "names": [
+        "X컬렉션 팩",
+        "Y컬렉션 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          26,
+          18,
+          149,
+          265
+        ],
+        [
+          161,
+          18,
+          284,
+          265
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/card_main_ex_battle_boost.png",
+      "names": [
+        "EX 배틀 부스트 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          90,
+          16,
+          214,
+          266
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/card_main_mc.png",
+      "names": [
+        "메갈로캐논 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          91,
+          23,
+          213,
+          266
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/card_main_sc.png",
+      "names": [
+        "샤이니 컬렉션 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          92,
+          22,
+          213,
+          265
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/card_main_bw8.png",
+      "names": [
+        "스파이럴포스 팩",
+        "볼트너클 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          28,
+          23,
+          150,
+          265
+        ],
+        [
+          161,
+          22,
+          283,
+          265
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/card_main_bwcollection.png",
+      "names": [
+        "블랙 컬렉션 팩",
+        "화이트 컬렉션 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          28,
+          23,
+          148,
+          265
+        ],
+        [
+          160,
+          23,
+          281,
+          265
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/card_main_redcollection.png",
+      "names": [
+        "레드 컬렉션 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          95,
+          22,
+          216,
+          265
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/card_main_cycoheil.png",
+      "names": [
+        "사이코 드라이브 팩",
+        "헤일 블리자드 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          27,
+          23,
+          149,
+          265
+        ],
+        [
+          159,
+          22,
+          281,
+          264
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/card_main_darkrush.png",
+      "names": [
+        "다크러시 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          95,
+          23,
+          217,
+          265
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/card_main_dragoncollection.png",
+      "names": [
+        "드래곤 컬렉션 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          95,
+          22,
+          217,
+          265
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/card_main_dragonblastblade.png",
+      "names": [
+        "드래곤 블라스트 팩",
+        "드래곤 블레이드 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          28,
+          24,
+          149,
+          265
+        ],
+        [
+          160,
+          24,
+          280,
+          265
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/card_main_freezcold.png",
+      "names": [
+        "프리즈볼트 팩",
+        "콜드플레어 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          27,
+          22,
+          149,
+          265
+        ],
+        [
+          159,
+          22,
+          281,
+          265
+        ]
+      ],
+      "alphaBackground": false
+    },
+    {
+      "url": "https://pokemonkorea.co.kr/templates/default/content_image/card/card_main_plazmagail.png",
+      "names": [
+        "플라스마게일 팩"
+      ],
+      "width": 310,
+      "height": 281,
+      "regions": [
+        [
+          95,
+          22,
+          217,
+          265
+        ]
+      ],
+      "alphaBackground": false
+    }
+  ]
+}

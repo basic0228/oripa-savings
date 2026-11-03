@@ -8,7 +8,7 @@
 .bottom-nav{gap:0;justify-content:space-around;width:min(380px,100%)}.bottom-nav a{flex:1;min-width:0}
 
 /* Fixed-identity virtual catalog art in existing savings layouts. */
-.hero-art .reward-pack-cover{width:180px;transform:rotate(9deg)}.pack-stage .reward-pack-cover{max-width:190px}.detail-stage .reward-pack-cover{max-width:260px}.sealed-pack>.catalog-art{width:240px}.reveal-stage>.catalog-reward{width:260px}.candidate-section .collection-grid{align-items:start}.candidate-section .section-head{align-items:start;gap:16px;flex-wrap:wrap}
+.hero-art .reward-pack-cover{width:180px;transform:none}.pack-stage .reward-pack-cover{max-width:190px}.detail-stage .reward-pack-cover{max-width:260px}.sealed-pack>.catalog-art{width:240px}.reveal-stage>.catalog-reward{width:260px}.candidate-section .collection-grid{align-items:start}.candidate-section .section-head{align-items:start;gap:16px;flex-wrap:wrap}
 @media(max-width:540px){.hero-art .reward-pack-cover{width:115px}.pack-stage .reward-pack-cover{max-width:135px}.detail-stage .reward-pack-cover{max-width:220px}.sealed-pack>.catalog-art,.reveal-stage>.catalog-reward{width:220px;max-width:100%}.reward-source-picker select{width:100%;font-size:12px}.candidate-section .muted{font-size:11px}}
 
 /* B stage: original source image, unrotated round backdrop, no stacked square mat. */
@@ -17,3 +17,6 @@
 @media(min-width:420px) and (max-width:599px){.hero-panel{min-height:330px;padding:26px}.hero-copy{width:55%;max-width:55%}.hero-art{width:190px;height:230px;right:15px;top:43px}.hero-footer{left:26px;right:26px;bottom:34px}.hero-footer>strong{font-size:18px}}
 @media(max-width:540px){.pack-grid{grid-template-columns:1fr}.pack-stage{min-height:200px}.pack-stage .reward-pack-cover{max-width:none}.detail-stage{min-height:260px}.detail-stage .reward-pack-cover{max-width:none}.hero-footer strong span{font-size:10px}}
 @media(max-width:419px){.hero-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-height:0;padding:26px 26px 44px}.hero-copy{width:100%;max-width:none}.hero-copy h2{font-size:29px;margin:18px 0 10px}.hero-copy p{max-width:none;font-size:11px}.hero-art{position:static;width:100%;height:260px;transform:none}.hero-art .reward-pack-cover{width:100%}.hero-footer{position:static;gap:15px;width:100%;margin-top:2px}.hero-footer>strong{font-size:20px}.panel-number{left:26px;bottom:14px}}
+
+/* Flat product stage. */
+.pack-stage,.detail-stage{background:#fff}.hero-art .reward-pack-cover{transform:none}
