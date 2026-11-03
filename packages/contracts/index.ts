@@ -4,15 +4,20 @@ export type OpeningStatus = 'CREATED' | 'REQUESTED' | 'PROCESSING' | 'UNKNOWN' |
 export type TransferStatus = 'READY' | 'REQUESTED' | 'PROCESSING' | 'UNKNOWN' | 'DEBIT_ONLY' | 'FAILED' | 'SUCCEEDED' | 'REVERSED'
 export type Scenario = 'SUCCESS' | 'FAILED' | 'UNKNOWN' | 'DEBIT_ONLY' | 'GRANT_DELAY'
 export interface Account { id: string; label: string; mask: string; role: 'SOURCE' | 'TARGET'; accountType: 'DEMAND' | 'FREE_INSTALLMENT_SAVINGS'; depositCapability: 'UNKNOWN' | 'ELIGIBLE' | 'INELIGIBLE'; sample: true }
-export interface Card { id: string; name: string; rarity: string; sourceCardId?: string; sourceSnapshotId?: string; imageUrl?: string | null; originalRarity?: string | null; language?: string | null; cardNumber?: string | null; virtualOnly?: boolean; rightsStatus?: 'PENDING'; shape: 'orbit' | 'prism' | 'bloom'; color: string }
+export interface OriginalCardArt {
+ id:string;name:string;role:string;rarity:'N'|'R'|'SR'|'UR';color:string;scene:string;image?:string;viewBox?:string
+ sheetWidth?:number;sheetHeight?:number;team?:boolean;teamImage?:string;symbol?:'seed';category?:string
+ theme?:'spring'|'moon'|'snow';seriesName?:string;seriesTitle?:string;seriesNumber?:string;scenePosition?:string;sceneSize?:string;quote:string;story:string
+}
+export interface Card { id: string; name: string; rarity: string; originalArt?:OriginalCardArt;rendererVersion?:1; sourceCardId?: string; sourceSnapshotId?: string; imageUrl?: string | null; originalRarity?: string | null; language?: string | null; cardNumber?: string | null; virtualOnly?: boolean; rightsStatus?: 'PENDING'|'OWN_ORIGINAL'; shape: 'orbit' | 'prism' | 'bloom'; color: string }
 export interface ProbabilityWeight {cardId:string;weight:number;probability:number;numerator?:number;denominator?:number;group?:string}
 export interface UpgradeState {supported:boolean;level:number;recordedLevel:number;suspended:boolean;totalAcquired:number;activeQuantity:number;usedQuantity:number;availableQuantity:number;nextCost:number;canUpgrade:boolean;latestActionId?:string}
 export interface CollectionEntry {card:Card;count:number;upgrade?:UpgradeState}
-export interface Pack { id: string; versionId: string; name: string; description: string; amountKrw: number; color: string; cards: Card[]; cardCount?: number; catalogPackId?: string; catalogPackName?: string; imageUrl?: string | null; sourcePacks?: {id:string;name:string}[]; probabilityPolicy?: string; probabilityVersionId?:string; weights?:ProbabilityWeight[]; virtualOnly?: boolean }
+export interface Pack { id: string; versionId: string; name: string; description: string; amountKrw: number; color: string; cards: Card[]; cardCount?: number; originalSeriesId?:string; catalogPackId?: string; catalogPackName?: string; imageUrl?: string | null; sourcePacks?: {id:string;name:string}[]; probabilityPolicy?: string; probabilityVersionId?:string; weights?:ProbabilityWeight[]; virtualOnly?: boolean }
 // No amount or userId accepted: the service owns amount and authenticated identity.
 export interface CreateOpeningRequest { packId: string; packVersionId: string; sourceAccountId: string; targetAccountId: string; clientRequestId: string; catalogPackId?: string; probabilityVersionId?:string }
 export interface Preview { pack: Pack; source: Account; target: Account; allowed: boolean; reason?: string }
-export interface Opening { id: string; userId: string; request: CreateOpeningRequest; payloadHash?: string; providerKey?: string; packName: string; catalogPackId?: string; catalogPackImageUrl?: string | null; amountKrw: number; sourceSnapshot: string; targetSnapshot: string; status: OpeningStatus; createdAt: string; transferSucceededAt?: string; revealedAt?: string; failureCode?: string; scenario: Scenario }
+export interface Opening { id: string; userId: string; request: CreateOpeningRequest; payloadHash?: string; providerKey?: string; packName: string; originalSeriesId?:string;originalPackImageUrl?:string; catalogPackId?: string; catalogPackImageUrl?: string | null; amountKrw: number; sourceSnapshot: string; targetSnapshot: string; status: OpeningStatus; createdAt: string; transferSucceededAt?: string; revealedAt?: string; failureCode?: string; scenario: Scenario }
 export interface Transfer { id: string; openingId: string; providerKey?: string; status: TransferStatus }
 export interface Grant { id: string; openingId: string; card: Card; status: 'ACTIVE' | 'REVOKED'; grantedAt: string }
 export interface OpeningView { opening: Opening; transfer: Transfer; grant?: Grant }
