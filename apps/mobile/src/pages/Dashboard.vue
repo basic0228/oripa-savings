@@ -67,7 +67,7 @@ onMounted(() => store.refresh().catch(e => store.error = userMessage(e)))
     <section class="intro"><h1>내가 모은 순간들.</h1></section>
     <section class="my-summary"><p>지금까지 쌓은 모의 저축액</p><h1>{{money(store.total)}}</h1><span>이번 달 {{money(store.monthly)}}</span><small>실제 은행 잔액과는 달라요.</small></section>
     <RouterLink v-if="serverMode&&(auth.mail.emailVerification||auth.mail.passwordReset)" to="/account/security" class="text-link">내 계정과 이메일 확인 →</RouterLink>
-    <div class="my-links"><RouterLink to="/history"><UiIcon name="history"/>저축 기록 <b>{{store.history.length}}건 →</b></RouterLink><RouterLink to="/collection"><UiIcon name="collection"/>카드 컬렉션 <b>{{store.collection.reduce((n,c)=>n+c.count,0)}}장 →</b></RouterLink><RouterLink to="/accounts"><UiIcon name="accounts"/>체험 계좌 <b>내 계좌 확인 →</b></RouterLink></div>
+    <div class="my-links"><RouterLink to="/history"><UiIcon name="history"/>저축 기록 <b>{{store.history.length}}건 →</b></RouterLink><RouterLink to="/collection"><UiIcon name="collection"/>카드 컬렉션 <b>{{store.collection.reduce((n,c)=>n+c.count,0)}}장 →</b></RouterLink><RouterLink to="/accounts/linked"><UiIcon name="accounts"/>계좌 연결·관리 <b>연결한 계좌 보기 →</b></RouterLink><RouterLink to="/accounts"><UiIcon name="accounts"/>체험 계좌 <b>내 계좌 확인 →</b></RouterLink></div>
 
   </template>
   <template v-else-if="route.path === '/collection'">

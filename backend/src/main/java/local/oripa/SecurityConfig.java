@@ -43,7 +43,7 @@ class SecurityConfig {
       .requestCache(AbstractHttpConfigurer::disable)
       .formLogin(AbstractHttpConfigurer::disable).httpBasic(AbstractHttpConfigurer::disable)
       .authorizeHttpRequests(a->{if(policy.publicMode)a.requestMatchers(HttpMethod.GET,"/","/index.html","/assets/**","/favicon.ico").permitAll();a.requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
-        .requestMatchers(HttpMethod.GET,"/api/v1/mock/health","/api/v1/auth/session","/api/v1/packs","/api/v1/packs/*","/api/v1/catalog/**").permitAll()
+        .requestMatchers(HttpMethod.GET,"/api/v1/mock/health","/api/v1/auth/session","/api/v1/packs","/api/v1/packs/*","/api/v1/catalog/**","/api/v1/bank-links/callback").permitAll()
         .requestMatchers(HttpMethod.POST,"/api/v1/auth/register","/api/v1/auth/login","/api/v1/auth/password-reset/request","/api/v1/auth/password-reset/confirm","/api/v1/auth/email-verification/confirm").permitAll()
         .anyRequest().authenticated();})
       .exceptionHandling(e->e.authenticationEntryPoint(unauthorized).accessDeniedHandler((req,res,ex)->write(json,res,Api.fault(403,ex instanceof CsrfException?"CSRF_INVALID":"ACCESS_DENIED",ex instanceof CsrfException?"보안 세션을 새로 확인한 뒤 다시 시도해 주세요.":"접근할 수 없습니다.",ex instanceof CsrfException?"REFRESH_SESSION":"NONE"))))

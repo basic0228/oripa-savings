@@ -39,7 +39,7 @@ async function logout() {
     <nav v-if="!transaction && !authPath(route.path)" class="bottom-nav" aria-label="주 메뉴">
       <RouterLink to="/" :class="{selected:route.path==='/'}"><UiIcon name="home"/>홈</RouterLink><RouterLink to="/oripa" :class="{selected:route.path==='/oripa'||route.path.startsWith('/packs')}"><UiIcon name="pack"/>오리파</RouterLink>
       <!-- <RouterLink to="/catalog" :class="{selected:route.path.startsWith('/catalog')}"><UiIcon name="catalog"/>카드 도감</RouterLink> -->
-      <RouterLink to="/my" :class="{selected:['/my','/history','/collection','/accounts','/account/security'].includes(route.path)}"><UiIcon name="history"/>내 기록</RouterLink>
+      <RouterLink to="/my" :class="{selected:['/my','/history','/collection','/accounts','/accounts/linked','/account/security'].includes(route.path)}"><UiIcon name="history"/>내 기록</RouterLink>
     </nav>
   </div>
 </template>

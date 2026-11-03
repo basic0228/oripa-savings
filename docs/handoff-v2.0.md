@@ -121,6 +121,30 @@ Mock용 제안 기본값: UI 상태조회 2초, 30초 후 SC-12 미확정 안내
 
 ## 수용 검증
 
+### 2026-11-03 추가: 계좌 연결·관리 1차
+
+사용자가 승인한 1차 범위는 계좌 연결 흐름·목록·선택·해제의 설계와 구현이다. 금융결제원 기준으로 준비하되 현재 개발자 계정과 API 발급 정보는 없다. 실제 은행 HTTP 어댑터는 아직 구현하지 않았으며 `UnconfiguredBankLinkGateway`가 기본이다. 이 상태에서는 실계좌가 연결된 것처럼 표시하지 않고 ‘준비 중’ 화면을 제공한다. 금융결제원 상세 관리 API 문서는 개발자 로그인이 필요하므로 확인되지 않은 계좌 등록 해지·토큰 명세를 추정해 구현하지 않는다.
+
+- `/accounts/linked`: 내 기록의 ‘계좌 연결·관리’. 기존 `/accounts` 체험 계좌와 별도이며 선택한 실계좌를 모의 송금에 사용하지 않는다. 기본 선택은 조회용 계좌1개다.
+- `GET /api/v1/me/bank-links`: 제공 가능 여부·마스킹된 계좌·선택 상태. 미설정이면 실제 계좌 저장소를 조회하지 않고 `available=false`를 반환한다.
+- `POST /api/v1/me/bank-links/start`: 로그인·CSRF 검증 후10분짜리 인증 요청 생성. 회원·로그인 세션·인증 버전과 연결한다.
+- `GET /api/v1/bank-links/callback`: 일회용 state를 검증하고 인증 코드를 암호화한 뒤5분 이내의 완료 ticket만 앱에 전달한다. 로그인 쿠키의 SameSite=Strict를 완화하지 않는다.
+- `POST /api/v1/me/bank-links/complete`: 원래 회원·세션·인증 버전으로 ticket을1회 소비한 후 연동 업체 결과를 저장한다. 동시 요청·만료·비밀번호 변경·해제와 경합하면 재사용하지 않는다.
+- `POST /api/v1/me/bank-links/selection`: 자신의 ACTIVE 계좌 선택 또는 `accountId=null`로 선택 해제.
+- `POST /api/v1/me/bank-links/{id}/unlink`: 선택 상태를 먼저 해제하고 REVOKING으로 잠근 후 연동 업체의 해제를 요청한다. 실패 시 재시도 가능하며 같은 계좌ID를 해제 작업 키로 사용한다. 마지막 계좌가 해제되면 인증정보 암호문도 제거한다.
+
+인증 코드·연동 자격정보·업체 계좌 참조는 `ORIPA_BANK_LINK_KEY`의32바이트 키로 AES-256-GCM 암호화한다. 회원ID·레코드ID·용도를 추가 인증 데이터로 묶는다. 브라우저 응답이나 localStorage에는 토큰·업체 계좌 참조·계좌 원문을 저장하지 않는다. 만료된 인증 코드와 완료 ticket은 주기적으로 비운다. 신규 테이블은 `bank_link_profile/connection/account/intent`이며 기존 모의 계좌·원장과 별개다.
+
+마이그레이션은 로컬 V14와 공개 V17을 준비했다. 공개 환경의 Flyway target은16을 유지하므로 이 기반 코드를 배포하더라도 운영 DB에 V17을 적용하거나 실계좌 기능을 활성화하지 않는다. 연동부 구현·검증 시 별도로 승격한다. 테스트 전용 Gateway는 정확한 로컬 `oripa_mock_test` DB에서만 허용한다.
+
+검증: 독립 PostgreSQL17 테스트 클러스터에서 계좌·암호화·기존 기동 경계23개 검사 통과. UI는 연결 후 복귀·ticket 제거·목록·선택·확인 후 해제·오류/재시도·320/390/1280px 배치를 합성 API로 검증했다. 실제 은행 인증·API 호출·계좌 연결·실제 송금은 실행하지 않았다.
+
+다음 준비: 금융결제원 개발자 가입과 이용 가능한 테스트 API 확인, 로그인 후 공식 상세 명세 확인, 읽기 전용 인증 범위와 계좌별 해제 규격의 어댑터 구현, 테스트용 앱·콜백 등록. 콜백 후보는 `https://oripa-app-production.up.railway.app/api/v1/bank-links/callback`이며 앱 등록 시 제공자의 허용 조건을 확인한다. 현재 단계에서 API 키나 비밀번호를 채팅에 전달하지 않는다.
+
+사용자 사전 준비: 개발자사이트 회원가입·본인 인증, 사업자 등록 여부(없음/개인사업자/법인), 시험할 은행1~2곳과 계좌 종류. 계좌번호·인증서·비밀번호는 전달하지 않는다. API 발급 화면에서는 필요한 항목의 이름만 공유하고 실제 키는 후속 보안 설정으로 등록한다. 서비스 소개와 콜백 주소는 개발 쪽에서 준비한다. 도메인 구매는 공개 전에 진행하되 임시 주소의 테스트 등록 가능 여부를 먼저 확인한다. 개발 테스트와 실제 서비스 이용신청·계약은 별도 단계이며 서비스별 자격·요구서류는 공식 안내로 확인한다.
+
+공식 근거: [이용절차](https://openapi.kftc.or.kr/intro/useProcedure), [OAuth 인증](https://developers.kftc.or.kr/dev/openapi/open-banking/oauth), [관리 API 안내](https://developers.kftc.or.kr/dev/openapi/open-banking/mgrapi).
+
 기존 AT-01~AT-12를 Mock fixture로 반복한다. 추가: AT-13 같은 키+같은payload 동시10회→opening/transfer 각1; AT-14 같은 키+다른payload→409; AT-15 서버의 opening 저장후 worker시작전 재기동→outbox복구1회; AT-16 provider수락후 응답유실→lookup으로 기존건복구; AT-17 중복/역순이벤트→상태후퇴없음; AT-18 DEBIT_ONLY→합계0·카드0·재출금0; AT-19 draw저장후 grant실패→동일draw로1회지급; AT-20 환입과지급경합→활성grant0; AT-21 계좌조회PASS지만depositCapabilityUNKNOWN→차단; AT-22 다른사용자opening/account→404; AT-23 LIVE설정/실계좌입력/API키→거부; AT-24 KST월경계·환입·중복카드집계; AT-25 모든금융화면Mock표시·결제/전환버튼비노출; AT-26 구버전팩·동의만료→서버재검증차단.
 
 UI 데모의 localStorage 테스트가 AT-13~AT-23의 서버/DB 보장을 증명하지는 않는다. 각 테스트 결과는 구현단계·환경·실행명령·실제 결과와 함께 기록한다.

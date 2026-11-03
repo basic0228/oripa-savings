@@ -10,6 +10,7 @@ import './design-system.css'
 import Auth from './pages/Auth.vue'
 import EmailActions from './pages/EmailActions.vue'
 import AccountSecurity from './pages/AccountSecurity.vue'
+import BankAccounts from './pages/BankAccounts.vue'
 import Catalog from './pages/Catalog.vue'
 import Springfire from './pages/Springfire.vue'
 import { useAuth } from './stores/auth.js'
@@ -19,6 +20,7 @@ import { authPath, accountActionPath, loginLocation, publicBrowsePath, safeRetur
 const pinia = createPinia()
 const router = createRouter({ history: createWebHashHistory(), scrollBehavior(to,from,saved){return saved??(to.path===from.path?false:{top:0})}, routes: [
   {path:'/forgot-password',component:EmailActions},{path:'/reset-password',component:EmailActions},{path:'/verify-email',component:EmailActions},{path:'/account/security',component:AccountSecurity},
+  {path:'/accounts/linked',component:BankAccounts},
   { path: '/login', component: Auth }, { path: '/register', component: Auth },
   { path: '/catalog', component: Catalog }, { path: '/catalog/packs/:id', component: Catalog },
   { path: '/catalog/series/springfire', component: Springfire },
