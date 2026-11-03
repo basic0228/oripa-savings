@@ -93,11 +93,17 @@ button,.primary,.secondary{word-break:keep-all}
 .account-box{padding:20px;background:var(--ui-surface);border-color:var(--ui-border)}
 .account-box>span,.account-box small{font-size:14px;color:var(--ui-muted)}
 .account-box select{font-size:15px;min-height:48px;color:var(--ui-ink)}
-.transfer-ready{max-width:650px;margin:24px auto 0;padding:24px;border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-surface)}
-.transfer-ready>div{display:grid;gap:8px}
-.transfer-ready span,.transfer-ready p{font-size:14px;color:var(--ui-muted)}
+.account-panel{padding:24px;border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-surface)}
+.account-panel .account-grid{gap:32px}
+.account-panel .account-box{padding:0;border:0;border-radius:0;background:transparent;min-width:0}
+.account-panel .account-box small{line-height:1.7}
+.transfer-ready{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,280px);align-items:center;gap:16px 24px;margin-top:24px;padding-top:20px;border-top:1px solid var(--ui-border)}
+.transfer-ready__summary{display:grid;gap:4px;min-width:0}
+.transfer-ready span,.transfer-ready strong small{font-size:14px;color:var(--ui-muted)}
 .transfer-ready strong{font-size:26px}
-.transfer-ready .primary{margin-top:20px}
+.transfer-ready strong small{font-weight:400;white-space:nowrap}
+.transfer-ready .primary{margin:0;min-height:52px;width:100%}
+.transfer-ready>.text-link{grid-column:1/-1}
 details.candidate-section{border-block:1px solid var(--ui-border);margin-top:32px;padding:0 0 24px}
 .candidate-section>summary{cursor:pointer;min-height:72px;padding:20px 4px;list-style:revert}
 .candidate-section>summary strong{font-size:17px}
@@ -156,6 +162,10 @@ details.candidate-section{border-block:1px solid var(--ui-border);margin-top:32p
 .auth-panel>.cancel-auth{margin-top:8px}
 .auth-form small,.auth-notice{font-size:14px;color:var(--ui-muted)}
 .auth-panel h1{font-size:28px;word-break:keep-all}
+@media(max-width:700px){
+  .account-panel .account-grid{grid-template-columns:minmax(0,1fr)}
+  .transfer-ready{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:20px;padding-top:16px}
+}
 @media(max-width:540px){
   body{font-size:15px}
   .intro h1{font-size:30px}
@@ -179,6 +189,8 @@ details.candidate-section{border-block:1px solid var(--ui-border);margin-top:32p
   .detail-stage{min-height:260px}
   .account-grid{gap:12px}
   .account-box{padding:16px}
+  .account-panel{padding:16px}
+  .account-panel .account-grid{gap:20px}
   .section-head .muted{max-width:none;font-size:14px;text-align:left}
   .section-head h2{font-size:22px}
   .transaction-page h1{font-size:26px}

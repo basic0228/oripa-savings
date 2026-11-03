@@ -87,10 +87,12 @@ async function completeSlider() {
     <p v-if="error" class="alert" role="alert">{{error}}</p><p v-if="detailLoading" role="status">팩 속 카드를 불러오고 있어요.</p>
     <section v-if="personal && source && target" ref="accountSection" class="account-section">
       <div class="section-head"><h2 tabindex="-1">보내고 받을 체험 계좌</h2></div>
-      <div class="account-grid"><label class="account-box"><span>보낼 계좌</span><select v-model="sourceId" aria-label="보낼 체험 계좌"><option v-for="a in accounts.filter(a=>a.role==='SOURCE')" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select></label><label class="account-box"><span>받을 계좌</span><select v-model="targetId" aria-label="받을 체험 계좌"><option v-for="a in accounts.filter(a=>a.role==='TARGET')" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select><small>{{target.depositCapability==='ELIGIBLE'?'이 체험 계좌로 받을 수 있어요.':'이 계좌는 받을 수 있는지 확인되지 않았어요.'}}</small></label></div>
-      <p v-if="reason" class="alert" role="alert">{{reason}}</p><p class="small-note">실제 은행과 연결되지 않은 체험 계좌예요.</p>
-      <RouterLink v-if="accountsOnly" to="/oripa" class="primary inline">마음에 드는 팩 고르기 →</RouterLink>
-      <div v-else class="transfer-ready"><div><span>{{pack.name}}</span><strong>{{money(pack.amountKrw)}}</strong><p>{{source.label}} {{source.mask}} → {{target.label}} {{target.mask}}</p></div><button class="primary" @click="openConfirm" :disabled="!!store.pending||detailLoading||!detailReady||!eligible">보낼 금액 확인 →</button><RouterLink v-if="store.pending" :to="`/transaction/${store.pending.opening.id}`" class="text-link">이전 결과 이어보기 →</RouterLink></div>
+      <div class="account-panel">
+        <div class="account-grid"><label class="account-box"><span>보낼 계좌</span><select v-model="sourceId" aria-label="보낼 체험 계좌"><option v-for="a in accounts.filter(a=>a.role==='SOURCE')" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select><small>이 계좌에서 모의저축 금액을 보내요.</small></label><label class="account-box"><span>받을 계좌</span><select v-model="targetId" aria-label="받을 체험 계좌"><option v-for="a in accounts.filter(a=>a.role==='TARGET')" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select><small>{{target.depositCapability==='ELIGIBLE'?'이 체험 계좌로 받을 수 있어요.':'이 계좌는 받을 수 있는지 확인되지 않았어요.'}}</small></label></div>
+        <p v-if="reason" class="alert" role="alert">{{reason}}</p><p class="small-note">실제 은행과 연결되지 않은 체험 계좌예요.</p>
+        <RouterLink v-if="accountsOnly" to="/oripa" class="primary">마음에 드는 팩 고르기 →</RouterLink>
+        <div v-else class="transfer-ready"><div class="transfer-ready__summary"><span>{{pack.name}}</span><strong>{{money(pack.amountKrw)}} <small>모의저축</small></strong></div><button class="primary" @click="openConfirm" :disabled="!!store.pending||detailLoading||!detailReady||!eligible">보낼 금액 확인 →</button><RouterLink v-if="store.pending" :to="`/transaction/${store.pending.opening.id}`" class="text-link">이전 결과 이어보기 →</RouterLink></div>
+      </div>
     </section>
     <details v-if="!accountsOnly" class="candidate-section" @toggle="candidateOpen=($event.target as HTMLDetailsElement).open">
       <summary><strong>카드 구성과 정확한 확률 보기</strong><span>{{pack.cards.length}}종 · {{pack.probabilityPolicy==='RARITY_GROUP_V1'?'그룹별 확률':'카드마다 같은 확률'}}</span></summary>
