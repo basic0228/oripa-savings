@@ -73,13 +73,22 @@ async function completeSlider() {
 <template>
   <section v-if="error && !pack"><RouterLink :to="listLocation" class="back-link">← 팩 목록</RouterLink><p class="alert" role="alert">{{error}}</p></section>
   <div v-if="pack">
-    <RouterLink :to="accountsOnly ? '/my' : listLocation" class="back-link">← {{accountsOnly?'내 기록':'팩 목록'}}</RouterLink>
+    <div class="pack-flow-header">
+      <RouterLink :to="accountsOnly ? '/my' : listLocation" class="back-link">← {{accountsOnly?'내 기록':'팩 목록'}}</RouterLink>
+      <ol v-if="!accountsOnly" class="flow-steps" aria-label="모의저축 준비 순서"><li aria-current="step"><span class="flow-step-number">1</span>팩 확인</li><li><span class="flow-step-number">2</span>계좌 선택</li><li><span class="flow-step-number">3</span>최종 확인</li></ol>
+    </div>
     <section v-if="accountsOnly" class="intro"><h1>어디에 차곡차곡 모아볼까요?</h1><p>준비된 체험 계좌만 골라 주세요. 실제 계좌번호는 입력하지 않아요.</p></section>
     <template v-else>
-      <ol class="flow-steps" aria-label="모의저축 준비 순서"><li>1. 팩 확인</li><li>2. 계좌 선택</li><li>3. 최종 확인</li></ol>
-      <div class="detail-grid">
+      <div class="detail-grid pack-detail-panel">
         <div class="detail-stage" :style="!pack.catalogPackId&&!pack.originalSeriesId?{background:pack.color+'66'}:undefined"><PackCover :pack="pack" /></div>
-        <div class="detail-copy"><h1>{{pack.catalogPackName??pack.name}}</h1><p>{{pack.description}}</p><div class="detail-amount"><small>이 팩의 모의저축 금액</small><strong>{{money(pack.amountKrw)}}</strong></div><p class="small-note">도착 확인 후 카드 한 장이 내 컬렉션에 담겨요.<br>{{pack.cards.length}}종 · 같은 카드가 다시 나올 수 있어요.</p><button v-if="!personal" class="primary" @click="openConfirm" :disabled="detailLoading||!detailReady">로그인하고 계좌 확인 →</button></div>
+        <div class="detail-copy">
+          <span class="detail-category">{{pack.originalSeriesId?'오리파 오리지널':'도감 수집 팩'}}</span>
+          <h1>{{pack.catalogPackName??pack.name}}</h1><p>{{pack.description}}</p>
+          <ul class="detail-facts" aria-label="팩 구성"><li>구성 카드 <strong>{{pack.cards.length}}종</strong></li><li>한 번에 <strong>1장</strong></li></ul>
+          <div class="detail-amount"><small>이 팩의 모의저축 금액</small><strong>{{money(pack.amountKrw)}}</strong></div>
+          <p class="small-note">도착 확인 후 카드 한 장이 내 컬렉션에 담겨요.<br>같은 카드가 다시 나올 수 있어요.</p>
+          <button v-if="!personal" class="primary" @click="openConfirm" :disabled="detailLoading||!detailReady">로그인하고 계좌 확인 →</button>
+        </div>
       </div>
     </template>
     <section v-if="!accountsOnly && (pack.sourcePacks?.length??0)>1" class="reward-source-picker"><label>어떤 팩을 열어볼까요?<select :value="pack.catalogPackId" @change="chooseSource" :disabled="detailLoading||!detailReady||store.busy||!!store.pending" aria-label="가상 수집 팩 선택"><option v-for="p in pack.sourcePacks" :key="p.id" :value="p.id">{{p.name}}</option></select></label><p>가상 카드 기록이 컬렉션에 담겨요. 실물 상품은 지급되지 않아요.</p></section>
@@ -110,3 +119,27 @@ async function completeSlider() {
 </template>
 
 <style scoped>.reward-source-picker{margin:28px 0}.reward-source-picker label{display:grid;gap:10px;max-width:600px}.reward-source-picker select{max-width:100%;min-width:0;padding:12px;background:#fff;border:1px solid #c8d2c3;border-radius:8px}.reward-source-picker p{font-size:12px;line-height:1.7;margin-top:10px;color:#66755f}.candidate-section .muted{overflow-wrap:anywhere;white-space:normal}</style>
+
+<style scoped>
+.pack-flow-header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:16px 0 20px}
+.pack-flow-header .back-link{display:inline-flex;align-items:center;min-height:44px;margin:0;font-size:14px}
+.flow-steps{align-items:center;gap:12px;margin:0;padding:0;font-size:13px;white-space:nowrap}
+.flow-steps li{display:flex;align-items:center;gap:8px}
+.flow-steps li:not(:last-child)::after{content:'';width:20px;height:1px;background:#d3ddcd;margin-left:6px}
+.flow-step-number{display:grid;place-items:center;width:22px;height:22px;flex-shrink:0;border-radius:50%;background:#e8ece3;color:#5b6b5b;font-size:11px;font-weight:600}
+.flow-steps [aria-current=step]{color:#314f3d;font-weight:600}.flow-steps [aria-current=step] .flow-step-number{background:#314f3d;color:#fff}
+.pack-detail-panel{gap:36px;padding:24px;border:1px solid #dce2d4;border-radius:24px;background:#fbfbf6;box-shadow:0 8px 28px #314f3d04}
+.pack-detail-panel .detail-stage{position:relative;isolation:isolate;min-height:320px;border-radius:18px;background:#edf1e6}
+.pack-detail-panel .detail-stage::before{content:'';position:absolute;left:50%;top:50%;width:min(248px,80%);aspect-ratio:1;border-radius:50%;background:#dce6cf;transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+.pack-detail-panel .detail-stage>*{position:relative;z-index:1}
+.detail-category{font-size:12px;font-weight:600;letter-spacing:.04em;color:#5b6b5b}
+.pack-detail-panel .detail-copy h1{font-size:clamp(30px,3vw,38px);line-height:1.3;letter-spacing:-1.4px;margin:10px 0 12px}
+.pack-detail-panel .detail-copy>p{font-size:14px;line-height:1.85}
+.detail-facts{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:20px 0;padding:0}
+.detail-facts li{display:flex;gap:6px;align-items:center;padding:7px 11px;border-radius:8px;background:#eef1e8;font-size:13px;color:#5b6b5b}.detail-facts strong{font-size:14px;color:#314f3d}
+.pack-detail-panel .detail-amount{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0;padding:16px 18px;border:1px solid #dae2d0;border-radius:12px;background:#eaf0e2}
+.pack-detail-panel .detail-amount small{min-width:0;line-height:1.6;color:#52674e}.pack-detail-panel .detail-amount strong{flex-shrink:0;font-size:32px;line-height:1.3;letter-spacing:-1px;color:#253a2e;white-space:nowrap}
+.pack-detail-panel .small-note{margin-top:16px!important}.pack-detail-panel .primary{margin-top:18px}
+@media(max-width:700px){.pack-flow-header{align-items:flex-start;flex-direction:column;gap:8px;margin:8px 0 20px}.flow-steps{width:100%;justify-content:space-between;gap:8px}.flow-steps li{gap:6px}.flow-steps li:not(:last-child)::after{width:12px;margin-left:4px}.pack-detail-panel{grid-template-columns:minmax(0,1fr);gap:24px;padding:20px}.pack-detail-panel .detail-stage{min-height:296px}}
+@media(max-width:540px){.flow-steps{font-size:12px}.flow-step-number{width:20px;height:20px}.flow-steps li:not(:last-child)::after{width:10px;margin-left:2px}.pack-detail-panel{padding:16px;border-radius:20px}.pack-detail-panel .detail-stage{min-height:260px;border-radius:14px}.pack-detail-panel .detail-copy h1{font-size:30px;margin-top:8px}.detail-facts{margin:16px 0}.pack-detail-panel .detail-amount{padding:16px;gap:12px}.pack-detail-panel .detail-amount strong{font-size:30px}}
+</style>
