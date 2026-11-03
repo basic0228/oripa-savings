@@ -15,6 +15,7 @@ const messages: Record<string,string> = {
   PACK_UNAVAILABLE: '이 팩은 지금 열 수 없어요. 다른 팩을 골라 주세요.',
   PACK_VERSION_CHANGED: '팩 내용이 달라졌어요. 보낼 금액을 다시 확인해 주세요.',
   OPENING_IN_PROGRESS: '결과를 확인 중인 기록이 있어요. 다시 보내지 말고 이전 결과를 확인해 주세요.',
+  DAILY_REWARD_LIMIT_REACHED: '오늘의 카드 보상 3회를 모두 이용했어요. 한국 시간 자정 이후 다시 이용해 주세요.',
   IDEMPOTENCY_CONFLICT: '이전에 확인한 내용과 달라요. 새로 보내지 말고 이전 기록을 확인해 주세요.',
   SERVER_UNAVAILABLE: '지금은 연결이 원활하지 않아요. 보낸 기록이 있다면 다시 보내지 말고 결과를 확인해 주세요.',
   MOCK_TEMPORARILY_UNAVAILABLE: '지금은 결과를 확인하기 어려워요. 다시 보내지 말고 잠시 후 기록을 확인해 주세요.',

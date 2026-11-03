@@ -13,7 +13,9 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest(properties={"spring.datasource.url=${ORIPA_TEST_DB_URL}","oripa.worker-enabled=false","oripa.poll-delay-ms=0","oripa.grant-retry-ms=10"})
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @org.junit.jupiter.api.extension.ExtendWith(OutboxIsolation.class)
+@org.springframework.context.annotation.Import(RewardQuotaFixture.Configuration.class)
 class VirtualRewardsPostgresTest {
+ @Autowired RewardQuotaFixture quotaFixture;
  @Autowired LedgerService ledger;@Autowired OutboxWorker worker;@Autowired Db db;@Autowired JdbcTemplate jdbc;
  final UUID pack=UUID.fromString("30000000-0000-4000-8000-000000000001"),oldVersion=UUID.fromString("20000000-0000-4000-8000-000000000001");
  UUID sid,a,b,empty,c1,c2,c3,version,legacy;Models.Create legacyRequest;Object oldCard;List<Map<String,Object>> previous,pausedJobs;
@@ -22,7 +24,7 @@ class VirtualRewardsPostgresTest {
  void settle(UUID id){for(int i=0;i<35&&!Set.of("GRANTED","REVEALED","FAILED","UNKNOWN").contains(str(ledger.view(id),"openingStatus"));i++)drain(1);}
  Models.Create request(UUID source,UUID key){return new Models.Create(pack,version,UUID.fromString("40000000-0000-4000-8000-000000000001"),UUID.fromString("40000000-0000-4000-8000-000000000002"),key,source);}
  @BeforeAll void setup(){
-  assertEquals("oripa_mock_test",jdbc.queryForObject("select current_database()",String.class));TestActors.demo();ledger.scenario("SUCCESS");
+  assertEquals("oripa_mock_test",jdbc.queryForObject("select current_database()",String.class));TestActors.demo();quotaFixture.newDay(TestActors.DEMO);ledger.scenario("SUCCESS");
   previous=jdbc.queryForList("select * from pack_active_version");pausedJobs=jdbc.queryForList("select outbox_id,next_attempt_at from provider_outbox where status='PENDING'");jdbc.update("update provider_outbox set next_attempt_at=now()+interval '1 day' where status='PENDING'");
   legacyRequest=new Models.Create(pack,oldVersion,UUID.fromString("40000000-0000-4000-8000-000000000001"),UUID.fromString("40000000-0000-4000-8000-000000000002"),UUID.randomUUID());legacy=ledger.create(legacyRequest).id();settle(legacy);oldCard=grant(legacy).get("card");
   sid=UUID.randomUUID();a=UUID.randomUUID();b=UUID.randomUUID();empty=UUID.randomUUID();c1=UUID.randomUUID();c2=UUID.randomUUID();c3=UUID.randomUUID();UUID series=UUID.randomUUID(),boxA=UUID.randomUUID(),boxB=UUID.randomUUID(),boxEmpty=UUID.randomUUID();
@@ -33,7 +35,7 @@ class VirtualRewardsPostgresTest {
   n=0;for(UUID card:List.of(c1,c2,c3)){int i=++n;jdbc.update("insert into catalog_card(snapshot_id,id,source_record_id,source_provider,name,language,original_rarity,card_number,payload) values (?,?,?,'SYNTHETIC',?,'KOR',?,? ,jsonb_build_object('imageUrl',?::text))",sid,card,i,"Virtual card "+i,i==1?"":i==2?"C":"SR","TEST "+i,"https://cards.image.pokemonkorea.co.kr/virtual-"+i+".jpg?omit=1");jdbc.update("insert into catalog_inclusion values (?,?,?,?, '{}')",sid,i,card,i<3?boxA:boxB);}
   assertEquals(3,jdbc.queryForObject("select prepare_catalog_rewards(?)",Integer.class,sid));version=jdbc.queryForObject("select pack_version_id from pack_active_version where pack_id=?",UUID.class,pack);
  }
- @BeforeEach void actor(){TestActors.demo();ledger.scenario("SUCCESS");}
+ @BeforeEach void actor(){TestActors.demo();quotaFixture.newDay(TestActors.DEMO);ledger.scenario("SUCCESS");}
  @AfterEach void finish(){TestActors.demo();var pending=db.one("pending",obj("user",TestActors.DEMO));if(pending!=null){try{worker.fixture(id(pending,"opening_id"),"SUCCESS");}catch(Exception ignored){}drain(30);}ledger.scenario("SUCCESS");}
  @AfterAll void restore(){for(var row:previous)jdbc.update("update pack_active_version set pack_version_id=? where pack_id=?",row.get("pack_version_id"),row.get("pack_id"));for(var row:pausedJobs)jdbc.update("update provider_outbox set next_attempt_at=? where outbox_id=? and status='PENDING'",row.get("next_attempt_at"),row.get("outbox_id"));}
  @Test void sourceRelationsAmountsAndEqualWeightsAreExplicit(){

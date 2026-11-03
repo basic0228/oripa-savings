@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { currentMemberId } from '../api/http.js'
-import type { Scenario, Pack }  from '../../../../packages/contracts/index.js'
+import type { Scenario, Pack, DailyRewardQuota }  from '../../../../packages/contracts/index.js'
 import { api, serverMode, useDemo } from '../stores/demo.js'
 import GeoCard from '../components/GeoCard.vue'
 import ProbabilitySummary from '../components/ProbabilitySummary.vue'
@@ -25,6 +25,7 @@ const target = computed(() => accounts.value.find(a=>a.id===targetId.value)!)
 const accountsOnly = computed(() => route.path === '/accounts')
 const submitting=ref(false)
 const confirm = ref(false), slider = ref(0), eligible = ref(false), reason = ref(''), error = ref('')
+const dailyRewardQuota=ref<DailyRewardQuota>()
 const scenario = ref<Scenario>('SUCCESS')
 const candidateOpen=ref(false)
 const listLocation=computed(()=>({path:'/oripa',query:route.query.amount?{amount:String(route.query.amount)}:{}}))
@@ -39,7 +40,8 @@ async function preview() {
     const v=(await api.preview(input)).data
     if(!current())return
     if(v.pack.versionId!==input.packVersionId){detail.value=v.pack;eligible.value=false;confirm.value=false;error.value='팩 구성이 변경됐어요. 확률을 확인하고 다시 진행해 주세요.';return}
-    eligible.value=v.allowed;reason.value=v.allowed?'':accountMessage(v.reason)
+    dailyRewardQuota.value=v.dailyRewardQuota
+    eligible.value=v.allowed;reason.value=v.allowed?'':v.reasonCode==='DAILY_REWARD_LIMIT_REACHED'?userMessage({code:v.reasonCode}):accountMessage(v.reason)
   } catch(e){if(current()){eligible.value=false;error.value=userMessage(e)}}
 }
 watch(targetId, () => { if (targetKey) localStorage.setItem(targetKey,targetId.value); void preview() })
@@ -98,6 +100,7 @@ async function completeSlider() {
       <div class="account-panel">
         <div class="account-grid"><label class="account-box"><span>보낼 계좌</span><select v-model="sourceId" aria-label="보낼 체험 계좌"><option v-for="a in accounts.filter(a=>a.role==='SOURCE')" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select><small>이 계좌에서 모의저축 금액을 보내요.</small></label><label class="account-box"><span>받을 계좌</span><select v-model="targetId" aria-label="받을 체험 계좌"><option v-for="a in accounts.filter(a=>a.role==='TARGET')" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select><small>{{target.depositCapability==='ELIGIBLE'?'이 체험 계좌로 받을 수 있어요.':'이 계좌는 받을 수 있는지 확인되지 않았어요.'}}</small></label></div>
         <p v-if="reason" class="alert" role="alert">{{reason}}</p><p class="small-note">실제 은행과 연결되지 않은 체험 계좌예요.</p>
+        <p v-if="dailyRewardQuota" class="small-note reward-quota">카드 보상은 회원당 하루 {{dailyRewardQuota.limit}}회 · 오늘 {{dailyRewardQuota.remaining}}회 남았어요.<br>저축 시작일 기준 · 한국 시간 자정에 새로 시작해요.</p>
         <RouterLink v-if="accountsOnly" to="/oripa" class="primary">마음에 드는 팩 고르기 →</RouterLink>
         <div v-else class="transfer-ready"><div class="transfer-ready__summary"><span>{{pack.name}}</span><strong>{{money(pack.amountKrw)}} <small>모의저축</small></strong></div><button class="primary" @click="openConfirm" :disabled="!!store.pending||detailLoading||!detailReady||!eligible">보낼 금액 확인 →</button><RouterLink v-if="store.pending" :to="`/transaction/${store.pending.opening.id}`" class="text-link">이전 결과 이어보기 →</RouterLink></div>
       </div>
@@ -111,6 +114,7 @@ async function completeSlider() {
       <dl class="confirm-accounts"><div><dt>보낼 계좌</dt><dd><strong>{{source.label}}</strong><span>{{source.mask}}</span></dd></div><div><dt>받을 계좌</dt><dd><strong>{{target.label}}</strong><span>{{target.mask}}</span></dd></div></dl>
       <p class="mock-notice">모의 송금 · 실제 돈이 이동하지 않습니다</p><p class="small-note">도착이 확인되면 카드 한 장이 저장돼요.</p>
       <details class="confirm-probability"><summary>확정 전 가상 확률 확인</summary><ProbabilitySummary :pack="pack" /><ul><li v-for="w in pack.weights" :key="w.cardId">{{pack.cards.find(c=>c.id===w.cardId)?.name}} · {{(w.probability*100).toLocaleString('ko-KR',{maximumFractionDigits:6})}}%</li></ul></details>
+      <p v-if="dailyRewardQuota" class="small-note reward-quota">카드 보상은 회원당 하루 {{dailyRewardQuota.limit}}회 · 오늘 {{dailyRewardQuota.remaining}}회 남았어요.<br>저축 시작일 기준 · 한국 시간 자정에 새로 시작해요.</p>
       <p v-if="reason" class="alert">{{reason}}</p><p v-if="error" class="alert" role="alert">{{error}}</p>
       <details v-if="simulationControlsEnabled" class="test-controls"><summary>체험 결과 선택</summary><label>어떤 결과를 살펴볼까요?<select v-model="scenario"><option value="SUCCESS">도착 완료</option><option value="FAILED">보내기 실패</option><option value="UNKNOWN">결과 확인 중</option><option value="DEBIT_ONLY">출금만 확인됨</option><option value="GRANT_DELAY">도착 후 카드 준비가 늦어짐</option></select></label><small>체험 결과를 고르는 메뉴예요. 실제 은행과는 연결되지 않아요.</small></details>
       <template #actions><div class="slider-wrap" :class="{disabled:!eligible||store.busy||store.pending}"><label for="transfer-slider">{{store.busy?'보내는 중이에요…':'밀어서 체험 송금하기 →'}}</label><input id="transfer-slider" type="range" min="0" max="100" step="1" v-model.number="slider" @change="completeSlider" :disabled="!eligible||store.busy||submitting||!!store.pending" aria-label="밀어서 체험 송금하기" /></div><small class="small-note">중간에 놓으면 보내지 않아요.</small></template>

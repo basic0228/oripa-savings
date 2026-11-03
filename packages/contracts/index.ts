@@ -16,7 +16,8 @@ export interface CollectionEntry {card:Card;count:number;upgrade?:UpgradeState}
 export interface Pack { id: string; versionId: string; name: string; description: string; amountKrw: number; color: string; cards: Card[]; cardCount?: number; originalSeriesId?:string; catalogPackId?: string; catalogPackName?: string; imageUrl?: string | null; sourcePacks?: {id:string;name:string}[]; probabilityPolicy?: string; probabilityVersionId?:string; weights?:ProbabilityWeight[]; virtualOnly?: boolean }
 // No amount or userId accepted: the service owns amount and authenticated identity.
 export interface CreateOpeningRequest { packId: string; packVersionId: string; sourceAccountId: string; targetAccountId: string; clientRequestId: string; catalogPackId?: string; probabilityVersionId?:string }
-export interface Preview { pack: Pack; source: Account; target: Account; allowed: boolean; reason?: string }
+export interface DailyRewardQuota {limit:number;used:number;remaining:number;day:string;timeZone:'Asia/Seoul';resetsAt:string;basis:'OPENING_CREATED_DATE'}
+export interface Preview { pack: Pack; source: Account; target: Account; allowed: boolean; reason?: string; reasonCode?:string;dailyRewardQuota?:DailyRewardQuota }
 export interface Opening { id: string; userId: string; request: CreateOpeningRequest; payloadHash?: string; providerKey?: string; packName: string; originalSeriesId?:string;originalPackImageUrl?:string; catalogPackId?: string; catalogPackImageUrl?: string | null; amountKrw: number; sourceSnapshot: string; targetSnapshot: string; status: OpeningStatus; createdAt: string; transferSucceededAt?: string; revealedAt?: string; failureCode?: string; scenario: Scenario }
 export interface Transfer { id: string; openingId: string; providerKey?: string; status: TransferStatus }
 export interface Grant { id: string; openingId: string; card: Card; status: 'ACTIVE' | 'REVOKED'; grantedAt: string }

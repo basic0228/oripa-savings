@@ -20,7 +20,9 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"spring.datasource.url=${ORIPA_TEST_DB_URL}","oripa.worker-enabled=false","oripa.poll-delay-ms=0","oripa.grant-retry-ms=10"})
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @org.junit.jupiter.api.extension.ExtendWith(OutboxIsolation.class)
+@org.springframework.context.annotation.Import(RewardQuotaFixture.Configuration.class)
 class OriginalRewardsPostgresTest {
+ @Autowired RewardQuotaFixture quotaFixture;
  @Autowired LedgerService ledger;@Autowired OutboxWorker worker;@Autowired Db db;@Autowired JdbcTemplate jdbc;@Autowired TestRestTemplate http;@Autowired ObjectMapper json;
  UUID user,source,target;AuthClient client;String email,password;List<Map<String,Object>> plans;Map<UUID,String> priorStatus=new HashMap<>();
  <T>T as(UUID member,Supplier<T> f){var old=SecurityContextHolder.getContext();try{var ctx=SecurityContextHolder.createEmptyContext();ctx.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(new SecurityConfig.Member(member,"fixture@example.invalid","Fixture"),null,List.of(new SimpleGrantedAuthority("ROLE_MEMBER"))));SecurityContextHolder.setContext(ctx);return f.get();}finally{SecurityContextHolder.setContext(old);}}
@@ -28,7 +30,7 @@ class OriginalRewardsPostgresTest {
  @AfterAll void restore(){for(var e:priorStatus.entrySet())jdbc.update("update pack set status=? where pack_id=?",e.getValue(),e.getKey());SecurityContextHolder.clearContext();}
  @BeforeEach void member()throws Exception{client=new AuthClient(http.getRootUri(),json);email=AuthClient.email();password=AuthClient.password();var response=client.register(email,password,"원본지급검수");assertEquals(201,response.status());user=UUID.fromString(response.data().get("id").toString());assertEquals(200,client.login(email,password).status());as(user,()->{ledger.scenario("SUCCESS");var accounts=ledger.accounts();source=(UUID)accounts.stream().filter(a->"SOURCE".equals(a.get("role"))).findFirst().orElseThrow().get("id");target=(UUID)accounts.stream().filter(a->"TARGET".equals(a.get("role"))&&"ELIGIBLE".equals(a.get("depositCapability"))).findFirst().orElseThrow().get("id");return null;});}
  Models.Create request(int plan,UUID key){var p=plans.get(plan);return new Models.Create((UUID)p.get("pack_id"),(UUID)p.get("pack_version_id"),source,target,key,null,(UUID)p.get("probability_version_id"));}
- UUID create(int plan){return as(user,()->ledger.create(request(plan,UUID.randomUUID())).id());}
+ UUID create(int plan){quotaFixture.nextHistoryDayIfFull(user);return as(user,()->ledger.create(request(plan,UUID.randomUUID())).id());}
  Map<String,Object> view(UUID id){return as(user,()->ledger.view(id));}
  Map<String,Object> grant(UUID id){return (Map<String,Object>)view(id).get("grant");}
  void drain(int n){for(int i=0;i<n;i++){var job=worker.claim();if(job!=null)worker.run(job);}}

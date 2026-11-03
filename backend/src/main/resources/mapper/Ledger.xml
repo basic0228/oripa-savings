@@ -33,6 +33,11 @@
   </select>
   <select id="replay" resultType="map">SELECT * FROM opening WHERE user_id=#{user} AND client_request_id=#{key}</select>
   <select id="pending" resultType="map">SELECT * FROM opening WHERE user_id=#{user} AND status IN('CREATED','REQUESTED','PROCESSING','UNKNOWN') LIMIT 1</select>
+  <select id="dailyRewardUsage" resultType="long">
+    SELECT count(*) FROM opening o JOIN transfer t USING(opening_id)
+    WHERE o.user_id=#{user} AND o.created_at&gt;=CAST(#{start} AS timestamptz) AND o.created_at&lt;CAST(#{end} AS timestamptz)
+      AND (t.status NOT IN('FAILED','REVERSED') OR EXISTS(SELECT 1 FROM card_grant g WHERE g.opening_id=o.opening_id))
+  </select>
   <select id="opening" resultType="map">SELECT o.*,cop.policy_id AS probability_policy_id,p.pack_id,p.title,cp.payload-&gt;&gt;'imageUrl' AS catalog_image_url FROM opening o JOIN pack_version p USING(pack_version_id) LEFT JOIN collection_opening_policy cop ON cop.opening_id=o.opening_id LEFT JOIN catalog_pack cp ON cp.snapshot_id=o.catalog_snapshot_id AND cp.id=o.catalog_pack_id WHERE o.opening_id=#{id} AND o.user_id=#{user} FOR SHARE OF o</select>
   <select id="lockOwnedOpening" resultType="map">SELECT * FROM opening WHERE opening_id=#{id} AND user_id=#{user} FOR UPDATE</select>
   <select id="lockOpening" resultType="map">SELECT * FROM opening WHERE opening_id=#{id} FOR UPDATE</select>
@@ -60,8 +65,8 @@
     GROUP BY g.card_id,g.card_name_snapshot,g.rarity_label_snapshot,c.shape,c.color,r.source_card_id,r.snapshot_id,r.image_url,r.original_rarity,r.language,r.card_number,oc.render_json::text ORDER BY g.card_id
   </select>
   <insert id="newOpening">
-    INSERT INTO opening(opening_id,user_id,pack_version_id,source_account_id,target_account_id,source_display_snapshot,target_display_snapshot,amount_krw,client_request_id,request_payload_hash,idempotency_key,mock_scenario,catalog_snapshot_id,catalog_pack_id)
-    VALUES(#{id},#{user},#{version},#{source},#{target},#{sourceDisplay},#{targetDisplay},#{amount},#{key},#{hash},#{providerKey},#{scenario},#{catalogSnapshot,jdbcType=OTHER},#{catalogPack,jdbcType=OTHER})
+    INSERT INTO opening(opening_id,user_id,pack_version_id,source_account_id,target_account_id,source_display_snapshot,target_display_snapshot,amount_krw,client_request_id,request_payload_hash,idempotency_key,mock_scenario,catalog_snapshot_id,catalog_pack_id,created_at)
+    VALUES(#{id},#{user},#{version},#{source},#{target},#{sourceDisplay},#{targetDisplay},#{amount},#{key},#{hash},#{providerKey},#{scenario},#{catalogSnapshot,jdbcType=OTHER},#{catalogPack,jdbcType=OTHER},COALESCE(CAST(#{acceptedAt,jdbcType=VARCHAR} AS timestamptz),statement_timestamp()))
   </insert>
   <insert id="newTransfer">INSERT INTO transfer(transfer_id,opening_id,provider_idempotency_key,route_type) VALUES(#{transferId},#{id},#{providerKey},'DIRECT')</insert>
   <insert id="task">

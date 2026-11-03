@@ -9,8 +9,8 @@ import static local.oripa.Api.*;
 
 @Service
 class LedgerService {
-  final Db db;final CollectionUpgradeService upgrades;final OriginalRewards originals;
-  LedgerService(Db db,CollectionUpgradeService upgrades,OriginalRewards originals){this.db=db;this.upgrades=upgrades;this.originals=originals;}
+  final Db db;final CollectionUpgradeService upgrades;final OriginalRewards originals;final DailyRewardQuota rewardQuota;
+  LedgerService(Db db,CollectionUpgradeService upgrades,OriginalRewards originals,DailyRewardQuota rewardQuota){this.db=db;this.upgrades=upgrades;this.originals=originals;this.rewardQuota=rewardQuota;}
   Map<String,Object> params(Object... values){return obj(values);}
   List<Map<String,Object>> packs(){return db.list("packs",Map.of()).stream().map(p->p.get("fixed_catalog_pack_id")==null?packView(p):fixedSummary(p)).toList();}
   Map<String,Object> fixedSummary(Map<String,Object> p){return obj("id",p.get("pack_id"),"versionId",p.get("pack_version_id"),"name",p.get("fixed_name"),"description",p.get("description"),"amountKrw",p.get("amount_krw"),"color",p.get("color"),"cards",List.of(),"cardCount",p.get("fixed_card_count"),"catalogPackId",p.get("fixed_catalog_pack_id"),"catalogPackName",p.get("fixed_name"),"imageUrl",CatalogController.imageUrl(p.get("fixed_image")),"probabilityPolicy",p.get("fixed_policy_mode"),"probabilityVersionId",p.get("fixed_policy_id"),"virtualOnly",true);}
@@ -61,9 +61,11 @@ class LedgerService {
     return db.tx(()->{
       Map<String,Object> p=db.list("packs",Map.of()).stream().filter(x->pack.equals(x.get("pack_id"))).findFirst().orElseThrow(()->fault(422,"PACK_UNAVAILABLE","팩을 찾을 수 없습니다.","BACK_TO_PACK"));
       validPack(pack,id(p,"pack_version_id"));Map<String,Object> s=ownedAccount(source),t=ownedAccount(target);
-      boolean allowed=true;String reason=null;
-      try{eligible(s,"WITHDRAWAL");eligible(t,"SAVINGS");}catch(Fault f){allowed=false;reason=f.getMessage();}
-      return obj("pack",packView(p,catalogPack),"source",accountView(s),"target",accountView(t),"allowed",allowed,"reason",reason,"eligibility",allowed?"ELIGIBLE":"BLOCKED");
+      boolean allowed=true;String reason=null,reasonCode=null;
+      try{eligible(s,"WITHDRAWAL");eligible(t,"SAVINGS");}catch(Fault f){allowed=false;reason=f.getMessage();reasonCode=f.code;}
+      var quota=rewardQuota.inspect(user());
+      if(allowed&&!quota.available()){allowed=false;reason=DailyRewardQuota.MESSAGE;reasonCode=DailyRewardQuota.CODE;}
+      return obj("pack",packView(p,catalogPack),"source",accountView(s),"target",accountView(t),"allowed",allowed,"reason",reason,"reasonCode",reasonCode,"dailyRewardQuota",quota.view(),"eligibility",allowed?"ELIGIBLE":"BLOCKED");
     });
   }
   record Created(UUID id,boolean fresh){}
@@ -86,11 +88,13 @@ class LedgerService {
       var own=db.one("originalVersion",obj("version",r.packVersionId()));
       if(!Objects.equals(r.probabilityVersionId(),own!=null?own.get("probability_version_id"):probability==null?null:probability.get("policy_id")))throw fault(409,"PACK_VERSION_CHANGED","확률 구성이 변경됐어요. 다시 확인하고 진행해 주세요.","REFRESH_PREVIEW");
       pool(r.packVersionId(),catalog==null?null:id(catalog,"id")); // Revalidate this selected frozen pool before creating any transfer.
+      // lockUser above serializes reservations across every pack/account for this member.
+      var quota=rewardQuota.inspect(user());quota.requireAvailable();
       UUID oid=UUID.randomUUID(),tid=UUID.randomUUID();String key="mock:"+oid;
       String scenario=str(db.one("control",obj("user",user())),"fixture_event_code");
       db.write("newOpening",obj("id",oid,"user",user(),"version",r.packVersionId(),"source",r.sourceAccountId(),"target",r.targetAccountId(),
         "sourceDisplay",str(source,"product_name")+" "+str(source,"account_mask"),"targetDisplay",str(target,"product_name")+" "+str(target,"account_mask"),
-        "amount",p.get("amount_krw"),"key",r.clientRequestId(),"hash",r.hash(),"providerKey",key,"scenario",scenario,"catalogSnapshot",catalog==null?null:catalog.get("snapshot_id"),"catalogPack",catalog==null?null:catalog.get("id")));
+        "amount",p.get("amount_krw"),"key",r.clientRequestId(),"hash",r.hash(),"providerKey",key,"scenario",scenario,"acceptedAt",quota.acceptedAt().toString(),"catalogSnapshot",catalog==null?null:catalog.get("snapshot_id"),"catalogPack",catalog==null?null:catalog.get("id")));
       if(probability!=null)db.write("confirmOpeningPolicy",obj("id",oid,"policy",probability.get("policy_id")));
       db.write("newTransfer",obj("transferId",tid,"id",oid,"providerKey",key));task(oid,tid,"SUBMIT",0);
       return new Created(oid,true);

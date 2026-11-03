@@ -1,4 +1,4 @@
-import type { Account, CreateOpeningRequest, Envelope, Grant, Opening as PublicOpening, OpeningView as PublicOpeningView, Pack, SavingsApi, Scenario, Transfer as PublicTransfer, TransferStatus as PublicTransferStatus } from '../../../../packages/contracts/index.js'
+import type { Account, CreateOpeningRequest, Envelope, Grant, Opening as PublicOpening, OpeningView as PublicOpeningView, Pack, Preview, SavingsApi, Scenario, Transfer as PublicTransfer, TransferStatus as PublicTransferStatus } from '../../../../packages/contracts/index.js'
 import { accounts, packs } from './fixtures.js'
 
 // Browser-only ledger retains its internal fixed keys; server DTOs omit them.
@@ -65,7 +65,7 @@ export class MockSavingsApi implements SavingsApi {
     if (!opening || !transfer) throw new ApiError('RESOURCE_NOT_FOUND', '기록을 찾을 수 없습니다.', 404)
     return { opening, transfer, grant: db.grants.find(g => g.openingId === id) }
   }
-  private validate(input: Omit<CreateOpeningRequest, 'clientRequestId'>) {
+  private validate(input: Omit<CreateOpeningRequest, 'clientRequestId'>): Preview {
     const pack = packs.find(p => p.id === input.packId)
     if (!pack) throw new ApiError('PACK_UNAVAILABLE', '현재 이용할 수 없는 팩입니다.', 422)
     if (pack.versionId !== input.packVersionId) throw new ApiError('PACK_VERSION_CHANGED', '팩 정보가 변경되었습니다. 다시 확인해 주세요.')

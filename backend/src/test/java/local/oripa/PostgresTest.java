@@ -16,12 +16,14 @@ import static local.oripa.Api.*;
 @EnabledIfEnvironmentVariable(named="ORIPA_TEST_DB_URL",matches="jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/oripa_mock_test")
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"spring.datasource.url=${ORIPA_TEST_DB_URL}","oripa.worker-enabled=false","oripa.poll-delay-ms=0","oripa.grant-retry-ms=20"})
 @org.junit.jupiter.api.extension.ExtendWith(OutboxIsolation.class)
+@org.springframework.context.annotation.Import(RewardQuotaFixture.Configuration.class)
 class PostgresTest {
   static final UUID USER=TestActors.DEMO;
   @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
+  @Autowired RewardQuotaFixture quotaFixture;
   @Autowired LedgerService ledger;@Autowired OutboxWorker worker;@Autowired Db db;@Autowired DataSource source;@Autowired TestRestTemplate http;
   Models.Create request(){return new Models.Create(UUID.fromString("30000000-0000-4000-8000-000000000001"),UUID.fromString("20000000-0000-4000-8000-000000000001"),UUID.fromString("40000000-0000-4000-8000-000000000001"),UUID.fromString("40000000-0000-4000-8000-000000000002"),UUID.randomUUID());}
-  @BeforeEach void realPostgres()throws Exception{try(var c=source.getConnection()){assertEquals("PostgreSQL",c.getMetaData().getDatabaseProductName());assertEquals("oripa_mock_test",c.getCatalog());try(var p=c.prepareStatement("UPDATE oripa_mock.provider_outbox b SET status='DONE',claim_token=NULL,claimed_until=NULL,completed_at=now() FROM oripa_mock.opening o WHERE b.opening_id=o.opening_id AND b.status IN('PENDING','CLAIMED') AND o.status IN('GRANTED','REVEALED','REVERSED','FAILED')")){p.executeUpdate();}}TestActors.demo();ledger.scenario("SUCCESS");}
+  @BeforeEach void realPostgres()throws Exception{try(var c=source.getConnection()){assertEquals("PostgreSQL",c.getMetaData().getDatabaseProductName());assertEquals("oripa_mock_test",c.getCatalog());try(var p=c.prepareStatement("UPDATE oripa_mock.provider_outbox b SET status='DONE',claim_token=NULL,claimed_until=NULL,completed_at=now() FROM oripa_mock.opening o WHERE b.opening_id=o.opening_id AND b.status IN('PENDING','CLAIMED') AND o.status IN('GRANTED','REVEALED','REVERSED','FAILED')")){p.executeUpdate();}}TestActors.demo();quotaFixture.newDay(USER);ledger.scenario("SUCCESS");}
   @AfterEach void finishUnresolved(){Map<String,Object> p=db.one("pending",obj("user",USER));if(p!=null){UUID id=id(p,"opening_id");drain(2);try{worker.fixture(id,"SUCCESS");}catch(Exception ignored){}drain(3);}ledger.scenario("SUCCESS");}
   void drain(int n){for(int i=0;i<n;i++){Map<String,Object> j=worker.claim();if(j!=null)worker.run(j);}}
   String state(UUID id){return str(ledger.view(id),"openingStatus");}
