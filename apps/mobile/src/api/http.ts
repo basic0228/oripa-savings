@@ -10,7 +10,7 @@ function csrfCookie() {
   const raw = document.cookie.split('; ').find(value => value.startsWith('ORIPA_XSRF='))?.slice('ORIPA_XSRF='.length)
   return raw ? decodeURIComponent(raw) : ''
 }
-export async function apiRequest<T>(path: string, body?: object): Promise<Envelope<T>> {
+export async function apiRequest<T>(path: string, body?: object, options?:{timeoutMs:number}): Promise<Envelope<T>> {
   const owner = memberId, scoped = privatePath(path)
   if (scoped && !owner) throw new ApiError('AUTH_REQUIRED', '로그인이 필요합니다.', 401)
   const csrf = body === undefined ? '' : csrfCookie()
@@ -19,7 +19,7 @@ export async function apiRequest<T>(path: string, body?: object): Promise<Envelo
     response = await fetch(`/api/v1${path}`, {
       method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store',
       headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(csrf ? { 'X-ORIPA-CSRF': csrf } : {}) },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(8000),
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(options?.timeoutMs??8000),
     })
   } catch { throw new ApiError('SERVER_UNAVAILABLE', '로컬 서버에 연결하지 못했습니다. 접수 결과가 불명확한 요청은 같은 키로 다시 확인합니다.', 503) }
   let value: any

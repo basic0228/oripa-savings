@@ -1,0 +1,72 @@
+package local.oripa;
+
+import java.net.URI;
+import java.security.SecureRandom;
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.context.annotation.*;
+import local.oripa.kftc.account.KftcAccountApi;
+import local.oripa.kftc.auth.KftcAuthorizationApi;
+import local.oripa.kftc.balance.KftcBalanceApi;
+import local.oripa.kftc.common.*;
+import local.oripa.kftc.config.KftcSettings;
+import local.oripa.kftc.token.KftcTokenApi;
+import local.oripa.kftc.transaction.KftcTransactionApi;
+import local.oripa.kftc.unlink.KftcUnlinkApi;
+
+@Configuration(proxyBeanMethods=false)
+class BankLinkConfiguration {
+ @Bean BankLinkGateway bankLinkGateway(KftcSettings settings,KftcAuthorizationApi auth,KftcTokenApi token,
+     KftcAccountApi account,KftcUnlinkApi unlink,KftcBalanceApi balance,KftcTransactionApi transactions,ObjectMapper json){
+  return new KftcBankLinkGateway(settings,auth,token,account,unlink,balance,transactions,json,Clock.systemUTC());
+ }
+}
+
+/** Connects the application port to API modules; missing contracts cannot be enabled by configuration. */
+final class KftcBankLinkGateway implements BankLinkGateway {
+ private final KftcSettings settings;private final KftcAuthorizationApi auth;private final KftcTokenApi token;
+ private final KftcAccountApi account;private final KftcUnlinkApi unlink;private final KftcBalanceApi balance;
+ private final KftcTransactionApi transactions;private final ObjectMapper json;private final Clock clock;
+ private final SecureRandom random=new SecureRandom();
+ KftcBankLinkGateway(KftcSettings settings,KftcAuthorizationApi auth,KftcTokenApi token,KftcAccountApi account,
+     KftcUnlinkApi unlink,KftcBalanceApi balance,KftcTransactionApi transactions,ObjectMapper json,Clock clock){
+  this.settings=settings;this.auth=auth;this.token=token;this.account=account;this.unlink=unlink;this.balance=balance;this.transactions=transactions;this.json=json;this.clock=clock;
+ }
+ boolean contractsReady(){try{for(var op:List.of(KftcOperation.AUTHORIZE,KftcOperation.TOKEN,KftcOperation.ACCOUNT_LIST,KftcOperation.ACCOUNT_UNLINK))op.requireExecutableContract();return true;}catch(KftcFailure ignored){return false;}}
+ public boolean available(){return settings.bankLinksEnabled()&&contractsReady();}
+ public String provider(){return available()?"KFTC":"UNCONFIGURED";}
+ public String environment(){return available()?"SANDBOX":"DISABLED";}
+ public boolean queriesAvailable(){return available()&&settings.sandboxQueriesEnabled()&&settings.transactionPrefixConfigured();}
+ private void ready(){if(!available())throw new KftcFailure(KftcFailure.Reason.SPECIFICATION_REQUIRED);}
+ public String authorize(String state,String callback){ready();return auth.authorize(URI.create(callback),state,Set.of("login","inquiry")).toASCIIString();}
+ public Grant exchange(String code,String callback){
+  ready();var tokens=token.exchange(SecretValue.of(code),URI.create(callback),clock.instant());var profile=account.profile(tokens.accessToken());
+  String credential=encode(tokens);
+  return new Grant(profile.subject(),credential,profile.accounts().stream().map(a->new RemoteAccount(a.reference().reveal(),a.bankCode(),a.bankName(),a.label(),a.mask())).toList());
+ }
+ public void unlink(String credential,String reference,String operation){ready();unlink.unlink(usable(credential),SecretValue.of(reference),UUID.fromString(operation));}
+ public KftcBalanceApi.Balance balance(String credential,String reference){
+  queryReady();return balance.read(usable(credential),SecretValue.of(reference),transactionId(),requestedAt());
+ }
+ public KftcTransactionApi.Page transactions(String credential,String reference,LocalDate from,LocalDate to,String direction,String trace){
+  queryReady();return transactions.read(usable(credential),new KftcTransactionApi.Search(SecretValue.of(reference),transactionId(),requestedAt(),
+      KftcTransactionApi.Direction.valueOf(direction),from,null,to,null,KftcTransactionApi.Order.D,trace));
+ }
+ private void queryReady(){if(!queriesAvailable())throw new KftcFailure(KftcFailure.Reason.DISABLED);}
+ private String transactionId(){String alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";var id=new StringBuilder(settings.transactionPrefix());for(int i=0;i<9;i++)id.append(alphabet.charAt(random.nextInt(alphabet.length())));return id.toString();}
+ private String requestedAt(){return DateTimeFormatter.ofPattern("uuuuMMddHHmmss").withZone(ZoneId.of("Asia/Seoul")).format(clock.instant());}
+ String encode(KftcTokenApi.Tokens tokens){
+  try{return json.writeValueAsString(Map.of("v",1,"access",tokens.accessToken().reveal(),"refresh",tokens.refreshToken()==null?"":tokens.refreshToken().reveal(),
+      "expires",tokens.expiresAt().getEpochSecond(),"scopes",tokens.scopes()));}catch(Exception ignored){throw KftcFailure.invalidResponse();}
+ }
+ SecretValue usable(String credential){
+  try{var value=json.readTree(credential);if(value.path("v").asInt()!=1||!value.path("expires").isIntegralNumber()||!value.path("scopes").isArray())throw KftcFailure.invalidResponse();
+   if(!Instant.ofEpochSecond(value.path("expires").asLong()).isAfter(clock.instant().plusSeconds(30)))throw Api.fault(422,"BANK_LINK_EXPIRED","계좌 인증 시간이 지났어요. 다시 연결해 주세요.","RECONNECT_ACCOUNT");
+   boolean inquiry=false;for(var scope:value.path("scopes"))if(scope.isTextual()&&"inquiry".equals(scope.textValue()))inquiry=true;
+   if(!inquiry)throw Api.fault(422,"BANK_LINK_EXPIRED","계좌 조회 동의를 다시 확인해 주세요.","RECONNECT_ACCOUNT");
+   return SecretValue.of(KftcResponses.text(value,"access",32768));
+  }catch(Api.Fault e){throw e;}catch(Exception ignored){throw KftcFailure.invalidResponse();}
+ }
+}

@@ -1,13 +1,14 @@
 package local.oripa;
 
 import java.util.*;
-import org.springframework.stereotype.Component;
+import local.oripa.kftc.balance.KftcBalanceApi;
+import local.oripa.kftc.transaction.KftcTransactionApi;
 import static local.oripa.Api.*;
 
 /** Account-authorisation port only. It intentionally has no transfer capability. */
 interface BankLinkGateway {
- record RemoteAccount(String reference,String bankCode,String bankName,String label,String mask){}
- record Grant(String subject,String credential,List<RemoteAccount> accounts){}
+ record RemoteAccount(String reference,String bankCode,String bankName,String label,String mask){@Override public String toString(){return "LinkedAccount[REDACTED]";}}
+ record Grant(String subject,String credential,List<RemoteAccount> accounts){@Override public String toString(){return "BankGrant[REDACTED]";}}
  String provider();
  String environment();
  boolean available();
@@ -15,9 +16,11 @@ interface BankLinkGateway {
  Grant exchange(String code,String callback);
  /** Must revoke this account at the provider; throwing leaves a retryable REVOKING record. */
  void unlink(String credential,String accountReference,String operationId);
+ default boolean queriesAvailable(){return false;}
+ default KftcBalanceApi.Balance balance(String credential,String reference){throw UnconfiguredBankLinkGateway.unavailable();}
+ default KftcTransactionApi.Page transactions(String credential,String reference,java.time.LocalDate from,java.time.LocalDate to,String direction,String trace){throw UnconfiguredBankLinkGateway.unavailable();}
 }
 
-@Component
 class UnconfiguredBankLinkGateway implements BankLinkGateway {
  public String provider(){return "UNCONFIGURED";}
  public String environment(){return "DISABLED";}
