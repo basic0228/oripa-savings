@@ -12,6 +12,12 @@ export interface SpringfireCard {
   team?: boolean
   symbol?: 'seed'
   category?: string
+  theme?: 'spring' | 'moon' | 'snow'
+  seriesName?: string
+  seriesTitle?: string
+  seriesNumber?: string
+  scenePosition?: string
+  sceneSize?: string
   quote: string
   story: string
 }

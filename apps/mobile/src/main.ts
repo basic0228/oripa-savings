@@ -21,6 +21,8 @@ const router = createRouter({ history: createWebHashHistory(), routes: [
   { path: '/login', component: Auth }, { path: '/register', component: Auth },
   { path: '/catalog', component: Catalog }, { path: '/catalog/packs/:id', component: Catalog },
   { path: '/catalog/series/springfire', component: Springfire },
+  { path: '/catalog/series/moonharbor', component: Springfire,props:{seriesId:'moonharbor'} },
+  { path: '/catalog/series/snowfort', component: Springfire,props:{seriesId:'snowfort'} },
   { path: '/', component: Dashboard }, { path: '/oripa', component: Dashboard },
   { path: '/my', component: Dashboard }, { path: '/collection', component: Dashboard },
   { path: '/history', component: Dashboard }, { path: '/accounts', component: PackFlow },

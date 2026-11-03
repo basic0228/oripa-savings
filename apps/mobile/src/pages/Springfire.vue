@@ -1,31 +1,36 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import SpringfireCard from '../components/SpringfireCard.vue'
-import { springfireSeries as series, springfireCards as cards, springfireCategories as categories } from '../data/springfire.js'
-const selected = ref<string>(), result = computed(()=>cards.find(card=>card.id===selected.value))
+import {originalSeries} from '../data/original-series.js'
+const props=withDefaults(defineProps<{seriesId?:string}>(),{seriesId:'springfire'})
+const series=computed(()=>originalSeries.find(item=>item.id===props.seriesId)??originalSeries[0]!)
+const cards=computed(()=>series.value.cards),categories=computed(()=>[...new Set(cards.value.map(card=>card.category!))])
+const selected = ref<string>(), result = computed(()=>cards.value.find(card=>card.id===selected.value))
 const resultHeading = ref<HTMLElement>()
 const openButton=ref<HTMLButtonElement>(),category=ref('')
-const visibleCards=computed(()=>category.value?cards.filter(card=>card.category===category.value):cards)
+const visibleCards=computed(()=>category.value?cards.value.filter(card=>card.category===category.value):cards.value)
+watch(()=>series.value.id,()=>{selected.value=undefined;category.value='';document.title=`${series.value.name} · 오리파`},{immediate:true})
 async function openPreview(){
   // Rejection sampling gives every preview card exactly the same chance.
-  const value = new Uint32Array(1), limit = Math.floor(0x100000000/cards.length)*cards.length
+  const value = new Uint32Array(1), limit = Math.floor(0x100000000/cards.value.length)*cards.value.length
   do {crypto.getRandomValues(value)} while(value[0]!>=limit)
-  selected.value = cards[value[0]!%cards.length]!.id
+  selected.value = cards.value[value[0]!%cards.value.length]!.id
   await nextTick();resultHeading.value?.focus()
 }
 async function closePreview(){selected.value=undefined;await nextTick();openButton.value?.focus()}
 </script>
 <template>
-  <div class="springfire-series">
+  <div class="springfire-series" :class="'springfire-series--'+series.theme">
     <RouterLink to="/oripa" class="back-link">← 팩 목록</RouterLink>
-    <section class="springfire-intro"><p class="eyebrow">ORIPA ORIGINAL COLLECTION · SERIES 01</p><h1>작은 불이 모여,<br>다시 봄이 됩니다.</h1><p>작은 장수들: {{series.name}}<br>{{series.description}}</p></section>
-    <section class="springfire-hero" aria-label="봄불 원정대 신규 팩">
+    <nav class="series-navigation" aria-label="오리지널 시리즈 선택"><RouterLink v-for="item in originalSeries" :key="item.id" :to="`/catalog/series/${item.id}`" :aria-current="item.id===series.id?'page':undefined"><small>{{item.code}}</small>{{item.name}}</RouterLink></nav>
+    <section class="springfire-intro"><p class="eyebrow">ORIPA ORIGINAL COLLECTION · SERIES {{series.number}}</p><h1>{{series.headline[0]}}<br>{{series.headline[1]}}</h1><p>작은 장수들: {{series.name}}<br>{{series.description}}</p></section>
+    <section class="springfire-hero" :aria-label="`${series.name} 신규 팩`">
       <div class="springfire-pack-stage"><img class="springfire-pack" :src="series.cover" :alt="`${series.name} — ${series.title} 신규 팩 표지`" fetchpriority="high" /></div>
-      <div class="springfire-hero__copy"><span class="springfire-pill">첫 번째 이야기</span><p class="eyebrow">작은 장수들</p><h2>{{series.name}}</h2><h3>{{series.title}}</h3><p>호담의 용기, 여울의 돌봄, 솔깃의 약속.<br>함께 되찾은 봄을 한 장씩 만나 보세요.</p><dl><div><dt>시리즈</dt><dd>SF01</dd></div><div><dt>구성</dt><dd>카드 {{cards.length}}종</dd></div><div><dt>형태</dt><dd>디지털 카드</dd></div></dl><button ref="openButton" class="primary" @click="openPreview">팩 미리 열어보기 <span aria-hidden="true">↗</span></button><small>미리보기는 {{cards.length}}종 중 한 장을 같은 확률({{100/cards.length}}%)로 보여 줘요.<br>저축·결제 없이 체험하며, 컬렉션에 저장되지 않아요.</small></div>
+      <div class="springfire-hero__copy"><span class="springfire-pill">{{series.label}}</span><p class="eyebrow">작은 장수들</p><h2>{{series.name}}</h2><h3>{{series.title}}</h3><p class="series-intro-copy">{{series.intro}}</p><dl><div><dt>시리즈</dt><dd>{{series.code}}</dd></div><div><dt>구성</dt><dd>카드 {{cards.length}}종</dd></div><div><dt>형태</dt><dd>디지털 카드</dd></div></dl><button ref="openButton" class="primary" @click="openPreview">팩 미리 열어보기 <span aria-hidden="true">↗</span></button><small>미리보기는 {{cards.length}}종 중 한 장을 같은 확률({{100/cards.length}}%)로 보여 줘요.<br>저축·결제 없이 체험하며, 컬렉션에 저장되지 않아요.</small></div>
     </section>
     <section v-if="result" class="springfire-result" aria-label="팩 미리보기 결과"><div class="springfire-result__heading"><div><p class="eyebrow">작은 봄을 만났어요</p><h2 ref="resultHeading" tabindex="-1">{{result.name}}</h2></div><button class="secondary" @click="closePreview">미리보기 닫기</button></div><SpringfireCard :card="result"/><p>미리보기 · 컬렉션에 저장되지 않아요.</p><button class="secondary" @click="openPreview">다른 이야기 만나기</button></section>
-    <section class="springfire-checklist"><div class="section-head"><div><p class="eyebrow">FIFTY LITTLE STORIES</p><h2>팩 속 쉰 장의 이야기.</h2></div><span>SF01 · 001 — 050</span></div><p class="springfire-caption">N · R · SR · UR은 카드의 디자인 등급이에요. 이 미리보기에서는 모든 카드가 같은 확률로 나와요.</p><div class="chips springfire-filters" aria-label="카드 이야기 분류"><button :class="{active:!category}" :aria-pressed="!category" @click="category=''">전체 {{cards.length}}</button><button v-for="item in categories" :key="item" :class="{active:category===item}" :aria-pressed="category===item" @click="category=item">{{item}} {{cards.filter(card=>card.category===item).length}}</button></div><p class="springfire-caption" role="status">{{visibleCards.length}}종을 보고 있어요.</p><div class="springfire-card-grid"><div v-for="card in visibleCards" :key="card.id" class="springfire-card-entry"><SpringfireCard :card="card"/><p><span>{{card.id}}</span><span>{{card.rarity}}</span></p></div></div></section>
-    <p class="springfire-colophon">작은 장수들: 봄불 원정대 · 오리파 오리지널 시리즈<br>실물 카드나 금전적 보상을 지급하지 않는 디지털 미리보기입니다.</p>
+    <section class="springfire-checklist"><div class="section-head"><div><p class="eyebrow">FIFTY LITTLE STORIES</p><h2>팩 속 쉰 장의 이야기.</h2></div><span>{{series.code}} · 001 — 050</span></div><p class="springfire-caption">N · R · SR · UR은 카드의 디자인 등급이에요. 이 미리보기에서는 모든 카드가 같은 확률로 나와요.</p><div class="chips springfire-filters" aria-label="카드 이야기 분류"><button :class="{active:!category}" :aria-pressed="!category" @click="category=''">전체 {{cards.length}}</button><button v-for="item in categories" :key="item" :class="{active:category===item}" :aria-pressed="category===item" @click="category=item">{{item}} {{cards.filter(card=>card.category===item).length}}</button></div><p class="springfire-caption" role="status">{{visibleCards.length}}종을 보고 있어요.</p><div class="springfire-card-grid"><div v-for="card in visibleCards" :key="card.id" class="springfire-card-entry"><SpringfireCard :card="card"/><p><span>{{card.id}}</span><span>{{card.rarity}}</span></p></div></div></section>
+    <p class="springfire-colophon">작은 장수들: 봄불 원정대 · {{series.name}} · {{series.code}}<br>실물 카드나 금전적 보상을 지급하지 않는 디지털 미리보기입니다.</p>
   </div>
 </template>
 <style scoped>
@@ -38,6 +43,9 @@ async function closePreview(){selected.value=undefined;await nextTick();openButt
 @media(max-width:540px){.springfire-intro{padding:20px 0 28px}.springfire-hero{grid-template-columns:1fr;gap:20px}.springfire-pack-stage{padding:18px 24px}.springfire-pack{max-width:230px}.springfire-hero__copy{padding:0 6px 10px}.springfire-hero__copy .springfire-pill{margin-bottom:18px}.springfire-hero__copy .primary{width:100%}.springfire-card-grid{gap:22px 12px}.springfire-result{padding:20px 16px}.springfire-result__heading .secondary{padding:10px;font-size:11px}.springfire-result__heading h2{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.springfire-pack{transform:none}}
 .springfire-pack{max-width:260px}.springfire-card-entry{width:100%;max-width:260px;justify-self:center}.springfire-result>.springfire-card{max-width:260px}.springfire-filters{display:flex;flex-wrap:wrap;gap:8px}.springfire-filters button{white-space:normal}
+.series-intro-copy{white-space:pre-line}.series-navigation{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.series-navigation a{display:flex;gap:7px;align-items:center;padding:8px 12px;border:1px solid #d1d6ca;border-radius:8px;font-size:12px}.series-navigation a[aria-current=page]{background:#3f5946;color:#fff;border-color:#3f5946}.series-navigation small{font-size:9px;opacity:.7}
+.springfire-series--moon{color:#284e62}.springfire-series--moon .springfire-hero{background:#e1e9eb;border-color:#bfd0d8}.springfire-series--moon .springfire-pack-stage{background:radial-gradient(ellipse,#bdcfda,transparent 68%)}.springfire-series--moon .primary{background:#2d5268}.springfire-series--moon .springfire-result{background:#dde9ed;border-color:#b9cdd5}.springfire-series--moon .series-navigation a[aria-current=page]{background:#2d5268;border-color:#2d5268}
+.springfire-series--snow{color:#375773}.springfire-series--snow .springfire-hero{background:#e8edf1;border-color:#c6d4df}.springfire-series--snow .springfire-pack-stage{background:radial-gradient(ellipse,#cbdbe7,transparent 68%)}.springfire-series--snow .primary{background:#5d6477}.springfire-series--snow .springfire-result{background:#e4ebf1;border-color:#c5d2dd}.springfire-series--snow .series-navigation a[aria-current=page]{background:#5d6477;border-color:#5d6477}
 @media(max-width:700px){.springfire-hero{grid-template-columns:1fr;gap:20px}.springfire-hero__copy{max-width:420px;width:100%;margin-inline:auto}.springfire-pack-stage{padding:18px 0}}
 @media(max-width:540px){.springfire-card-grid{grid-template-columns:1fr}.springfire-card-entry{max-width:260px}.springfire-pack{max-width:260px}.springfire-checklist .section-head{display:block}.springfire-checklist .section-head>span{display:block;margin-top:8px}}
 </style>

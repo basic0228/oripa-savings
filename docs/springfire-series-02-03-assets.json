@@ -1,0 +1,128 @@
+{
+  "series": [
+    "SF02",
+    "SF03"
+  ],
+  "newCards": 100,
+  "newGenerationCalls": 6,
+  "originalGameWrites": 0,
+  "externalPokemonImagesUsed": 0,
+  "assets": [
+    {
+      "key": "moon-cover",
+      "file": "apps/mobile/public/assets/originals/moonharbor/pack-front.png",
+      "bytes": 3738427,
+      "width": 1061,
+      "height": 1483,
+      "sha256": "71c1f86e4756ac24a7ecb952064a343281135e8329bac5a8e84c9e1f61d94974",
+      "source": "C:\\Users\\lilie\\.codex\\generated_images\\01a19b81-8cd1-7c03-bf8e-c1ecceddf23a\\exec-89d287bc-2006-4c03-af22-5d23d2542692.png",
+      "sourceSha256": "71c1f86e4756ac24a7ecb952064a343281135e8329bac5a8e84c9e1f61d94974",
+      "transparentRequested": false,
+      "method": "BUILT_IN_IMAGEGEN",
+      "references": [
+        {
+          "file": "apps/mobile/public/assets/originals/springfire/pack-front.png",
+          "sha256": "338fce84159e05f598ed06966708c8c2bd4a040238e8eeb0f7544abcdfece698"
+        },
+        {
+          "file": "apps/mobile/public/assets/originals/springfire/characters.webp",
+          "sha256": "c4de53ed38add57ce10629fc369037c99a7bc39002cd371587519cd7025fa42d"
+        }
+      ]
+    },
+    {
+      "key": "snow-cover",
+      "file": "apps/mobile/public/assets/originals/snowfort/pack-front.png",
+      "bytes": 3694801,
+      "width": 1061,
+      "height": 1482,
+      "sha256": "63e8da0faaab82a46c5825b80ce83e1fabea8df1ae7afa25ffe8f95a1a7e7870",
+      "source": "C:\\Users\\lilie\\.codex\\generated_images\\01a19b81-8cd1-7c03-bf8e-c1ecceddf23a\\exec-36bdc81e-a94f-4f51-8b99-656c3f4f4b99.png",
+      "sourceSha256": "63e8da0faaab82a46c5825b80ce83e1fabea8df1ae7afa25ffe8f95a1a7e7870",
+      "transparentRequested": false,
+      "method": "BUILT_IN_IMAGEGEN",
+      "references": [
+        {
+          "file": "apps/mobile/public/assets/originals/springfire/pack-front.png",
+          "sha256": "338fce84159e05f598ed06966708c8c2bd4a040238e8eeb0f7544abcdfece698"
+        },
+        {
+          "file": "apps/mobile/public/assets/originals/springfire/characters.webp",
+          "sha256": "c4de53ed38add57ce10629fc369037c99a7bc39002cd371587519cd7025fa42d"
+        }
+      ]
+    },
+    {
+      "key": "moon-scene",
+      "file": "apps/mobile/public/assets/originals/moonharbor/scene.png",
+      "bytes": 3897077,
+      "width": 1536,
+      "height": 1024,
+      "sha256": "07cc1087924b7b879ffc3e38d7effe368020b581c647ea3ce1788970af4ed886",
+      "source": "C:\\Users\\lilie\\.codex\\generated_images\\01a19b81-8cd1-7c03-bf8e-c1ecceddf23a\\exec-a46f87a8-6b37-484e-ae4b-ad0142133466.png",
+      "sourceSha256": "07cc1087924b7b879ffc3e38d7effe368020b581c647ea3ce1788970af4ed886",
+      "transparentRequested": false,
+      "method": "BUILT_IN_IMAGEGEN",
+      "references": [
+        {
+          "file": "apps/mobile/public/assets/originals/springfire/pack-front.png",
+          "sha256": "338fce84159e05f598ed06966708c8c2bd4a040238e8eeb0f7544abcdfece698"
+        }
+      ]
+    },
+    {
+      "key": "snow-scene",
+      "file": "apps/mobile/public/assets/originals/snowfort/scene.png",
+      "bytes": 3791173,
+      "width": 1536,
+      "height": 1024,
+      "sha256": "46e547433575d6b18d0cc134e3722adf063dc3bb74e181ee628f51c08f136856",
+      "source": "C:\\Users\\lilie\\.codex\\generated_images\\01a19b81-8cd1-7c03-bf8e-c1ecceddf23a\\exec-257233a0-396f-4941-a08e-b4db663a1c36.png",
+      "sourceSha256": "46e547433575d6b18d0cc134e3722adf063dc3bb74e181ee628f51c08f136856",
+      "transparentRequested": false,
+      "method": "BUILT_IN_IMAGEGEN",
+      "references": [
+        {
+          "file": "apps/mobile/public/assets/originals/springfire/pack-front.png",
+          "sha256": "338fce84159e05f598ed06966708c8c2bd4a040238e8eeb0f7544abcdfece698"
+        }
+      ]
+    },
+    {
+      "key": "moon-atlas",
+      "file": "apps/mobile/public/assets/originals/moonharbor/atlas.png",
+      "bytes": 2679584,
+      "width": 1774,
+      "height": 887,
+      "sha256": "a5d02bfc4baa43e8c47380ebf5e970b523b8eb006f8fc08f2fb524b53923adee",
+      "source": "C:\\Users\\lilie\\.codex\\generated_images\\01a19b81-8cd1-7c03-bf8e-c1ecceddf23a\\exec-25742c7b-b413-4411-86f0-17930eaa3588.png",
+      "sourceSha256": "a5d02bfc4baa43e8c47380ebf5e970b523b8eb006f8fc08f2fb524b53923adee",
+      "transparentRequested": true,
+      "method": "BUILT_IN_IMAGEGEN",
+      "references": [
+        {
+          "file": "apps/mobile/public/assets/originals/springfire/characters.webp",
+          "sha256": "c4de53ed38add57ce10629fc369037c99a7bc39002cd371587519cd7025fa42d"
+        }
+      ]
+    },
+    {
+      "key": "snow-atlas",
+      "file": "apps/mobile/public/assets/originals/snowfort/atlas.png",
+      "bytes": 3262023,
+      "width": 1774,
+      "height": 887,
+      "sha256": "513f8486b9e08e5cade717bad0cb0d2a1590e4cd36d5607c4a68cbdbe22ebddb",
+      "source": "C:\\Users\\lilie\\.codex\\generated_images\\01a19b81-8cd1-7c03-bf8e-c1ecceddf23a\\exec-18637d01-89f7-4f1c-9bbd-2d027a6a7d0d.png",
+      "sourceSha256": "513f8486b9e08e5cade717bad0cb0d2a1590e4cd36d5607c4a68cbdbe22ebddb",
+      "transparentRequested": true,
+      "method": "BUILT_IN_IMAGEGEN",
+      "references": [
+        {
+          "file": "apps/mobile/public/assets/originals/springfire/characters.webp",
+          "sha256": "c4de53ed38add57ce10629fc369037c99a7bc39002cd371587519cd7025fa42d"
+        }
+      ]
+    }
+  ]
+}

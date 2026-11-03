@@ -1,0 +1,68 @@
+{
+  "tool": "built-in imagegen",
+  "purpose": "Two approved original expansions, 50 composed card designs each",
+  "assets": [
+    {
+      "key": "moon-cover",
+      "source": "C:\\Users\\lilie\\.codex\\generated_images\\01a19b81-8cd1-7c03-bf8e-c1ecceddf23a\\exec-89d287bc-2006-4c03-af22-5d23d2542692.png",
+      "output": "apps/mobile/public/assets/originals/moonharbor/pack-front.png",
+      "transparent_background": false,
+      "references": [
+        "apps/mobile/public/assets/originals/springfire/pack-front.png",
+        "apps/mobile/public/assets/originals/springfire/characters.webp"
+      ],
+      "prompt": "Use case: product-mockup. Create ONE flat, front-facing portrait collectible booster cover, 63:88 ratio, full frame flat print artwork; no perspective, no tabletop, no multiple products. Reference 1 is the existing SERIES 01 packaging: preserve its elegant copper ornamental border, narrow crimped top/bottom seams, gouache paper texture, hierarchy and family resemblance. Reference 2 is the original character identity atlas. NEW SERIES 02: Korean title exactly '달빛나루', subtitle exactly '물결에 띄운 약속', small upper text '작은 장수들', tiny bottom 'SERIES 02 · ORIGINAL COLLECTION'. Large title in legible silver-ivory Korean lettering on deep navy. Lead character Yeoul: cute brown otter, cream muzzle, teal scarf, bronze armour, round shield now reflecting silver moonlight. His friends Hodam the orange tiger with red scarf and spear, Solgit the brown and cream small bird archer with indigo cloak, accompany him in a little wooden boat. Scene: fantastical Korean lotus river at night, thousand small golden floating lanterns flowing toward an elegant distant arched sluice gate; calm moon and reeds, teal reflections, restrained silver botanical ornament, no modern city. Character identities recognizable, warm heroic storybook mood, lavish editorial fantasy gouache. Palette navy, turquoise and silver, small warm lantern light. All is one unified front cover, no surrounding backdrop. Avoid unrelated logos, watermark, price, Pokemon, imitation trading card brands. No other words."
+    },
+    {
+      "key": "snow-cover",
+      "source": "C:\\Users\\lilie\\.codex\\generated_images\\01a19b81-8cd1-7c03-bf8e-c1ecceddf23a\\exec-36bdc81e-a94f-4f51-8b99-656c3f4f4b99.png",
+      "output": "apps/mobile/public/assets/originals/snowfort/pack-front.png",
+      "transparent_background": false,
+      "references": [
+        "apps/mobile/public/assets/originals/springfire/pack-front.png",
+        "apps/mobile/public/assets/originals/springfire/characters.webp"
+      ],
+      "prompt": "Use case: product-mockup. Create ONE flat front-facing portrait digital collectible booster cover, 63:88 ratio, full-frame flat print artwork, no perspective, no tabletop, no multiple products. Reference 1 establishes SERIES 01 copper ornamental border, narrow crimped top/bottom seams, gouache paper, typographic hierarchy and family resemblance. Reference 2 establishes original character identities. NEW SERIES 03 title exactly '눈꽃산성', subtitle exactly '꺼지지 않는 불씨', small upper text '작은 장수들', tiny bottom 'SERIES 03 · ORIGINAL COLLECTION'. Legible deep blue Korean title on ivory snow paper. Hodam: orange young tiger, red scarf, bronze lamellar armour, spear, now a cream wool travelling cape. Solgit: cute brown/cream bird archer, indigo cloak and helmet, now with white fleece edging. Yeoul brown otter with teal scarf and round bronze shield travels with them. They carefully carry a tiny radiant ember lantern on a snowy stone stairway toward a fantastical Korean mountain fortress at dawn. Snowy pines and delicate ice flowers, warm lantern glow warming their faces, bold but kind little adventurers. Palette ivory, ice blue, silver and red-orange ember; elegant copper/silver ornamental edging, premium storybook gouache painting. Respect animal identities, no modern objects, no unrelated logos, watermarks, prices, Pokemon or imitation trading card brands. No other words."
+    },
+    {
+      "key": "moon-scene",
+      "source": "C:\\Users\\lilie\\.codex\\generated_images\\01a19b81-8cd1-7c03-bf8e-c1ecceddf23a\\exec-a46f87a8-6b37-484e-ae4b-ad0142133466.png",
+      "output": "apps/mobile/public/assets/originals/moonharbor/scene.png",
+      "transparent_background": false,
+      "references": [
+        "apps/mobile/public/assets/originals/springfire/pack-front.png"
+      ],
+      "prompt": "Use case: illustration-story. Reference image is ONLY the gouache storybook painting style and Korean fantasy world, do not reproduce its packaging. Create a new landscape illustration 1536x1024, no text, no border, no characters, no logos, no UI. Moonlit lotus river and a Korean stone arched sluice gate with elegant tiled pavilion, river curving from foreground toward distant dark mountain silhouettes. Many tiny amber floating lanterns reflected on deep teal water, silver moon in navy sky, gentle mist, reeds and lotus leaves at edges. Clear appealing foreground river, layered shore paths and bridge readable at thumbnail size. Entire painted scene, atmospheric handmade gouache and watercolour on paper, luminous teal and indigo with tiny warm gold lights. This is the shared new scene art for original collectible cards called '달빛나루'."
+    },
+    {
+      "key": "snow-scene",
+      "source": "C:\\Users\\lilie\\.codex\\generated_images\\01a19b81-8cd1-7c03-bf8e-c1ecceddf23a\\exec-257233a0-396f-4941-a08e-b4db663a1c36.png",
+      "output": "apps/mobile/public/assets/originals/snowfort/scene.png",
+      "transparent_background": false,
+      "references": [
+        "apps/mobile/public/assets/originals/springfire/pack-front.png"
+      ],
+      "prompt": "Use case: illustration-story. Reference image is ONLY the warm detailed gouache painting style and Korean fantasy world, do not reproduce packaging. Create a new landscape illustration 1536x1024, no text, no border, no characters, no logos, no UI. A fantastical Korean snow-covered mountain fortress at sunrise, sweeping old stone stairway winding through snow-laden pines to a welcoming illuminated fortress gate. Ice flowers and delicate crystals at foreground edges; broad visible stone steps with dustings of snow. Cold ivory and pale ice blue environment, soft coral dawn sky, just one glowing ember beacon and gold gate light. Layered mountains. Detailed storybook gouache and watercolor paper texture, adventurous yet gentle, clear thumbnail composition. Shared new scene art for original collectible cards called '눈꽃산성'."
+    },
+    {
+      "key": "moon-atlas",
+      "source": "C:\\Users\\lilie\\.codex\\generated_images\\01a19b81-8cd1-7c03-bf8e-c1ecceddf23a\\exec-25742c7b-b413-4411-86f0-17930eaa3588.png",
+      "output": "apps/mobile/public/assets/originals/moonharbor/atlas.png",
+      "transparent_background": true,
+      "references": [
+        "apps/mobile/public/assets/originals/springfire/characters.webp"
+      ],
+      "prompt": "Use case: illustration-story. Create ONE transparent sprite atlas asset, landscape exactly 2:1 aspect, ideally 2048x1024. Exactly 4 equal columns by 2 equal rows, eight square cells. One complete isolated subject CENTERED inside each cell, 15 percent clear padding on all four sides inside EVERY cell, no overlapping or crossing cells. No visible grid lines, NO lettering, labels, frames, shadows cast onto backgrounds, or surrounding scenery. Genuinely transparent background. All characters front or three-quarter full-body, warm detailed original storybook gouache, consistent scale within character row. Reference is original identity and painting style ONLY; do not copy atlas layout imperfections. Theme: moonlit Korean fantasy lotus river, silver, teal, navy with warm little lanterns. TOP ROW left to right: (1) Yeoul, original cute brown otter with cream muzzle, teal scarf and bronze armour, holding a large circular SILVER moon shield etched with crescent and ripples; (2) Solgit original small brown and cream bird with indigo cloak and tiny helmet, bow on back, holding a fishing rod ending in one tiny glowing star; (3) NEW friendly rounded bronze river turtle with silver crescent engravings on shell, two tiny warm eyes, carrying a small lantern; (4) NEW gentle heron sluice-gate keeper, white and slate feathers, teal simple robe and small bronze armour, holding a lantern staff, quiet dignified full body. BOTTOM ROW left to right: (5) a small empty wood river boat with a single lotus petal sail; (6) one floating lotus lantern, warm center inside open pale pink petals on green leaf; (7) one small silver traveller's bell with indigo tassel; (8) one antique circular teal-and-silver moon-water compass with crescent pointer. Wholesome original animals and objects; no Pokemon or external IP; no text or symbols resembling letters."
+    },
+    {
+      "key": "snow-atlas",
+      "source": "C:\\Users\\lilie\\.codex\\generated_images\\01a19b81-8cd1-7c03-bf8e-c1ecceddf23a\\exec-18637d01-89f7-4f1c-9bbd-2d027a6a7d0d.png",
+      "output": "apps/mobile/public/assets/originals/snowfort/atlas.png",
+      "transparent_background": true,
+      "references": [
+        "apps/mobile/public/assets/originals/springfire/characters.webp"
+      ],
+      "prompt": "Use case: illustration-story. Create ONE transparent sprite atlas asset, landscape exactly 2:1 aspect, ideally 2048x1024. Exactly 4 equal columns by 2 equal rows, eight square cells. One complete isolated subject CENTERED inside each cell, 15 percent clear padding on all four sides inside EVERY cell, no overlapping or crossing cells. No visible grid lines, NO lettering, labels, frames, shadows cast onto backgrounds, or surrounding scenery. Genuinely transparent background. All characters front or three-quarter full-body, warm detailed original storybook gouache, consistent scale within character row. Reference is original identity and painting style ONLY; do not copy atlas layout imperfections. Theme: snowy Korean mountain fortress, ivory, ice blue, red-orange ember. TOP ROW left to right: (1) Hodam original orange little tiger with black stripes, red scarf, bronze lamellar armour, spear, wearing a cream wool cape with red embroidered edges; (2) Solgit original small brown and cream bird archer with tiny helmet and indigo cape, bow in wing, wearing soft white fleece edging on hat and cape; (3) NEW friendly sturdy bear-shaped ancient STONE guardian, ice-blue stone armour, snow-dusted pine-branch shoulders, kind amber eyes and snowflake medallion; (4) Mukwoon round small charcoal smoke spirit with two warm eyes, wearing a RED scarf and gently cradling one tiny ember lantern, no arms resembling human hands. BOTTOM ROW left to right: (5) ornate little bronze lantern with a single red-orange ember inside; (6) empty small wood supply sled carrying a rolled red blanket; (7) one delicate six-petal crystalline ice flower with a gold heart, no pot; (8) one small amber fire-seed pendant tied with a red cord. Consistent gouache texture with the original reference. No Pokemon or unrelated intellectual property, no letters or text."
+    }
+  ]
+}

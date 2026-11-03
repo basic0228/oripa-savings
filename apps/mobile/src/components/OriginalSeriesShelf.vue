@@ -1,0 +1,11 @@
+<script setup lang="ts">
+import {originalSeries} from '../data/original-series.js'
+</script>
+<template>
+ <section class="original-series-shelf" aria-label="오리파 오리지널 팩">
+  <RouterLink v-for="series in originalSeries" :key="series.id" :to="`/catalog/series/${series.id}`" :class="'original-series-link--'+series.theme" class="original-series-link"><img :src="series.cover" :alt="series.name+' 팩 표지'" loading="lazy"/><div><span>ORIGINAL SERIES {{series.number}}</span><strong>{{series.name}}</strong><p>{{series.title}}</p><small>카드 {{series.cards.length}}종 만나기 ↗</small></div></RouterLink>
+ </section>
+</template>
+<style scoped>
+.original-series-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 28px}.original-series-link{display:flex;align-items:center;gap:16px;min-width:0;padding:18px;border:1px solid #c5b58a;border-radius:12px;background:linear-gradient(120deg,#e5e7d7,#f5ecd8);color:#3e553b}.original-series-link img{width:64px;aspect-ratio:63/88;object-fit:cover;flex-shrink:0;border-radius:3px;box-shadow:3px 5px 9px #25394b20}.original-series-link div{min-width:0}.original-series-link span{display:block;font-size:8px;letter-spacing:.1em;opacity:.75}.original-series-link strong{display:block;font-size:18px;letter-spacing:-.04em;line-height:1.5;margin:4px 0}.original-series-link p{font-size:11px;line-height:1.6}.original-series-link small{display:block;font-size:10px;line-height:1.6;margin-top:7px}.original-series-link--moon{background:linear-gradient(120deg,#d6e3ea,#edf2f3);border-color:#a8bfcd;color:#2c5267}.original-series-link--snow{background:linear-gradient(120deg,#dce8f2,#fbf4e7);border-color:#b8c9d7;color:#48627c}@media(max-width:900px){.original-series-shelf{grid-template-columns:1fr}.original-series-link{padding:16px 20px}.original-series-link img{width:60px}.original-series-link strong{font-size:20px}.original-series-link span{font-size:9px}.original-series-link p{font-size:12px}.original-series-link small{font-size:11px}}
+</style>

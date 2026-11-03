@@ -3,6 +3,7 @@ import {computed,onMounted,ref,watch} from 'vue'
 import {useRoute} from 'vue-router'
 import {catalogPage,catalogPack,catalogFilters} from '../api/catalog.js'
 import CatalogArt from '../components/CatalogArt.vue'
+import OriginalSeriesShelf from '../components/OriginalSeriesShelf.vue'
 import type {CatalogCard,CatalogPack} from '../../../../packages/contracts/catalog.js'
 const route=useRoute(),kind=ref<'cards'|'packs'>('packs'),q=ref(''),rarity=ref(''),language=ref('')
 const rows=ref<(CatalogCard|CatalogPack)[]>([]),total=ref(0),cursor=ref<string>(),loading=ref(false),error=ref(''),pack=ref<CatalogPack>()
@@ -23,7 +24,7 @@ function product(row:CatalogCard|CatalogPack){return row as CatalogPack}
 <template>
  <section class="intro"><p class="eyebrow">발견하는 즐거움</p><h1>{{pack?.name??'마음에 드는 카드를 찾아요.'}}</h1><p>카드 도감 · 모의 저축 팩에서 일부 카드를 가상으로 모을 수 있어요. 실물 상품은 지급되지 않아요.</p></section>
  <RouterLink v-if="packId" to="/catalog" class="text-link">← 팩 목록</RouterLink>
- <RouterLink v-if="!packId" to="/catalog/series/springfire" class="springfire-catalog-link">오리파 오리지널 · 봄불 원정대 신규 팩과 카드 50종 만나기 ↗</RouterLink>
+ <OriginalSeriesShelf v-if="!packId"/>
  <div v-else class="chips"><button @click="kind='packs'" :class="{active:kind==='packs'}">팩 둘러보기</button><button @click="kind='cards'" :class="{active:kind==='cards'}">카드 찾기</button></div>
  <form class="catalog-controls" @submit.prevent="load()"><label>이름·번호<input v-model="q" maxlength="80" placeholder="궁금한 카드를 찾아보세요" /></label><label v-if="kind==='cards'||packId">희귀도<select v-model="rarity" aria-label="희귀도"><option value="">전체</option><option v-for="r in filters.rarities" :key="r">{{r}}</option></select></label><label v-if="kind==='cards'||packId">언어<select v-model="language" aria-label="언어"><option value="">전체</option><option v-for="l in filters.languages" :key="l">{{l}}</option></select></label><button type="submit" :disabled="loading">찾아보기</button></form>
  <p role="status" aria-live="polite" class="muted">{{loading?'도감을 펼치고 있어요.':`${total.toLocaleString('ko-KR')}개 중 ${rows.length}개`}}</p>
