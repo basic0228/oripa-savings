@@ -18,6 +18,6 @@
 @media(max-width:540px){.pack-grid{grid-template-columns:1fr}.pack-stage{min-height:200px}.pack-stage .reward-pack-cover{max-width:none}.detail-stage{min-height:260px}.detail-stage .reward-pack-cover{max-width:none}.hero-footer strong span{font-size:10px}}
 @media(max-width:419px){.hero-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-height:0;padding:26px 26px 44px}.hero-copy{width:100%;max-width:none}.hero-copy h2{font-size:29px;margin:18px 0 10px}.hero-copy p{max-width:none;font-size:11px}.hero-art{position:static;width:100%;height:260px;transform:none}.hero-art .reward-pack-cover{width:100%}.hero-footer{position:static;gap:15px;width:100%;margin-top:2px}.hero-footer>strong{font-size:20px}.panel-number{left:26px;bottom:14px}}
 
-/* Flat product stage. */
-.pack-stage,.detail-stage{background:#fff}.hero-art .reward-pack-cover{transform:none}
+/* Calm list stage with its decorative circle; product art stays upright. */
+.pack-stage{background:#f8f8f3}.detail-stage{background:#fff}.hero-art .reward-pack-cover{transform:none}
 @media(max-width:540px){.pack-stage{height:200px;min-height:200px;align-self:start}}
