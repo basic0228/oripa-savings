@@ -12,7 +12,8 @@ class LedgerService {
   final Db db;final CollectionUpgradeService upgrades;final OriginalRewards originals;
   LedgerService(Db db,CollectionUpgradeService upgrades,OriginalRewards originals){this.db=db;this.upgrades=upgrades;this.originals=originals;}
   Map<String,Object> params(Object... values){return obj(values);}
-  List<Map<String,Object>> packs(){return db.list("packs",Map.of()).stream().map(this::packView).toList();}
+  List<Map<String,Object>> packs(){return db.list("packs",Map.of()).stream().map(p->p.get("fixed_catalog_pack_id")==null?packView(p):fixedSummary(p)).toList();}
+  Map<String,Object> fixedSummary(Map<String,Object> p){return obj("id",p.get("pack_id"),"versionId",p.get("pack_version_id"),"name",p.get("fixed_name"),"description",p.get("description"),"amountKrw",p.get("amount_krw"),"color",p.get("color"),"cards",List.of(),"cardCount",p.get("fixed_card_count"),"catalogPackId",p.get("fixed_catalog_pack_id"),"catalogPackName",p.get("fixed_name"),"imageUrl",CatalogController.imageUrl(p.get("fixed_image")),"probabilityPolicy",p.get("fixed_policy_mode"),"probabilityVersionId",p.get("fixed_policy_id"),"virtualOnly",true);}
   Map<String,Object> sourcePack(UUID version,UUID requested){
     List<Map<String,Object>> rows=db.list("sourcePacks",obj("version",version));
     if(rows.isEmpty()){if(requested!=null||db.one("rewardVersion",obj("version",version))!=null)throw fault(422,"PACK_UNAVAILABLE","구성이 확인된 팩을 다시 골라 주세요.","BACK_TO_PACK");return null;}
@@ -27,7 +28,7 @@ class LedgerService {
     Map<String,Object> result=obj("id",p.get("pack_id"),"versionId",version,"name",p.get("title"),"description",p.get("description"),"amountKrw",p.get("amount_krw"),"color",p.get("color"),"cards",cards.stream().map(this::card).toList(),"cardCount",cards.size());
     if(source!=null){result.putAll(obj("catalogPackId",source.get("id"),"catalogPackName",source.get("name"),"imageUrl",CatalogController.imageUrl(source.get("image_url")),"probabilityPolicy","UNIFORM_CARD_WEIGHT_V1","virtualOnly",true,"sourcePacks",db.list("sourcePacks",obj("version",version)).stream().map(s->obj("id",s.get("id"),"name",s.get("name"))).toList()));}
     if(source!=null){var policy=db.one("probabilityPolicy",poolParams(version,id(source,"id")));if(policy!=null)result.putAll(obj("probabilityPolicy",policy.get("mode"),"probabilityVersionId",policy.get("policy_id")));}
-    var own=db.one("originalVersion",obj("version",version));if(own!=null)result.putAll(obj("originalSeriesId",own.get("series_id"),"imageUrl",own.get("cover_url"),"probabilityPolicy",own.get("policy"),"probabilityVersionId",own.get("probability_version_id"),"virtualOnly",true));
+    var own=db.one("originalVersion",obj("version",version));if(own!=null)result.put("description",str(p,"description").replace("금액에 따라 확률은 달라지지 않아요.",""));if(own!=null)result.putAll(obj("originalSeriesId",own.get("series_id"),"imageUrl",own.get("cover_url"),"probabilityPolicy",own.get("policy"),"probabilityVersionId",own.get("probability_version_id"),"virtualOnly",true));
     var weights=CollectionProbability.probabilities(cards);result.put("weights",weights);result.put("weightTotal",weights.stream().map(w->(BigDecimal)w.get("weight")).reduce(BigDecimal.ZERO,BigDecimal::add));
     return result;
   }
@@ -120,8 +121,8 @@ class LedgerService {
   String uiScenario(String s){return switch(s){case "INSUFFICIENT_FUNDS","RECIPIENT_REJECTED"->"FAILED";case "GRANT_WRITE_FAILURE"->"GRANT_DELAY";case "TIMEOUT_THEN_SUCCESS","UNKNOWN"->"UNKNOWN";default->s;};}
   Map<String,Object> detail(UUID pack){return detail(pack,null);}
   Map<String,Object> detail(UUID pack,UUID catalogPack){
-    Map<String,Object> p=packs().stream().filter(x->pack.equals(x.get("id"))).findFirst().orElseThrow(()->fault(404,"RESOURCE_NOT_FOUND","모의 팩을 찾을 수 없습니다.","BACK_TO_LIST"));
-    Map<String,Object> raw=db.one("pack",obj("pack",pack,"version",p.get("versionId")));p=packView(raw,catalogPack);
+    Map<String,Object> raw=db.list("packs",Map.of()).stream().filter(x->pack.equals(x.get("pack_id"))).findFirst().orElseThrow(()->fault(404,"RESOURCE_NOT_FOUND","모의 팩을 찾을 수 없습니다.","BACK_TO_LIST"));
+    Map<String,Object> p=packView(raw,catalogPack);
     List<Map<String,Object>> pool=pool((UUID)p.get("versionId"),(UUID)p.get("catalogPackId"));p.put("weights",CollectionProbability.probabilities(pool));p.put("rightsStatus",p.get("catalogPackId")==null?"APPROVED_OWN_ORIGINAL_DEMO":"PENDING_EXTERNAL_VIRTUAL_REFERENCE");return p;
   }
   Map<String,Object> reveal(UUID oid){return db.tx(()->{

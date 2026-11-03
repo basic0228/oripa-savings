@@ -16,7 +16,7 @@ class Controller {
   @GetMapping("/packs") Map<String,Object> packs(@RequestParam(required=false)Long amountMin,@RequestParam(required=false)Long amountMax,@RequestParam(defaultValue="20")int limit,@RequestParam(required=false)String cursor){
     bounds(limit);UUID after=cursor==null?null:cursorId(cursor);
     List<Map<String,Object>> found=ledger.packs().stream().filter(p->(amountMin==null||((Number)p.get("amountKrw")).longValue()>=amountMin)&&(amountMax==null||((Number)p.get("amountKrw")).longValue()<=amountMax)&&(after==null||p.get("id").toString().compareTo(after.toString())>0)).toList();
-    return ok(page(found,limit,"id"));
+    return ok(page(found.stream().sorted(Comparator.comparing(p->p.get("id").toString())).toList(),limit,"id"));
   }
   @GetMapping("/packs/{id}") Map<String,Object> pack(@PathVariable UUID id,@RequestParam(required=false)UUID catalogPackId){return ok(ledger.detail(id,catalogPackId));}
   @GetMapping("/me/accounts") Map<String,Object> accounts(){return ok(ledger.accounts());}

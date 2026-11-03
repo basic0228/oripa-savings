@@ -4,7 +4,7 @@ export interface CatalogCard {
  cardNumber?:string; language?:string; originalRarity:string; rarity:string;
  imageUrl?:string; rightsStatus:'PENDING'; previewOnly:true
 }
-export interface CatalogPack {id:string;name:string;sourceRecordId:number;seriesName:string;boxName:string;cardCount:number;cardsPerPack?:number;imageUrl?:string;previewOnly:true}
+export interface CatalogPack { rewardPackId?:string;amountKrw?:number;id:string;name:string;sourceRecordId:number;seriesName:string;boxName:string;cardCount:number;cardsPerPack?:number;imageUrl?:string;previewOnly:true}
 export interface CatalogPage<T> {items:T[];total:number;snapshotId?:string;nextCursor?:string}
 export function choosePreviewId(ids:readonly string[],random:()=>number=Math.random):string|undefined {
  if(!ids.length)return undefined

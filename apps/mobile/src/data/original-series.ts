@@ -1,5 +1,6 @@
 import {springfireSeries,springfireCards,type SpringfireCard} from './springfire.js'
 import {moonharborCards,snowfortCards} from './springfire-expansions.js'
+export const originalSavingAmounts:Readonly<Record<string,number>>={springfire:1000,moonharbor:5000,snowfort:10000}
 
 export interface OriginalSeries {
   id:string;code:string;number:string;name:string;title:string;description:string;cover:string

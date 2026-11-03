@@ -6,7 +6,8 @@
   <select id="control" resultType="map">SELECT * FROM mock_control WHERE user_id=#{user}</select>
   <update id="scenario">UPDATE mock_control SET fixture_event_code=#{code} WHERE user_id=#{user}</update>
   <select id="packs" resultType="map">
-    SELECT p.pack_id,p.status,pv.* FROM pack p JOIN pack_version pv USING(pack_id) LEFT JOIN pack_active_version av ON av.pack_id=p.pack_id
+    SELECT p.pack_id,p.status,pv.*,f.catalog_pack_id AS fixed_catalog_pack_id,cp.name AS fixed_name,cp.payload-&gt;&gt;'imageUrl' AS fixed_image,cpp.policy_id AS fixed_policy_id,cpp.mode AS fixed_policy_mode,(SELECT count(*) FROM collection_probability_candidate c WHERE c.policy_id=cpp.policy_id) AS fixed_card_count
+    FROM pack p JOIN pack_version pv USING(pack_id) LEFT JOIN pack_active_version av ON av.pack_id=p.pack_id LEFT JOIN fixed_catalog_pack_version f ON f.pack_version_id=pv.pack_version_id LEFT JOIN catalog_pack cp ON cp.snapshot_id=f.snapshot_id AND cp.id=f.catalog_pack_id LEFT JOIN collection_probability_policy cpp ON cpp.pack_version_id=f.pack_version_id AND cpp.catalog_pack_id=f.catalog_pack_id
     WHERE (av.pack_version_id IS NULL OR av.pack_version_id=pv.pack_version_id) AND p.status='LIVE' AND pv.published_at IS NOT NULL AND pv.starts_at&lt;=now() AND(pv.ends_at IS NULL OR pv.ends_at&gt;now()) ORDER BY p.sort_order
   </select>
   <select id="pack" resultType="map">SELECT p.status AS pack_status,pv.*,av.pack_version_id AS active_version_id FROM pack p JOIN pack_version pv USING(pack_id) LEFT JOIN pack_active_version av ON av.pack_id=p.pack_id WHERE pv.pack_version_id=#{version} AND p.pack_id=#{pack} FOR SHARE OF p,pv</select>
@@ -22,7 +23,7 @@
   </select>
   <select id="rewardVersion" resultType="map">SELECT * FROM reward_pack_version WHERE pack_version_id=#{version}</select>
   <select id="originalVersion" resultType="map">SELECT * FROM original_reward_version WHERE pack_version_id=#{version}</select>
-  <select id="sourcePacks" resultType="map">SELECT p.id,p.name,p.payload-&gt;&gt;'imageUrl' AS image_url,r.snapshot_id FROM reward_pack_version r JOIN catalog_pack p ON p.snapshot_id=r.snapshot_id WHERE r.pack_version_id=#{version} AND(r.policy='UNIFORM_CARD_WEIGHT_V1' OR EXISTS(SELECT 1 FROM collection_probability_policy cpp WHERE cpp.pack_version_id=r.pack_version_id AND cpp.catalog_pack_id=p.id)) AND EXISTS(SELECT 1 FROM catalog_inclusion i WHERE i.snapshot_id=p.snapshot_id AND i.box_id=p.box_id) ORDER BY p.source_record_id</select>
+  <select id="sourcePacks" resultType="map">SELECT p.id,p.name,p.payload-&gt;&gt;'imageUrl' AS image_url,r.snapshot_id FROM reward_pack_version r JOIN catalog_pack p ON p.snapshot_id=r.snapshot_id WHERE r.pack_version_id=#{version} AND NOT EXISTS(SELECT 1 FROM fixed_catalog_pack_version f WHERE f.pack_version_id=r.pack_version_id AND f.catalog_pack_id&lt;&gt;p.id) AND(r.policy='UNIFORM_CARD_WEIGHT_V1' OR EXISTS(SELECT 1 FROM collection_probability_policy cpp WHERE cpp.pack_version_id=r.pack_version_id AND cpp.catalog_pack_id=p.id)) AND EXISTS(SELECT 1 FROM catalog_inclusion i WHERE i.snapshot_id=p.snapshot_id AND i.box_id=p.box_id) ORDER BY p.source_record_id</select>
   <select id="accounts" resultType="map">SELECT * FROM linked_account WHERE user_id=#{user} ORDER BY account_id</select>
   <update id="reconnectAccount">UPDATE linked_account SET link_status='ACTIVE' WHERE account_id=#{account} AND user_id=#{user}</update>
   <update id="reconnectConsent">UPDATE user_consent SET status='ACTIVE',expires_at=now()+interval '30 days',revoked_at=NULL WHERE user_id=#{user} AND account_id=#{account}</update>

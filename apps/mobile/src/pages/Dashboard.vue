@@ -10,10 +10,11 @@ import { serverMode, useDemo } from '../stores/demo.js'
 import { kstMonth, summary } from '../api/mock.js'
 import { useAuth } from '../stores/auth.js'
 import { loginLocation } from '../api/navigation.js'
+import {originalSavingAmounts} from '../data/original-series.js'
 import OriginalSeriesShelf from '../components/OriginalSeriesShelf.vue'
 const store = useDemo(), route = useRoute(), auth = useAuth()
 const personal = computed(() => !serverMode || !!auth.member)
-const packs = computed(() => store.packs)
+const packs = computed(() => store.packs.filter(p=>!p.originalSeriesId||p.amountKrw===originalSavingAmounts[p.originalSeriesId]).sort((a,b)=>a.amountKrw-b.amountKrw||Number(!!b.originalSeriesId)-Number(!!a.originalSeriesId)||a.name.localeCompare(b.name)))
 const accountsUnavailable = computed(() => personal.value && (!store.accounts.some(a => a.role === 'SOURCE') || !store.accounts.some(a => a.role === 'TARGET' && a.depositCapability === 'ELIGIBLE')))
 const preparationPath = computed(() => !accountsUnavailable.value && packs.value[0] ? `/packs/${packs.value[0].id}` : '/oripa')
 const money = (n: number) => `${n.toLocaleString('ko-KR')}원`
@@ -31,7 +32,7 @@ onMounted(() => store.refresh().catch(e => store.error = userMessage(e)))
   <template v-if="route.path === '/'">
     <section class="intro"><h1>저축은 차곡차곡,<br>발견은 두근두근.</h1><p>저축을 기록하고, 마음에 드는 조각을 모아보세요.</p></section>
     <section v-if="packs.length" class="home-grid">
-      <RouterLink :to="`/packs/${packs[0].id}`" class="hero-panel"><div class="hero-copy"><span class="pill">가볍게 시작하기</span><h2>작은 시작,<br>새로운 발견.</h2><p>{{packs[0]?.catalogPackId?'도감 속 팩을 골라 가상 카드 수집':'직접 만든 카드 3종 중 한 조각'}}</p></div><div class="hero-art"><PackCover :pack="packs[0]" variant="hero" /></div><div class="hero-footer"><strong>1,000원 <span>모의 저축</span></strong><span class="round-arrow">↗</span></div><span class="panel-number">01 — THE BEGINNING</span></RouterLink>
+      <RouterLink :to="`/packs/${packs[0].id}`" class="hero-panel"><div class="hero-copy"><span class="pill">가볍게 시작하기</span><h2>작은 시작,<br>새로운 발견.</h2><p>{{packs[0]?.catalogPackId?'도감 속 팩을 골라 가상 카드 수집':packs[0]?.originalSeriesId?'오리지널 카드 50종 중 한 장':'직접 만든 카드 중 한 조각'}}</p></div><div class="hero-art"><PackCover :pack="packs[0]" variant="hero" /></div><div class="hero-footer"><strong>1,000원 <span>모의 저축</span></strong><span class="round-arrow">↗</span></div><span class="panel-number">01 — THE BEGINNING</span></RouterLink>
       <aside v-if="personal" class="summary-panel"><span class="eyebrow">내가 쌓은 기록</span><p>이번 달 모의 저축액</p><h2>{{ money(store.monthly) }}</h2><RouterLink to="/history" class="text-link">내 기록 이어보기 ↗</RouterLink><div class="mini-orbit">✦</div></aside><aside v-else class="summary-panel guest-summary"><span class="eyebrow">나만의 작은 기록장</span><h2>작은 순간을<br>내 컬렉션으로.</h2><p class="muted">로그인하면 모은 카드와 내 기록을 볼 수 있어요.</p><RouterLink :to="loginLocation('/my')" class="text-link">로그인하고 내 공간 보기 ↗</RouterLink><div class="mini-orbit">✦</div></aside>
     </section>
     <div v-else class="empty">지금은 팩을 준비하고 있어요. 잠시 후 다시 둘러봐 주세요.</div>

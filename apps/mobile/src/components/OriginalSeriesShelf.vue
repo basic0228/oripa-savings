@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import {originalSeries} from '../data/original-series.js'
+import {originalSeries,originalSavingAmounts} from '../data/original-series.js'
 </script>
 <template>
  <section class="original-series-shelf" aria-label="오리파 오리지널 팩">
-  <RouterLink v-for="series in originalSeries" :key="series.id" :to="`/catalog/series/${series.id}`" :class="'original-series-link--'+series.theme" class="original-series-link"><img :src="series.cover" :alt="series.name+' 팩 표지'" loading="lazy"/><div><span>ORIGINAL SERIES {{series.number}}</span><strong>{{series.name}}</strong><p>{{series.title}}</p><small>카드 {{series.cards.length}}종 만나기 ↗</small></div></RouterLink>
+  <RouterLink v-for="series in originalSeries" :key="series.id" :to="`/catalog/series/${series.id}`" :class="'original-series-link--'+series.theme" class="original-series-link"><img :src="series.cover" :alt="series.name+' 팩 표지'" loading="lazy"/><div><span>ORIGINAL SERIES {{series.number}}</span><strong>{{series.name}}</strong><p>{{series.title}}</p><small>{{originalSavingAmounts[series.id]?.toLocaleString('ko-KR')}}원 모의저축 · 카드 {{series.cards.length}}종 ↗</small></div></RouterLink>
  </section>
 </template>
 <style scoped>
