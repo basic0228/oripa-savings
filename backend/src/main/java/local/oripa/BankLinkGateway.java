@@ -14,6 +14,8 @@ interface BankLinkGateway {
  boolean available();
  String authorize(String state,String callback);
  Grant exchange(String code,String callback);
+ default boolean refreshAvailable(){return false;}
+ default Grant refresh(String credential){throw UnconfiguredBankLinkGateway.unavailable();}
  /** Must revoke this account at the provider; throwing leaves a retryable REVOKING record. */
  void unlink(String credential,String accountReference,String operationId);
  default boolean queriesAvailable(){return false;}

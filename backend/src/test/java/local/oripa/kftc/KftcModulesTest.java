@@ -81,7 +81,7 @@ class KftcModulesTest {
     }
     @Test void normalizedAccountsExposeAtMostFourVisibleDigits()throws Exception {
         var account=new KftcAccountApi.Account(SecretValue.of("123456789012345678901234"),"097","검수 은행","생활 계좌","000-1230000-***");
-        assertEquals("****0000",account.mask());assertFalse(account.toString().contains("123456789012345678901234"));
+        assertEquals("***-***0000-***",account.mask());assertFalse(account.toString().contains("123456789012345678901234"));
         assertFalse(json.writeValueAsString(account).contains("123456789012345678901234"));
         assertThrows(KftcFailure.class,()->KftcValues.mask("12345678901234"));
     }

@@ -39,6 +39,7 @@ final class KftcBankLinkGateway implements BankLinkGateway {
  public String provider(){return available()?"KFTC":"UNCONFIGURED";}
  public String environment(){return available()?"SANDBOX":"DISABLED";}
  public boolean queriesAvailable(){return available()&&settings.sandboxQueriesEnabled()&&settings.transactionPrefixConfigured();}
+ public boolean refreshAvailable(){return available();}
  private void ready(){if(!available())throw new KftcFailure(KftcFailure.Reason.SPECIFICATION_REQUIRED);}
  public String authorize(String state,String callback){ready();return auth.authorize(URI.create(callback),state,Set.of("login","inquiry")).toASCIIString();}
  public Grant exchange(String code,String callback){
@@ -53,6 +54,10 @@ final class KftcBankLinkGateway implements BankLinkGateway {
   ready();var access=usable(credential);var profile=account.profile(access,subject(credential));
   if(profile.accounts().stream().noneMatch(a->a.reference().reveal().equals(reference)))return;
   unlink.unlink(access,SecretValue.of(reference),transactionId());
+ }
+ public Grant refresh(String credential){
+  ready();var profile=account.profile(usable(credential),subject(credential));
+  return new Grant(profile.subject(),credential,profile.accounts().stream().map(a->new RemoteAccount(a.reference().reveal(),a.bankCode(),a.bankName(),a.label(),a.mask())).toList());
  }
  public KftcBalanceApi.Balance balance(String credential,String reference){
   queryReady();return balance.read(usable(credential),SecretValue.of(reference),transactionId(),requestedAt());

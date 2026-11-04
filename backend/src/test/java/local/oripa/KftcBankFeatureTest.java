@@ -56,4 +56,9 @@ class KftcBankFeatureTest {
   var service=new BankLinkInquiryService(jdbc,disabled,new BankLinkSecrets(new MockEnvironment()),json);
   assertEquals(503,assertThrows(Api.Fault.class,()->service.balance(UUID.randomUUID(),0,UUID.randomUUID())).status);verifyNoInteractions(jdbc);
  }
+ @Test void refreshReusesStoredConsentAndPreservesTheProvidersMaskPositions(){
+  String credential=gateway.encode(token(Set.of("login","inquiry"),now.plusSeconds(3600)));
+  when(accounts.profile(any(),any())).thenReturn(new KftcAccountApi.Profile("1000000001",List.of(new KftcAccountApi.Account(SecretValue.of("123456789012345678901234"),"004","검수은행","생활","1234-****"))));
+  var result=gateway.refresh(credential);assertEquals("1234-****",result.accounts().get(0).mask());assertEquals(credential,result.credential());verifyNoInteractions(auth,tokens);
+ }
 }

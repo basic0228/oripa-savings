@@ -29,9 +29,12 @@ public final class KftcValues {
         boolean local="http".equals(uri.getScheme())&&"127.0.0.1".equals(uri.getHost());
         if(!secure&&!local)throw KftcFailure.invalidRequest();return uri.toASCIIString();
     }
-    /** Keep at most four visible digits even if the provider's output is more permissive. */
+    /** Hide surplus digits in place. Visible prefix/middle digits must never become a suffix. */
     public static String mask(String providerMask) {
         text(providerMask,100);if(!providerMask.contains("*"))throw KftcFailure.invalidResponse();
-        String digits=providerMask.replaceAll("[^0-9]","");return "****"+digits.substring(Math.max(0,digits.length()-4));
+        if(!providerMask.matches("[0-9* -]{1,40}"))throw KftcFailure.invalidResponse();
+        char[] result=providerMask.toCharArray();int visible=0;
+        for(int i=result.length-1;i>=0;i--)if(result[i]>='0'&&result[i]<='9'&&++visible>4)result[i]='*';
+        return new String(result);
     }
 }

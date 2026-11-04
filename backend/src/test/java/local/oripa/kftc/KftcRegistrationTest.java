@@ -11,7 +11,7 @@ class KftcRegistrationTest {
  String profile(String rows,int count){return "{\"rsp_code\":\"A0000\",\"user_seq_no\":\"1000000001\",\"res_cnt\":\""+count+"\",\"res_list\":["+rows+"]}";}
  @Test void profileUsesProviderIdentityFiltersConsentAndDiscardsPersonalInformation()throws Exception{
   var transport=mock(KftcTransport.class);when(transport.send(any())).thenReturn(json.readTree(profile(row,1)));var result=new KftcAccountApi(transport).profile(access,subject);
-  assertEquals("1000000001",result.subject());assertEquals("****1234",result.accounts().get(0).mask());assertFalse(result.toString().contains("1000000001"));
+  assertEquals("1000000001",result.subject());assertEquals("1234-****",result.accounts().get(0).mask());assertFalse(result.toString().contains("1000000001"));
   var capture=ArgumentCaptor.forClass(KftcRequest.class);verify(transport).send(capture.capture());assertEquals(Map.of("user_seq_no","1000000001"),capture.getValue().fields());assertEquals(KftcOperation.ACCOUNT_LIST,capture.getValue().operation());
   when(transport.send(any())).thenReturn(json.readTree(profile(row.replace("\"Y\"","\"N\""),1)));assertTrue(new KftcAccountApi(transport).profile(access,subject).accounts().isEmpty());
  }
