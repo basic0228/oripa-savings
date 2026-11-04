@@ -1,21 +1,24 @@
 <script setup lang="ts">
 import type { SpringfireCard } from '../data/springfire.js'
 import {computed,useId} from 'vue'
+import {displayImage} from '../data/image-sources.js'
+import {useImageVisibility} from '../composables/useImageVisibility.js'
 const props=defineProps<{card: SpringfireCard}>()
+const {root:artwork,visible}=useImageVisibility()
 const clipId='springfire-'+useId().replaceAll(':','')
 const crop=computed(()=>props.card.viewBox?.split(' ').map(Number)??[0,0,1254,1254])
 const team=[{box:'0 370 312 280',x:0,y:370,w:312,h:280},{box:'0 0 308 360',x:0,y:0,w:308,h:360},{box:'0 665 318 260',x:0,y:665,w:318,h:260}]
 const root = '/assets/originals/springfire/'
-const asset=(path?:string)=>path?.startsWith('/assets/originals/')?path:root+(path??'')
+const asset=(path?:string)=>displayImage(path?.startsWith('/assets/originals/')?path:root+(path??''))
 </script>
 <template>
-  <article class="springfire-card" :class="['springfire-card--'+card.rarity.toLowerCase(),'springfire-card--'+(card.theme??'spring')]" :style="{'--card-ink':card.color}" :aria-label="`${card.name} · ${card.rarity} · ${card.id}`">
+  <article ref="artwork" class="springfire-card" :class="['springfire-card--'+card.rarity.toLowerCase(),'springfire-card--'+(card.theme??'spring')]" :style="{'--card-ink':card.color}" :aria-label="`${card.name} · ${card.rarity} · ${card.id}`">
     <header><span>작은 장수들 · {{card.seriesName??'봄불 원정대'}}</span><b>{{card.rarity}}</b></header>
-    <div class="springfire-card__scene" :style="{backgroundImage:`url(${asset(card.scene)})`,backgroundPosition:card.scenePosition,backgroundSize:card.sceneSize}">
+    <div class="springfire-card__scene" :style="{backgroundImage:visible?`url(${asset(card.scene)})`:undefined,backgroundPosition:card.scenePosition,backgroundSize:card.sceneSize}">
       <svg v-if="card.symbol==='seed'" class="springfire-card__character" viewBox="0 0 300 300" aria-hidden="true"><defs><radialGradient :id="clipId+'-glow'"><stop stop-color="#fff2a0"/><stop offset="1" stop-color="#d79530"/></radialGradient></defs><circle cx="150" cy="157" r="95" fill="#f8df8030"/><path d="M150 246C60 222 72 131 150 67c80 65 91 155 0 179Z" :fill="`url(#${clipId}-glow)`" stroke="#9c6e2d" stroke-width="4"/><path d="M150 220v-93m0 55c-45-1-54-32-54-32 35-5 54 21 54 21m0-18c44-2 56-34 56-34-36-3-56 24-56 24" fill="#667c45" stroke="#556b3e" stroke-width="4" stroke-linecap="round"/><path d="M98 224q52 32 104 0M107 237q43 25 86 0" fill="none" stroke="#a16b30" stroke-width="8" stroke-linecap="round"/></svg>
-      <div v-else-if="card.team" class="springfire-card__team" aria-hidden="true"><svg v-for="(member,i) in team" :key="i" :viewBox="member.box"><defs><clipPath :id="clipId+'-'+i"><rect :x="member.x" :y="member.y" :width="member.w" :height="member.h"/></clipPath></defs><image :href="card.teamImage??root+'characters.webp'" width="1254" height="1254" :clip-path="`url(#${clipId}-${i})`"/></svg></div>
-      <svg v-else-if="card.viewBox" class="springfire-card__character" :viewBox="card.viewBox" aria-hidden="true"><defs><clipPath :id="clipId"><rect :x="crop[0]" :y="crop[1]" :width="crop[2]" :height="crop[3]"/></clipPath></defs><image :href="asset(card.image)" :width="card.sheetWidth??1254" :height="card.sheetHeight??1254" :clip-path="`url(#${clipId})`" /></svg>
-      <img v-else-if="card.image" class="springfire-card__character" :src="asset(card.image)" alt="" />
+      <div v-else-if="card.team" class="springfire-card__team" aria-hidden="true"><svg v-for="(member,i) in team" :key="i" :viewBox="member.box"><defs><clipPath :id="clipId+'-'+i"><rect :x="member.x" :y="member.y" :width="member.w" :height="member.h"/></clipPath></defs><image v-if="visible" :href="displayImage(card.teamImage??root+'characters.webp')" width="1254" height="1254" :clip-path="`url(#${clipId}-${i})`"/></svg></div>
+      <svg v-else-if="card.viewBox" class="springfire-card__character" :viewBox="card.viewBox" aria-hidden="true"><defs><clipPath :id="clipId"><rect :x="crop[0]" :y="crop[1]" :width="crop[2]" :height="crop[3]"/></clipPath></defs><image v-if="visible" :href="asset(card.image)" :width="card.sheetWidth??1254" :height="card.sheetHeight??1254" :clip-path="`url(#${clipId})`" /></svg>
+      <img v-else-if="card.image&&visible" class="springfire-card__character" :src="asset(card.image)" alt="" decoding="async" loading="lazy" />
       <span class="springfire-card__seal" aria-hidden="true">✦</span>
     </div>
     <div class="springfire-card__copy"><p>{{card.role}}</p><h2>{{card.name}}</h2><blockquote>“{{card.quote}}”</blockquote><span>{{card.story}}</span></div>

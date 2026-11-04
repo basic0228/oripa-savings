@@ -20,7 +20,7 @@ try{
     const trigger=page.locator('.transfer-ready .primary');await trigger.click();const dialog=page.locator('.ui-dialog[open]');await dialog.waitFor();assert.equal(await page.locator('#confirm-title').evaluate(e=>e===document.activeElement),true);
     for(let i=0;i<10;i++){await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>!!document.activeElement.closest('.ui-dialog[open]')),true)}
     await page.keyboard.press('Shift+Tab');assert.equal(await page.evaluate(()=>!!document.activeElement.closest('.ui-dialog[open]')),true);
-    const footer=await page.locator('.ui-dialog__actions').boundingBox();assert.ok(footer.y>=0&&footer.y+footer.height<=viewport.height);assert.equal(await page.evaluate(()=>document.body.style.overflow),'hidden');if(viewport.width===390)await shot('confirm-mobile');
+    const footer=await dialog.locator('.ui-dialog__actions').boundingBox();assert.ok(footer.y>=0&&footer.y+footer.height<=viewport.height);assert.equal(await page.evaluate(()=>document.body.style.overflow),'hidden');if(viewport.width===390)await shot('confirm-mobile');
     await page.keyboard.press('Escape');assert.equal(await dialog.count(),0);assert.equal(await trigger.evaluate(e=>e===document.activeElement),true);await page.waitForFunction(()=>document.body.style.overflow!=='hidden');await noOverflow()
   }
   pass('P1-03: Confirm dialog traps focus, restores its trigger, closes with Escape and keeps final controls accessible at five desktop/mobile/short-landscape sizes')

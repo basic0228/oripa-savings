@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import {originalSeries,originalSavingAmounts} from '../data/original-series.js'
 import {originalPackImage} from '../data/original-pack-covers.js'
+import {displayImage} from '../data/image-sources.js'
 defineProps<{compact?:boolean}>()
 </script>
 <template>
  <component :is="compact?'details':'section'" class="original-series-section" :class="{'original-series-section--compact':compact}" aria-label="오리파 오리지널 팩">
-  <summary v-if="compact" class="original-series-summary"><img :src="originalPackImage(originalSeries[0]!.id,originalSeries[0]!.cover)" alt=""/><span><strong>오리파 오리지널 시리즈</strong><small>봄불 · 달빛 · 눈꽃</small></span><span class="original-series-summary__action">시리즈 3개 보기</span></summary>
+  <summary v-if="compact" class="original-series-summary"><img :src="displayImage(originalPackImage(originalSeries[0]!.id,originalSeries[0]!.cover))" decoding="async" alt=""/><span><strong>오리파 오리지널 시리즈</strong><small>봄불 · 달빛 · 눈꽃</small></span><span class="original-series-summary__action">시리즈 3개 보기</span></summary>
   <div class="original-series-shelf">
-  <RouterLink v-for="series in originalSeries" :key="series.id" :to="`/catalog/series/${series.id}`" :class="'original-series-link--'+series.theme" class="original-series-link"><img :src="originalPackImage(series.id,series.cover)" :alt="series.name+' 팩 표지'" loading="lazy"/><div><span>ORIGINAL SERIES {{series.number}}</span><strong>{{series.name}}</strong><p>{{series.title}}</p><small>{{originalSavingAmounts[series.id]?.toLocaleString('ko-KR')}}원 모의저축 · 카드 {{series.cards.length}}종 ↗</small></div></RouterLink>
+  <RouterLink v-for="series in originalSeries" :key="series.id" :to="`/catalog/series/${series.id}`" :class="'original-series-link--'+series.theme" class="original-series-link"><img :src="displayImage(originalPackImage(series.id,series.cover))" decoding="async" :alt="series.name+' 팩 표지'" loading="lazy"/><div><span>ORIGINAL SERIES {{series.number}}</span><strong>{{series.name}}</strong><p>{{series.title}}</p><small>{{originalSavingAmounts[series.id]?.toLocaleString('ko-KR')}}원 모의저축 · 카드 {{series.cards.length}}종 ↗</small></div></RouterLink>
   </div>
  </component>
 </template>

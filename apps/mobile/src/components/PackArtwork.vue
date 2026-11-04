@@ -2,7 +2,7 @@
 import CatalogArt from './CatalogArt.vue'
 withDefaults(defineProps<{imageUrl?:string|null;name:string;variant?:'hero'|'list'|'detail'|'sealed'}>(),{variant:'detail'})
 </script>
-<template><div class="pack-artwork" :class="'pack-artwork--'+variant" data-pack-stage="clean"><CatalogArt class="pack-artwork__media" :image-url="imageUrl??undefined" :name="name" pack /></div></template>
+<template><div class="pack-artwork" :class="'pack-artwork--'+variant" data-pack-stage="clean"><CatalogArt class="pack-artwork__media" :image-url="imageUrl??undefined" :name="name" :priority="variant!=='list'" pack /></div></template>
 <style scoped>
 .pack-artwork{--pack-height:245px;display:grid;place-items:center;width:100%;height:296px;min-width:0;margin-inline:auto;background:transparent}
 .pack-artwork--hero{--pack-height:253px;width:228px;height:280px;max-width:100%}
