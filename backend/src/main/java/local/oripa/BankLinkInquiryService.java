@@ -31,6 +31,10 @@ class BankLinkInquiryService {
  }
  Fault changed(){return fault(409,"BANK_LINK_CHANGED","조회 중 계좌 연결 정보가 바뀌었어요. 다시 확인해 주세요.","REFRESH_ACCOUNTS");}
  void begin(UUID user){available();if(!inFlight.add(user))throw fault(429,"BANK_LINK_QUERY_BUSY","진행 중인 계좌 조회가 끝난 뒤 다시 확인해 주세요.","WAIT");}
+ void end(UUID user){inFlight.remove(user);}
+ Map<String,Object> registration(UUID user,long version,UUID account){
+  if(!gateway.registrationAvailable())throw unavailable();begin(user);try{var s=snapshot(user,version,account);var r=gateway.registration(credential(s),reference(s));unchanged(s);return obj("accountId",account,"bankName",r.bankName(),"mask",r.mask(),"holderMasked",r.holderMasked(),"accountType",r.accountType(),"active",r.active(),"inquiryAgreed",r.inquiryAgreed(),"transferAgreed",r.transferAgreed(),"inquiryAgreedAt",r.inquiryAgreedAt(),"transferAgreedAt",r.transferAgreedAt(),"checkedAt",Instant.now().toString());}catch(Fault e){throw e;}catch(RuntimeException ignored){throw unavailable();}finally{end(user);}
+ }
  String credential(Snapshot s){return secrets.decrypt(s.credentialCipher(),s.user(),s.connection(),"credential");}
  String reference(Snapshot s){return secrets.decrypt(s.referenceCipher(),s.user(),s.account(),"account-reference");}
  Map<String,Object> balance(UUID user,long version,UUID account){

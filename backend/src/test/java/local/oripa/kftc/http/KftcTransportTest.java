@@ -84,6 +84,24 @@ class KftcTransportTest {
         var http=mock(HttpClient.class);when(http.followRedirects()).thenReturn(HttpClient.Redirect.ALWAYS);
         assertThrows(KftcFailure.class,()->new SandboxKftcTransport(new KftcSettings(env()),json,http));
     }
+    @Test void registeredAccountsUsesOnlyTheDocumentedQueryFields() {
+        var http=client();replies(http,response(200,"application/json","{}"));
+        var e=env().withProperty("ORIPA_KFTC_BANK_LINK_ENABLED","true");var transport=new SandboxKftcTransport(new KftcSettings(e),json,http);
+        transport.send(KftcRequest.query(KftcOperation.REGISTERED_ACCOUNTS,Map.of("user_seq_no","1234567890","include_cancel_yn","Y","sort_order","D"),SecretValue.of("fixture-token")));
+        var capture=ArgumentCaptor.forClass(HttpRequest.class);verify(http).sendAsync(capture.capture(),org.mockito.ArgumentMatchers.<HttpResponse.BodyHandler<byte[]>>any());
+        assertEquals("https://testapi.openbanking.or.kr/v2.0/account/list",capture.getValue().uri().toString().split("\\?")[0]);assertEquals("GET",capture.getValue().method());
+        clearInvocations(http);assertThrows(KftcFailure.class,()->transport.send(KftcRequest.query(KftcOperation.REGISTERED_ACCOUNTS,Map.of("user_seq_no","1234567890","include_cancel_yn","Y","sort_order","D","client_secret","fixture-secret"),SecretValue.of("fixture-token"))));verifyNoInteractions(http);
+    }
+    @Test void recipientInquiryUsesTheFixedTestHostAndWorksForNewQueuedJobsOnAnOlderCreationFlag() {
+        var e=env().withProperty("ORIPA_KFTC_BANK_LINK_ENABLED","true").withProperty("ORIPA_KFTC_SANDBOX_TRANSFERS_ENABLED","true").withProperty("ORIPA_KFTC_SANDBOX_CONTRACT_ACCOUNT","12345678901234").withProperty("ORIPA_KFTC_BANK_TRAN_PREFIX","M202602949U");
+        assertFalse(new KftcSettings(e).recipientChecksEnabled());
+        var http=client();replies(http,response(200,"application/json","{}"));new SandboxKftcTransport(new KftcSettings(e),json,http).send(KftcRequest.json(KftcOperation.RECIPIENT,Map.of(),SecretValue.of("fixture-token")));
+        var capture=ArgumentCaptor.forClass(HttpRequest.class);verify(http).sendAsync(capture.capture(),org.mockito.ArgumentMatchers.<HttpResponse.BodyHandler<byte[]>>any());assertEquals("https://testapi.openbanking.or.kr/v2.0/inquiry/receive",capture.getValue().uri().toString());assertEquals("POST",capture.getValue().method());
+    }
+    @Test void recipientInquiryRequiresTheExistingSandboxTransferConfiguration() {
+        var http=client();var transport=new SandboxKftcTransport(new KftcSettings(env()),json,http);clearInvocations(http);
+        assertThrows(KftcFailure.class,()->transport.send(KftcRequest.json(KftcOperation.RECIPIENT,Map.of(),SecretValue.of("fixture-token"))));verifyNoInteractions(http);
+    }
     @Test void unknownQueryFieldsCannotSendCredentialsInTheUrl() {
         var http=client();var transport=new SandboxKftcTransport(new KftcSettings(env()),json,http);clearInvocations(http);
         var request=KftcRequest.query(KftcOperation.BALANCE,Map.of("client_secret","fixture-secret"),SecretValue.of("fixture-token"));

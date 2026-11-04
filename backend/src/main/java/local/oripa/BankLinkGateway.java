@@ -9,6 +9,7 @@ import static local.oripa.Api.*;
 interface BankLinkGateway {
  record RemoteAccount(String reference,String bankCode,String bankName,String label,String mask,boolean transferAgreed){RemoteAccount(String reference,String bankCode,String bankName,String label,String mask){this(reference,bankCode,bankName,label,mask,false);}@Override public String toString(){return "LinkedAccount[REDACTED]";}}
  record Grant(String subject,String credential,List<RemoteAccount> accounts){@Override public String toString(){return "BankGrant[REDACTED]";}}
+ record Renewal(String subject,String credential,boolean transferAuthorized){@Override public String toString(){return "BankRenewal[REDACTED]";}}
  String provider();
  String environment();
  boolean available();
@@ -16,6 +17,10 @@ interface BankLinkGateway {
  Grant exchange(String code,String callback);
  default boolean refreshAvailable(){return false;}
  default boolean transferConsentEnabled(){return false;}
+ default boolean renewAvailable(){return false;}
+ default Renewal renew(String credential){throw UnconfiguredBankLinkGateway.unavailable();}
+ default boolean registrationAvailable(){return false;}
+ default local.oripa.kftc.account.KftcRegistrationApi.Registration registration(String credential,String reference){throw UnconfiguredBankLinkGateway.unavailable();}
  default Grant refresh(String credential){throw UnconfiguredBankLinkGateway.unavailable();}
  /** Must revoke this account at the provider; throwing leaves a retryable REVOKING record. */
  void unlink(String credential,String accountReference,String operationId);

@@ -8,6 +8,7 @@ import java.util.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.*;
 import local.oripa.kftc.account.KftcAccountApi;
+import local.oripa.kftc.account.KftcRegistrationApi;
 import local.oripa.kftc.auth.KftcAuthorizationApi;
 import local.oripa.kftc.balance.KftcBalanceApi;
 import local.oripa.kftc.common.*;
@@ -19,8 +20,8 @@ import local.oripa.kftc.unlink.KftcUnlinkApi;
 @Configuration(proxyBeanMethods=false)
 class BankLinkConfiguration {
  @Bean BankLinkGateway bankLinkGateway(KftcSettings settings,KftcAuthorizationApi auth,KftcTokenApi token,
-     KftcAccountApi account,KftcUnlinkApi unlink,KftcBalanceApi balance,KftcTransactionApi transactions,ObjectMapper json){
-  return new KftcBankLinkGateway(settings,auth,token,account,unlink,balance,transactions,json,Clock.systemUTC());
+     KftcAccountApi account,KftcUnlinkApi unlink,KftcBalanceApi balance,KftcTransactionApi transactions,ObjectMapper json,KftcRegistrationApi registrations){
+  return new KftcBankLinkGateway(settings,auth,token,account,unlink,balance,transactions,json,Clock.systemUTC(),registrations);
  }
 }
 
@@ -29,10 +30,15 @@ final class KftcBankLinkGateway implements BankLinkGateway {
  private final KftcSettings settings;private final KftcAuthorizationApi auth;private final KftcTokenApi token;
  private final KftcAccountApi account;private final KftcUnlinkApi unlink;private final KftcBalanceApi balance;
  private final KftcTransactionApi transactions;private final ObjectMapper json;private final Clock clock;
+ private final KftcRegistrationApi registrations;
  private final SecureRandom random=new SecureRandom();
  KftcBankLinkGateway(KftcSettings settings,KftcAuthorizationApi auth,KftcTokenApi token,KftcAccountApi account,
      KftcUnlinkApi unlink,KftcBalanceApi balance,KftcTransactionApi transactions,ObjectMapper json,Clock clock){
+  this(settings,auth,token,account,unlink,balance,transactions,json,clock,null);
+ }
+ KftcBankLinkGateway(KftcSettings settings,KftcAuthorizationApi auth,KftcTokenApi token,KftcAccountApi account,KftcUnlinkApi unlink,KftcBalanceApi balance,KftcTransactionApi transactions,ObjectMapper json,Clock clock,KftcRegistrationApi registrations){
   this.settings=settings;this.auth=auth;this.token=token;this.account=account;this.unlink=unlink;this.balance=balance;this.transactions=transactions;this.json=json;this.clock=clock;
+  this.registrations=registrations;
  }
  boolean contractsReady(){try{for(var op:List.of(KftcOperation.AUTHORIZE,KftcOperation.TOKEN,KftcOperation.ACCOUNT_LIST,KftcOperation.ACCOUNT_UNLINK))op.requireExecutableContract();return true;}catch(KftcFailure ignored){return false;}}
  public boolean available(){return settings.bankLinksEnabled()&&contractsReady();}
@@ -41,6 +47,16 @@ final class KftcBankLinkGateway implements BankLinkGateway {
  public boolean queriesAvailable(){return available()&&settings.sandboxQueriesEnabled()&&settings.transactionPrefixConfigured();}
  public boolean refreshAvailable(){return available();}
  public boolean transferConsentEnabled(){return available()&&settings.sandboxTransfersEnabled();}
+ public boolean renewAvailable(){return available();}
+ public boolean registrationAvailable(){return queriesAvailable()&&registrations!=null;}
+ public KftcRegistrationApi.Registration registration(String credential,String reference){if(!registrationAvailable())throw new KftcFailure(KftcFailure.Reason.DISABLED);var result=registrations.read(usable(credential),subject(credential),SecretValue.of(reference));if(result==null)throw Api.fault(404,"BANK_REGISTRATION_NOT_FOUND","금융결제원 등록 정보를 찾지 못했어요. 계좌를 다시 연결해 주세요.","RECONNECT_ACCOUNT");return result;}
+ public Renewal renew(String credential){
+  ready();try{var stored=json.readTree(credential);String refresh=KftcResponses.text(stored,"refresh",400);if(refresh.isBlank())throw Api.fault(422,"BANK_REAUTH_REQUIRED","다시 본인 인증하여 계좌를 연결해 주세요.","RECONNECT_ACCOUNT");
+   var renewed=token.refresh(SecretValue.of(refresh),clock.instant());if(!renewed.subject().reveal().equals(subject(credential).reveal())||!renewed.scopes().containsAll(Set.of("login","inquiry")))throw KftcFailure.invalidResponse();
+   if(renewed.refreshToken()==null)renewed=new KftcTokenApi.Tokens(renewed.accessToken(),SecretValue.of(refresh),renewed.expiresAt(),renewed.scopes(),renewed.subject());
+   return new Renewal(renewed.subject().reveal(),encode(renewed),renewed.scopes().contains("transfer"));
+  }catch(Api.Fault e){throw e;}catch(Exception ignored){throw Api.fault(422,"BANK_REAUTH_REQUIRED","인증을 갱신하지 못했어요. 계좌 연결하기에서 다시 본인 인증해 주세요.","RECONNECT_ACCOUNT");}
+ }
  private void ready(){if(!available())throw new KftcFailure(KftcFailure.Reason.SPECIFICATION_REQUIRED);}
  public String authorize(String state,String callback){ready();return auth.authorize(URI.create(callback),state,settings.sandboxTransfersEnabled()?Set.of("login","inquiry","transfer"):Set.of("login","inquiry")).toASCIIString();}
  public Grant exchange(String code,String callback){

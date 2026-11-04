@@ -25,6 +25,8 @@ class KftcBankMigrationPostgresTest {
     try(var update=getClass().getClassLoader().getResourceAsStream("db/public/V19__sandbox_bank_transfers.sql")){assertNotNull(update);st.execute(new String(update.readAllBytes(),StandardCharsets.UTF_8).replace("oripa_mock",schema));}
     try(var rs=st.executeQuery("SELECT transfer_agreed FROM "+schema+".bank_link_account WHERE account_id='"+account+"'")){assertTrue(rs.next());assertFalse(rs.getBoolean(1));}
     try(var rs=st.executeQuery("SELECT to_regclass('"+schema+".sandbox_bank_transfer') IS NOT NULL")){assertTrue(rs.next());assertTrue(rs.getBoolean(1));}
+    try(var update=getClass().getClassLoader().getResourceAsStream("db/public/V20__sandbox_recipient_check.sql")){assertNotNull(update);st.execute(new String(update.readAllBytes(),StandardCharsets.UTF_8).replace("oripa_mock",schema));}
+    try(var rs=st.executeQuery("SELECT count(*) FROM information_schema.columns WHERE table_schema='"+schema+"' AND table_name='sandbox_bank_transfer' AND column_name IN('recipient_id','recipient_checked','recipient_check_required')")){assertTrue(rs.next());assertEquals(3,rs.getInt(1));}
     try(var rs=st.executeQuery("SELECT count(*) FROM "+schema+".app_user")){rs.next();assertEquals(1,rs.getInt(1));}
    }finally{c.rollback();c.setAutoCommit(true);try(var st=c.createStatement()){st.execute("DROP SCHEMA IF EXISTS "+schema+" CASCADE");}}
   }

@@ -12,7 +12,8 @@ public final class KftcDepositApi {
     public KftcDepositApi(KftcTransport transport) { this.transport=transport; }
     public record Deposit(ContractAccount contract,SecretValue passPhraseHash,String withdrawalDescription,
         boolean checkRecipientName,String transactionId,SecretValue destination,String depositDescription,
-        String amountKrw,String requestedAt,Customer customer,String withdrawalTransactionId) {
+        String amountKrw,String requestedAt,Customer customer,String withdrawalTransactionId,String recipientTransactionId) {
+        public Deposit(ContractAccount contract,SecretValue passPhraseHash,String withdrawalDescription,boolean checkRecipientName,String transactionId,SecretValue destination,String depositDescription,String amountKrw,String requestedAt,Customer customer,String withdrawalTransactionId){this(contract,passPhraseHash,withdrawalDescription,checkRecipientName,transactionId,destination,depositDescription,amountKrw,requestedAt,customer,withdrawalTransactionId,null);}
         public Deposit(ContractAccount contract,SecretValue passPhraseHash,String withdrawalDescription,boolean checkRecipientName,String transactionId,SecretValue destination,String depositDescription,String amountKrw,String requestedAt,Customer customer){this(contract,passPhraseHash,withdrawalDescription,checkRecipientName,transactionId,destination,depositDescription,amountKrw,requestedAt,customer,null);}
         public Deposit {
             if(contract==null||passPhraseHash==null||destination==null||customer==null)throw KftcFailure.invalidRequest();
@@ -20,6 +21,7 @@ public final class KftcDepositApi {
             KftcValues.transactionId(transactionId);KftcValues.fintech(destination.reveal());KftcValues.text(depositDescription,20);
             KftcValues.positiveAmount(amountKrw);KftcValues.dateTime(requestedAt);
             if(withdrawalTransactionId!=null)KftcValues.transactionId(withdrawalTransactionId);
+            if(recipientTransactionId!=null)KftcValues.transactionId(recipientTransactionId);
         }
         @Override public String toString() { return "KftcDeposit[REDACTED]"; }
     }
@@ -30,6 +32,7 @@ public final class KftcDepositApi {
             "req_client_num",customer.memberNumber(),"transfer_purpose",customer.purpose()));
         if(customer.fintech()!=null)item.put("req_client_fintech_use_num",customer.fintech().reveal());
         if(deposit.withdrawalTransactionId()!=null)item.put("withdraw_bank_tran_id",deposit.withdrawalTransactionId());
+        if(deposit.recipientTransactionId()!=null)item.put("recv_bank_tran_id",deposit.recipientTransactionId());
         return KftcRequest.json(KftcOperation.DEPOSIT,Map.of("cntr_account_type",deposit.contract().type(),
             "cntr_account_num",deposit.contract().number().reveal(),"wd_pass_phrase",deposit.passPhraseHash().reveal(),
             "wd_print_content",deposit.withdrawalDescription(),"name_check_option",deposit.checkRecipientName()?"on":"off",

@@ -10,6 +10,7 @@ import local.oripa.kftc.http.*;
 import local.oripa.kftc.token.KftcTokenApi;
 import local.oripa.kftc.withdraw.KftcWithdrawalApi;
 import local.oripa.kftc.deposit.KftcDepositApi;
+import local.oripa.kftc.receive.KftcRecipientApi;
 import local.oripa.kftc.transfer.TransferFields.*;
 import static local.oripa.Api.*;
 
@@ -18,11 +19,12 @@ import static local.oripa.Api.*;
 class SandboxBankService {
  final BankLinkService links;final LedgerService ledger;final KftcSettings settings;
  final KftcTokenApi tokens;final KftcWithdrawalApi withdrawals;final KftcDepositApi deposits;final KftcTransport transport;
- SandboxBankService(BankLinkService links,LedgerService ledger,KftcSettings settings,KftcTokenApi tokens,KftcWithdrawalApi withdrawals,KftcDepositApi deposits,KftcTransport transport){this.links=links;this.ledger=ledger;this.settings=settings;this.tokens=tokens;this.withdrawals=withdrawals;this.deposits=deposits;this.transport=transport;}
+ final KftcRecipientApi recipients;final BankLinkInquiryService inquiries;
+ SandboxBankService(BankLinkService links,LedgerService ledger,KftcSettings settings,KftcTokenApi tokens,KftcWithdrawalApi withdrawals,KftcDepositApi deposits,KftcTransport transport,KftcRecipientApi recipients,BankLinkInquiryService inquiries){this.links=links;this.ledger=ledger;this.settings=settings;this.tokens=tokens;this.withdrawals=withdrawals;this.deposits=deposits;this.transport=transport;this.recipients=recipients;this.inquiries=inquiries;}
  KftcBankLinkGateway gateway(){if(!(links.gateway instanceof KftcBankLinkGateway g)||!"SANDBOX".equals(g.environment()))throw unavailable();return g;}
  Fault unavailable(){return fault(503,"BANK_SANDBOX_NOT_CONFIGURED","은행 이체 테스트 설정을 준비하고 있어요. 체험 계좌로 모의저축은 계속 이용할 수 있어요.","USE_MOCK_ACCOUNTS");}
  void ready(){if(!settings.sandboxTransfersReady())throw unavailable();gateway();}
- Map<String,Object> state(UUID user){var linked=links.list(user);return obj("available",settings.sandboxTransfersReady()&&links.gateway instanceof KftcBankLinkGateway&&"SANDBOX".equals(links.gateway.environment()),"environment","SANDBOX","realMoneyMoved",false,"consentEnabled",settings.sandboxTransfersEnabled(),"setupRequired",!settings.sandboxTransfersReady(),"accounts",linked.get("accounts"));}
+ Map<String,Object> state(UUID user){var linked=links.list(user);return obj("available",settings.sandboxTransfersReady()&&links.gateway instanceof KftcBankLinkGateway&&"SANDBOX".equals(links.gateway.environment()),"environment","SANDBOX","realMoneyMoved",false,"recipientAvailable",settings.recipientChecksEnabled(),"consentEnabled",settings.sandboxTransfersEnabled(),"setupRequired",!settings.sandboxTransfersReady(),"accounts",linked.get("accounts"));}
  Map<String,Object> account(UUID user,UUID id){var a=links.one("SELECT a.*,c.credential_cipher,c.status AS connection_status FROM bank_link_account a JOIN bank_link_connection c USING(connection_id,user_id) WHERE a.account_id=? AND a.user_id=?",id,user);if(a==null)throw links.missing();if(!"ACTIVE".equals(a.get("status"))||!"ACTIVE".equals(a.get("connection_status"))||a.get("account_mask_positioned")==null)throw fault(422,"BANK_LINK_EXPIRED","계좌 등록 정보를 새로고침하거나 다시 연결해 주세요.","RECONNECT_ACCOUNT");return a;}
  record Pair(Map<String,Object> source,Map<String,Object> target){}
  Pair pair(UUID user,long version,Models.Create request){ready();links.member(user,version);if(request.sourceAccountId().equals(request.targetAccountId()))throw fault(422,"BANK_SANDBOX_SAME_ACCOUNT","보낼 계좌와 받을 계좌를 다르게 골라 주세요.","CHANGE_ACCOUNT");var s=account(user,request.sourceAccountId());var t=account(user,request.targetAccountId());String credential=links.secrets.decrypt(str(s,"credential_cipher"),user,id(s,"connection_id"),"credential");if(!Objects.equals(s.get("connection_id"),t.get("connection_id"))||!Boolean.TRUE.equals(s.get("transfer_agreed"))||!gateway().transferScope(credential))throw fault(422,"BANK_TRANSFER_CONSENT_REQUIRED","출금 동의가 필요해요. 계좌 연결하기에서 출금에 동의한 뒤 다시 확인해 주세요.","RECONNECT_ACCOUNT");return new Pair(s,t);}
@@ -36,11 +38,19 @@ class SandboxBankService {
   UUID target=internal.stream().filter(a->"SAVINGS".equals(a.get("account_role"))).map(a->id(a,"account_id")).findFirst().orElseThrow(this::unavailable);
   var created=ledger.create(request,new LedgerService.SandboxAccounts(source,target,display(pair.source()),display(pair.target())));
   long generation=((Number)links.jdbc.queryForMap("SELECT generation FROM bank_link_profile WHERE user_id=?",user).get("generation")).longValue();
-  links.jdbc.update("INSERT INTO sandbox_bank_transfer(opening_id,user_id,source_bank_id,target_bank_id,connection_id,credential_version,profile_generation,credential_fingerprint,withdrawal_id,deposit_id) VALUES(?,?,?,?,?,?,?,?,?,?)",created.id(),user,request.sourceAccountId(),request.targetAccountId(),pair.source().get("connection_id"),version,generation,links.secrets.fingerprint(str(pair.source(),"credential_cipher")),gateway().transactionId(),gateway().transactionId());return created;
+  links.jdbc.update("INSERT INTO sandbox_bank_transfer(opening_id,user_id,source_bank_id,target_bank_id,connection_id,credential_version,profile_generation,credential_fingerprint,withdrawal_id,deposit_id,recipient_check_required,recipient_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",created.id(),user,request.sourceAccountId(),request.targetAccountId(),pair.source().get("connection_id"),version,generation,links.secrets.fingerprint(str(pair.source(),"credential_cipher")),gateway().transactionId(),gateway().transactionId(),settings.recipientChecksEnabled(),settings.recipientChecksEnabled()?gateway().transactionId():null);return created;
  });}
  String display(Map<String,Object> a){return str(a,"bank_name")+" · "+str(a,"account_mask_positioned");}
+ Map<String,Object> recipient(UUID user,long version,Models.Create request){
+  if(!settings.recipientChecksEnabled())throw unavailable();var pair=pair(user,version,request);var pack=ledger.validPack(request.packId(),request.packVersionId());long amount=((Number)pack.get("amount_krw")).longValue();
+  inquiries.begin(user);try{var s=inquiries.snapshot(user,version,request.sourceAccountId());var t=inquiries.snapshot(user,version,request.targetAccountId());var identity=gateway().transferIdentity(inquiries.credential(s),inquiries.reference(s),inquiries.reference(t));
+   var result=recipients.read(tokens.institution(),new KftcRecipientApi.Request(new ContractAccount("N",settings.sandboxContract()),gateway().transactionId(),SecretValue.of(inquiries.reference(t)),str(pair.target(),"bank_code"),Long.toString(amount),gateway().requestedAt(),customer(user,identity.name(),inquiries.reference(s))));
+   inquiries.unchanged(s);inquiries.unchanged(t);return obj("targetAccountId",request.targetAccountId(),"bankName",result.bankName(),"mask",result.mask(),"holderMasked",result.holderMasked(),"amountKrw",amount,"receivable",true,"checkedAt",Instant.now().toString(),"environment","SANDBOX","realMoneyMoved",false);
+  }catch(Api.Fault f){throw f;}catch(RuntimeException ignored){throw fault(503,"BANK_RECIPIENT_QUERY_FAILED","받을 계좌를 확인하지 못했어요. 테스트 등록 정보와 계좌를 다시 확인해 주세요.","RETRY_QUERY");}finally{inquiries.end(user);}
+ }
+ Customer customer(UUID user,String name,String reference){return new Customer(name,user.toString().replace("-","").substring(0,20),"TR",SecretValue.of(reference));}
  Map<String,Object> row(UUID opening){return links.one("SELECT * FROM sandbox_bank_transfer WHERE opening_id=?",opening);}
- boolean confirmed(UUID opening){var r=row(opening);return r!=null&&!Boolean.TRUE.equals(r.get("stopped"))&&"SUCCEEDED".equals(r.get("withdrawal_status"))&&"SUCCEEDED".equals(r.get("deposit_status"));}
+ boolean confirmed(UUID opening){var r=row(opening);return r!=null&&(!Boolean.TRUE.equals(r.get("recipient_check_required"))||Boolean.TRUE.equals(r.get("recipient_checked")))&&!Boolean.TRUE.equals(r.get("stopped"))&&"SUCCEEDED".equals(r.get("withdrawal_status"))&&"SUCCEEDED".equals(r.get("deposit_status"));}
  record Context(String credential,String source,String target){@Override public String toString(){return "SandboxContext[REDACTED]";}}
  Context context(Map<String,Object> r){return links.tx.execute(tx->{
   UUID user=id(r,"user_id");links.lock(user);links.member(user,((Number)r.get("credential_version")).longValue());
@@ -57,6 +67,10 @@ class SandboxBankService {
   try{
    ready();Context ctx=context(r);var institution=tokens.institution();
    long amount=((Number)links.jdbc.queryForMap("SELECT amount_krw FROM opening WHERE opening_id=?",opening).get("amount_krw")).longValue();
+   if(Boolean.TRUE.equals(r.get("recipient_check_required"))&&!Boolean.TRUE.equals(r.get("recipient_checked"))){
+    var identity=gateway().transferIdentity(ctx.credential(),ctx.source(),ctx.target());var target=account(id(r,"user_id"),id(r,"target_bank_id"));
+    try{recipients.read(institution,new KftcRecipientApi.Request(new ContractAccount("N",settings.sandboxContract()),str(r,"recipient_id"),SecretValue.of(ctx.target()),str(target,"bank_code"),Long.toString(amount),gateway().requestedAt(),customer(id(r,"user_id"),identity.name(),ctx.source())));context(r);links.jdbc.update("UPDATE sandbox_bank_transfer SET recipient_checked=true,updated_at=now() WHERE opening_id=? AND stopped=false",opening);}catch(RuntimeException ignored){return result(opening,"FAILED","BANK_SANDBOX_RECIPIENT_FAILED");}
+   }
    for(String leg:List.of("withdrawal","deposit")){
     r=row(opening);String status=str(r,leg+"_status");if("FAILED".equals(status))return result(opening,"FAILED","BANK_SANDBOX_"+leg.toUpperCase()+"_FAILED");if("SUCCEEDED".equals(status))continue;
     ctx=context(r);
@@ -72,7 +86,7 @@ class SandboxBankService {
        body=withdrawals.execute(identity.access(),req);status=wireStatus(body,false);
        if("SUCCEEDED".equals(status))withdrawals.decode(body,req);
       }else{
-       var req=new KftcDepositApi.Deposit(new ContractAccount("N",settings.sandboxContract()),SecretValue.of("NONE"),"ORIPA TEST",true,str(r,"deposit_id"),SecretValue.of(ctx.target()),"ORIPA TEST",Long.toString(amount),at,customer,str(r,"withdrawal_id"));
+       var req=new KftcDepositApi.Deposit(new ContractAccount("N",settings.sandboxContract()),SecretValue.of("NONE"),"ORIPA TEST",true,str(r,"deposit_id"),SecretValue.of(ctx.target()),"ORIPA TEST",Long.toString(amount),at,customer,str(r,"withdrawal_id"),Boolean.TRUE.equals(r.get("recipient_checked"))?str(r,"recipient_id"):null);
        body=deposits.execute(institution,req);status=wireStatus(body,true);
        if("SUCCEEDED".equals(status))deposits.decode(body,req);
       }

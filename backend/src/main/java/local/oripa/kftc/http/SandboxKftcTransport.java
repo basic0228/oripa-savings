@@ -34,7 +34,7 @@ public final class SandboxKftcTransport implements KftcTransport {
         this.settings=settings;this.json=json;this.http=http;this.deadline=deadline;
     }
     public JsonNode send(KftcRequest request) {
-        if(request.operation().evidence()==KftcOperation.Evidence.PUBLIC_TRANSFER){if(!settings.sandboxTransfersReady())throw new KftcFailure(KftcFailure.Reason.TRANSFER_DISABLED);}
+        if(request.operation().evidence()==KftcOperation.Evidence.PUBLIC_TRANSFER||request.operation()==KftcOperation.RECIPIENT){if(!settings.sandboxTransfersReady())throw new KftcFailure(KftcFailure.Reason.TRANSFER_DISABLED);}
         else request.operation().requireExecutableContract();
         HttpRequest wire=wire(request);
         CompletableFuture<HttpResponse<byte[]>> pending=null;
@@ -60,8 +60,8 @@ public final class SandboxKftcTransport implements KftcTransport {
     }
     private HttpRequest wire(KftcRequest request) {
         var op=request.operation();var fields=request.fields();
-        boolean management=java.util.Set.of(KftcOperation.TOKEN,KftcOperation.ACCOUNT_LIST,KftcOperation.ACCOUNT_UNLINK).contains(op);
-        boolean transfer=op.evidence()==KftcOperation.Evidence.PUBLIC_TRANSFER;
+        boolean management=java.util.Set.of(KftcOperation.TOKEN,KftcOperation.ACCOUNT_LIST,KftcOperation.REGISTERED_ACCOUNTS,KftcOperation.ACCOUNT_UNLINK).contains(op);
+        boolean transfer=op.evidence()==KftcOperation.Evidence.PUBLIC_TRANSFER||op==KftcOperation.RECIPIENT;
         if(!(transfer?settings.sandboxTransfersReady():management?settings.bankLinksEnabled():settings.sandboxQueriesEnabled()))throw new KftcFailure(KftcFailure.Reason.DISABLED);
         var builder=HttpRequest.newBuilder().timeout(Duration.ofSeconds(10)).header("Accept","application/json");
         if(op==KftcOperation.TOKEN){
@@ -86,7 +86,7 @@ public final class SandboxKftcTransport implements KftcTransport {
         }
         if(request.encoding()!=KftcRequest.Encoding.QUERY||!"GET".equals(op.method()))throw KftcFailure.invalidRequest();
         java.util.Set<String> allowed;
-        if(op==KftcOperation.ACCOUNT_LIST){allowed=java.util.Set.of("user_seq_no");if(!fields.keySet().equals(allowed))throw KftcFailure.invalidRequest();KftcValues.pattern(String.valueOf(fields.get("user_seq_no")),"[A-Za-z0-9]{10}");}
+        if(op==KftcOperation.ACCOUNT_LIST||op==KftcOperation.REGISTERED_ACCOUNTS){allowed=op==KftcOperation.ACCOUNT_LIST?java.util.Set.of("user_seq_no"):java.util.Set.of("user_seq_no","include_cancel_yn","sort_order");if(!fields.keySet().equals(allowed))throw KftcFailure.invalidRequest();KftcValues.pattern(String.valueOf(fields.get("user_seq_no")),"[A-Za-z0-9]{10}");if(op==KftcOperation.REGISTERED_ACCOUNTS&&(!java.util.Set.of("Y","N").contains(fields.get("include_cancel_yn"))||!java.util.Set.of("A","D").contains(fields.get("sort_order"))))throw KftcFailure.invalidRequest();}
         else if(op==KftcOperation.BALANCE)allowed=java.util.Set.of("fintech_use_num","bank_tran_id","tran_dtime");
         else if(op==KftcOperation.TRANSACTIONS)allowed=java.util.Set.of("fintech_use_num","bank_tran_id","tran_dtime","inquiry_type","inquiry_base","from_date","from_time","to_date","to_time","sort_order","befor_inquiry_trace_info");
         else throw KftcFailure.invalidRequest();

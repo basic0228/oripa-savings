@@ -19,6 +19,8 @@ class BankLinkController {
  String session(HttpServletRequest request){var s=request.getSession(false);if(s==null)throw fault(401,"AUTH_REQUIRED","다시 로그인해 주세요.","SIGN_IN");return s.getId();}
  @GetMapping("/api/v1/me/bank-links") Object list(){return ok(links.list(user()));}
  @PostMapping("/api/v1/me/bank-links/refresh") Object refresh(@RequestBody Empty body){var member=SecurityConfig.memberOrNull();return ok(refresh.refresh(user(),member.credentialVersion()));}
+ @PostMapping("/api/v1/me/bank-links/renew") Object renew(@RequestBody Empty body){return ok(refresh.renew(user(),SecurityConfig.memberOrNull().credentialVersion()));}
+ @PostMapping("/api/v1/me/bank-links/{account}/registration") Object registration(@PathVariable UUID account,@RequestBody Empty body){return ok(inquiries.registration(user(),SecurityConfig.memberOrNull().credentialVersion(),account));}
  @PostMapping("/api/v1/me/bank-links/start") Object start(@RequestBody Empty body,HttpServletRequest request){var member=SecurityConfig.memberOrNull();return ok(links.start(user(),member.credentialVersion(),session(request)));}
  @PostMapping("/api/v1/me/bank-links/complete") Object complete(@Valid @RequestBody Completion body,HttpServletRequest request){var member=SecurityConfig.memberOrNull();return ok(links.complete(user(),member.credentialVersion(),session(request),body.ticket()));}
  @PostMapping("/api/v1/me/bank-links/selection") Object select(@RequestBody Selection body){return ok(links.select(user(),body.accountId()));}

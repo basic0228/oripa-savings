@@ -14,6 +14,7 @@ public final class KftcValues {
         if(value==null||!value.matches(regex)) throw KftcFailure.invalidRequest();return value;
     }
     public static String fintech(String value) { return pattern(value,"[0-9]{24}"); }
+    public static String maskName(String value){text(value,40);int[] chars=value.strip().codePoints().toArray();if(chars.length==0)throw KftcFailure.invalidResponse();if(chars.length==1)return "*";return new String(chars,0,1)+"*".repeat(Math.max(1,chars.length-2))+(chars.length>2?new String(chars,chars.length-1,1):"");}
     public static String transactionId(String value) { return pattern(value,"[A-Za-z0-9]{20}"); }
     public static String dateTime(String value) {
         pattern(value,"[0-9]{14}");

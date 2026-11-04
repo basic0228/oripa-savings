@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {computed,nextTick,onBeforeUnmount,onMounted,ref,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
-import type {BankLinkState,LinkedBankAccount,BankBalance,BankTransactionPage} from '../../../../packages/contracts/bank-links.js'
-import {bankLinks,refreshBankLinks,startBankLink,completeBankLink,selectBankAccount,unlinkBankAccount,readBankBalance,readBankTransactions} from '../api/bank-links.js'
+import type {BankLinkState,LinkedBankAccount,BankBalance,BankTransactionPage,BankRegistration} from '../../../../packages/contracts/bank-links.js'
+import {bankLinks,refreshBankLinks,startBankLink,completeBankLink,selectBankAccount,unlinkBankAccount,readBankBalance,readBankTransactions,renewBankLink,readBankRegistration} from '../api/bank-links.js'
 import {useAuth} from '../stores/auth.js'
 import {userMessage} from '../api/ux-copy.js'
 import ModalDialog from '../components/ModalDialog.vue'
@@ -10,15 +10,16 @@ import UiIcon from '../components/UiIcon.vue'
 const route=useRoute(),router=useRouter(),state=ref<BankLinkState>(),loading=ref(true),busy=ref(false),error=ref(''),message=ref(''),confirm=ref(false),removing=ref<LinkedBankAccount>()
 const statusElement=ref<HTMLElement>()
 const inquiryElement=ref<HTMLElement>()
-const connecting=ref(false),refreshing=ref(false)
+const connecting=ref(false),refreshing=ref(false),renewing=ref(false)
+const registration=ref<BankRegistration>()
 const auth=useAuth(),balance=ref<BankBalance>(),transactions=ref<BankTransactionPage>(),queryError=ref(''),queryBusy=ref('')
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
 const fromDate=ref(today.slice(0,8)+'01'),toDate=ref(today),direction=ref<'A'|'I'|'O'>('A')
 let queryRun=0
 const money=(value:number)=>new Intl.NumberFormat('ko-KR').format(value)+'원'
-function clearQueries(){queryRun++;balance.value=undefined;transactions.value=undefined;queryError.value='';if(queryBusy.value){queryBusy.value='';busy.value=false}}
+function clearQueries(){queryRun++;balance.value=undefined;registration.value=undefined;transactions.value=undefined;queryError.value='';if(queryBusy.value){queryBusy.value='';busy.value=false}}
 watch([fromDate,toDate,direction],()=>{queryRun++;transactions.value=undefined;queryError.value='';if(queryBusy.value){queryBusy.value='';busy.value=false}}, {flush:'sync'})
-watch(()=>auth.member?.id,()=>{run++;clearQueries();state.value=undefined;busy.value=false;connecting.value=false;refreshing.value=false;queryBusy.value='';message.value='';error.value=''}, {flush:'sync'})
+watch(()=>auth.member?.id,()=>{run++;clearQueries();state.value=undefined;busy.value=false;connecting.value=false;refreshing.value=false;renewing.value=false;queryBusy.value='';message.value='';error.value=''}, {flush:'sync'})
 let run=0,disposed=false
 const selected=computed(()=>state.value?.accounts.find(a=>a.selected&&a.status==='ACTIVE'))
 const needsNumberRefresh=computed(()=>state.value?.accounts.some(a=>a.numberDisplayReady===false))
@@ -33,19 +34,26 @@ async function refreshRegistration(){
  catch(e){if(!disposed&&current===run&&owner===auth.member?.id)error.value=userMessage(e)}
  finally{if(!disposed&&current===run){busy.value=false;refreshing.value=false}}
 }
+async function renewAuthentication(){
+ if(busy.value||!state.value?.renewAvailable)return;clearQueries();const current=++run,owner=auth.member?.id;busy.value=true;renewing.value=true;error.value='';message.value='';
+ try{const result=await renewBankLink();if(!disposed&&current===run&&owner===auth.member?.id){state.value=result;message.value='인증을 갱신했어요. 필요하면 등록 정보도 새로고침해 주세요.'}}catch(e){if(!disposed&&current===run&&owner===auth.member?.id)error.value=userMessage(e)}finally{if(!disposed&&current===run){busy.value=false;renewing.value=false}}
+}
+const accountTypeLabel=(code:string)=>({1:'수시입출금',2:'예·적금',6:'수익증권',T:'종합계좌'}[code]??'정보 없음')
+const consentTime=(value?:string)=>value?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(value)):'일시 정보 없음'
 async function load(){const current=++run;loading.value=true;try{const result=await bankLinks();if(!disposed&&current===run)state.value=result}catch(e){if(!disposed&&current===run)error.value=userMessage(e)}finally{if(!disposed&&current===run)loading.value=false}}
 async function connect(){if(busy.value||!state.value?.available)return;busy.value=true;connecting.value=true;error.value='';try{const result=await startBankLink(),url=new URL(result.authorizationUrl);const bank=url.protocol==='https:'&&['testapi.openbanking.or.kr','openapi.openbanking.or.kr'].includes(url.hostname)&&!url.username&&!url.password&&(!url.port||url.port==='443');const fixture=state.value.environment==='TEST'&&['127.0.0.1','localhost'].includes(location.hostname)&&url.origin===location.origin;if(!bank&&!fixture)throw new Error('계좌 인증 주소를 확인할 수 없어요.');if(!disposed)location.assign(url.href)}catch(e){if(!disposed)error.value=userMessage(e)}finally{if(!disposed){busy.value=false;connecting.value=false}}}
 async function choose(id:string|null){if(busy.value)return;clearQueries();busy.value=true;error.value='';try{const result=await selectBankAccount(id);if(!disposed){state.value=result;message.value=id?'기본 조회 계좌를 선택했어요.':'기본 계좌 선택을 해제했어요.'}}catch(e){if(!disposed)error.value=userMessage(e)}finally{if(!disposed)busy.value=false}}
 function askUnlink(account:LinkedBankAccount){if(busy.value)return;removing.value=account;error.value='';confirm.value=true}
 async function unlink(){if(busy.value||!removing.value)return;clearQueries();busy.value=true;error.value='';const id=removing.value.id;try{const result=await unlinkBankAccount(id);if(!disposed){state.value=result;confirm.value=false;removing.value=undefined;message.value='계좌 연결을 해제했어요.';await nextTick();statusElement.value?.focus()}}catch(e){if(!disposed){error.value=userMessage(e);if(state.value){state.value.accounts=state.value.accounts.map(a=>a.id===id?{...a,status:'REVOKING',selected:false}:a);if(state.value.selectedAccountId===id)state.value.selectedAccountId=undefined}await load()}}finally{if(!disposed)busy.value=false}}
-async function query(kind:'balance'|'transactions',more=false){
+async function query(kind:'balance'|'transactions'|'registration',more=false){
  if(busy.value||!selected.value||!state.value?.queriesAvailable)return
  const id=selected.value.id,current=++queryRun;busy.value=true;queryBusy.value=kind;queryError.value=''
- if(kind==='balance')balance.value=undefined;else if(!more)transactions.value=undefined
+ if(kind==='registration')registration.value=undefined;else if(kind==='balance')balance.value=undefined;else if(!more)transactions.value=undefined
  try{
-  if(kind==='balance'){const result=await readBankBalance(id);if(!disposed&&current===queryRun&&selected.value?.id===id)balance.value=result}
+  if(kind==='registration'){const result=await readBankRegistration(id);if(!disposed&&current===queryRun&&selected.value?.id===id)registration.value=result}
+  else if(kind==='balance'){const result=await readBankBalance(id);if(!disposed&&current===queryRun&&selected.value?.id===id)balance.value=result}
   else{const result=await readBankTransactions(id,{fromDate:fromDate.value,toDate:toDate.value,direction:direction.value,...(more&&transactions.value?.nextCursor?{cursor:transactions.value.nextCursor}:{})});if(!disposed&&current===queryRun&&selected.value?.id===id)transactions.value={...result,items:more?[...(transactions.value?.items??[]),...result.items]:result.items}}
- }catch(e){if(!disposed&&current===queryRun){queryError.value=userMessage(e);if(kind==='balance')balance.value=undefined;else transactions.value=undefined}}
+ }catch(e){if(!disposed&&current===queryRun){queryError.value=userMessage(e);if(kind==='registration')registration.value=undefined;else if(kind==='balance')balance.value=undefined;else transactions.value=undefined}}
  finally{if(!disposed&&current===queryRun){busy.value=false;queryBusy.value=''}}
 }
 onMounted(async()=>{const ticket=typeof route.query.complete==='string'?route.query.complete:undefined,outcome=route.query.link;if(ticket||outcome)await router.replace({path:'/accounts/linked'});if(ticket){busy.value=true;try{state.value=await completeBankLink(ticket);message.value='본인 인증을 마치고 계좌를 연결했어요.'}catch(e){error.value=userMessage(e)}finally{busy.value=false;loading.value=false}}else if(outcome==='cancelled')message.value='계좌 연결을 취소했어요.';else if(outcome==='failed')error.value='계좌 연결을 완료하지 못했어요. 다시 연결해 주세요.';if(!state.value)await load()})
@@ -74,7 +82,7 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
    </section>
    <template v-else>
     <section class="bank-list" aria-labelledby="bank-list-title">
-     <div class="bank-list-head"><div><h2 id="bank-list-title" class="bank-list-title">등록한 계좌 <span>{{state.accounts.length}}개</span></h2><p>조회할 계좌를 선택해 주세요.</p></div><div v-if="state.refreshAvailable" class="bank-refresh"><button class="bank-refresh-button" @click="refreshRegistration" :disabled="busy" aria-label="등록 정보 새로고침" :aria-busy="refreshing"><UiIcon name="refresh" :class="{'bank-spinning':refreshing}"/><span>{{refreshing?'새로고침 중…':'등록 정보 새로고침'}}</span></button></div></div>
+     <div class="bank-list-head"><div><h2 id="bank-list-title" class="bank-list-title">등록한 계좌 <span>{{state.accounts.length}}개</span></h2><p>조회할 계좌를 선택해 주세요.</p></div><div v-if="state.refreshAvailable" class="bank-refresh"><button class="bank-refresh-button" @click="refreshRegistration" :disabled="busy" aria-label="등록 정보 새로고침" :aria-busy="refreshing"><UiIcon name="refresh" :class="{'bank-spinning':refreshing}"/><span>{{refreshing?'새로고침 중…':'등록 정보 새로고침'}}</span></button><button v-if="state.renewAvailable" class="bank-refresh-button bank-renew-button" :disabled="busy" aria-label="인증 갱신" @click="renewAuthentication">{{renewing?'갱신 중…':'인증 갱신'}}</button></div></div>
      <p v-if="needsNumberRefresh" class="bank-number-notice">이전에 저장된 번호 표시를 다시 확인해야 해요. <strong>등록 정보 새로고침</strong>을 눌러주세요.</p>
      <p v-if="!selected" class="bank-selection bank-no-selection"><UiIcon name="accounts"/><span>기본 조회 계좌를 아직 선택하지 않았어요.</span></p>
      <div class="bank-account-grid"><article v-for="account in state.accounts" :key="account.id" class="bank-account" :class="{'bank-account--selected':account.selected,'bank-selection':account.selected,'bank-account--inactive':account.status!=='ACTIVE'}" :data-bank="account.bankCode">
@@ -87,8 +95,9 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
      <p v-if="state.refreshAvailable" class="bank-list-hint">새로 등록한 계좌가 안 보이나요? 등록 정보를 새로고침해 주세요.</p>
     </section>
     <section v-if="selected&&selected.numberDisplayReady!==false&&state.queriesAvailable" ref="inquiryElement" tabindex="-1" class="bank-inquiry" aria-labelledby="bank-inquiry-title">
-     <div class="bank-inquiry__heading"><div><p class="bank-section-label">기본 계좌 조회</p><h2 id="bank-inquiry-title">{{selected.bankName}}</h2><p class="bank-inquiry-mask">{{selected.mask}}</p></div><button class="secondary bank-balance-button" :disabled="busy" @click="query('balance')">{{queryBusy==='balance'?'잔액 확인 중…':'잔액 확인'}}</button></div>
+     <div class="bank-inquiry__heading"><div><p class="bank-section-label">기본 계좌 조회</p><h2 id="bank-inquiry-title">{{selected.bankName}}</h2><p class="bank-inquiry-mask">{{selected.mask}}</p></div><div class="bank-inquiry__actions"><button v-if="state.registrationAvailable" class="secondary bank-registration-button" :disabled="busy" @click="query('registration')">{{queryBusy==='registration'?'확인 중…':'등록·동의 확인'}}</button><button class="secondary bank-balance-button" :disabled="busy" @click="query('balance')">{{queryBusy==='balance'?'잔액 확인 중…':'잔액 확인'}}</button></div></div>
      <p v-if="state.environment==='SANDBOX'||state.environment==='TEST'" class="bank-inquiry__note bank-test-note">은행 테스트 환경의 조회 정보예요.</p>
+     <dl v-if="registration" class="bank-registration-info" aria-label="금융결제원 계좌 등록 정보"><div><dt>등록 상태</dt><dd>{{registration.active?'사용 중':'해지됨'}}</dd></div><div><dt>예금주</dt><dd>{{registration.holderMasked}}</dd></div><div><dt>계좌 종류</dt><dd>{{accountTypeLabel(registration.accountType)}}</dd></div><div><dt>번호 표시</dt><dd>{{registration.mask}}</dd></div><div><dt>조회 동의</dt><dd>{{registration.inquiryAgreed?'동의함':'미동의'}}<small v-if="registration.inquiryAgreed">{{consentTime(registration.inquiryAgreedAt)}}</small></dd></div><div><dt>출금 동의</dt><dd>{{registration.transferAgreed?'동의함':'미동의'}}<small v-if="registration.transferAgreed">{{consentTime(registration.transferAgreedAt)}}</small></dd></div></dl>
      <div v-if="balance" class="bank-balance" role="status"><div><small>계좌 잔액</small><strong>{{money(balance.balanceKrw)}}</strong></div><div><small>출금 가능 금액</small><strong>{{money(balance.availableKrw)}}</strong></div><p>{{balance.productName}}</p></div>
      <div class="bank-transactions-heading"><h3>거래내역</h3><span>최대 93일 조회</span></div>
      <form class="bank-inquiry__form" @submit.prevent="query('transactions')"><label>시작일<input v-model="fromDate" type="date" required :max="toDate||today" :disabled="busy"></label><label>종료일<input v-model="toDate" type="date" required :min="fromDate" :max="today" :disabled="busy"></label><label>입출금 구분<select v-model="direction" :disabled="busy"><option value="A">전체</option><option value="I">입금</option><option value="O">출금</option></select></label><button class="primary" :disabled="busy">{{queryBusy==='transactions'?'내역 조회 중…':'거래내역 조회'}}</button></form>
@@ -242,4 +251,8 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
 @media(max-width:440px){.bank-refresh-button{font-size:12px}.bank-account__head p{font-size:13px}.bank-mask-source{font-size:12px}.bank-readonly{font-size:12px}.bank-account__actions .secondary,.bank-clear,.bank-unlink{font-size:13px}.bank-list-hint,.bank-register__note,.bank-inquiry__note{font-size:12px}.bank-register-steps li{font-size:12px}.bank-list-head>div:first-child{flex-basis:140px}.bank-transactions small{font-size:12px}}
 @media(max-width:350px){.bank-list-head>div:first-child{flex-basis:100%}.bank-account__actions{gap:9px}.bank-current-note{font-size:11px;gap:3px}.bank-current-note .ui-icon{width:13px;height:13px}.bank-account__actions .secondary{padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){.bank-spinning{animation:none}.bank-account,.bank-guide summary>.ui-icon{transition:none}}
+</style>
+
+<style scoped>
+.bank-refresh{display:flex;gap:8px;flex-wrap:wrap}.bank-inquiry__actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.bank-registration-info{margin:20px 0 0;padding:20px;background:#edf2e5;border:1px solid #d1ddc5;border-radius:14px;display:grid;grid-template-columns:1fr 1fr;gap:18px}.bank-registration-info>div{min-width:0}.bank-registration-info dt{font-size:12px;color:var(--bank-muted);margin-bottom:6px}.bank-registration-info dd{margin:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}.bank-registration-info small{display:block;font-size:11px;font-weight:400;color:var(--bank-muted);margin-top:6px}@media(max-width:600px){.bank-list-head:has(.bank-renew-button){flex-direction:column;align-items:stretch}.bank-list-head:has(.bank-renew-button)>div:first-child{flex:0 1 auto}.bank-list-head:has(.bank-renew-button) .bank-refresh{margin-left:0}.bank-inquiry__heading:has(.bank-registration-button){align-items:stretch;flex-direction:column}.bank-inquiry__actions{justify-content:stretch}.bank-inquiry__actions>.secondary{flex:1}.bank-registration-info{padding:16px;gap:18px 12px}.bank-refresh .bank-renew-button{width:auto;flex-shrink:0}.bank-refresh:has(.bank-renew-button)>.bank-refresh-button:first-child{width:auto;flex:1}}
 </style>

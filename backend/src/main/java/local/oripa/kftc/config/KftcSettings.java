@@ -8,6 +8,7 @@ public final class KftcSettings {
     private final boolean bankLinksEnabled;
     private final boolean sandboxTransfersEnabled;
     private final SecretValue sandboxContract;
+    private final boolean recipientChecks;
     private final String transactionPrefix;
     private final SecretValue clientId, clientSecret;
     public KftcSettings(Environment env) {
@@ -15,6 +16,7 @@ public final class KftcSettings {
         String enabled=env.getProperty("ORIPA_KFTC_SANDBOX_QUERIES_ENABLED","false");
         String links=env.getProperty("ORIPA_KFTC_BANK_LINK_ENABLED","false");
         String transfers=env.getProperty("ORIPA_KFTC_SANDBOX_TRANSFERS_ENABLED","false");
+        String recipient=env.getProperty("ORIPA_KFTC_SANDBOX_RECIPIENT_CHECKS_ENABLED","false");if(!java.util.Set.of("true","false").contains(recipient))throw KftcFailure.invalidRequest();recipientChecks="true".equals(recipient);
         if(!java.util.Set.of("DISABLED","SANDBOX").contains(mode)||!java.util.Set.of("true","false").contains(enabled)||!java.util.Set.of("true","false").contains(links)||!java.util.Set.of("true","false").contains(transfers))throw KftcFailure.invalidRequest();
         clientId=secret(env.getProperty("ORIPA_KFTC_CLIENT_ID",""));
         clientSecret=secret(env.getProperty("ORIPA_KFTC_CLIENT_SECRET",""));
@@ -32,6 +34,7 @@ public final class KftcSettings {
     public boolean bankLinksEnabled() { return bankLinksEnabled; }
     public boolean sandboxTransfersEnabled() { return sandboxTransfersEnabled&&bankLinksEnabled; }
     public boolean sandboxTransfersReady() { return sandboxTransfersEnabled()&&sandboxContract!=null&&transactionPrefixConfigured(); }
+    public boolean recipientChecksEnabled(){return recipientChecks&&sandboxTransfersReady();}
     public SecretValue sandboxContract() { if(!sandboxTransfersReady())throw new KftcFailure(KftcFailure.Reason.DISABLED);return sandboxContract; }
     public boolean transactionPrefixConfigured() { return !transactionPrefix.isBlank(); }
     public String transactionPrefix() { if(!transactionPrefixConfigured())throw new KftcFailure(KftcFailure.Reason.DISABLED);return transactionPrefix; }

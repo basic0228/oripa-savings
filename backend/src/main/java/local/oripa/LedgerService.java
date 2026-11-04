@@ -121,7 +121,7 @@ class LedgerService {
     if(o.get("catalog_pack_id")!=null)opening.putAll(obj("catalogPackId",o.get("catalog_pack_id"),"catalogPackImageUrl",CatalogController.imageUrl(o.get("catalog_image_url"))));
     if(own!=null)opening.putAll(obj("originalSeriesId",own.get("series_id"),"originalPackImageUrl",own.get("cover_url")));
     var sandbox=db.one("sandboxBank",obj("id",oid));
-    if(sandbox!=null){req.put("sourceAccountId",sandbox.get("source_bank_id"));req.put("targetAccountId",sandbox.get("target_bank_id"));opening.put("executionMode","KFTC_SANDBOX");opening.put("bankTest",obj("withdrawalStatus",sandbox.get("withdrawal_status"),"depositStatus",sandbox.get("deposit_status"),"stopped",sandbox.get("stopped")));}
+    if(sandbox!=null){req.put("sourceAccountId",sandbox.get("source_bank_id"));req.put("targetAccountId",sandbox.get("target_bank_id"));opening.put("executionMode","KFTC_SANDBOX");opening.put("bankTest",obj("withdrawalStatus",sandbox.get("withdrawal_status"),"depositStatus",sandbox.get("deposit_status"),"stopped",sandbox.get("stopped"),"recipientStatus",Boolean.TRUE.equals(sandbox.get("recipient_checked"))?"CONFIRMED":Boolean.TRUE.equals(sandbox.get("recipient_check_required"))?"WAITING":"NOT_REQUIRED"));}
     Map<String,Object> grant=null;
     if(g!=null){Map<String,Object> gc=new HashMap<>(g);gc.put("id",g.get("card_id"));gc.put("name",g.get("card_name_snapshot"));gc.put("rarity",g.get("rarity_label_snapshot"));grant=obj("id",g.get("grant_id"),"openingId",oid,"card",card(gc),"status",g.get("status"),"grantedAt",Models.timestamp(g,"granted_at"));}
     String next=Set.of("GRANTED","REVEALED").contains(status)?"VIEW_RESULT":Set.of("FAILED","REVERSED").contains(status)?"BACK_TO_PACK":"POLL_STATUS";

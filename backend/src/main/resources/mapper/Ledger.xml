@@ -68,7 +68,7 @@
     INSERT INTO opening(opening_id,user_id,pack_version_id,source_account_id,target_account_id,source_display_snapshot,target_display_snapshot,amount_krw,client_request_id,request_payload_hash,idempotency_key,mock_scenario,catalog_snapshot_id,catalog_pack_id,created_at)
     VALUES(#{id},#{user},#{version},#{source},#{target},#{sourceDisplay},#{targetDisplay},#{amount},#{key},#{hash},#{providerKey},#{scenario},#{catalogSnapshot,jdbcType=OTHER},#{catalogPack,jdbcType=OTHER},COALESCE(CAST(#{acceptedAt,jdbcType=VARCHAR} AS timestamptz),statement_timestamp()))
   </insert>
-  <select id="sandboxBank" resultType="map">SELECT source_bank_id,target_bank_id,withdrawal_status,deposit_status,stopped FROM sandbox_bank_transfer WHERE opening_id=#{id}</select>
+  <select id="sandboxBank" resultType="map">SELECT source_bank_id,target_bank_id,withdrawal_status,deposit_status,stopped,recipient_check_required,recipient_checked FROM sandbox_bank_transfer WHERE opening_id=#{id}</select>
   <insert id="newTransfer">INSERT INTO transfer(transfer_id,opening_id,provider_idempotency_key,route_type) VALUES(#{transferId},#{id},#{providerKey},'DIRECT')</insert>
   <insert id="task">
     INSERT INTO provider_outbox(outbox_id,opening_id,transfer_id,task_type,task_key,next_attempt_at)
@@ -98,7 +98,7 @@
   <update id="resolveCases">UPDATE reconciliation_case SET status='RESOLVED',resolved_at=now() WHERE opening_id=#{id} AND status IN('OPEN','INVESTIGATING')</update>
   <update id="recoverLeases">UPDATE provider_outbox SET status='PENDING',claim_token=NULL,claimed_until=NULL,next_attempt_at=now() WHERE status='CLAIMED' AND claimed_until&lt;now()</update>
   <select id="claim" resultType="map">SELECT * FROM provider_outbox WHERE status='PENDING' AND next_attempt_at&lt;=now() ORDER BY next_attempt_at FOR UPDATE SKIP LOCKED LIMIT 1</select>
-  <update id="lease">UPDATE provider_outbox SET status='CLAIMED',claim_token=#{token},claimed_until=now()+interval '30 seconds',attempt_count=attempt_count+1 WHERE outbox_id=#{taskId}</update>
+  <update id="lease">UPDATE provider_outbox SET status='CLAIMED',claim_token=#{token},claimed_until=now()+CASE WHEN EXISTS(SELECT 1 FROM sandbox_bank_transfer b WHERE b.opening_id=provider_outbox.opening_id) THEN interval '90 seconds' ELSE interval '30 seconds' END,attempt_count=attempt_count+1 WHERE outbox_id=#{taskId}</update>
   <update id="done">UPDATE provider_outbox SET status='DONE',claim_token=NULL,claimed_until=NULL,completed_at=now() WHERE outbox_id=#{taskId} AND status='CLAIMED' AND claim_token=#{token}</update>
   <update id="retry">UPDATE provider_outbox SET status='PENDING',claim_token=NULL,claimed_until=NULL,next_attempt_at=now()+(#{delay}*interval '1 millisecond'),last_error_code=#{error,jdbcType=VARCHAR} WHERE outbox_id=#{taskId} AND status='CLAIMED' AND claim_token=#{token}</update>
   <select id="provider" resultType="map">SELECT * FROM mock_provider_transfer WHERE provider_key=#{providerKey}</select>

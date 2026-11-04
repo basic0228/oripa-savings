@@ -9,7 +9,9 @@ export interface BankLinkState {
  transferSupported:false;selectedAccountId?:string;accounts:LinkedBankAccount[];
  refreshAvailable?:boolean;
  transferConsentEnabled?:boolean;
+ renewAvailable?:boolean;registrationAvailable?:boolean;
 }
+export interface BankRegistration {accountId:string;bankName:string;mask:string;holderMasked:string;accountType:string;active:boolean;inquiryAgreed:boolean;transferAgreed:boolean;inquiryAgreedAt?:string;transferAgreedAt?:string;checkedAt:string}
 export interface BankBalance {accountId:string;balanceKrw:number;availableKrw:number;bankName:string;productName:string;accountType:string;checkedAt:string}
 export interface BankTransaction {date:string;time:string;direction:'입금'|'출금';type:string;description:string;amountKrw:number;balanceAfterKrw:number}
 export interface BankTransactionPage {accountId:string;items:BankTransaction[];nextCursor?:string;checkedAt:string}
