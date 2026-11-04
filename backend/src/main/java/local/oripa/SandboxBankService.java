@@ -43,10 +43,11 @@ class SandboxBankService {
  String display(Map<String,Object> a){return str(a,"bank_name")+" · "+str(a,"account_mask_positioned");}
  Map<String,Object> recipient(UUID user,long version,Models.Create request){
   if(!settings.recipientChecksEnabled())throw unavailable();var pair=pair(user,version,request);var pack=ledger.validPack(request.packId(),request.packVersionId());long amount=((Number)pack.get("amount_krw")).longValue();
-  inquiries.begin(user);try{var s=inquiries.snapshot(user,version,request.sourceAccountId());var t=inquiries.snapshot(user,version,request.targetAccountId());var identity=gateway().transferIdentity(inquiries.credential(s),inquiries.reference(s),inquiries.reference(t));
-   var result=recipients.read(tokens.institution(),new KftcRecipientApi.Request(new ContractAccount("N",settings.sandboxContract()),gateway().transactionId(),SecretValue.of(inquiries.reference(t)),str(pair.target(),"bank_code"),Long.toString(amount),gateway().requestedAt(),customer(user,identity.name(),inquiries.reference(s))));
+  inquiries.begin(user);var stage=RecipientCheckFailure.Stage.ACCOUNT_INFORMATION;try{var s=inquiries.snapshot(user,version,request.sourceAccountId());var t=inquiries.snapshot(user,version,request.targetAccountId());var identity=gateway().transferIdentity(inquiries.credential(s),inquiries.reference(s),inquiries.reference(t));
+   stage=RecipientCheckFailure.Stage.INSTITUTION_AUTH;var institution=tokens.institution();stage=RecipientCheckFailure.Stage.RECIPIENT_QUERY;
+   var result=recipients.read(institution,new KftcRecipientApi.Request(new ContractAccount("N",settings.sandboxContract()),gateway().transactionId(),SecretValue.of(inquiries.reference(t)),str(pair.target(),"bank_code"),Long.toString(amount),gateway().requestedAt(),customer(user,identity.name(),inquiries.reference(s))));
    inquiries.unchanged(s);inquiries.unchanged(t);return obj("targetAccountId",request.targetAccountId(),"bankName",result.bankName(),"mask",result.mask(),"holderMasked",result.holderMasked(),"amountKrw",amount,"receivable",true,"checkedAt",Instant.now().toString(),"environment","SANDBOX","realMoneyMoved",false);
-  }catch(Api.Fault f){throw f;}catch(RuntimeException ignored){throw fault(503,"BANK_RECIPIENT_QUERY_FAILED","받을 계좌를 확인하지 못했어요. 테스트 등록 정보와 계좌를 다시 확인해 주세요.","RETRY_QUERY");}finally{inquiries.end(user);}
+  }catch(Api.Fault f){throw f;}catch(RuntimeException failure){throw RecipientCheckFailure.map(stage,failure);}finally{inquiries.end(user);}
  }
  Customer customer(UUID user,String name,String reference){return new Customer(name,user.toString().replace("-","").substring(0,20),"TR",SecretValue.of(reference));}
  Map<String,Object> row(UUID opening){return links.one("SELECT * FROM sandbox_bank_transfer WHERE opening_id=?",opening);}

@@ -9,6 +9,7 @@ import ProbabilitySummary from '../components/ProbabilitySummary.vue'
 import PackShowcase from '../components/PackShowcase.vue'
 import { userMessage, accountMessage } from '../api/ux-copy.js'
 import { useAuth } from '../stores/auth.js'
+import {readSavingsPreferences} from '../api/savings-preferences.js'
 import { loginLocation } from '../api/navigation.js'
 import ModalDialog from '../components/ModalDialog.vue'
 import {simulationControlsEnabled} from '../api/mode.js'
@@ -16,9 +17,7 @@ import SandboxBankPanel from '../components/SandboxBankPanel.vue'
 import {packCardsByRarity} from '../api/card-order.js'
 import UiIcon from '../components/UiIcon.vue'
 const bankMode=ref(false),bankPanel=ref<InstanceType<typeof SandboxBankPanel>>()
-const settingsOpen=computed(()=>route.query.settings==='accounts')
-function accountSettings(){confirm.value=false;void router.replace({path:route.path,query:{...route.query,settings:'accounts'}})}
-function finishSettings(){const query={...route.query};delete query.settings;void router.replace({path:route.path,query})}
+function accountSettings(){confirm.value=false;void router.push({path:'/accounts/linked',query:{configure:'savings',returnTo:route.path==='/accounts'?'/oripa':route.path}})}
 async function openPack(){if(bankMode.value){await bankPanel.value?.openConfirm();return}if(personal.value&&(!source.value||!target.value)){accountSettings();return}await openConfirm()}
 const route = useRoute(), router = useRouter(), store = useDemo(), auth = useAuth()
 const personal = computed(() => !serverMode || !!auth.member)
@@ -28,7 +27,8 @@ let detailRun=0,previewRun=0,disposed=false
 let previewFlight:{key:string;promise:Promise<void>}|undefined
 const pack = computed(() => detail.value?.id===route.params.id?detail.value:(packs.value.find(p => p.id === route.params.id) ?? (route.params.id?undefined:packs.value[0]))!)
 const targetKey = serverMode ? currentMemberId() ? `oripa.server.target.v2.${currentMemberId()}` : '' : 'oripa.mock.target'
-const sourceId = ref(targetKey ? localStorage.getItem(targetKey+'.source')??'' : ''), targetId = ref(targetKey ? localStorage.getItem(targetKey) ?? '' : '')
+const savedPreferences=readSavingsPreferences(localStorage,currentMemberId())
+const sourceId=ref(serverMode?savedPreferences.mock.source:''),targetId=ref(serverMode?savedPreferences.mock.target:(targetKey?localStorage.getItem(targetKey)??'':''))
 const source = computed(() => accounts.value.find(a=>a.id===sourceId.value)!)
 const target = computed(() => accounts.value.find(a=>a.id===targetId.value)!)
 const accountsOnly = computed(() => route.path === '/accounts')
@@ -58,18 +58,18 @@ async function preview() {
   } catch(e){if(current()){eligible.value=false;error.value=userMessage(e)}}finally{if(run===previewRun)previewFlight=undefined}})()
   previewFlight={key,promise};return promise
 }
-watch(sourceId,()=>{if(targetKey&&source.value)localStorage.setItem(targetKey+'.source',sourceId.value)})
-watch(targetId, () => { if (targetKey&&target.value) localStorage.setItem(targetKey,targetId.value) })
+watch(targetId,()=>{if(!serverMode&&targetKey&&target.value)localStorage.setItem(targetKey,targetId.value)})
 watch(()=>accounts.value,()=>{
   if(!accounts.value.length)return
-  if(!accounts.value.some(a=>a.id===sourceId.value&&a.role==='SOURCE'))sourceId.value=accounts.value.find(a=>a.role==='SOURCE')?.id??''
-  if(!accounts.value.some(a=>a.id===targetId.value&&a.role==='TARGET'))targetId.value=accounts.value.find(a=>a.role==='TARGET'&&a.depositCapability==='ELIGIBLE')?.id??''
+  if(!sourceId.value)sourceId.value=accounts.value.find(a=>a.role==='SOURCE')?.id??''
+  if(!targetId.value)targetId.value=accounts.value.find(a=>a.role==='TARGET'&&a.depositCapability==='ELIGIBLE')?.id??''
 },{immediate:true,flush:'sync'})
 watch([sourceId,targetId,detailReady,()=>pack.value?.versionId,()=>pack.value?.catalogPackId,()=>store.preparationReady],()=>{
   previewRun++;previewFlight=undefined;eligible.value=false;reason.value='';dailyRewardQuota.value=undefined;confirm.value=false;void preview()
 },{flush:'sync'})
 watch(confirm,open=>{if(!open)slider.value=0})
 onMounted(async () => {
+  if(serverMode&&(accountsOnly.value||route.query.settings==='accounts')){accountSettings();return}
   try {
     if(route.params.id)await Promise.all([loadDetail(),personal.value?store.prepare():Promise.resolve()])
     else {await store.loadCatalog();await Promise.all([loadDetail(),personal.value?store.prepare():Promise.resolve()])}
@@ -114,10 +114,9 @@ onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefi
     </template>
     <section v-if="!accountsOnly && (pack.sourcePacks?.length??0)>1" class="reward-source-picker"><label>어떤 팩을 열어볼까요?<select :value="pack.catalogPackId" @change="chooseSource" :disabled="detailLoading||!detailReady||store.busy||!!store.pending" aria-label="가상 수집 팩 선택"><option v-for="p in pack.sourcePacks" :key="p.id" :value="p.id">{{p.name}}</option></select></label><p>가상 카드 기록이 컬렉션에 담겨요. 실물 상품은 지급되지 않아요.</p></section>
     <p v-if="error" class="alert" role="alert">{{error}}</p><p v-if="detailLoading" role="status">팩 속 카드를 불러오고 있어요.</p>
-    <section v-if="settingsOpen" class="opening-settings"><header><div><p class="eyebrow">개봉에 사용할 계좌</p><h2>계좌 설정</h2></div><button class="secondary" @click="finishSettings">설정 완료</button></header><p>이 설정은 다음 팩에서도 사용해요. 실제 돈은 이동하지 않아요.</p></section>
-    <SandboxBankPanel ref="bankPanel" :compact="!settingsOpen" @settings="accountSettings" v-if="serverMode&&personal&&!accountsOnly&&detailReady" :pack="pack" :pending="!!store.pending" :preparing="!store.preparationReady" @mode="bankMode=$event" @created="id=>router.replace('/transaction/'+id)"/>
+    <SandboxBankPanel ref="bankPanel" @settings="accountSettings" v-if="serverMode&&personal&&!accountsOnly&&detailReady" :pack="pack" :pending="!!store.pending" :preparing="!store.preparationReady" @mode="bankMode=$event" @created="id=>router.replace('/transaction/'+id)"/>
     <div v-if="personal&&!store.preparationReady" class="preparation-status" :role="store.preparationError?'alert':'status'"><p>{{store.preparationError||'계좌와 진행 중인 기록을 확인하고 있어요.'}}</p><button v-if="store.preparationError" class="secondary" :disabled="store.preparationLoading" @click="store.prepare().catch(()=>{})">계좌 다시 불러오기</button></div>
-    <section v-if="(settingsOpen||accountsOnly) && !bankMode && personal && source && target" class="account-section">
+    <section v-if="accountsOnly && !bankMode && personal && source && target" class="account-section">
       <div class="section-head"><h2>보내고 받을 체험 계좌</h2></div>
       <div class="account-panel">
         <div class="account-grid"><label class="account-box"><span>보낼 계좌</span><select v-model="sourceId" aria-label="보낼 체험 계좌"><option v-for="a in accounts.filter(a=>a.role==='SOURCE')" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select><small>이 계좌에서 모의저축 금액을 보내요.</small></label><label class="account-box"><span>받을 계좌</span><select v-model="targetId" aria-label="받을 체험 계좌"><option v-for="a in accounts.filter(a=>a.role==='TARGET')" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select><small>{{target.depositCapability==='ELIGIBLE'?'이 체험 계좌로 받을 수 있어요.':'이 계좌는 받을 수 있는지 확인되지 않았어요.'}}</small></label></div>

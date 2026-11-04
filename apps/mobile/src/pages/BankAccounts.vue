@@ -7,6 +7,8 @@ import {useAuth} from '../stores/auth.js'
 import {userMessage} from '../api/ux-copy.js'
 import ModalDialog from '../components/ModalDialog.vue'
 import UiIcon from '../components/UiIcon.vue'
+import SavingsAccountSettings from '../components/SavingsAccountSettings.vue'
+import {safeReturnTo} from '../api/navigation.js'
 const route=useRoute(),router=useRouter(),state=ref<BankLinkState>(),loading=ref(true),busy=ref(false),error=ref(''),message=ref(''),confirm=ref(false),removing=ref<LinkedBankAccount>()
 const statusElement=ref<HTMLElement>()
 const inquiryElement=ref<HTMLElement>()
@@ -44,7 +46,7 @@ async function renewAuthentication(){
 const accountTypeLabel=(code:string)=>({1:'수시입출금',2:'예·적금',6:'수익증권',T:'종합계좌'}[code]??'정보 없음')
 const consentTime=(value?:string)=>value?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(value)):'일시 정보 없음'
 async function load(){const current=++run;loading.value=true;try{const result=await bankLinks();if(!disposed&&current===run)state.value=result}catch(e){if(!disposed&&current===run)error.value=userMessage(e)}finally{if(!disposed&&current===run)loading.value=false}}
-async function connect(){if(busy.value||!state.value?.available)return;busy.value=true;connecting.value=true;error.value='';try{const result=await startBankLink(),url=new URL(result.authorizationUrl);const bank=url.protocol==='https:'&&['testapi.openbanking.or.kr','openapi.openbanking.or.kr'].includes(url.hostname)&&!url.username&&!url.password&&(!url.port||url.port==='443');const fixture=state.value.environment==='TEST'&&['127.0.0.1','localhost'].includes(location.hostname)&&url.origin===location.origin;if(!bank&&!fixture)throw new Error('계좌 인증 주소를 확인할 수 없어요.');if(!disposed)location.assign(url.href)}catch(e){if(!disposed)error.value=userMessage(e)}finally{if(!disposed){busy.value=false;connecting.value=false}}}
+async function connect(){if(busy.value||!state.value?.available)return;busy.value=true;connecting.value=true;error.value='';try{const result=await startBankLink(),url=new URL(result.authorizationUrl);const bank=url.protocol==='https:'&&['testapi.openbanking.or.kr','openapi.openbanking.or.kr'].includes(url.hostname)&&!url.username&&!url.password&&(!url.port||url.port==='443');const fixture=state.value.environment==='TEST'&&['127.0.0.1','localhost'].includes(location.hostname)&&url.origin===location.origin;if(!bank&&!fixture)throw new Error('계좌 인증 주소를 확인할 수 없어요.');if(!disposed){if(route.query.configure==='savings'&&route.query.returnTo&&auth.member?.id)sessionStorage.setItem('oripa.savings.return.'+auth.member.id,safeReturnTo(route.query.returnTo));location.assign(url.href)}}catch(e){if(!disposed)error.value=userMessage(e)}finally{if(!disposed){busy.value=false;connecting.value=false}}}
 async function choose(id:string|null){if(busy.value)return;clearQueries();busy.value=true;error.value='';try{const result=await selectBankAccount(id);if(!disposed){state.value=result;message.value=id?'기본 조회 계좌를 선택했어요.':'기본 계좌 선택을 해제했어요.'}}catch(e){if(!disposed)error.value=userMessage(e)}finally{if(!disposed)busy.value=false}}
 function askUnlink(account:LinkedBankAccount){if(busy.value)return;removing.value=account;error.value='';confirm.value=true}
 async function unlink(){if(busy.value||!removing.value)return;clearQueries();busy.value=true;error.value='';const id=removing.value.id;try{const result=await unlinkBankAccount(id);if(!disposed){state.value=result;confirm.value=false;removing.value=undefined;message.value='계좌 연결을 해제했어요.';await nextTick();statusElement.value?.focus()}}catch(e){if(!disposed){error.value=userMessage(e);if(state.value){state.value.accounts=state.value.accounts.map(a=>a.id===id?{...a,status:'REVOKING',selected:false}:a);if(state.value.selectedAccountId===id)state.value.selectedAccountId=undefined}await load()}}finally{if(!disposed)busy.value=false}}
@@ -59,7 +61,7 @@ async function query(kind:'balance'|'transactions'|'registration',more=false){
  }catch(e){if(!disposed&&current===queryRun){queryError.value=userMessage(e);if(kind==='registration')registration.value=undefined;else if(kind==='balance')balance.value=undefined;else transactions.value=undefined}}
  finally{if(!disposed&&current===queryRun){busy.value=false;queryBusy.value=''}}
 }
-onMounted(async()=>{const ticket=typeof route.query.complete==='string'?route.query.complete:undefined,outcome=route.query.link;if(ticket||outcome)await router.replace({path:'/accounts/linked'});if(ticket){busy.value=true;try{state.value=await completeBankLink(ticket);message.value='본인 인증을 마치고 계좌를 연결했어요.'}catch(e){error.value=userMessage(e)}finally{busy.value=false;loading.value=false}}else if(outcome==='cancelled')message.value='계좌 연결을 취소했어요.';else if(outcome==='failed')error.value='계좌 연결을 완료하지 못했어요. 다시 연결해 주세요.';if(!state.value)await load()})
+onMounted(async()=>{const ticket=typeof route.query.complete==='string'?route.query.complete:undefined,outcome=route.query.link;if(ticket||outcome){const key='oripa.savings.return.'+auth.member?.id,back=sessionStorage.getItem(key);sessionStorage.removeItem(key);await router.replace({path:'/accounts/linked',query:back?{configure:'savings',returnTo:safeReturnTo(back)}:{}});}if(ticket){busy.value=true;try{state.value=await completeBankLink(ticket);message.value='본인 인증을 마치고 계좌를 연결했어요.'}catch(e){error.value=userMessage(e)}finally{busy.value=false;loading.value=false}}else if(outcome==='cancelled')message.value='계좌 연결을 취소했어요.';else if(outcome==='failed')error.value='계좌 연결을 완료하지 못했어요. 다시 연결해 주세요.';if(!state.value)await load()})
 onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
 </script>
 <template>
@@ -72,6 +74,7 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
   <div v-if="state?.available" class="bank-context"><span class="bank-environment" v-if="state.environment==='SANDBOX'||state.environment==='TEST'"><i aria-hidden="true"></i>테스트 환경</span><p class="bank-readonly"><UiIcon name="shield"/><span>{{state.transferConsentEnabled?'조회·이체 테스트용 · 실제 돈은 이동하지 않아요.':'조회 전용 · 실제 이체는 지원하지 않아요.'}}</span></p></div>
   <p v-if="message" ref="statusElement" role="status" tabindex="-1" class="bank-status"><UiIcon name="check"/><span>{{message}}</span></p>
   <p v-if="error&&!confirm" class="alert" role="alert">{{error}}</p>
+  <SavingsAccountSettings v-if="state" :state="state" :busy="busy"/>
   <div v-if="loading" role="status" class="bank-loading"><span>연결한 계좌를 확인하고 있어요.</span><div aria-hidden="true" class="bank-skeleton-grid"><div v-for="n in 2" :key="n"><i></i><i></i><i></i></div></div></div>
   <div v-else-if="state&&!state.available" class="bank-empty bank-unavailable"><span class="bank-empty-icon" aria-hidden="true"><UiIcon name="accounts"/></span><h2>실제 계좌 연결을 준비하고 있어요.</h2><p>지금은 체험 계좌로 모의저축을 이용할 수 있어요.</p><RouterLink to="/accounts" class="secondary">체험 계좌 보기 →</RouterLink></div>
   <template v-else-if="state">

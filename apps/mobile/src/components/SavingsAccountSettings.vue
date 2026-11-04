@@ -1,0 +1,46 @@
+<script setup lang="ts">
+import {computed,nextTick,onMounted,ref,watch} from 'vue'
+import {useRoute,useRouter} from 'vue-router'
+import type {BankLinkState} from '../../../../packages/contracts/bank-links.js'
+import {currentMemberId} from '../api/http.js'
+import {readSavingsPreferences,saveSavingsPreferences,type SavingsPreferences} from '../api/savings-preferences.js'
+import {safeReturnTo} from '../api/navigation.js'
+import {useDemo} from '../stores/demo.js'
+import {useAuth} from '../stores/auth.js'
+import UiIcon from './UiIcon.vue'
+const props=defineProps<{state:BankLinkState;busy:boolean}>(),store=useDemo(),auth=useAuth(),route=useRoute(),router=useRouter()
+const box=ref<HTMLDetailsElement>(),expanded=ref(route.query.configure==='savings'),saved=ref(readSavingsPreferences(localStorage,currentMemberId())),draft=ref<SavingsPreferences>(JSON.parse(JSON.stringify(saved.value))),message=ref(''),error=ref('')
+const owner=()=>currentMemberId(),returnTo=computed(()=>route.query.returnTo?safeReturnTo(route.query.returnTo):'')
+const banks=computed(()=>props.state.accounts.filter(a=>a.status==='ACTIVE'&&a.numberDisplayReady!==false))
+const sources=computed(()=>draft.value.mode==='bank'?banks.value.map(a=>({id:a.id,label:a.bankName+' · '+a.mask,allowed:!!a.transferAgreed})):store.accounts.filter(a=>a.role==='SOURCE').map(a=>({id:a.id,label:a.label+' · '+a.mask,allowed:true})))
+const targets=computed(()=>draft.value.mode==='bank'?banks.value.map(a=>({id:a.id,label:a.bankName+' · '+a.mask,allowed:true})):store.accounts.filter(a=>a.role==='TARGET').map(a=>({id:a.id,label:a.label+' · '+a.mask,allowed:a.depositCapability==='ELIGIBLE'})))
+const selectedPair=computed(()=>draft.value[draft.value.mode]),ready=computed(()=>store.preparationReady&&!props.busy&&sources.value.some(a=>a.id===selectedPair.value.source&&a.allowed)&&targets.value.some(a=>a.id===selectedPair.value.target&&a.allowed)&&selectedPair.value.source!==selectedPair.value.target)
+const summary=computed(()=>{const p=saved.value[saved.value.mode];const list=saved.value.mode==='bank'?props.state.accounts.map(a=>({id:a.id,label:a.bankName+' · '+a.mask})):store.accounts.map(a=>({id:a.id,label:a.label+' · '+a.mask}));const s=list.find(a=>a.id===p.source),t=list.find(a=>a.id===p.target);return s&&t?s.label+' → '+t.label:'보낼 계좌와 저축할 계좌를 지정해 주세요.'})
+async function prepare(){error.value='';try{await store.prepare();if(!draft.value.mock.source)draft.value.mock.source=store.accounts.find(a=>a.role==='SOURCE')?.id??'';if(!draft.value.mock.target)draft.value.mock.target=store.accounts.find(a=>a.role==='TARGET'&&a.depositCapability==='ELIGIBLE')?.id??''}catch{error.value=store.preparationError}}
+function toggle(event:Event){expanded.value=(event.currentTarget as HTMLDetailsElement).open;if(expanded.value)void prepare()}
+async function save(){if(!ready.value||!owner())return;try{saveSavingsPreferences(localStorage,owner()!,draft.value);saved.value=JSON.parse(JSON.stringify(draft.value));message.value='개봉에 사용할 계좌 설정을 저장했어요.';error.value='';if(returnTo.value)await router.push(returnTo.value);else expanded.value=false}catch{error.value='설정을 저장하지 못했어요. 다시 시도해 주세요.'}}
+watch(()=>auth.member?.id,()=>{saved.value=readSavingsPreferences(localStorage,owner());draft.value=JSON.parse(JSON.stringify(saved.value));message.value='';error.value=''})
+watch(()=>route.query.configure,async value=>{if(value==='savings'){expanded.value=true;await prepare();await nextTick();box.value?.scrollIntoView({block:'start',behavior:'auto'})}})
+onMounted(async()=>{if(expanded.value){await prepare();await nextTick();box.value?.scrollIntoView({block:'start',behavior:'auto'})}})
+</script>
+<template>
+ <section class="savings-settings-section">
+ <p v-if="message" class="settings-message" role="status">{{message}}</p>
+ <details ref="box" :open="expanded" class="savings-settings" @toggle="toggle"><summary><span class="settings-mark"><UiIcon name="accounts"/></span><span class="settings-summary"><strong>저축 계좌 설정</strong><small>{{saved.mode==='bank'?'은행 이체 테스트':'체험 계좌'}} · {{summary}}</small></span><span class="settings-edit">변경 <UiIcon name="chevron"/></span></summary>
+ <div class="savings-settings-body"><p>팩을 열 때 사용할 모드와 계좌를 여기서 정해 두세요.</p>
+  <div class="settings-modes" role="group" aria-label="저축 이용 모드"><button :aria-pressed="draft.mode==='mock'" :disabled="busy" @click="draft.mode='mock';message=''">체험 계좌<small>앱에서 가볍게 연습</small></button><button :aria-pressed="draft.mode==='bank'" :disabled="busy||!state.transferConsentEnabled" @click="draft.mode='bank';message=''">은행 이체 테스트<small>연결한 계좌로 테스트</small></button></div>
+  <p class="settings-note">실제 돈은 이동하지 않아요.</p>
+  <p v-if="!store.preparationReady" role="status" class="settings-note">계좌 정보를 확인하고 있어요.</p>
+  <div class="settings-account-fields"><label>송금 계좌<select v-model="selectedPair.source" aria-label="송금 계좌" :disabled="busy||!store.preparationReady"><option value="" disabled>보낼 계좌 선택</option><option v-for="a in sources" :key="a.id" :value="a.id" :disabled="!a.allowed">{{a.label}}{{a.allowed?'':' · 출금 동의 필요'}}</option></select></label><label>저축할 계좌<select v-model="selectedPair.target" aria-label="저축할 계좌" :disabled="busy||!store.preparationReady"><option value="" disabled>받을 계좌 선택</option><option v-for="a in targets" :key="a.id" :value="a.id" :disabled="!a.allowed||a.id===selectedPair.source">{{a.label}}</option></select></label></div>
+  <p v-if="draft.mode==='bank'&&!sources.some(a=>a.allowed)" class="settings-warning">출금에 동의한 계좌가 필요해요. 아래 계좌의 관리 메뉴에서 출금 동의를 진행해 주세요.</p>
+  <p v-if="draft.mode==='bank'&&banks.length<2" class="settings-warning">서로 다른 연결 계좌 두 개가 필요해요. 계좌 추가하기에서 연결해 주세요.</p>
+  <p v-if="selectedPair.source&&selectedPair.source===selectedPair.target" class="settings-warning">송금 계좌와 저축할 계좌를 다르게 골라 주세요.</p>
+  <p v-if="error" class="alert" role="alert">{{error}}</p>
+  <div class="settings-save"><small>설정은 현재 브라우저에서 회원별로 저장돼요.</small><button class="primary" :disabled="!ready" @click="save">{{returnTo?(returnTo.startsWith('/packs/')?'저장하고 팩으로 돌아가기':'저장하고 돌아가기'):'설정 저장'}}</button></div>
+ </div></details>
+ </section>
+</template>
+<style scoped>
+.savings-settings-section{margin:0 0 28px}.savings-settings{border:1px solid #d5dfcc;border-radius:12px;background:linear-gradient(120deg,#edf2e5,#f8f7ee);scroll-margin-top:20px}.savings-settings>summary{display:flex;align-items:center;gap:14px;padding:18px 20px;min-height:76px;cursor:pointer;list-style:none}.savings-settings>summary::-webkit-details-marker{display:none}.settings-mark{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;border-radius:12px;background:#e3ebd8;color:#526d46}.settings-mark .ui-icon{width:22px;height:22px}.settings-summary{min-width:0;flex:1}.settings-summary strong{display:block;font-size:15px;color:#314f3d;line-height:1.7}.settings-summary small{display:block;font-size:12px;color:#71806b;line-height:1.8;overflow-wrap:anywhere}.settings-edit{display:flex;gap:8px;align-items:center;font-size:12px;color:#52694e}.settings-edit .ui-icon{width:13px;height:13px;transform:rotate(90deg)}[open] .settings-edit .ui-icon{transform:rotate(-90deg)}.savings-settings-body{border-top:1px solid #dce3d6;padding:24px}.savings-settings-body>p:first-child{font-size:14px;color:#52694e;line-height:1.9;margin:0 0 18px;word-break:keep-all;text-wrap:pretty}.settings-modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:620px}.settings-modes button{text-align:left;min-height:72px;padding:14px 18px;border:1px solid #d2dcc7;border-radius:10px;background:#fafbf5;color:#52694e;font-size:14px}.settings-modes [aria-pressed=true]{border-color:#8fa47b;background:#e5edd9;box-shadow:inset 0 0 0 1px #8fa47b}.settings-modes small{display:block;font-size:12px;line-height:1.8;color:#71806b;font-weight:400}.settings-note{font-size:12px;color:#71806b;line-height:1.9;margin:12px 0}.settings-account-fields{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:22px 0}.settings-account-fields label{display:grid;gap:9px;min-width:0;font-size:13px;color:#52694e}.settings-account-fields select{width:100%;min-width:0;min-height:48px;padding:12px;border:1px solid #ccd8c1;border-radius:9px;background:#fafbf5;color:#293431;font-size:16px}.settings-warning{font-size:13px;line-height:1.9;color:#8a6c3c}.settings-save{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:20px;border-top:1px solid #dce3d6}.settings-save small{font-size:11px;line-height:1.8;color:#71806b}.settings-save .primary{width:auto;min-height:48px;padding:12px 20px;margin:0;border-radius:10px;font-size:13px;white-space:nowrap}.settings-message{font-size:13px;color:#425c47;padding:12px 16px;background:#edf2e5;border-radius:10px;line-height:1.8}
+@media(max-width:600px){.savings-settings>summary{padding:16px;gap:10px}.settings-mark{width:34px;height:34px}.settings-summary strong{font-size:14px}.settings-summary small{font-size:11px}.settings-edit{font-size:11px;gap:4px}.savings-settings-body{padding:20px}.settings-modes{gap:10px}.settings-modes button{font-size:13px;padding:12px}.settings-modes small{font-size:11px}.settings-account-fields{grid-template-columns:minmax(0,1fr);gap:18px}.settings-save{align-items:stretch;flex-direction:column;gap:14px}.settings-save .primary{width:100%;white-space:normal}}
+</style>
