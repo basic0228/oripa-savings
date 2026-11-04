@@ -34,7 +34,6 @@ onBeforeUnmount(()=>{disposed=true;generation++;clearTimeout(timer)})
       <h2 id="first-pack-title">팩 속 카드,<br>먼저 만나볼까요?</h2>
       <p class="preview-description">차곡차곡 쌓는 기록에,<br class="desktop-break"> 발견하는 즐거움을 더해보세요.</p>
       <p class="preview-disclaimer"><span aria-hidden="true">◇</span> 체험용 미리보기 · 저장·지급되지 않음</p>
-      <p v-if="ids.length" class="preview-account-note">도감 카드 중 균등하게 보여드려요. 실제 팩의 구성 확률과는 달라요.</p>
       <div v-if="state === 'revealed'" class="preview-actions">
 
         <RouterLink :to="action" class="preview-primary">{{signedIn ? '내 저축 시작하기' : '가입하고 첫 기록 시작하기'}} <span aria-hidden="true">↗</span></RouterLink>
@@ -58,6 +57,7 @@ onBeforeUnmount(()=>{disposed=true;generation++;clearTimeout(timer)})
         <span class="preview-open-label">{{!ready?'카드 준비 중…':state === 'opening' ? '열리는 중…' : '체험 팩 열기'}} <span aria-hidden="true">{{state === 'opening' ? '·' : '↗'}}</span></span>
       </button>
 
+      <p v-if="ids.length" class="preview-probability-note">도감 카드 중 균등하게 보여드려요. 실제 팩의 구성 확률과는 달라요.</p>
     </div>
   </section>
 </template>
@@ -75,4 +75,7 @@ onBeforeUnmount(()=>{disposed=true;generation++;clearTimeout(timer)})
 @media(prefers-reduced-motion:reduce){.preview-packet{transition:none}.preview-glow{display:none}.preview-pack-button:hover:not(:disabled) .preview-packet{transform:rotate(-7deg)}}
 /* Catalog reduced motion */
 @media(prefers-reduced-motion:reduce){[data-state=opening] .preview-packet,[data-state=opening] .packet-lid,[data-state=opening] .packet-body,[data-state=opening] .preview-card{animation:none!important}.preview-glow{display:none!important}}
+.preview-stage.catalog-ready{row-gap:16px;align-content:center}
+[data-state=revealed] .catalog-ready .preview-card{position:relative;top:auto;grid-row:1}
+.preview-probability-note{grid-row:2;max-width:340px;margin:0;font-size:10px;line-height:1.8;color:#68775e;text-align:center;overflow-wrap:anywhere}
 </style>

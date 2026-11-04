@@ -128,7 +128,7 @@ onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefi
     </section>
     <section v-if="!accountsOnly&&detailReady" class="candidate-section" aria-labelledby="candidate-heading">
       <header class="candidate-heading"><div><p class="eyebrow">팩 속 작은 발견</p><h2 id="candidate-heading">이 팩에서 만날 카드</h2><p>{{pack.cards.length}}종 · 높은 등급부터 보여드려요.</p></div><span class="candidate-count">{{Math.min(candidateLimit,candidateCards.length)}} / {{candidateCards.length}}</span></header>
-      <ProbabilitySummary :pack="pack" />
+      <ProbabilitySummary :pack="pack" collapsible />
       <div class="collection-grid candidate-grid"><article v-for="card in candidateCards.slice(0,candidateLimit)" :key="card.id" :data-card-id="card.id" :data-rarity="card.rarity"><GeoCard :card="card" compact/><div class="candidate-card-caption"><span class="candidate-rarity">{{card.rarity}}</span><h3>{{card.name}}</h3><p>나올 확률 {{cardChance(card.id)}}</p></div></article></div>
       <button v-if="candidateLimit<candidateCards.length" class="secondary candidate-more" @click="candidateLimit+=24">카드 더 보기 <span>{{candidateCards.length-Math.min(candidateLimit,candidateCards.length)}}장 남음</span><UiIcon name="plus"/></button>
       <p v-if="pack.catalogPackId" class="small-note">이 가상 수집 확률은 실제 상품의 봉입 확률과 달라요.</p>

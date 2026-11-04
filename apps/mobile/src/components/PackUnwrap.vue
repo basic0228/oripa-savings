@@ -34,7 +34,8 @@ defineEmits<{open:[]}>()
 .unwrap-card{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:translateY(55px) scale(.86);pointer-events:none}.unwrap-card :deep(.geo-card){margin:0 auto;max-width:240px;width:min(240px,85%)}
 [data-phase=waiting] .unwrap-packet{filter:drop-shadow(0 10px 20px #52634730)}
 [data-phase=opening] .unwrap-packet{animation:packet-release 700ms ease-out both;transition:none}[data-phase=opening] .unwrap-part--top{animation:seal-open 700ms ease-out both}[data-phase=opening] .unwrap-part--body{animation:wrapper-away 700ms ease-out both}[data-phase=opening] .unwrap-card{animation:first-rise 700ms ease-out both}[data-phase=opening] .unwrap-invitation{opacity:0}
-[data-phase=revealed] .unwrap-card{opacity:1;transform:none;pointer-events:auto}
+[data-phase=revealed]{min-height:0}
+[data-phase=revealed] .unwrap-card{position:relative;inset:auto;width:100%;opacity:1;transform:none;pointer-events:auto}
 @keyframes packet-release{0%{transform:rotate(-7deg) scale(1)}18%{transform:rotate(-7deg) scale(.95)}44%{transform:rotate(-4deg) scale(1.03)}100%{transform:rotate(-2deg) translateY(35px) scale(.96)}}
 @keyframes seal-open{0%,20%{transform:translateY(0) rotate(0);opacity:1}65%{transform:translateY(-45px) rotate(16deg);opacity:.6}100%{transform:translateY(-65px) rotate(22deg);opacity:0}}
 @keyframes wrapper-away{0%,40%{opacity:1}100%{transform:translateY(40px);opacity:0}}

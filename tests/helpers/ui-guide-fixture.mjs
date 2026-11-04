@@ -1,10 +1,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import http from 'node:http'
-import {chromium} from 'playwright-core'
+import {chromium,webkit} from 'playwright-core'
 
 /** Local-only rendering fixtures. No request is forwarded to an application API. */
-export async function uiGuideFixture(){
+export async function uiGuideFixture(options={}){
   const data=JSON.parse(fs.readFileSync('.local/pack-background-audit/public-fixtures.json'))
   const inventory=JSON.parse(fs.readFileSync('.local/pack-background-audit/inventory.json'))
   const catalog=JSON.parse(fs.readFileSync('test-results/fixed-price-before.json')).packs
@@ -19,8 +19,8 @@ export async function uiGuideFixture(){
   const accounts=[{id:'11111111-1111-4111-8111-111111111111',label:'체험 입출금',mask:'****1001',role:'SOURCE',accountType:'DEMAND',depositCapability:'ELIGIBLE',sample:true},{id:'22222222-2222-4222-8222-222222222222',label:'체험 자유적금',mask:'****2001',role:'TARGET',accountType:'FREE_INSTALLMENT_SAVINGS',depositCapability:'ELIGIBLE',sample:true}]
   function view(status=state.result,id=oid,pack=chosen){const success=['TRANSFER_SUCCEEDED','GRANTED','REVEALED'].includes(status);return {opening:{id,userId:member.id,request:{packId:pack.id,packVersionId:pack.versionId,clientRequestId:id},packName:pack.name,originalSeriesId:pack.originalSeriesId,originalPackImageUrl:pack.imageUrl,amountKrw:pack.amountKrw,status:status==='DEBIT_ONLY'?'UNKNOWN':status,sourceSnapshot:'체험 입출금 ****1001',targetSnapshot:'체험 자유적금 ****2001',createdAt:'2026-11-03T09:00:00Z',...(success?{transferSucceededAt:'2026-11-03T09:00:01Z'}:{}),scenario:'SUCCESS'},transfer:{id,openingId:id,status:success?'SUCCEEDED':status==='DEBIT_ONLY'?'DEBIT_ONLY':status==='FAILED'?'FAILED':status==='REVERSED'?'REVERSED':status==='PROCESSING'?'PROCESSING':'UNKNOWN'},...(['GRANTED','REVEALED'].includes(status)?{grant:{id,openingId:id,card:pack.cards[0],status:'ACTIVE',grantedAt:'2026-11-03T09:00:01Z'}}:{})}}
   const collection=[{card:own.cards[0],count:3},{card:own.cards[28],count:1},{card:moon.cards[0],count:2}]
-  const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true})
-  const context=await browser.newContext({viewport:{width:1280,height:900}}),page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>state.errors.push(e.message))
+  const browser=options.browser==='webkit'?await webkit.launch({executablePath:options.executablePath,headless:true}):await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true})
+  const context=await browser.newContext({viewport:{width:1280,height:900},...options.context}),page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>state.errors.push(e.message))
   const envelope=data=>({meta:{mode:'MOCK',realMoneyMoved:false,requestId:crypto.randomUUID(),...(state.signed?{memberId:member.id}:{})},data})
   await context.route('**/*',async route=>{const req=route.request(),u=new URL(req.url()),p=u.pathname.slice(7);let result
     if(u.origin!==origin){if(req.method()==='GET'&&images.has(req.url())){const im=images.get(req.url());return route.fulfill({body:fs.readFileSync(im.path),contentType:mime[path.extname(im.path)]??'image/jpeg'})}return route.abort()}

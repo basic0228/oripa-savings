@@ -126,6 +126,8 @@ details.candidate-section{border-block:1px solid var(--ui-border);margin-top:32p
 .hero-footer{gap:12px}
 .summary-panel .eyebrow,.summary-panel>p,.summary-panel .muted{font-size:14px;color:var(--ui-muted)}
 .summary-panel .text-link{font-size:14px}
+.summary-panel{isolation:isolate}
+.summary-panel .mini-orbit{z-index:-1;pointer-events:none}
 .collection-grid>article>p,.collection-grid h3 small{font-size:14px;color:var(--ui-muted)}
 .collection-grid h3{font-size:16px}
 .card-open{display:block;width:100%;padding:0;background:transparent;color:var(--ui-brand);border-radius:10px}
@@ -147,8 +149,8 @@ details.candidate-section{border-block:1px solid var(--ui-border);margin-top:32p
 .history-summary strong{font-size:32px;display:block;margin:8px 0}
 .history-summary small{display:block}
 .history-controls{gap:16px;align-items:end}
-.history-controls label{display:grid;gap:8px;font-size:14px;color:var(--ui-muted)}
-.history-controls input,.history-controls select{min-height:48px;font-size:14px;color:var(--ui-ink);padding:10px;border-color:var(--ui-border)}
+.history-controls label{display:grid;min-width:0;gap:8px;font-size:14px;color:var(--ui-muted)}
+.history-controls input,.history-controls select{min-width:0;max-width:100%;box-sizing:border-box;min-height:48px;font-size:14px;color:var(--ui-ink);padding:10px;border-color:var(--ui-border)}
 .history-row small{font-size:13px;color:var(--ui-muted);max-width:none;overflow-wrap:anywhere}
 .history-row h3{font-size:18px}
 .my-summary p,.my-summary span,.my-summary small,.my-links b{font-size:14px;color:var(--ui-muted)}
@@ -220,3 +222,6 @@ details.candidate-section{border-block:1px solid var(--ui-border);margin-top:32p
   .hero-footer>strong>span{display:block}
 }
 @media(max-height:480px){.ui-dialog{max-height:calc(100dvh - 16px)}.ui-dialog__header{padding-block:8px}.ui-dialog__actions{padding-block:8px}.ui-dialog__body{padding-block:12px}.ui-dialog.confirm-sheet{max-height:calc(100dvh - 16px)}}
+
+/* Native iOS month controls need the full row at phone widths. */
+@media(max-width:600px){.history-controls{grid-template-columns:minmax(0,1fr);gap:16px}.history-controls input,.history-controls select{font-size:16px}.history-controls input::-webkit-date-and-time-value{min-width:0;text-align:left}}
