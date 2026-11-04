@@ -26,10 +26,10 @@ class BankLinkRefreshService {
    links.lock(user);links.member(user,version);var current=connection(user);
    Object generation=links.jdbc.queryForMap("SELECT generation FROM bank_link_profile WHERE user_id=?",user).get("generation");
    if(current==null||!Objects.equals(snapshot.get("connection_id"),current.get("connection_id"))||!Objects.equals(snapshot.get("credential_cipher"),current.get("credential_cipher"))||!Objects.equals(snapshot.get("generation"),generation))throw fault(409,"BANK_LINK_CHANGED","연결 정보가 바뀌었어요. 현재 계좌를 다시 확인해 주세요.","RELOAD_ACCOUNTS");
-   // Refresh existing registrations only. Stale provider data cannot reattach a revoked account.
-   Set<String> allowed=new HashSet<>(links.jdbc.queryForList("SELECT ref_hash FROM bank_link_account WHERE connection_id=? AND user_id=? AND status IN('ACTIVE','EXPIRED')",String.class,current.get("connection_id"),user));
-   var existingAccounts=grant.accounts().stream().filter(a->allowed.contains(links.secrets.fingerprint(a.reference()))).toList();
-   links.save(user,new BankLinkGateway.Grant(grant.subject(),grant.credential(),existingAccounts));return links.list(user);
+   // Import newly consented accounts for this identity, while keeping explicit unlinks effective.
+   Set<String> blocked=new HashSet<>(links.jdbc.queryForList("SELECT ref_hash FROM bank_link_account WHERE connection_id=? AND user_id=? AND status IN('REVOKED','REVOKING')",String.class,current.get("connection_id"),user));
+   var consentedAccounts=grant.accounts().stream().filter(a->!blocked.contains(links.secrets.fingerprint(a.reference()))).toList();
+   links.save(user,new BankLinkGateway.Grant(grant.subject(),grant.credential(),consentedAccounts));return links.list(user);
   });
  }
  Map<String,Object> connection(UUID user){return links.one("SELECT connection_id,credential_cipher FROM bank_link_connection WHERE user_id=? AND provider=? AND environment=? AND status='ACTIVE'",user,links.gateway.provider(),links.gateway.environment());}
