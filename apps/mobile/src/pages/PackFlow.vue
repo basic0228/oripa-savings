@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { currentMemberId } from '../api/http.js'
 import type { Scenario, Pack, DailyRewardQuota }  from '../../../../packages/contracts/index.js'
@@ -18,7 +18,8 @@ const route = useRoute(), router = useRouter(), store = useDemo(), auth = useAut
 const personal = computed(() => !serverMode || !!auth.member)
 const packs = computed(() => store.packs), accounts = computed(() => store.accounts)
 const detail=ref<Pack>(), detailLoading=ref(true), detailReady=ref(false), candidateLimit=ref(24)
-let detailRun=0
+let detailRun=0,previewRun=0,disposed=false
+let previewFlight:{key:string;promise:Promise<void>}|undefined
 const pack = computed(() => detail.value?.id===route.params.id?detail.value:(packs.value.find(p => p.id === route.params.id) ?? (route.params.id?undefined:packs.value[0]))!)
 const targetKey = serverMode ? currentMemberId() ? `oripa.server.target.v2.${currentMemberId()}` : '' : 'oripa.mock.target'
 const sourceId = ref(''), targetId = ref(targetKey ? localStorage.getItem(targetKey) ?? '' : '')
@@ -35,44 +36,51 @@ const cardChance=(id:string)=>((pack.value.weights?.find(w=>w.cardId===id)?.prob
 const money = (n: number) => `${n.toLocaleString('ko-KR')}원`
 const payload = () => ({ packId: pack.value.id, packVersionId: pack.value.versionId, sourceAccountId: sourceId.value, targetAccountId: targetId.value, ...(pack.value.catalogPackId?{catalogPackId:pack.value.catalogPackId}:{}),...(pack.value.probabilityVersionId?{probabilityVersionId:pack.value.probabilityVersionId}:{}) })
 async function preview() {
-  if(!personal.value || !detailReady.value || !pack.value || !sourceId.value || !targetId.value) return
-  const input=payload(),run=detailRun,owner=currentMemberId()
-  const current=()=>run===detailRun && owner===currentMemberId() && input.packId===pack.value.id && input.packVersionId===pack.value.versionId && input.sourceAccountId===sourceId.value && input.targetAccountId===targetId.value
-  try {
+  if(!personal.value || !store.preparationReady || !detailReady.value || !pack.value || !sourceId.value || !targetId.value) return
+  const input=payload(),key=JSON.stringify(input)
+  if(previewFlight?.key===key)return previewFlight.promise
+  const run=++previewRun,detailVersion=detailRun,owner=currentMemberId()
+  error.value=''
+  const current=()=>!disposed&&run===previewRun&&detailVersion===detailRun && owner===currentMemberId() && input.packId===pack.value?.id && input.packVersionId===pack.value?.versionId && input.sourceAccountId===sourceId.value && input.targetAccountId===targetId.value
+  const promise=(async()=>{try {
     const v=(await api.preview(input)).data
     if(!current())return
     if(v.pack.versionId!==input.packVersionId){detail.value=v.pack;eligible.value=false;confirm.value=false;error.value='팩 구성이 변경됐어요. 확률을 확인하고 다시 진행해 주세요.';return}
     dailyRewardQuota.value=v.dailyRewardQuota
     eligible.value=v.allowed;reason.value=v.allowed?'':v.reasonCode==='DAILY_REWARD_LIMIT_REACHED'?userMessage({code:v.reasonCode}):accountMessage(v.reason)
-  } catch(e){if(current()){eligible.value=false;error.value=userMessage(e)}}
+  } catch(e){if(current()){eligible.value=false;error.value=userMessage(e)}}finally{if(run===previewRun)previewFlight=undefined}})()
+  previewFlight={key,promise};return promise
 }
-watch(targetId, () => { if (targetKey) localStorage.setItem(targetKey,targetId.value); void preview() })
-watch(sourceId,()=>void preview())
+watch(targetId, () => { if (targetKey) localStorage.setItem(targetKey,targetId.value) })
+watch(()=>accounts.value,()=>{
+  if(!accounts.value.some(a=>a.id===sourceId.value&&a.role==='SOURCE'))sourceId.value=accounts.value.find(a=>a.role==='SOURCE')?.id??''
+  if(!accounts.value.some(a=>a.id===targetId.value&&a.role==='TARGET'))targetId.value=accounts.value.find(a=>a.role==='TARGET'&&a.depositCapability==='ELIGIBLE')?.id??''
+},{immediate:true,flush:'sync'})
+watch([sourceId,targetId,detailReady,()=>pack.value?.versionId,()=>pack.value?.catalogPackId,()=>store.preparationReady],()=>{
+  previewRun++;previewFlight=undefined;eligible.value=false;reason.value='';dailyRewardQuota.value=undefined;confirm.value=false;void preview()
+},{flush:'sync'})
 watch(confirm,open=>{if(!open)slider.value=0})
 onMounted(async () => {
   try {
-    await store.loadCatalog()
-    await loadDetail()
-    if (!personal.value) return
-    sourceId.value = accounts.value.find(a => a.role === 'SOURCE')?.id ?? ''
-    if (!accounts.value.some(a => a.id === targetId.value)) targetId.value = accounts.value.find(a => a.role === 'TARGET' && a.depositCapability === 'ELIGIBLE')?.id ?? ''
-    await preview()
-  } catch (e) { error.value = userMessage(e) }
+    if(route.params.id)await Promise.all([loadDetail(),personal.value?store.prepare():Promise.resolve()])
+    else {await store.loadCatalog();await Promise.all([loadDetail(),personal.value?store.prepare():Promise.resolve()])}
+  } catch (e) { if(!disposed&&!store.preparationError)error.value = userMessage(e) }
 })
 async function loadDetail(){
   const run=++detailRun;confirm.value=false;slider.value=0;detailLoading.value=true;detailReady.value=false;eligible.value=false;candidateLimit.value=24;error.value='';
-  try{const id=String(route.params.id??packs.value[0]?.id??'');if(!id)return;const result=(await api.getPack(id,route.params.catalogPackId?String(route.params.catalogPackId):undefined)).data;if(run!==detailRun)return;detail.value=result;detailReady.value=true;await preview()}catch(e){if(run===detailRun)error.value=userMessage(e)}finally{if(run===detailRun)detailLoading.value=false}
+  try{const id=String(route.params.id??packs.value[0]?.id??'');if(!id)return;const result=(await api.getPack(id,route.params.catalogPackId?String(route.params.catalogPackId):undefined)).data;if(disposed||run!==detailRun)return;detail.value=result;detailReady.value=true}catch(e){if(!disposed&&run===detailRun)error.value=userMessage(e)}finally{if(!disposed&&run===detailRun)detailLoading.value=false}
 }
 watch(()=>[route.params.id,route.params.catalogPackId],()=>void loadDetail())
 async function chooseSource(event:Event){const id=(event.target as HTMLSelectElement).value;if(pack.value&&id)await router.replace({path:'/packs/'+pack.value.id+'/source/'+id,query:route.query})}
-async function openConfirm() { if (!personal.value) { await router.push(loginLocation(route.path)); return }; if(!detailReady.value||detailLoading.value)return; await preview(); if(!eligible.value)return;confirm.value=true; slider.value=0 }
+async function openConfirm() { if (!personal.value) { await router.push(loginLocation(route.path)); return }; if(!detailReady.value||detailLoading.value||!store.preparationReady||store.pending)return;const key=JSON.stringify(payload());await preview();if(disposed||!eligible.value||!store.preparationReady||store.pending||key!==JSON.stringify(payload()))return;confirm.value=true;slider.value=0 }
 function closeConfirm() { if(!store.busy&&!submitting.value) {confirm.value=false;slider.value=0} }
 async function completeSlider() {
-  if (!personal.value || slider.value < 100 || submitting.value || store.busy || !eligible.value || store.pending || !detailReady.value || detailLoading.value) {slider.value=0;return}
+  if (!personal.value || slider.value < 100 || submitting.value || store.busy || !eligible.value || store.pending || !store.preparationReady || !detailReady.value || detailLoading.value) {slider.value=0;return}
   submitting.value=true
   try { if(simulationControlsEnabled)await api.setScenario(scenario.value); const v=await store.submit(payload()); if(v) await router.replace(`/transaction/${v.opening.id}`) }
   catch(e) {error.value=userMessage(e);slider.value=0}finally{submitting.value=false}
 }
+onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefined})
 </script>
 <template>
   <section v-if="error && !pack"><RouterLink :to="listLocation" class="back-link">← 팩 목록</RouterLink><p class="alert" role="alert">{{error}}</p></section>
@@ -97,7 +105,8 @@ async function completeSlider() {
     </template>
     <section v-if="!accountsOnly && (pack.sourcePacks?.length??0)>1" class="reward-source-picker"><label>어떤 팩을 열어볼까요?<select :value="pack.catalogPackId" @change="chooseSource" :disabled="detailLoading||!detailReady||store.busy||!!store.pending" aria-label="가상 수집 팩 선택"><option v-for="p in pack.sourcePacks" :key="p.id" :value="p.id">{{p.name}}</option></select></label><p>가상 카드 기록이 컬렉션에 담겨요. 실물 상품은 지급되지 않아요.</p></section>
     <p v-if="error" class="alert" role="alert">{{error}}</p><p v-if="detailLoading" role="status">팩 속 카드를 불러오고 있어요.</p>
-    <SandboxBankPanel v-if="serverMode&&personal&&!accountsOnly&&detailReady" :pack="pack" :pending="!!store.pending" @mode="bankMode=$event" @created="id=>router.replace('/transaction/'+id)"/>
+    <SandboxBankPanel v-if="serverMode&&personal&&!accountsOnly&&detailReady" :pack="pack" :pending="!!store.pending" :preparing="!store.preparationReady" @mode="bankMode=$event" @created="id=>router.replace('/transaction/'+id)"/>
+    <div v-if="personal&&!store.preparationReady" class="preparation-status" :role="store.preparationError?'alert':'status'"><p>{{store.preparationError||'계좌와 진행 중인 기록을 확인하고 있어요.'}}</p><button v-if="store.preparationError" class="secondary" :disabled="store.preparationLoading" @click="store.prepare().catch(()=>{})">계좌 다시 불러오기</button></div>
     <section v-if="!bankMode && personal && source && target" class="account-section">
       <div class="section-head"><h2>보내고 받을 체험 계좌</h2></div>
       <div class="account-panel">
@@ -105,7 +114,7 @@ async function completeSlider() {
         <p v-if="reason" class="alert" role="alert">{{reason}}</p><p class="small-note">실제 은행과 연결되지 않은 체험 계좌예요.</p>
         <p v-if="dailyRewardQuota" class="small-note reward-quota">카드 보상은 회원당 하루 {{dailyRewardQuota.limit}}회 · 오늘 {{dailyRewardQuota.remaining}}회 남았어요.<br>저축 시작일 기준 · 한국 시간 자정에 새로 시작해요.</p>
         <RouterLink v-if="accountsOnly" to="/oripa" class="primary">마음에 드는 팩 고르기 →</RouterLink>
-        <div v-else class="transfer-ready"><div class="transfer-ready__summary"><span>{{pack.name}}</span><strong>{{money(pack.amountKrw)}} <small>모의저축</small></strong></div><button class="primary" @click="openConfirm" :disabled="!!store.pending||detailLoading||!detailReady||!eligible">보낼 금액 확인 →</button><RouterLink v-if="store.pending" :to="`/transaction/${store.pending.opening.id}`" class="text-link">이전 결과 이어보기 →</RouterLink></div>
+        <div v-else class="transfer-ready"><div class="transfer-ready__summary"><span>{{pack.name}}</span><strong>{{money(pack.amountKrw)}} <small>모의저축</small></strong></div><button class="primary" @click="openConfirm" :disabled="!!store.pending||!store.preparationReady||detailLoading||!detailReady||!eligible">보낼 금액 확인 →</button><RouterLink v-if="store.pending" :to="`/transaction/${store.pending.opening.id}`" class="text-link">이전 결과 이어보기 →</RouterLink></div>
       </div>
     </section>
     <details v-if="!accountsOnly" class="candidate-section" @toggle="candidateOpen=($event.target as HTMLDetailsElement).open">

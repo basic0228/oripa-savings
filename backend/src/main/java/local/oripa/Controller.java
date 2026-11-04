@@ -20,6 +20,7 @@ class Controller {
   }
   @GetMapping("/packs/{id}") Map<String,Object> pack(@PathVariable UUID id,@RequestParam(required=false)UUID catalogPackId){return ok(ledger.detail(id,catalogPackId));}
   @GetMapping("/me/accounts") Map<String,Object> accounts(){return ok(ledger.accounts());}
+  @GetMapping("/me/savings-preparation") Map<String,Object> preparation(){return ok(ledger.preparation());}
   @PostMapping("/me/accounts") Map<String,Object> link(@Valid @RequestBody Models.Link body){
     return ok(ledger.db.tx(()->{
       ledger.db.one("lockUser",obj("user",user()));Map<String,Object> a=ledger.ownedAccount(body.fixtureAccountId());

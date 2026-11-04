@@ -10,9 +10,9 @@ const route = useRoute(), router = useRouter(), store = useDemo(), auth = useAut
 const startupError = ref(''), startupLoading = ref(true), logoutBusy = ref(false)
 const transaction = computed(() => route.path.startsWith('/transaction'))
 async function restore() {
-  startupLoading.value = true; startupError.value = ''
-  try { const restored = await store.recover(!serverMode); if (!serverMode && restored && !transaction.value) await router.replace(`/transaction/${restored.opening.id}`) }
-  catch (e) { startupError.value = userMessage(e) }
+  if(!serverMode)startupLoading.value = true; startupError.value = ''
+  try { const restored = serverMode?await store.prepare():await store.recover(); if (!serverMode && restored && !transaction.value) await router.replace(`/transaction/${restored.opening.id}`) }
+  catch (e) { if(!serverMode)startupError.value = userMessage(e) }
   finally { startupLoading.value = false }
 }
 onMounted(async () => { if (serverMode) { try { await auth.ensure() } catch (e) { auth.ready = true; startupError.value = userMessage(e) } finally { startupLoading.value = false } } else await restore() })

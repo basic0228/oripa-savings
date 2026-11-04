@@ -25,6 +25,7 @@ export class ServerSavingsApi implements SavingsApi {
   listPacks() { return this.all<Pack>('/packs') }
   getPack(id:string,catalogPackId?:string) {return this.request<Pack>(`/packs/${id}${catalogPackId?'?catalogPackId='+encodeURIComponent(catalogPackId):''}`)}
   listAccounts() { return this.request<Account[]>('/me/accounts') }
+  preparation() {return this.request<{accounts:Account[];pending?:OpeningView}>('/me/savings-preparation')}
   preview(input: Omit<CreateOpeningRequest, 'clientRequestId'>) {
     return this.request<Preview>(`/packs/${input.packId}/transfer-preview?sourceAccountId=${input.sourceAccountId}&targetAccountId=${input.targetAccountId}${input.catalogPackId?'&catalogPackId='+encodeURIComponent(input.catalogPackId):''}`)
   }

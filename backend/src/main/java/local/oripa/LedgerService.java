@@ -36,6 +36,12 @@ class LedgerService {
     if(c.get("original_render")!=null)result.putAll(obj("originalArt",originals.art(c.get("original_render")),"rendererVersion",1,"virtualOnly",true,"rightsStatus","OWN_ORIGINAL"));
     if(c.get("source_card_id")!=null)result.putAll(obj("sourceCardId",c.get("source_card_id"),"sourceSnapshotId",c.get("source_snapshot_id"),"imageUrl",CatalogController.imageUrl(c.get("image_url")),"originalRarity",c.get("original_rarity"),"language",c.get("language"),"cardNumber",c.get("card_number"),"virtualOnly",true,"rightsStatus","PENDING"));return result;}
   List<Map<String,Object>> accounts(){return db.list("accounts",obj("user",user())).stream().map(this::accountView).toList();}
+  Map<String,Object> preparation(){return db.tx(()->{
+    var active=db.one("pending",obj("user",user()));
+    var snapshot=active==null?null:lockedView(id(active,"opening_id"));
+    if(snapshot!=null&&!Set.of("CREATED","REQUESTED","PROCESSING","UNKNOWN").contains(snapshot.get("openingStatus")))snapshot=null;
+    return obj("accounts",accounts(),"pending",snapshot);
+  });}
   Map<String,Object> accountView(Map<String,Object> a){return obj("id",a.get("account_id"),"label",a.get("product_name"),"mask",a.get("account_mask"),"role","WITHDRAWAL".equals(a.get("account_role"))?"SOURCE":"TARGET","accountType",a.get("account_type"),"depositCapability",a.get("deposit_capability"),"sample",true,"ownerVerified",a.get("owner_verified"),"linkStatus",a.get("link_status"));}
   Map<String,Object> ownedAccount(UUID account){
     Map<String,Object> a=db.one("account",obj("user",user(),"account",account));

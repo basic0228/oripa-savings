@@ -15,26 +15,41 @@ export const useDemo = defineStore('demo', () => {
   const packs = ref<Pack[]>([]), accounts = ref<Account[]>([]), history = ref<OpeningView[]>([])
   const collection = ref<CollectionEntry[]>([]), serverTotals = ref({total: 0, monthly: 0})
   const busy = ref(false), error = ref(''), recovered = ref(false)
+  const preparationReady=ref(!serverMode),preparationLoading=ref(false),preparationError=ref(''),activeOpening=ref<OpeningView>()
+  let preparationFlight:Promise<void>|undefined
+  let preparationVersion=0
   let epoch = 0
   const owner = () => serverMode ? currentMemberId() : 'browser-mock'
   const current = (version: number, id: string | null) => version === epoch && id === owner()
   function pendingKey() { if (serverMode && !owner()) throw new ApiError('AUTH_REQUIRED', '로그인이 필요합니다.', 401); return serverMode ? `oripa.server.pending-request.v2.${owner()}` : 'oripa.mock.pending-request.v1' }
-  function clearPrivate() { epoch++; accounts.value = []; history.value = []; collection.value = []; serverTotals.value = {total: 0, monthly: 0}; busy.value = false; error.value = ''; recovered.value = false; if (api instanceof ServerSavingsApi) api.resetTotals() }
+  function clearPrivate() { epoch++; preparationFlight=undefined;preparationReady.value=!serverMode;preparationLoading.value=false;preparationError.value='';activeOpening.value=undefined;accounts.value = []; history.value = []; collection.value = []; serverTotals.value = {total: 0, monthly: 0}; busy.value = false; error.value = ''; recovered.value = false; if (api instanceof ServerSavingsApi) api.resetTotals() }
   const total = computed(() => serverMode ? serverTotals.value.total : summary(history.value))
   const monthly = computed(() => serverMode ? serverTotals.value.monthly : summary(history.value, kstMonth(new Date().toISOString())))
-  const pending = computed(() => history.value.find(v => (serverMode ? ['CREATED','REQUESTED','PROCESSING','UNKNOWN'] : ['REQUESTED','PROCESSING','UNKNOWN','DEBIT_ONLY','TRANSFER_SUCCEEDED']).includes(v.opening.status)))
+  const pending = computed(() => serverMode?activeOpening.value:history.value.find(v => ['REQUESTED','PROCESSING','UNKNOWN','DEBIT_ONLY','TRANSFER_SUCCEEDED'].includes(v.opening.status)))
+  async function prepare(force=false):Promise<void>{
+    if(force){preparationVersion++;preparationFlight=undefined}
+    if(preparationFlight)return preparationFlight
+    const version=epoch,id=owner(),generation=preparationVersion;if(serverMode&&!id)return
+    const owned=()=>current(version,id)&&generation===preparationVersion
+    preparationLoading.value=true;preparationReady.value=false;preparationError.value=''
+    const flight=(async()=>{
+      try{if(api instanceof ServerSavingsApi){const result=(await api.preparation()).data;if(!owned())return;accounts.value=result.accounts;activeOpening.value=result.pending;recovered.value ||= !!result.pending}else await loadCatalog();if(owned())preparationReady.value=true}
+      catch(e){if(owned()){preparationError.value=userMessage(e);throw e}}
+      finally{if(owned()){preparationLoading.value=false;preparationFlight=undefined}}
+    })();preparationFlight=flight;return flight
+  }
   async function loadCatalog() {
     const version = epoch, id = owner()
-    try { const p = (await api.listPacks()).data, a = serverMode && !id ? [] : (await api.listAccounts()).data; if (current(version,id)) { packs.value = p; accounts.value = a } }
+    try { const [p,a]=await Promise.all([api.listPacks(),serverMode&&!id?Promise.resolve({data:[] as Account[]}):api.listAccounts()]); if (current(version,id)) { packs.value = p.data; accounts.value = a.data } }
     catch (e) { if (current(version,id)) throw e }
   }
   async function refresh() {
     if (serverMode && !owner()) { await loadCatalog(); return }
     const version = epoch, id = owner()
     try {
-      const [p,a,h,c] = await Promise.all([api.listPacks(),api.listAccounts(),api.listHistory(),api.listCollection()])
+      const [p,,h,c] = await Promise.all([api.listPacks(),prepare(),api.listHistory(),api.listCollection()])
       if (!current(version,id)) return
-      packs.value = p.data; accounts.value = a.data; history.value = h.data; collection.value = c.data
+      packs.value = p.data; history.value = h.data; collection.value = c.data
       if (api instanceof ServerSavingsApi) serverTotals.value = {...api.totals}
     } catch (e) { if (current(version,id)) throw e }
   }
@@ -58,7 +73,7 @@ export const useDemo = defineStore('demo', () => {
       localStorage.setItem(key,JSON.stringify(request))
       const result = await createOrRestore(request,key)
       if (!current(version,id)) return
-      localStorage.removeItem(key); await refresh(); return result
+      localStorage.removeItem(key); const preparation=prepare(true);await Promise.all([preparation,refresh()]);return result
     } catch (e) { if (current(version,id)) { error.value = userMessage(e); throw e } }
     finally { if (current(version,id)) busy.value = false }
   }
@@ -70,5 +85,5 @@ export const useDemo = defineStore('demo', () => {
     if (existing) recovered.value = true
     return existing
   }
-  return {packs,accounts,history,collection,busy,error,recovered,total,monthly,pending,loadCatalog,refresh,submit,recover,clearPrivate}
+  return {packs,accounts,history,collection,busy,error,recovered,total,monthly,pending,preparationReady,preparationLoading,preparationError,prepare,loadCatalog,refresh,submit,recover,clearPrivate}
 })

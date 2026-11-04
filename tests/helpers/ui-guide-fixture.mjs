@@ -39,6 +39,7 @@ export async function uiGuideFixture(){
     else if(p.startsWith('/packs/')&&p.endsWith('/transfer-preview'))result={pack:data.plans.find(p=>p.id===u.pathname.split('/')[4]),source:accounts[0],target:accounts[1],allowed:state.allowed,reason:state.allowed?undefined:'ACCOUNT_NOT_ELIGIBLE'}
     else if(p.startsWith('/packs/'))result=data.details[p.split('/')[2]]??data.plans.find(x=>x.id===p.split('/')[2])
     else if(p==='/me/accounts')result=accounts
+    else if(p==='/me/savings-preparation')result={accounts,pending:state.transaction&&['CREATED','REQUESTED','PROCESSING','UNKNOWN'].includes(state.result)?view():undefined}
     else if(p==='/me/transfers')result={items:state.history?[view('REVEALED',oid,own),view('FAILED','cccccccc-cccc-4ccc-8ccc-cccccccccccc',moon),view('UNKNOWN','dddddddd-dddd-4ddd-8ddd-dddddddddddd',snow)]:[view(state.transaction?state.result:'REVEALED')],mockTotalKrw:1000,mockMonthTotalKrw:1000}
     else if(p==='/me/collection')result={items:collection}
     else if(p.startsWith('/openings/'))result=view()
