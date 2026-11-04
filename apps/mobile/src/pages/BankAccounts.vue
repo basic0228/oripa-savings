@@ -6,8 +6,11 @@ import {bankLinks,refreshBankLinks,startBankLink,completeBankLink,selectBankAcco
 import {useAuth} from '../stores/auth.js'
 import {userMessage} from '../api/ux-copy.js'
 import ModalDialog from '../components/ModalDialog.vue'
+import UiIcon from '../components/UiIcon.vue'
 const route=useRoute(),router=useRouter(),state=ref<BankLinkState>(),loading=ref(true),busy=ref(false),error=ref(''),message=ref(''),confirm=ref(false),removing=ref<LinkedBankAccount>()
 const statusElement=ref<HTMLElement>()
+const inquiryElement=ref<HTMLElement>()
+const connecting=ref(false),refreshing=ref(false)
 const auth=useAuth(),balance=ref<BankBalance>(),transactions=ref<BankTransactionPage>(),queryError=ref(''),queryBusy=ref('')
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
 const fromDate=ref(today.slice(0,8)+'01'),toDate=ref(today),direction=ref<'A'|'I'|'O'>('A')
@@ -15,20 +18,23 @@ let queryRun=0
 const money=(value:number)=>new Intl.NumberFormat('ko-KR').format(value)+'원'
 function clearQueries(){queryRun++;balance.value=undefined;transactions.value=undefined;queryError.value='';if(queryBusy.value){queryBusy.value='';busy.value=false}}
 watch([fromDate,toDate,direction],()=>{queryRun++;transactions.value=undefined;queryError.value='';if(queryBusy.value){queryBusy.value='';busy.value=false}}, {flush:'sync'})
-watch(()=>auth.member?.id,()=>{run++;clearQueries();state.value=undefined;busy.value=false;queryBusy.value='';message.value='';error.value=''}, {flush:'sync'})
+watch(()=>auth.member?.id,()=>{run++;clearQueries();state.value=undefined;busy.value=false;connecting.value=false;refreshing.value=false;queryBusy.value='';message.value='';error.value=''}, {flush:'sync'})
 let run=0,disposed=false
 const selected=computed(()=>state.value?.accounts.find(a=>a.selected&&a.status==='ACTIVE'))
 const needsNumberRefresh=computed(()=>state.value?.accounts.some(a=>a.numberDisplayReady===false))
 const numberLabel=(account:LinkedBankAccount)=>account.numberDisplayReady===false?'번호 표시 재확인':account.mask
+const bankMarks:Record<string,string>={'004':'KB','003':'IBK','088':'신한','020':'우리','081':'하나','011':'NH','090':'K'}
+const bankMonogram=(account:LinkedBankAccount)=>bankMarks[account.bankCode]??account.bankName.slice(0,1)
+function focusInquiry(){inquiryElement.value?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});inquiryElement.value?.focus({preventScroll:true})}
 async function refreshRegistration(){
  if(busy.value||!state.value?.refreshAvailable)return
- clearQueries();const current=++run,owner=auth.member?.id,priorIds=new Set(state.value.accounts.map(a=>a.id));busy.value=true;error.value='';message.value=''
+ clearQueries();const current=++run,owner=auth.member?.id,priorIds=new Set(state.value.accounts.map(a=>a.id));busy.value=true;refreshing.value=true;error.value='';message.value=''
  try{const result=await refreshBankLinks();if(!disposed&&current===run&&owner===auth.member?.id){const added=result.accounts.filter(a=>a.status==='ACTIVE'&&!priorIds.has(a.id)).length;state.value=result;message.value=added?`새 계좌 ${added}개를 목록에 추가했어요.`:result.accounts.some(a=>a.status==='ACTIVE')?'금융결제원에서 등록 정보를 다시 확인했어요.':'조회에 동의한 계좌가 없어요. 계좌 연결하기로 다시 확인해 주세요.'}}
  catch(e){if(!disposed&&current===run&&owner===auth.member?.id)error.value=userMessage(e)}
- finally{if(!disposed&&current===run)busy.value=false}
+ finally{if(!disposed&&current===run){busy.value=false;refreshing.value=false}}
 }
 async function load(){const current=++run;loading.value=true;try{const result=await bankLinks();if(!disposed&&current===run)state.value=result}catch(e){if(!disposed&&current===run)error.value=userMessage(e)}finally{if(!disposed&&current===run)loading.value=false}}
-async function connect(){if(busy.value||!state.value?.available)return;busy.value=true;error.value='';try{const result=await startBankLink(),url=new URL(result.authorizationUrl);const bank=url.protocol==='https:'&&['testapi.openbanking.or.kr','openapi.openbanking.or.kr'].includes(url.hostname)&&!url.username&&!url.password&&(!url.port||url.port==='443');const fixture=state.value.environment==='TEST'&&['127.0.0.1','localhost'].includes(location.hostname)&&url.origin===location.origin;if(!bank&&!fixture)throw new Error('계좌 인증 주소를 확인할 수 없어요.');if(!disposed)location.assign(url.href)}catch(e){if(!disposed)error.value=userMessage(e)}finally{if(!disposed)busy.value=false}}
+async function connect(){if(busy.value||!state.value?.available)return;busy.value=true;connecting.value=true;error.value='';try{const result=await startBankLink(),url=new URL(result.authorizationUrl);const bank=url.protocol==='https:'&&['testapi.openbanking.or.kr','openapi.openbanking.or.kr'].includes(url.hostname)&&!url.username&&!url.password&&(!url.port||url.port==='443');const fixture=state.value.environment==='TEST'&&['127.0.0.1','localhost'].includes(location.hostname)&&url.origin===location.origin;if(!bank&&!fixture)throw new Error('계좌 인증 주소를 확인할 수 없어요.');if(!disposed)location.assign(url.href)}catch(e){if(!disposed)error.value=userMessage(e)}finally{if(!disposed){busy.value=false;connecting.value=false}}}
 async function choose(id:string|null){if(busy.value)return;clearQueries();busy.value=true;error.value='';try{const result=await selectBankAccount(id);if(!disposed){state.value=result;message.value=id?'기본 조회 계좌를 선택했어요.':'기본 계좌 선택을 해제했어요.'}}catch(e){if(!disposed)error.value=userMessage(e)}finally{if(!disposed)busy.value=false}}
 function askUnlink(account:LinkedBankAccount){if(busy.value)return;removing.value=account;error.value='';confirm.value=true}
 async function unlink(){if(busy.value||!removing.value)return;clearQueries();busy.value=true;error.value='';const id=removing.value.id;try{const result=await unlinkBankAccount(id);if(!disposed){state.value=result;confirm.value=false;removing.value=undefined;message.value='계좌 연결을 해제했어요.';await nextTick();statusElement.value?.focus()}}catch(e){if(!disposed){error.value=userMessage(e);if(state.value){state.value.accounts=state.value.accounts.map(a=>a.id===id?{...a,status:'REVOKING',selected:false}:a);if(state.value.selectedAccountId===id)state.value.selectedAccountId=undefined}await load()}}finally{if(!disposed)busy.value=false}}
@@ -48,49 +54,192 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
 <template>
  <section class="bank-accounts">
   <RouterLink to="/my" class="back-link">← 내 기록</RouterLink>
-  <div class="bank-heading"><div><p class="eyebrow">나의 계좌</p><h1>연결한 계좌를 관리해요.</h1><p>본인 인증으로 연결하고, 조회할 계좌를 선택해 주세요.</p></div><button v-if="state?.available" class="primary" @click="connect" :disabled="busy||loading">{{busy?'처리 중이에요…':'계좌 연결하기 →'}}</button></div>
-  <p v-if="state?.available" class="bank-readonly">연결된 계좌는 조회용이에요. 실제 이체는 아직 지원하지 않아요.</p>
-  <section v-if="state?.environment==='SANDBOX'&&state.available" class="bank-register" aria-labelledby="bank-register-title">
-   <span class="bank-register__badge">금융결제원 테스트 환경</span><h2 id="bank-register-title">내 계좌 등록부터 시작해요.</h2>
-   <p>위의 <strong>계좌 연결하기</strong>를 누르면 금융결제원 인증 화면이 열려요. 그곳에서 본인 인증과 계좌 등록을 마치면 이 화면으로 돌아와요.</p>
-   <ol><li><b>1</b><span>금융결제원에서<br>본인 인증</span></li><li><b>2</b><span>은행·계좌 선택 후<br>조회에 동의</span></li><li><b>3</b><span>연결된 계좌를<br>앱에서 확인</span></li></ol>
-   <p class="bank-register__note">지금은 개발 테스트용이에요. 테스트 정보로 등록한 계좌·잔액이 표시될 수 있으며, 실제 송금은 진행되지 않아요. 계좌번호와 은행 비밀번호는 이 앱에 입력하지 않아요.</p>
-  </section>
-  <p v-if="message" ref="statusElement" role="status" tabindex="-1" class="bank-status">{{message}}</p><p v-if="error&&!confirm" class="alert" role="alert">{{error}}</p>
-  <p v-if="loading" role="status" class="bank-empty">연결한 계좌를 확인하고 있어요.</p>
-  <div v-else-if="state&&!state.available" class="bank-empty bank-unavailable"><span aria-hidden="true">◇</span><h2>실제 계좌 연결을 준비하고 있어요.</h2><p>지금은 체험 계좌로 모의저축을 이용할 수 있어요.</p><RouterLink to="/accounts" class="secondary">체험 계좌 보기 →</RouterLink></div>
+  <header class="bank-heading">
+   <div><p class="eyebrow">나의 계좌</p><h1>계좌 연결·관리</h1><p>{{state?.accounts.length?'연결한 계좌를 한눈에 확인하고 관리해요.':'내 계좌를 연결하고, 필요한 정보를 확인해요.'}}</p></div>
+   <button v-if="state?.available&&state.accounts.length" class="primary bank-add" @click="connect" :disabled="busy||loading" :aria-busy="connecting"><UiIcon name="plus"/>{{connecting?'인증 화면 여는 중…':'계좌 추가하기'}}</button>
+  </header>
+  <div v-if="state?.available" class="bank-context"><span class="bank-environment" v-if="state.environment==='SANDBOX'||state.environment==='TEST'"><i aria-hidden="true"></i>테스트 환경</span><p class="bank-readonly"><UiIcon name="shield"/><span>조회 전용 · 실제 이체는 지원하지 않아요.</span></p></div>
+  <p v-if="message" ref="statusElement" role="status" tabindex="-1" class="bank-status"><UiIcon name="check"/><span>{{message}}</span></p>
+  <p v-if="error&&!confirm" class="alert" role="alert">{{error}}</p>
+  <div v-if="loading" role="status" class="bank-loading"><span>연결한 계좌를 확인하고 있어요.</span><div aria-hidden="true" class="bank-skeleton-grid"><div v-for="n in 2" :key="n"><i></i><i></i><i></i></div></div></div>
+  <div v-else-if="state&&!state.available" class="bank-empty bank-unavailable"><span class="bank-empty-icon" aria-hidden="true"><UiIcon name="accounts"/></span><h2>실제 계좌 연결을 준비하고 있어요.</h2><p>지금은 체험 계좌로 모의저축을 이용할 수 있어요.</p><RouterLink to="/accounts" class="secondary">체험 계좌 보기 →</RouterLink></div>
   <template v-else-if="state">
-   <div v-if="state.refreshAvailable&&state.accounts.length" class="bank-refresh"><div><strong>{{needsNumberRefresh?'저장된 번호 표시를 다시 확인해 주세요.':'등록 정보를 다시 확인할 수 있어요.'}}</strong><p>{{needsNumberRefresh?'등록 정보 새로고침을 누르면 금융결제원의 최신 마스킹 표시를 가져와요.':'번호의 앞·중간·뒤 위치를 바꾸지 않고 표시해요.'}}</p></div><button class="secondary" @click="refreshRegistration" :disabled="busy">등록 정보 새로고침</button></div>
-   <div class="bank-selection"><div><small>기본 조회 계좌</small><strong>{{selected?selected.bankName+' · '+numberLabel(selected):'아직 선택하지 않았어요'}}</strong></div><button v-if="selected" class="text-link" @click="choose(null)" :disabled="busy">선택 해제</button></div>
-   <div v-if="!state.accounts.length" class="bank-empty"><h2>아직 연결한 계좌가 없어요.</h2><p>계좌 연결하기를 눌러 본인 계좌를 연결해 주세요.</p></div>
-   <h2 v-if="state.accounts.length" class="bank-list-title">등록한 계좌 {{state.accounts.length}}개</h2>
-   <div v-if="state.accounts.length" class="bank-account-grid"><article v-for="account in state.accounts" :key="account.id" class="bank-account" :class="{'bank-account--selected':account.selected}">
-    <div class="bank-account__head"><span class="bank-mark" aria-hidden="true">{{account.bankName.slice(0,1)}}</span><div><h2>{{account.bankName}}</h2><p>{{account.label}}</p></div><span v-if="account.selected" class="bank-badge">선택한 계좌</span></div>
-    <strong class="bank-mask">{{numberLabel(account)}}</strong><small class="bank-mask-source">{{account.numberDisplayReady===false?'등록 정보 새로고침으로 번호 표시를 확인해 주세요.':state.environment==='SANDBOX'?'테스트 API의 마스킹 표시':'금융결제원의 마스킹 표시'}}</small><p v-if="account.status==='REVOKING'" class="bank-account__notice">연결 해제 확인이 필요해요. 다시 시도해 주세요.</p><p v-else-if="account.status==='EXPIRED'" class="bank-account__notice">연결 정보가 만료됐어요. 본인 인증으로 다시 연결해 주세요.</p>
-    <div class="bank-account__actions"><button class="secondary" :aria-pressed="account.selected" :disabled="busy||account.status!=='ACTIVE'||account.selected" @click="choose(account.id)">{{account.selected?'선택됨':'기본 계좌로 선택'}}</button><button class="text-link" :disabled="busy" @click="askUnlink(account)">{{account.status==='REVOKING'?'해제 다시 시도':'연결 해제'}}</button></div>
-   </article></div>
-   <section v-if="selected&&selected.numberDisplayReady!==false&&state.queriesAvailable" class="bank-inquiry" aria-labelledby="bank-inquiry-title">
-    <div class="bank-inquiry__heading"><div><h2 id="bank-inquiry-title">선택한 계좌 조회</h2><p>{{selected.bankName}} · {{selected.mask}}</p></div><button class="secondary bank-balance-button" :disabled="busy" @click="query('balance')">{{queryBusy==='balance'?'잔액 확인 중…':'잔액 확인'}}</button></div>
-    <p v-if="state.environment==='SANDBOX'||state.environment==='TEST'" class="bank-inquiry__note">은행 테스트 환경의 조회 정보예요.</p>
-    <div v-if="balance" class="bank-balance" role="status"><div><small>계좌 잔액</small><strong>{{money(balance.balanceKrw)}}</strong></div><div><small>출금 가능 금액</small><strong>{{money(balance.availableKrw)}}</strong></div><p>{{balance.productName}}</p></div>
-    <form class="bank-inquiry__form" @submit.prevent="query('transactions')"><label>시작일<input v-model="fromDate" type="date" required :max="toDate||today" :disabled="busy"></label><label>종료일<input v-model="toDate" type="date" required :min="fromDate" :max="today" :disabled="busy"></label><label>입출금 구분<select v-model="direction" :disabled="busy"><option value="A">전체</option><option value="I">입금</option><option value="O">출금</option></select></label><button class="primary" :disabled="busy">{{queryBusy==='transactions'?'내역 조회 중…':'거래내역 조회'}}</button></form>
-    <p class="bank-inquiry__note">조회 기간은 최대 93일이에요. 조회 정보는 모의저축 합계나 카드 보상에 포함되지 않아요.</p>
-    <p v-if="queryError" role="alert" class="alert">{{queryError}}</p><p v-if="queryBusy" role="status" class="bank-inquiry__note">선택한 계좌 정보를 확인하고 있어요.</p>
-    <div v-if="transactions" class="bank-transactions"><p v-if="!transactions.items.length" class="bank-inquiry__note">조회된 거래내역이 없어요.</p><ol v-else><li v-for="(entry,index) in transactions.items" :key="index"><div><strong>{{entry.description||entry.type}}</strong><small>{{entry.date}} {{entry.time.slice(0,5)}} · {{entry.direction}}</small></div><div><strong>{{entry.direction==='입금'?'+':'−'}}{{money(entry.amountKrw)}}</strong><small>거래 후 {{money(entry.balanceAfterKrw)}}</small></div></li></ol><button v-if="transactions.nextCursor" class="secondary bank-more-button" :disabled="busy" @click="query('transactions',true)">다음 거래 더 보기</button></div>
+   <section v-if="!state.accounts.length" class="bank-empty bank-register" aria-labelledby="bank-register-title">
+    <div class="bank-welcome-art" aria-hidden="true"><span class="bank-welcome-orbit"></span><span class="bank-welcome-card"><UiIcon name="accounts"/><i></i><i></i></span><span class="bank-welcome-check"><UiIcon name="check"/></span></div>
+    <span v-if="state.environment==='SANDBOX'" class="bank-register__badge">금융결제원 테스트 환경</span>
+    <h2 id="bank-register-title">아직 연결한 계좌가 없어요.</h2><p>금융결제원에서 본인 인증을 마치면<br>여러 은행의 계좌를 한곳에서 관리할 수 있어요.</p>
+    <button class="primary bank-connect" @click="connect" :disabled="busy" :aria-busy="connecting">{{connecting?'인증 화면 여는 중…':'계좌 연결하기 →'}}</button>
+    <ol class="bank-register-steps"><li><b>1</b><span>본인 인증</span></li><li><b>2</b><span>계좌 선택·조회 동의</span></li><li><b>3</b><span>앱에서 확인</span></li></ol>
+    <p class="bank-register__note">계좌번호와 은행 비밀번호는 금융결제원 인증 화면에서만 입력해요.<template v-if="state.environment==='SANDBOX'"> 테스트 정보로 등록한 계좌·잔액이 표시될 수 있어요.</template></p>
    </section>
+   <template v-else>
+    <section class="bank-list" aria-labelledby="bank-list-title">
+     <div class="bank-list-head"><div><h2 id="bank-list-title" class="bank-list-title">등록한 계좌 <span>{{state.accounts.length}}개</span></h2><p>조회할 계좌를 선택해 주세요.</p></div><div v-if="state.refreshAvailable" class="bank-refresh"><button class="bank-refresh-button" @click="refreshRegistration" :disabled="busy" aria-label="등록 정보 새로고침" :aria-busy="refreshing"><UiIcon name="refresh" :class="{'bank-spinning':refreshing}"/><span>{{refreshing?'새로고침 중…':'등록 정보 새로고침'}}</span></button></div></div>
+     <p v-if="needsNumberRefresh" class="bank-number-notice">이전에 저장된 번호 표시를 다시 확인해야 해요. <strong>등록 정보 새로고침</strong>을 눌러주세요.</p>
+     <p v-if="!selected" class="bank-selection bank-no-selection"><UiIcon name="accounts"/><span>기본 조회 계좌를 아직 선택하지 않았어요.</span></p>
+     <div class="bank-account-grid"><article v-for="account in state.accounts" :key="account.id" class="bank-account" :class="{'bank-account--selected':account.selected,'bank-selection':account.selected,'bank-account--inactive':account.status!=='ACTIVE'}" :data-bank="account.bankCode">
+      <div class="bank-account__head"><span class="bank-mark" aria-hidden="true">{{bankMonogram(account)}}</span><div><h3>{{account.bankName}}</h3><p>{{account.label}}</p></div><span v-if="account.selected" class="bank-badge"><UiIcon name="check"/>기본 계좌</span><span v-else-if="account.status==='EXPIRED'" class="bank-badge bank-badge--warning">인증 만료</span><span v-else-if="account.status==='REVOKING'" class="bank-badge bank-badge--warning">해제 확인 중</span></div>
+      <strong class="bank-mask" :class="{'bank-mask--pending':account.numberDisplayReady===false}">{{numberLabel(account)}}</strong>
+      <small class="bank-mask-source">{{account.numberDisplayReady===false?'새로고침으로 마스킹 번호를 확인해 주세요.':state.environment==='SANDBOX'?'테스트 API의 마스킹 표시':'금융결제원의 마스킹 표시'}}</small>
+      <p v-if="account.status==='REVOKING'" class="bank-account__notice">연결 해제를 완료하려면 다시 시도해 주세요.</p><p v-else-if="account.status==='EXPIRED'" class="bank-account__notice">계좌 추가하기에서 본인 인증을 다시 진행해 주세요.</p>
+      <div class="bank-account__actions"><template v-if="account.selected"><button v-if="account.numberDisplayReady!==false&&state.queriesAvailable" class="secondary bank-view-button" :disabled="busy" @click="focusInquiry">조회하기<UiIcon name="chevron"/></button><span v-else class="bank-current-note"><UiIcon name="check"/>선택한 계좌</span><button class="bank-clear" :disabled="busy" @click="choose(null)">선택 해제</button></template><button v-else class="secondary" :aria-pressed="false" :disabled="busy||account.status!=='ACTIVE'" @click="choose(account.id)">기본 계좌로 선택</button><button class="text-link bank-unlink" :disabled="busy" @click="askUnlink(account)">{{account.status==='REVOKING'?'해제 다시 시도':'연결 해제'}}</button></div>
+     </article></div>
+     <p v-if="state.refreshAvailable" class="bank-list-hint">새로 등록한 계좌가 안 보이나요? 등록 정보를 새로고침해 주세요.</p>
+    </section>
+    <section v-if="selected&&selected.numberDisplayReady!==false&&state.queriesAvailable" ref="inquiryElement" tabindex="-1" class="bank-inquiry" aria-labelledby="bank-inquiry-title">
+     <div class="bank-inquiry__heading"><div><p class="bank-section-label">기본 계좌 조회</p><h2 id="bank-inquiry-title">{{selected.bankName}}</h2><p class="bank-inquiry-mask">{{selected.mask}}</p></div><button class="secondary bank-balance-button" :disabled="busy" @click="query('balance')">{{queryBusy==='balance'?'잔액 확인 중…':'잔액 확인'}}</button></div>
+     <p v-if="state.environment==='SANDBOX'||state.environment==='TEST'" class="bank-inquiry__note bank-test-note">은행 테스트 환경의 조회 정보예요.</p>
+     <div v-if="balance" class="bank-balance" role="status"><div><small>계좌 잔액</small><strong>{{money(balance.balanceKrw)}}</strong></div><div><small>출금 가능 금액</small><strong>{{money(balance.availableKrw)}}</strong></div><p>{{balance.productName}}</p></div>
+     <div class="bank-transactions-heading"><h3>거래내역</h3><span>최대 93일 조회</span></div>
+     <form class="bank-inquiry__form" @submit.prevent="query('transactions')"><label>시작일<input v-model="fromDate" type="date" required :max="toDate||today" :disabled="busy"></label><label>종료일<input v-model="toDate" type="date" required :min="fromDate" :max="today" :disabled="busy"></label><label>입출금 구분<select v-model="direction" :disabled="busy"><option value="A">전체</option><option value="I">입금</option><option value="O">출금</option></select></label><button class="primary" :disabled="busy">{{queryBusy==='transactions'?'내역 조회 중…':'거래내역 조회'}}</button></form>
+     <p class="bank-inquiry__note">조회 정보는 모의저축 합계나 카드 보상에 포함되지 않아요.</p>
+     <p v-if="queryError" role="alert" class="alert">{{queryError}}</p><p v-if="queryBusy" role="status" class="bank-inquiry__note">선택한 계좌 정보를 확인하고 있어요.</p>
+     <div v-if="transactions" class="bank-transactions"><p v-if="!transactions.items.length" class="bank-inquiry__note bank-transactions-empty">조회된 거래내역이 없어요.<span>기간이나 입출금 구분을 바꿔 다시 확인해 보세요.</span></p><ol v-else><li v-for="(entry,index) in transactions.items" :key="index"><div><strong>{{entry.description||entry.type}}</strong><small>{{entry.date}} {{entry.time.slice(0,5)}} · {{entry.direction}}</small></div><div><strong :class="{'bank-credit':entry.direction==='입금'}">{{entry.direction==='입금'?'+':'−'}}{{money(entry.amountKrw)}}</strong><small>거래 후 {{money(entry.balanceAfterKrw)}}</small></div></li></ol><button v-if="transactions.nextCursor" class="secondary bank-more-button" :disabled="busy" @click="query('transactions',true)">다음 거래 더 보기</button></div>
+    </section>
+    <details class="bank-register bank-guide"><summary><span><UiIcon name="shield"/>계좌 연결 안내</span><UiIcon name="chevron"/></summary><div class="bank-guide-body"><p>계좌 추가하기를 누르면 금융결제원 인증 화면이 열려요. 연결할 계좌의 조회에 동의하면 이 화면으로 돌아와요.</p><ol class="bank-register-steps"><li><b>1</b><span>본인 인증</span></li><li><b>2</b><span>계좌 선택·조회 동의</span></li><li><b>3</b><span>앱에서 확인</span></li></ol><p class="bank-register__note">계좌번호와 은행 비밀번호는 이 앱에 입력하지 않아요.<template v-if="state.environment==='SANDBOX'"> 현재 금융결제원 테스트 환경으로, 테스트 계좌·잔액이 표시될 수 있어요. 실제 송금은 진행되지 않아요.</template></p></div></details>
+   </template>
   </template>
   <button v-else class="secondary" @click="load" :disabled="loading">다시 확인하기</button>
-  <ModalDialog v-model:open="confirm" title="계좌 연결을 해제할까요?" labelled-by="bank-unlink-title" :locked="busy" class="bank-unlink-dialog"><p v-if="removing"><strong>{{removing.bankName}} · {{removing.mask}}</strong></p><p>이 앱에서 해당 계좌를 조회하거나 선택할 수 없게 돼요. 다시 이용하려면 본인 인증과 계좌 연결이 필요해요.</p><p v-if="error" role="alert" class="alert">{{error}}</p><template #actions><div class="bank-dialog-actions"><button class="secondary" :disabled="busy" @click="confirm=false">취소</button><button class="primary" :disabled="busy" @click="unlink">{{busy?'해제하는 중이에요…':'연결 해제'}}</button></div></template></ModalDialog>
+  <ModalDialog v-model:open="confirm" title="계좌 연결을 해제할까요?" labelled-by="bank-unlink-title" :locked="busy" class="bank-unlink-dialog"><div v-if="removing" class="bank-unlink-summary"><span class="bank-mark" :data-bank="removing.bankCode" aria-hidden="true">{{bankMonogram(removing)}}</span><div><strong>{{removing.bankName}}</strong><span>{{numberLabel(removing)}}</span></div></div><p>이 앱에서 해당 계좌를 조회하거나 선택할 수 없게 돼요. 다시 이용하려면 본인 인증과 계좌 연결이 필요해요.</p><p v-if="error" role="alert" class="alert">{{error}}</p><template #actions><div class="bank-dialog-actions"><button class="secondary" :disabled="busy" @click="confirm=false">취소</button><button class="primary" :disabled="busy" @click="unlink">{{busy?'해제하는 중이에요…':'연결 해제'}}</button></div></template></ModalDialog>
  </section>
 </template>
 <style scoped>
-.bank-accounts{max-width:960px;margin:0 auto}.bank-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:12px 0 24px}.bank-heading .eyebrow{font-size:12px;color:#5b6b5b}.bank-heading h1{font-size:34px;letter-spacing:-1.2px;margin:10px 0 12px}.bank-heading p:last-child{font-size:15px;color:#5b6b5b;line-height:1.8}.bank-heading>.primary{width:220px;flex-shrink:0;margin:0}.bank-readonly{font-size:14px;color:#5b6b5b;padding:14px 18px;background:#eaf0e2;border-radius:12px;margin-bottom:24px}.bank-status{padding:14px 18px;border:1px solid #cbd5c5;border-radius:10px;margin:16px 0;color:#314f3d;font-size:14px}.bank-empty{padding:36px 24px;border:1px dashed #cbd5c5;border-radius:20px;text-align:center;line-height:1.8;color:#5b6b5b;margin:24px 0}.bank-empty h2{font-size:22px;margin:8px 0 12px}.bank-empty p{font-size:15px}.bank-unavailable>span{font-size:38px;color:#819774}.bank-empty .secondary{max-width:280px;margin:24px auto 0}.bank-selection{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;background:#eeefe4;border-radius:16px;margin:24px 0}.bank-selection small{font-size:13px;display:block;color:#5b6b5b;margin-bottom:6px}.bank-selection strong{font-size:17px;overflow-wrap:anywhere}.bank-account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.bank-account{min-width:0;border:1px solid #d7dfce;border-radius:18px;padding:24px;background:#fbfbf6}.bank-account--selected{border-color:#6d8866;box-shadow:inset 0 0 0 1px #6d8866}.bank-account__head{display:flex;align-items:center;gap:12px}.bank-mark{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;border-radius:50%;background:#e4ebd9;color:#405d3e;font-weight:600}.bank-account h2{font-size:19px;letter-spacing:-.4px}.bank-account__head p{font-size:13px;color:#5b6b5b}.bank-badge{margin-left:auto;font-size:12px;color:#314f3d;white-space:nowrap}.bank-mask{display:block;font-size:21px;margin:24px 0;letter-spacing:1px}.bank-account__notice{font-size:14px;color:#805526;line-height:1.8}.bank-account__actions{display:flex;align-items:center;gap:16px}.bank-account__actions .secondary{flex:1;margin:0;font-size:14px;min-height:48px}.bank-account__actions .text-link,.bank-selection .text-link{font-size:14px;min-height:44px;white-space:nowrap}.bank-dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bank-dialog-actions>*{margin:0;min-height:48px}
-@media(max-width:700px){.bank-heading{align-items:stretch;flex-direction:column;gap:20px}.bank-heading h1{font-size:30px}.bank-heading>.primary{width:100%}.bank-account-grid{grid-template-columns:minmax(0,1fr)}.bank-account{padding:20px}.bank-selection{padding:18px}.bank-empty{padding:28px 18px}}
-.bank-heading>div,.bank-account__head>div,.bank-selection>div{min-width:0;overflow-wrap:anywhere}
-.bank-list-title{font-size:19px;margin:28px 0 16px}
-.bank-mask-source{display:block;font-size:12px;line-height:1.8;color:#5b6b5b;margin:-12px 0 24px}.bank-refresh{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;margin:24px 0;border:1px solid #cbd7bf;border-radius:16px;background:#eef2e7}.bank-refresh>div{min-width:0}.bank-refresh strong{font-size:15px}.bank-refresh p{font-size:13px;line-height:1.8;margin:8px 0 0;color:#5b6b5b}.bank-refresh .secondary{margin:0;flex-shrink:0;width:auto;min-height:46px;font-size:14px}@media(max-width:600px){.bank-refresh{align-items:stretch;flex-direction:column;padding:20px}.bank-refresh .secondary{width:100%}}
-.bank-register{padding:24px;margin:24px 0;border:1px solid #d4dec9;border-radius:20px;background:#eef2e7}.bank-register__badge{display:inline-block;border-radius:30px;background:#dce7cf;padding:6px 10px;color:#37543a;font-size:12px}.bank-register h2{font-size:24px;margin:16px 0 12px;letter-spacing:-.6px}.bank-register p{font-size:14px;line-height:1.9;color:#53624f}.bank-register ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0;margin:24px 0;gap:16px}.bank-register li{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.7}.bank-register li b{display:grid;place-items:center;width:30px;height:30px;flex-shrink:0;border-radius:50%;background:#31513d;color:#fff}.bank-register .bank-register__note{font-size:13px;margin-bottom:0;border-top:1px solid #d4dec9;padding-top:16px}@media(max-width:500px){.bank-register{padding:20px}.bank-register ol{grid-template-columns:1fr;gap:16px}.bank-register br{display:none}}
-.bank-inquiry{margin-top:28px;border:1px solid #d7dfce;border-radius:18px;padding:24px;background:#fbfbf6}.bank-inquiry__heading{display:flex;align-items:center;justify-content:space-between;gap:20px}.bank-inquiry h2{font-size:23px;margin:0 0 8px}.bank-inquiry__heading p{font-size:14px;color:#5b6b5b}.bank-inquiry__heading .secondary{margin:0;width:auto;min-width:130px}.bank-inquiry__note{font-size:14px;color:#5b6b5b;line-height:1.8;margin:14px 0}.bank-balance{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:20px;margin:20px 0;background:#eeefe4;border-radius:12px}.bank-balance small{display:block;font-size:13px;margin-bottom:6px}.bank-balance strong{font-size:23px;overflow-wrap:anywhere}.bank-balance p{grid-column:1/-1;font-size:14px;margin:0}.bank-inquiry__form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) auto;gap:12px;align-items:end;margin-top:24px}.bank-inquiry__form label{font-size:13px;min-width:0;display:grid;gap:8px}.bank-inquiry__form input,.bank-inquiry__form select{min-width:0;width:100%;max-width:100%;box-sizing:border-box;min-height:46px;font-size:14px}.bank-inquiry__form .primary{margin:0;min-height:46px;width:auto}.bank-transactions ol{list-style:none;padding:0;margin:20px 0}.bank-transactions li{display:flex;justify-content:space-between;gap:20px;border-top:1px solid #d7dfce;padding:18px 0}.bank-transactions li>div{min-width:0;overflow-wrap:anywhere}.bank-transactions li>div:last-child{text-align:right;flex-shrink:0;max-width:65%}.bank-transactions strong{font-size:15px;display:block}.bank-transactions small{display:block;font-size:12px;color:#5b6b5b;line-height:1.8;margin-top:5px}.bank-more-button{margin-bottom:0}
-@media(max-width:700px){.bank-inquiry{padding:20px}.bank-inquiry__form{grid-template-columns:1fr 1fr}}
-@media(max-width:400px){.bank-inquiry__heading{align-items:stretch;flex-direction:column}.bank-inquiry__heading .secondary{width:100%}.bank-inquiry__form,.bank-balance{grid-template-columns:1fr}.bank-transactions li{flex-direction:column;gap:8px}.bank-transactions li>div:last-child{max-width:100%}}
+.bank-accounts{max-width:960px;margin:0 auto;color:var(--ui-ink);--bank-muted:#5b6b5b;--bank-line:#d9dfd2}
+.bank-accounts .back-link{margin:16px 0 20px;color:var(--bank-muted);gap:8px}
+.bank-heading{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:24px}
+.bank-heading .eyebrow{font-size:12px;letter-spacing:.06em;color:var(--bank-muted);margin:0 0 8px}
+.bank-heading h1{font-size:36px;letter-spacing:-1.4px;line-height:1.3;margin:0 0 12px}
+.bank-heading p:last-child{font-size:15px;line-height:1.8;color:var(--bank-muted);margin:0;word-break:keep-all}
+.bank-add{width:auto;min-width:168px;flex-shrink:0;margin:0;border-radius:14px;gap:8px}
+.bank-add .ui-icon{width:18px;height:18px}
+.bank-context{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 0 24px;border-bottom:1px solid var(--bank-line);margin-bottom:28px}
+.bank-environment{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;font-size:12px;color:#526345;background:#e9eddf;padding:5px 10px;border-radius:20px;line-height:1.5}
+.bank-environment i{width:5px;height:5px;border-radius:50%;background:#6b8151}
+.bank-readonly{display:flex;align-items:center;gap:7px;font-size:13px;line-height:1.6;color:var(--bank-muted);margin:0}
+.bank-readonly .ui-icon{width:16px;height:16px}
+.bank-status{display:flex;align-items:flex-start;gap:10px;padding:14px 16px;border:1px solid #d2dfc7;border-radius:12px;margin:16px 0 24px;color:#314f3d;background:#eaf1e3;font-size:14px;line-height:1.7;scroll-margin-bottom:110px}
+.bank-status .ui-icon{width:20px;height:20px;margin-top:2px}
+.bank-list-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.bank-list-head>div:first-child{min-width:0;flex:1}
+.bank-list-title{font-size:21px;line-height:1.4;letter-spacing:-.6px;margin:0 0 6px}
+.bank-list-title span{font-size:17px;color:#667d57;margin-left:5px;font-weight:600}
+.bank-list-head>div>p{font-size:13px;line-height:1.7;color:var(--bank-muted);margin:0}
+.bank-refresh-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border:1px solid #d0d9c7;border-radius:12px;background:transparent;color:var(--ui-brand);font-size:14px;white-space:nowrap}
+.bank-refresh-button .ui-icon{width:16px;height:16px}
+.bank-number-notice{font-size:13px;line-height:1.8;padding:14px 16px;margin:0 0 16px;border:1px solid #e6d5b6;border-radius:12px;color:#795725;background:#f7f0e1;word-break:keep-all}
+.bank-no-selection{display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.7;padding:12px 16px;background:#eeefe7;border-radius:12px;color:var(--bank-muted);margin-bottom:16px}
+.bank-no-selection .ui-icon{width:18px;height:18px}
+.bank-account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.bank-account{position:relative;min-width:0;border:1px solid var(--bank-line);border-radius:20px;padding:24px;background:#fafbf5;transition:border-color .18s,box-shadow .18s}
+.bank-account--selected{border-color:#6c8662;background:linear-gradient(125deg,#edf2e5,#f7f9f1);box-shadow:inset 0 0 0 1px #6c8662}
+.bank-account--inactive{background:#f0f0e9}
+.bank-account__head{display:flex;align-items:center;gap:12px;min-height:44px}
+.bank-account__head>div{min-width:0;flex:1}
+.bank-mark{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;border-radius:14px;background:#e1e9d8;color:#415b3a;font-size:15px;font-weight:700;letter-spacing:-.5px}
+[data-bank="004"] .bank-mark,.bank-mark[data-bank="004"]{background:#f2e8c8;color:#745d21}
+[data-bank="003"] .bank-mark,.bank-mark[data-bank="003"]{background:#e1eaf1;color:#315d7d;font-size:13px}
+[data-bank="088"] .bank-mark,[data-bank="020"] .bank-mark{background:#e0eaf2;color:#325e82}
+[data-bank="081"] .bank-mark{background:#dcebe3;color:#2f6552}
+[data-bank="090"] .bank-mark{background:#f1eab9;color:#5a5223}
+.bank-account h3{font-size:18px;font-weight:650;letter-spacing:-.5px;line-height:1.5;margin:0 0 2px}
+.bank-account__head p{font-size:12px;line-height:1.6;color:var(--bank-muted);margin:0;overflow-wrap:anywhere}
+.bank-badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;line-height:1.5;color:#3f5d38;background:#dfe9d5;border-radius:20px;padding:5px 8px;white-space:nowrap;flex-shrink:0;align-self:flex-start;margin-top:2px}
+.bank-badge .ui-icon{width:13px;height:13px}
+.bank-badge--warning{background:#eee5d0;color:#785626}
+.bank-mask{display:block;font-size:25px;font-weight:600;line-height:1.4;margin:24px 0 6px;letter-spacing:1.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bank-mask--pending{font-size:18px;letter-spacing:-.3px}
+.bank-mask-source{display:block;font-size:11px;line-height:1.8;color:var(--bank-muted)}
+.bank-account__notice{font-size:13px;line-height:1.8;color:#795725;margin:12px 0 0;word-break:keep-all}
+.bank-account__actions{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #dce3d4;padding-top:16px;margin-top:22px}
+.bank-account__actions .secondary{min-height:44px;width:auto;flex:1;margin:0;border:1px solid #d3ddc9;border-radius:10px;background:#eef2e7;font-size:13px;padding:9px 12px}
+.bank-clear{display:inline-flex;align-items:center;justify-content:center;min-height:44px;width:auto;padding:8px 2px;background:transparent;color:var(--bank-muted);font-size:13px;white-space:nowrap}
+.bank-current-note{display:inline-flex;align-items:center;gap:5px;min-height:44px;flex:1;color:#49653f;font-size:12px}
+.bank-current-note .ui-icon{width:16px;height:16px}
+.bank-view-button{gap:4px}
+.bank-view-button .ui-icon{width:14px;height:14px}
+.bank-unlink{font-size:13px;min-height:44px;color:var(--bank-muted);text-decoration:none;padding:8px 2px;white-space:nowrap;flex-shrink:0;background:transparent}
+.bank-unlink:hover{text-decoration:underline;color:#694d35}
+.bank-list-hint{font-size:12px;line-height:1.8;color:var(--bank-muted);margin:14px 0 0;word-break:keep-all}
+.bank-inquiry{border:1px solid var(--bank-line);border-radius:20px;padding:28px;background:#fafbf5;margin-top:32px;scroll-margin-block:24px 112px}
+.bank-inquiry__heading{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.bank-section-label{font-size:12px;color:var(--bank-muted);margin:0 0 8px}
+.bank-inquiry h2{font-size:23px;letter-spacing:-.7px;line-height:1.4;margin:0 0 4px}
+.bank-inquiry-mask{font-size:14px;color:var(--bank-muted);letter-spacing:.7px;margin:0}
+.bank-inquiry__heading .secondary{width:auto;min-width:110px;min-height:44px;margin:0;border-radius:12px;border:1px solid #d0dbc5;background:#edf2e4;font-size:13px}
+.bank-inquiry__note{font-size:12px;color:var(--bank-muted);line-height:1.8;margin:14px 0 0;word-break:keep-all}
+.bank-test-note{display:inline-block;background:#eeefe5;border-radius:6px;padding:4px 8px;margin:16px 0 0;font-size:11px}
+.bank-balance{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px;padding:24px;margin:20px 0 0;border:1px solid #d5dfc9;background:linear-gradient(115deg,#e7eedd,#f1f4e9);border-radius:14px}
+.bank-balance small{display:block;font-size:12px;color:var(--bank-muted);margin-bottom:8px}
+.bank-balance strong{font-size:26px;letter-spacing:-.8px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.bank-balance p{grid-column:1/-1;font-size:12px;color:var(--bank-muted);margin:0}
+.bank-transactions-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--bank-line);padding-top:24px;margin-top:24px}
+.bank-transactions-heading h3{font-size:17px;letter-spacing:-.4px;margin:0}
+.bank-transactions-heading span{font-size:11px;color:var(--bank-muted)}
+.bank-inquiry__form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.75fr) auto;gap:12px;align-items:end;margin-top:20px}
+.bank-inquiry__form label{display:grid;gap:8px;min-width:0;font-size:12px;color:var(--bank-muted)}
+.bank-inquiry__form input,.bank-inquiry__form select{width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:48px;border:1px solid #cbd5c1;border-radius:10px;padding:10px 12px;background:#fdfdf8;color:var(--ui-ink);font:inherit;font-size:14px;line-height:1.5}
+.bank-inquiry__form input::-webkit-date-and-time-value{text-align:left}
+.bank-inquiry__form .primary{width:auto;min-height:48px;margin:0;border-radius:10px;font-size:13px;padding:10px 18px}
+.bank-transactions ol{list-style:none;padding:0;margin:20px 0 0}
+.bank-transactions li{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--bank-line);padding:18px 0}
+.bank-transactions li>div{min-width:0;overflow-wrap:anywhere}
+.bank-transactions li>div:last-child{text-align:right;max-width:60%;flex-shrink:0}
+.bank-transactions strong{display:block;font-size:14px;font-weight:600;line-height:1.7}
+.bank-transactions .bank-credit{color:#386843}
+.bank-transactions small{display:block;font-size:11px;color:var(--bank-muted);line-height:1.8;margin-top:4px}
+.bank-more-button{margin-bottom:0;border-radius:10px}
+.bank-transactions-empty{text-align:center;border:1px dashed var(--bank-line);border-radius:12px;padding:24px 16px}
+.bank-transactions-empty span{display:block;font-size:12px;margin-top:6px}
+.bank-register-steps{display:flex;list-style:none;padding:0;margin:28px 0;gap:24px;justify-content:center}
+.bank-register-steps li{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--bank-muted);line-height:1.7}
+.bank-register-steps li b{display:grid;place-items:center;width:22px;height:22px;flex-shrink:0;border-radius:50%;background:#e4ebda;color:#49653f;font-size:11px}
+.bank-register__note{font-size:12px;line-height:1.9;color:var(--bank-muted);margin:0;word-break:keep-all}
+.bank-guide{margin-top:28px;border-block:1px solid var(--bank-line)}
+.bank-guide summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:12px 4px;cursor:pointer;list-style:none;color:var(--bank-muted);font-size:14px}
+.bank-guide summary::-webkit-details-marker{display:none}
+.bank-guide summary>span{display:flex;gap:8px;align-items:center}
+.bank-guide summary .ui-icon{width:18px;height:18px}
+.bank-guide summary>.ui-icon{width:15px;height:15px;transform:rotate(90deg);transition:transform .18s}
+.bank-guide[open] summary>.ui-icon{transform:rotate(-90deg)}
+.bank-guide-body{padding:4px 4px 24px}
+.bank-guide-body>p:first-child{font-size:13px;line-height:1.9;color:var(--bank-muted);margin:0;word-break:keep-all}
+.bank-guide .bank-register-steps{justify-content:flex-start;margin:20px 0}
+.bank-guide .bank-register__note{border-top:1px solid var(--bank-line);padding-top:16px}
+.bank-empty{padding:40px 32px;text-align:center;border:1px solid var(--bank-line);border-radius:24px;background:#f9faf3}
+.bank-empty h2{font-size:26px;letter-spacing:-.9px;line-height:1.4;margin:16px 0 12px}
+.bank-empty>p:not(.bank-register__note){font-size:14px;line-height:1.9;color:var(--bank-muted);margin:0;word-break:keep-all}
+.bank-empty .primary,.bank-empty .secondary{width:100%;max-width:320px;min-height:52px;margin:24px auto 0;border-radius:12px;font-size:15px}
+.bank-empty .bank-register__note{max-width:560px;border-top:1px solid var(--bank-line);padding-top:20px;margin:0 auto}
+.bank-register__badge{display:inline-block;font-size:11px;color:#506641;background:#e4ebd9;padding:5px 10px;border-radius:20px}
+.bank-welcome-art{position:relative;width:156px;height:130px;margin:0 auto 24px}
+.bank-welcome-orbit{position:absolute;inset:0 14px;border-radius:50%;background:#e5ebdb}
+.bank-welcome-card{position:absolute;inset:22px 10px 15px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px 20px;border-radius:14px;background:#34523e;color:#f0f5e7;box-shadow:0 10px 18px #314f3d18;transform:rotate(-9deg)}
+.bank-welcome-card .ui-icon{width:27px;height:27px}
+.bank-welcome-card i{width:50px;height:3px;border-radius:2px;background:#a2b592}
+.bank-welcome-card i:last-child{width:29px;background:#738c66}
+.bank-welcome-check{position:absolute;right:0;bottom:8px;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:4px solid #f9faf3;background:#b3c899;color:#314f3d}
+.bank-welcome-check .ui-icon{width:22px;height:22px}
+.bank-empty-icon{display:grid;place-items:center;width:70px;height:70px;margin:0 auto 24px;border-radius:50%;background:#e4ebda;color:#6b8457}
+.bank-empty-icon .ui-icon{width:34px;height:34px}
+.bank-loading>span{display:block;font-size:14px;color:var(--bank-muted);margin-bottom:24px}
+.bank-skeleton-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bank-skeleton-grid>div{padding:24px;border:1px solid var(--bank-line);border-radius:20px;background:#f9faf3}
+.bank-skeleton-grid i{display:block;width:48%;height:16px;border-radius:6px;background:#e4e9dc;margin:0 0 24px}
+.bank-skeleton-grid i:first-child{height:40px;width:40px;border-radius:12px}
+.bank-skeleton-grid i:last-child{width:75%;margin:0}
+.bank-unlink-summary{display:flex;align-items:center;gap:12px;padding:16px;background:#eef1e7;border-radius:12px;margin-bottom:20px}
+.bank-unlink-summary>div{display:grid;gap:4px;min-width:0}
+.bank-unlink-summary strong{font-size:16px}
+.bank-unlink-summary>div>span{font-size:14px;color:var(--bank-muted);overflow-wrap:anywhere}
+.bank-dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bank-dialog-actions>*{margin:0;min-height:48px}
+.bank-spinning{animation:bank-spin 1s linear infinite}
+@keyframes bank-spin{to{transform:rotate(360deg)}}
+@media(hover:hover){.bank-account:not(.bank-account--inactive):hover{border-color:#849975}.bank-refresh-button:hover{background:#e8eee0}.bank-clear:hover{text-decoration:underline}}
+@media(max-width:700px){.bank-heading{align-items:flex-start;gap:16px}.bank-heading h1{font-size:30px}.bank-add{min-width:0;font-size:13px;padding:10px 14px;border-radius:12px}.bank-add .ui-icon{display:none}.bank-account-grid,.bank-skeleton-grid{grid-template-columns:minmax(0,1fr)}.bank-inquiry{padding:22px}.bank-inquiry__form{grid-template-columns:1fr 1fr}.bank-guide .bank-register-steps{flex-wrap:wrap;gap:12px 24px}}
+@media(max-width:440px){.bank-accounts .back-link{margin:8px 0 12px}.bank-heading{position:relative;margin-bottom:20px}.bank-heading h1{font-size:28px;letter-spacing:-1px;margin-bottom:10px}.bank-heading .eyebrow{margin-bottom:8px}.bank-heading p:last-child{font-size:13px;max-width:100%}.bank-heading>div{min-width:0;width:100%}.bank-add{position:absolute;right:0;top:22px;font-size:12px;min-height:44px;padding:8px 10px;border:1px solid #bdcbb2;background:transparent;color:var(--ui-brand)}.bank-heading:has(.bank-add) h1{padding-right:110px;font-size:26px}.bank-context{gap:8px;padding-bottom:20px;margin-bottom:24px}.bank-readonly{font-size:11px;gap:5px}.bank-readonly .ui-icon{width:14px;height:14px}.bank-environment{font-size:10px;padding:4px 8px}.bank-list-head{flex-wrap:wrap;gap:12px;margin-bottom:16px}.bank-list-title{font-size:20px}.bank-list-title span{font-size:16px}.bank-list-head>div>p{font-size:12px}.bank-refresh{margin-left:auto}.bank-refresh-button{font-size:11px;min-height:44px;gap:5px;padding:8px 9px;border-radius:10px}.bank-refresh-button .ui-icon{width:14px;height:14px}.bank-account{padding:20px;border-radius:18px}.bank-account__head{gap:10px}.bank-account h3{font-size:17px}.bank-mark{width:40px;height:40px;border-radius:12px;font-size:14px}.bank-badge{font-size:10px;padding:4px 7px}.bank-mask{font-size:24px;margin-top:22px}.bank-account__actions{padding-top:14px;margin-top:20px}.bank-mask-source{font-size:10px}.bank-list-hint{font-size:11px}.bank-inquiry{padding:20px;margin-top:24px;border-radius:18px}.bank-inquiry h2{font-size:21px}.bank-inquiry__heading{gap:12px}.bank-inquiry__heading .secondary{min-width:88px;padding:9px 12px;font-size:12px}.bank-inquiry__form{gap:14px 10px}.bank-inquiry__form input,.bank-inquiry__form select{padding:10px 8px;font-size:13px}.bank-inquiry__form .primary{font-size:12px;padding:10px}.bank-balance{gap:20px;padding:18px}.bank-balance strong{font-size:22px}.bank-transactions li{gap:12px}.bank-transactions strong{font-size:13px}.bank-transactions small{font-size:10px}.bank-empty{padding:32px 20px;border-radius:20px}.bank-empty h2{font-size:23px}.bank-empty>p:not(.bank-register__note){font-size:13px}.bank-register-steps{gap:12px;margin:24px 0;flex-wrap:wrap}.bank-register-steps li{gap:5px;font-size:11px}.bank-register-steps li b{width:20px;height:20px;font-size:10px}.bank-register__note{font-size:11px}.bank-guide summary{font-size:13px}.bank-welcome-art{transform:scale(.9);margin-bottom:12px}.bank-status{font-size:13px}}
+@media(max-width:350px){.bank-heading:has(.bank-add) h1{font-size:24px;padding-right:100px;letter-spacing:-1.3px}.bank-heading h1{font-size:26px}.bank-add{font-size:11px;padding:8px}.bank-list-head{align-items:stretch}.bank-refresh{margin-left:0;width:100%}.bank-refresh-button{width:100%;font-size:12px}.bank-context{gap:8px;align-items:flex-start;flex-direction:column}.bank-balance{grid-template-columns:1fr}.bank-transactions li{flex-direction:column;gap:6px}.bank-transactions li>div:last-child{max-width:100%}.bank-register-steps{flex-direction:column;align-items:center;gap:10px}.bank-guide .bank-register-steps{align-items:flex-start}.bank-account__head{flex-wrap:wrap}.bank-badge{margin-left:auto}.bank-inquiry__form{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:440px){.bank-refresh-button{font-size:12px}.bank-account__head p{font-size:13px}.bank-mask-source{font-size:12px}.bank-readonly{font-size:12px}.bank-account__actions .secondary,.bank-clear,.bank-unlink{font-size:13px}.bank-list-hint,.bank-register__note,.bank-inquiry__note{font-size:12px}.bank-register-steps li{font-size:12px}.bank-list-head>div:first-child{flex-basis:140px}.bank-transactions small{font-size:12px}}
+@media(max-width:350px){.bank-list-head>div:first-child{flex-basis:100%}.bank-account__actions{gap:9px}.bank-current-note{font-size:11px;gap:3px}.bank-current-note .ui-icon{width:13px;height:13px}.bank-account__actions .secondary{padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){.bank-spinning{animation:none}.bank-account,.bank-guide summary>.ui-icon{transition:none}}
 </style>
