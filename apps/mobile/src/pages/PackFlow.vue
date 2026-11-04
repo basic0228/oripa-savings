@@ -36,7 +36,7 @@ const cardChance=(id:string)=>((pack.value.weights?.find(w=>w.cardId===id)?.prob
 const money = (n: number) => `${n.toLocaleString('ko-KR')}원`
 const payload = () => ({ packId: pack.value.id, packVersionId: pack.value.versionId, sourceAccountId: sourceId.value, targetAccountId: targetId.value, ...(pack.value.catalogPackId?{catalogPackId:pack.value.catalogPackId}:{}),...(pack.value.probabilityVersionId?{probabilityVersionId:pack.value.probabilityVersionId}:{}) })
 async function preview() {
-  if(!personal.value || !store.preparationReady || !detailReady.value || !pack.value || !sourceId.value || !targetId.value) return
+  if(!personal.value || !store.preparationReady || !detailReady.value || !pack.value || !source.value || !target.value) return
   const input=payload(),key=JSON.stringify(input)
   if(previewFlight?.key===key)return previewFlight.promise
   const run=++previewRun,detailVersion=detailRun,owner=currentMemberId()
@@ -51,8 +51,9 @@ async function preview() {
   } catch(e){if(current()){eligible.value=false;error.value=userMessage(e)}}finally{if(run===previewRun)previewFlight=undefined}})()
   previewFlight={key,promise};return promise
 }
-watch(targetId, () => { if (targetKey) localStorage.setItem(targetKey,targetId.value) })
+watch(targetId, () => { if (targetKey&&target.value) localStorage.setItem(targetKey,targetId.value) })
 watch(()=>accounts.value,()=>{
+  if(!accounts.value.length)return
   if(!accounts.value.some(a=>a.id===sourceId.value&&a.role==='SOURCE'))sourceId.value=accounts.value.find(a=>a.role==='SOURCE')?.id??''
   if(!accounts.value.some(a=>a.id===targetId.value&&a.role==='TARGET'))targetId.value=accounts.value.find(a=>a.role==='TARGET'&&a.depositCapability==='ELIGIBLE')?.id??''
 },{immediate:true,flush:'sync'})
