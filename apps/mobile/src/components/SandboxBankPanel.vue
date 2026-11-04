@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed,onBeforeUnmount,ref,watch} from 'vue'
+import {computed,onBeforeUnmount,onMounted,ref,watch} from 'vue'
 import type {Pack,CreateOpeningRequest,DailyRewardQuota} from '../../../../packages/contracts/index.js'
 import {sandboxBanks,previewSandboxBank,submitSandboxBank,readSandboxRecipient,type BankRecipient,type SandboxBankState} from '../api/bank-sandbox.js'
 import {currentMemberId} from '../api/http.js'
@@ -7,7 +7,7 @@ import {useAuth} from '../stores/auth.js'
 import {userMessage} from '../api/ux-copy.js'
 import ModalDialog from './ModalDialog.vue'
 import UiIcon from './UiIcon.vue'
-const props=defineProps<{pack:Pack;pending?:boolean;preparing?:boolean}>(),emit=defineEmits<{mode:[value:boolean];created:[id:string]}>(),auth=useAuth()
+const props=defineProps<{pack:Pack;pending?:boolean;preparing?:boolean;compact?:boolean}>(),emit=defineEmits<{mode:[value:boolean];created:[id:string];settings:[]}>(),auth=useAuth()
 const recipient=ref<BankRecipient>(),checkingRecipient=ref(false)
 const active=ref(false),state=ref<SandboxBankState>(),loading=ref(false),busy=ref(false),error=ref(''),reason=ref(''),allowed=ref(false),source=ref(''),target=ref(''),confirm=ref(false),slider=ref(0),quota=ref<DailyRewardQuota>(),recoverable=ref(false)
 let epoch=0,previewRun=0,disposed=false
@@ -16,10 +16,14 @@ const sourceAccount=computed(()=>availableAccounts.value.find(a=>a.id===source.v
 const payload=():Omit<CreateOpeningRequest,'clientRequestId'>=>({packId:props.pack.id,packVersionId:props.pack.versionId,sourceAccountId:source.value,targetAccountId:target.value,...(props.pack.catalogPackId?{catalogPackId:props.pack.catalogPackId}:{}),...(props.pack.probabilityVersionId?{probabilityVersionId:props.pack.probabilityVersionId}:{})})
 const requestKey=()=>`oripa.server.sandbox-request.v1.${currentMemberId()}`
 function checkRecovery(){try{recoverable.value=!!localStorage.getItem(requestKey())}catch{recoverable.value=false}}
-async function chooseMode(value:boolean){if(busy.value||loading.value)return;active.value=value;confirm.value=false;slider.value=0;error.value='';emit('mode',value);if(value){checkRecovery();await load()}}
-async function load(){const run=++epoch,owner=currentMemberId();loading.value=true;error.value='';try{const result=await sandboxBanks();if(disposed||run!==epoch||owner!==currentMemberId())return;state.value=result;source.value=result.accounts.find(a=>a.transferAgreed&&a.status==='ACTIVE'&&a.numberDisplayReady!==false)?.id??'';target.value=result.accounts.find(a=>a.id!==source.value&&a.status==='ACTIVE'&&a.numberDisplayReady!==false)?.id??'';}catch(e){if(!disposed&&run===epoch)error.value=userMessage(e)}finally{if(!disposed&&run===epoch)loading.value=false}}
+async function chooseMode(value:boolean){if(busy.value||loading.value)return;active.value=value;confirm.value=false;slider.value=0;error.value='';emit('mode',value);localStorage.setItem(`oripa.savings.mode.${currentMemberId()}`,value?'bank':'mock');if(value){checkRecovery();await load()}}
+async function load(){const run=++epoch,owner=currentMemberId();loading.value=true;error.value='';try{const result=await sandboxBanks();if(disposed||run!==epoch||owner!==currentMemberId())return;state.value=result;source.value=result.accounts.find(a=>a.transferAgreed&&a.status==='ACTIVE'&&a.numberDisplayReady!==false)?.id??'';target.value=result.accounts.find(a=>a.id!==source.value&&a.status==='ACTIVE'&&a.numberDisplayReady!==false)?.id??'';try{const saved=JSON.parse(localStorage.getItem(`oripa.savings.bank-pair.${owner}`)??'null');if(saved&&result.accounts.some(a=>a.id===saved.source&&a.transferAgreed&&a.status==='ACTIVE'&&a.numberDisplayReady!==false))source.value=saved.source;if(saved&&result.accounts.some(a=>a.id===saved.target&&a.status==='ACTIVE'&&a.numberDisplayReady!==false))target.value=saved.target}catch{}}catch(e){if(!disposed&&run===epoch)error.value=userMessage(e)}finally{if(!disposed&&run===epoch)loading.value=false}}
 async function preview(){const run=++previewRun,owner=currentMemberId(),input=payload();allowed.value=false;reason.value='';confirm.value=false;slider.value=0;recipient.value=undefined;if(!active.value||!state.value?.available||!input.sourceAccountId||!input.targetAccountId)return;try{const v=await previewSandboxBank({...input,clientRequestId:'00000000-0000-4000-8000-000000000001'});if(!disposed&&run===previewRun&&owner===currentMemberId()){allowed.value=v.allowed;reason.value=v.reasonCode?userMessage({code:v.reasonCode}):v.reason??'';quota.value=v.dailyRewardQuota}}catch(e){if(!disposed&&run===previewRun)error.value=userMessage(e)}}
 watch([state,source,target,()=>props.pack.id,()=>props.pack.versionId,()=>props.pack.catalogPackId,()=>props.pack.probabilityVersionId],()=>void preview())
+watch([source,target],()=>{if(source.value&&target.value)localStorage.setItem(`oripa.savings.bank-pair.${currentMemberId()}`,JSON.stringify({source:source.value,target:target.value}))})
+onMounted(()=>{if(localStorage.getItem(`oripa.savings.mode.${currentMemberId()}`)==='bank')void chooseMode(true)})
+async function openConfirm(){if(busy.value||props.pending||props.preparing)return;if(!state.value)await load();await preview();if(!disposed)confirm.value=true}
+defineExpose({openConfirm})
 watch(confirm,value=>{if(!value)slider.value=0})
 watch(()=>auth.member?.id,()=>{epoch++;previewRun++;recipient.value=undefined;checkingRecipient.value=false;state.value=undefined;source.value='';target.value='';confirm.value=false;active.value=false;busy.value=false;error.value='';emit('mode',false)},{flush:'sync'})
 async function checkRecipient(){if(busy.value||checkingRecipient.value||!allowed.value||!state.value?.recipientAvailable)return;const run=previewRun,owner=currentMemberId();checkingRecipient.value=true;busy.value=true;error.value='';recipient.value=undefined;try{const result=await readSandboxRecipient({...payload(),clientRequestId:'00000000-0000-4000-8000-000000000001'});if(!disposed&&run===previewRun&&owner===currentMemberId())recipient.value=result}catch(e){if(!disposed&&run===previewRun&&owner===currentMemberId())error.value=userMessage(e)}finally{if(!disposed&&owner===currentMemberId()){checkingRecipient.value=false;busy.value=false}}}
@@ -27,10 +31,10 @@ async function submit(recover=false){if(busy.value||props.pending||props.prepari
 onBeforeUnmount(()=>{disposed=true;epoch++;previewRun++})
 </script>
 <template>
- <section class="sandbox-picker" aria-label="저축 방식 선택">
-  <div class="sandbox-picker__heading"><h2>어떤 계좌로 해볼까요?</h2><span>실제 돈은 이동하지 않아요</span></div>
-  <div class="sandbox-modes" role="group" aria-label="저축 방식"><button :aria-pressed="!active" :disabled="busy||loading" @click="chooseMode(false)"><UiIcon name="pack"/><span>체험 계좌<small>앱에서 가볍게 연습</small></span></button><button :aria-pressed="active" :disabled="busy||loading" @click="chooseMode(true)"><UiIcon name="accounts"/><span>은행 이체 테스트<small>금융결제원 테스트 API</small></span></button></div>
-  <div v-if="active" class="sandbox-panel">
+ <section :class="{'sandbox-picker--compact':compact}" class="sandbox-picker" aria-label="저축 방식 선택">
+  <div v-if="!compact" class="sandbox-picker__heading"><h2>어떤 계좌로 해볼까요?</h2><span>실제 돈은 이동하지 않아요</span></div>
+  <div v-if="!compact" class="sandbox-modes" role="group" aria-label="저축 방식"><button :aria-pressed="!active" :disabled="busy||loading" @click="chooseMode(false)"><UiIcon name="pack"/><span>체험 계좌<small>앱에서 가볍게 연습</small></span></button><button :aria-pressed="active" :disabled="busy||loading" @click="chooseMode(true)"><UiIcon name="accounts"/><span>은행 이체 테스트<small>금융결제원 테스트 API</small></span></button></div>
+  <div v-if="active&&!compact" class="sandbox-panel">
    <p class="sandbox-badge"><UiIcon name="shield"/>금융결제원 테스트 환경</p><h3>연결한 계좌로 이체를 시험해요.</h3><p class="sandbox-description">출금·입금 테스트가 모두 성공하면 카드 한 장이 담겨요. 테스트 금액은 모의저축으로 기록돼요.</p>
    <p v-if="loading" role="status">연결한 테스트 계좌를 확인하고 있어요.</p>
    <p v-if="error" class="alert" role="alert">{{error}}</p>
@@ -48,7 +52,7 @@ onBeforeUnmount(()=>{disposed=true;epoch++;previewRun++})
    <button v-if="recoverable" class="secondary" :disabled="busy||pending||preparing" @click="submit(true)">이전 요청 결과 확인</button><button v-if="!state&&!loading" class="secondary" @click="load">다시 확인하기</button>
    <p v-if="pending" class="small-note">결과를 확인 중인 이전 기록을 먼저 확인해 주세요.</p>
   </div>
-  <ModalDialog v-model:open="confirm" title="은행 이체 테스트를 할까요?" labelled-by="sandbox-confirm-title" :locked="busy" class="sandbox-confirm"><p class="sandbox-badge">실제 돈이 이동하지 않는 테스트예요</p><strong class="confirm-amount">{{pack.amountKrw.toLocaleString('ko-KR')}}원</strong><dl class="confirm-accounts"><div><dt>보낼 테스트 계좌</dt><dd><strong>{{sourceAccount?.bankName}}</strong><span>{{sourceAccount?.mask}}</span></dd></div><div><dt>받을 테스트 계좌</dt><dd><strong>{{targetAccount?.bankName}}</strong><span>{{targetAccount?.mask}}</span></dd></div></dl><p>출금·입금 테스트 결과를 확인한 뒤 카드 한 장이 지급돼요. 응답이 늦으면 다시 보내지 않고 기존 요청의 결과를 확인해요.</p><p v-if="error" class="alert" role="alert">{{error}}</p><template #actions><div class="slider-wrap"><label for="sandbox-transfer-slider">{{busy?'테스트 접수 중…':'밀어서 이체 테스트하기 →'}}</label><input id="sandbox-transfer-slider" v-model.number="slider" type="range" min="0" max="100" step="1" :disabled="busy||!allowed||pending||preparing" aria-label="밀어서 이체 테스트하기" @change="submit(false)"></div><small class="small-note">중간에 놓으면 요청하지 않아요.</small></template></ModalDialog>
+  <ModalDialog v-model:open="confirm" title="은행 이체 테스트를 할까요?" labelled-by="sandbox-confirm-title" :locked="busy" class="sandbox-confirm"><p class="sandbox-badge">실제 돈이 이동하지 않는 테스트예요</p><strong class="confirm-amount">{{pack.amountKrw.toLocaleString('ko-KR')}}원</strong><dl class="confirm-accounts"><div><dt>보낼 테스트 계좌</dt><dd><strong>{{sourceAccount?.bankName}}</strong><span>{{sourceAccount?.mask}}</span></dd></div><div><dt>받을 테스트 계좌</dt><dd><strong>{{targetAccount?.bankName}}</strong><span>{{targetAccount?.mask}}</span></dd></div></dl><button class="text-link account-settings-link" :disabled="busy" @click="confirm=false;emit('settings')">계좌 설정 변경 →</button><p v-if="loading" role="status">계좌 확인 중…</p><p v-if="!allowed&&!loading" class="alert" role="alert">{{reason||'출금에 동의한 보낼 계좌와 서로 다른 받을 계좌를 설정해 주세요.'}}</p><p v-if="state?.setupRequired" class="alert">테스트용 약정계좌 설정이 필요해요.</p><p v-if="quota" class="small-note">회원당 하루 {{quota.limit}}회 · 오늘 {{quota.remaining}}회 남았어요.</p><button v-if="recoverable" class="secondary" :disabled="busy||pending||preparing" @click="submit(true)">이전 요청 결과 확인</button><p>출금·입금 테스트 결과를 확인한 뒤 카드 한 장이 지급돼요. 응답이 늦으면 다시 보내지 않고 기존 요청의 결과를 확인해요.</p><p v-if="error" class="alert" role="alert">{{error}}</p><template #actions><div class="slider-wrap"><label for="sandbox-transfer-slider">{{busy?'테스트 접수 중…':'밀어서 이체 테스트하기 →'}}</label><input id="sandbox-transfer-slider" v-model.number="slider" type="range" min="0" max="100" step="1" :disabled="busy||!allowed||pending||preparing" aria-label="밀어서 이체 테스트하기" @change="submit(false)"></div><small class="small-note">중간에 놓으면 요청하지 않아요.</small></template></ModalDialog>
  </section>
 </template>
 <style scoped>
@@ -60,3 +64,5 @@ onBeforeUnmount(()=>{disposed=true;epoch++;previewRun++})
 <style scoped>
 .sandbox-recipient{display:flex;align-items:center;gap:16px;border:1px solid #d1ddc6;background:#eef3e5;border-radius:14px;padding:18px;margin:20px 0}.sandbox-recipient .secondary{width:auto;min-width:145px;margin:0;border:1px solid #cad7be;border-radius:10px;background:#f9fbf3;flex-shrink:0}.sandbox-recipient>p{font-size:13px;color:var(--ui-muted);line-height:1.8;word-break:keep-all}.sandbox-recipient>div{display:grid;gap:6px;min-width:0}.sandbox-recipient strong{font-size:14px;overflow-wrap:anywhere}.sandbox-recipient span{font-size:13px;color:var(--ui-muted);overflow-wrap:anywhere}.sandbox-recipient small{font-size:12px;color:var(--ui-muted)}@media(max-width:650px){.sandbox-recipient{align-items:stretch;flex-direction:column;padding:16px}.sandbox-recipient .secondary{width:100%}}
 </style>
+
+<style scoped>.sandbox-picker--compact{margin:0}.account-settings-link{min-height:44px;margin:8px 0;color:var(--ui-brand);background:transparent}</style>
