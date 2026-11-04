@@ -6,7 +6,9 @@ import crypto from 'node:crypto';
 
 test('Optimized presentation URLs ship the matching smaller WebP without replacing frozen artwork',()=>{
  const root=path.resolve('apps/mobile/public'),mapping=JSON.parse(fs.readFileSync('apps/mobile/src/data/optimized-images.json'));
- assert.equal(Object.keys(mapping).length,15);
+ const sources=fs.readdirSync(path.join(root,'assets/originals'),{recursive:true})
+  .filter(name=>name.endsWith('.png')).map(name=>'/assets/originals/'+name.replaceAll('\\','/'));
+ assert.deepEqual(Object.keys(mapping).sort(),sources.sort());
  for(const [source,url] of Object.entries(mapping)){
   assert.match(source,/^\/assets\/originals\/[a-z0-9/-]+\.png$/);assert.match(url,/^\/assets\/optimized\/[a-f0-9]{64}\.webp$/);
   const original=fs.readFileSync(path.join(root,source)),display=fs.readFileSync(path.join(root,url));
