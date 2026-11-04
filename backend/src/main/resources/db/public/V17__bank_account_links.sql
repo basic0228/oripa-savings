@@ -1,4 +1,4 @@
-SET LOCAL search_path TO public,pg_catalog;
+SET LOCAL search_path TO oripa_mock,pg_catalog;
 CREATE TABLE bank_link_profile (
  user_id uuid PRIMARY KEY REFERENCES app_user(user_id), generation bigint NOT NULL DEFAULT 0,
  selected_account_id uuid, updated_at timestamptz NOT NULL DEFAULT now()

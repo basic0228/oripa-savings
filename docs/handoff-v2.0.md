@@ -226,3 +226,5 @@ UI 데모의 localStorage 테스트가 AT-13~AT-23의 서버/DB 보장을 증명
 테스트 계좌 등록은 `/#/accounts/linked` → 계좌 연결하기 → 금융결제원 테스트 인증·계좌 등록 → 앱의 계좌 목록 순서다. 계좌번호/은행 비밀번호는 앱이 입력받지 않는다. SANDBOX 안내, 32바이트 state와 auth_type=0, 서버 전용 사용자일련번호와 토큰 처리, 공식 계좌 목록·해제와 마스킹을 구현했다. 서버75개·프런트42개·화면18개 그룹 검증 통과. 실제 금융결제원 인증과 동의는 사용자가 직접 수행하며, 검사에서 실제 은행을 호출하지 않았다.
 
 공개 target17의 준비된 계좌 연결 테이블과 SANDBOX 설정을 활성화한다. 실제 송금 모드와 보상 원장은 MOCK으로 유지한다. 상세: `docs/kftc-account-registration_2026-11-04.md`. 실제 배포 상태는 `test-results/bank-registration-release/release.json`을 따른다. 기존 Client ID/Secret과 이미 설정된 암호화 키가 있으면 재생성·덮어쓰지 않는다.
+
+첫 등록 릴리스 `48f8dea`는 미적용 V17의 search_path가 public으로 잘못 지정돼 시작하지 못했다. 실제 업무 스키마는 oripa_mock이며 Flyway 이력 스키마만 public이다. 실패한 신규 DDL은 트랜잭션으로 롤백됐고 기존 서비스 버전은 유지됐다. 아직 적용되지 않은 V17의 경로를 수정하고, 공개 DDL을 격리 스키마에서 직접 실행해 위치·외래키·회원 보존을 확인하는 PostgreSQL 테스트를 추가했다. 최종 서버 검증은76개다. 이미 적용된 migration의 checksum이나 운영 데이터를 수동 수정하지 않았다.
