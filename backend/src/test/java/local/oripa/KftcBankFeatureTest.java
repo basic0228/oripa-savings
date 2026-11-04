@@ -27,18 +27,18 @@ class KftcBankFeatureTest {
    .withProperty("ORIPA_KFTC_CLIENT_SECRET","fixture-secret").withProperty("ORIPA_KFTC_BANK_LINK_ENABLED","true")
    .withProperty("ORIPA_KFTC_SANDBOX_QUERIES_ENABLED","true").withProperty("ORIPA_KFTC_BANK_TRAN_PREFIX","F123456789U");
   gateway=new KftcBankLinkGateway(new KftcSettings(env),auth,tokens,accounts,unlink,balance,transactions,json,Clock.fixed(now,ZoneOffset.UTC));}
- KftcTokenApi.Tokens token(Set<String> scopes,Instant expiry){return new KftcTokenApi.Tokens(SecretValue.of("fixture-access"),SecretValue.of("fixture-refresh"),expiry,scopes);}
+ KftcTokenApi.Tokens token(Set<String> scopes,Instant expiry){return new KftcTokenApi.Tokens(SecretValue.of("fixture-access"),SecretValue.of("fixture-refresh"),expiry,scopes,SecretValue.of("1000000001"));}
  void verifiedFixture(){gateway=spy(gateway);doReturn(true).when(gateway).contractsReady();}
- @Test void settingsCannotOverrideMissingProviderSpecifications(){assertFalse(gateway.available());assertFalse(gateway.queriesAvailable());assertEquals("UNCONFIGURED",gateway.provider());assertThrows(KftcFailure.class,()->gateway.authorize("s".repeat(43),"https://app.example/callback"));verifyNoInteractions(auth,tokens,accounts,unlink,balance,transactions);}
+ @Test void disabledConfigurationCannotStartBankRegistration(){gateway=new KftcBankLinkGateway(new KftcSettings(new MockEnvironment()),auth,tokens,accounts,unlink,balance,transactions,json,Clock.fixed(now,ZoneOffset.UTC));assertFalse(gateway.available());assertFalse(gateway.queriesAvailable());assertEquals("UNCONFIGURED",gateway.provider());assertThrows(KftcFailure.class,()->gateway.authorize("s".repeat(32),"https://app.example/callback"));verifyNoInteractions(auth,tokens,accounts,unlink,balance,transactions);}
  @Test void theApplicationGatewayDelegatesConsentAndMapsNormalizedAccountGrants(){verifiedFixture();String callback="https://app.example/callback";
-  when(auth.authorize(URI.create(callback),"s".repeat(43),Set.of("login","inquiry"))).thenReturn(URI.create("https://testapi.openbanking.or.kr/consent"));
-  assertEquals("https://testapi.openbanking.or.kr/consent",gateway.authorize("s".repeat(43),callback));
-  when(tokens.exchange(any(),eq(URI.create(callback)),eq(now))).thenReturn(token(Set.of("inquiry"),now.plusSeconds(3600)));
-  when(accounts.profile(any())).thenReturn(new KftcAccountApi.Profile("fixture-subject",List.of(new KftcAccountApi.Account(SecretValue.of("123456789012345678901234"),"097","검수 은행","생활 계좌","1234-****"))));
-  var grant=gateway.exchange("fixture-code",callback);assertEquals("fixture-subject",grant.subject());assertEquals(1,grant.accounts().size());
+  when(auth.authorize(URI.create(callback),"s".repeat(32),Set.of("login","inquiry"))).thenReturn(URI.create("https://testapi.openbanking.or.kr/consent"));
+  assertEquals("https://testapi.openbanking.or.kr/consent",gateway.authorize("s".repeat(32),callback));
+  when(tokens.exchange(any(),eq(URI.create(callback)),eq(now))).thenReturn(token(Set.of("login","inquiry"),now.plusSeconds(3600)));
+  when(accounts.profile(any(),any())).thenReturn(new KftcAccountApi.Profile("1000000001",List.of(new KftcAccountApi.Account(SecretValue.of("123456789012345678901234"),"097","검수 은행","생활 계좌","1234-****"))));
+  var grant=gateway.exchange("fixture-code",callback);assertEquals("1000000001",grant.subject());assertEquals(1,grant.accounts().size());
   assertEquals("fixture-access",gateway.usable(grant.credential()).reveal());assertFalse(grant.toString().contains("fixture-access"));assertFalse(grant.accounts().toString().contains("123456789012345678901234"));
  }
- @Test void linkedCredentialsFeedTheBalanceApiAndRegisteredTransactionPrefix(){verifiedFixture();var credential=gateway.encode(token(Set.of("inquiry"),now.plusSeconds(3600)));
+ @Test void linkedCredentialsFeedTheBalanceApiAndRegisteredTransactionPrefix(){verifiedFixture();var credential=gateway.encode(token(Set.of("login","inquiry"),now.plusSeconds(3600)));
   when(balance.read(any(),any(),anyString(),anyString())).thenReturn(new KftcBalanceApi.Balance(1000,1000,"검수 은행","1","생활"));
   assertEquals(1000,gateway.balance(credential,"123456789012345678901234").balanceKrw());
   verify(balance).read(argThat(t->t.reveal().equals("fixture-access")),argThat(r->r.reveal().equals("123456789012345678901234")),matches("F123456789U[A-Z0-9]{9}"),eq("20261104090000"));
@@ -46,8 +46,9 @@ class KftcBankFeatureTest {
  @Test void expiredOrWrongScopeCredentialsCannotCallInquiryApis(){verifiedFixture();for(var token:List.of(token(Set.of("inquiry"),now.minusSeconds(1)),token(Set.of("transfer"),now.plusSeconds(3600)))){
   String credential=gateway.encode(token);assertEquals(422,assertThrows(Api.Fault.class,()->gateway.balance(credential,"123456789012345678901234")).status);
  }verifyNoInteractions(balance,transactions);}
- @Test void unlinkAndTransactionPagingReachTheirRespectiveModules(){verifiedFixture();String credential=gateway.encode(token(Set.of("inquiry"),now.plusSeconds(3600))),reference="123456789012345678901234";
-  UUID operation=UUID.randomUUID();gateway.unlink(credential,reference,operation.toString());verify(unlink).unlink(any(),argThat(r->r.reveal().equals(reference)),eq(operation));
+ @Test void unlinkAndTransactionPagingReachTheirRespectiveModules(){verifiedFixture();String credential=gateway.encode(token(Set.of("login","inquiry"),now.plusSeconds(3600))),reference="123456789012345678901234";
+  when(accounts.profile(any(),any())).thenReturn(new KftcAccountApi.Profile("1000000001",List.of(new KftcAccountApi.Account(SecretValue.of(reference),"097","검수 은행","생활 계좌","****1001"))));
+  UUID operation=UUID.randomUUID();gateway.unlink(credential,reference,operation.toString());verify(unlink).unlink(any(),argThat(r->r.reveal().equals(reference)),matches("F123456789U[A-Z0-9]{9}"));
   var from=LocalDate.of(2026,11,1);gateway.transactions(credential,reference,from,from.plusDays(2),"I","TRACE1");
   verify(transactions).read(any(),argThat(q->q.fromDate().equals(from)&&q.direction()==KftcTransactionApi.Direction.I&&q.previousTrace().equals("TRACE1")&&q.order()==KftcTransactionApi.Order.D));
  }

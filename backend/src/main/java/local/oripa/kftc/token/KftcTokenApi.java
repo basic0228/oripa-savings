@@ -8,7 +8,7 @@ import local.oripa.kftc.common.*;
 import local.oripa.kftc.config.KftcSettings;
 import local.oripa.kftc.http.*;
 
-/** Standard OAuth codecs; transport refuses them until the provider-specific contract is confirmed. */
+/** KFTC user API v3.3.6 section 2.1.2. Tokens remain server-side. */
 public final class KftcTokenApi {
     private final KftcSettings settings;
     private final KftcTransport transport;
@@ -38,14 +38,15 @@ public final class KftcTokenApi {
             JsonNode duration=body.get("expires_in");
             if(duration==null||(!duration.isIntegralNumber()&&!duration.isTextual())||!duration.asText().matches("[0-9]{1,9}"))throw KftcFailure.invalidResponse();
             long seconds=Long.parseLong(duration.asText());if(seconds<1||seconds>31536000)throw KftcFailure.invalidResponse();
-            var access=SecretValue.of(KftcResponses.text(body,"access_token",32768));
-            var refresh=body.hasNonNull("refresh_token")?SecretValue.of(KftcResponses.text(body,"refresh_token",32768)):null;
+            var access=SecretValue.of(KftcResponses.text(body,"access_token",400));
+            var refresh=body.hasNonNull("refresh_token")?SecretValue.of(KftcResponses.text(body,"refresh_token",400)):null;
+            String subject=KftcResponses.text(body,"user_seq_no",10);KftcValues.pattern(subject,"[A-Za-z0-9]{10}");
             String scope=KftcResponses.optionalText(body,"scope",200);
             Set<String> scopes=scope.isBlank()?Set.of():Set.copyOf(Arrays.asList(scope.split(" +")));
-            return new Tokens(access,refresh,now.plusSeconds(seconds),scopes);
+            return new Tokens(access,refresh,now.plusSeconds(seconds),scopes,SecretValue.of(subject));
         } catch(KftcFailure|DateTimeException|NumberFormatException e) { throw KftcFailure.invalidResponse(); }
     }
-    public record Tokens(SecretValue accessToken,SecretValue refreshToken,Instant expiresAt,Set<String> scopes) {
+    public record Tokens(SecretValue accessToken,SecretValue refreshToken,Instant expiresAt,Set<String> scopes,SecretValue subject) {
         public Tokens { scopes=Set.copyOf(scopes); }
         @Override public String toString() { return "KftcTokens[REDACTED]"; }
     }

@@ -35,16 +35,7 @@ public final class SandboxKftcTransport implements KftcTransport {
     }
     public JsonNode send(KftcRequest request) {
         request.operation().requireExecutableContract();
-        if(!settings.sandboxQueriesEnabled())throw new KftcFailure(KftcFailure.Reason.DISABLED);
-        if(request.encoding()!=KftcRequest.Encoding.QUERY||request.token()==null||!"GET".equals(request.operation().method()))throw KftcFailure.invalidRequest();
-        java.util.Set<String> allowed=request.operation()==KftcOperation.BALANCE
-            ?java.util.Set.of("fintech_use_num","bank_tran_id","tran_dtime")
-            :java.util.Set.of("fintech_use_num","bank_tran_id","tran_dtime","inquiry_type","inquiry_base","from_date","from_time","to_date","to_time","sort_order","befor_inquiry_trace_info");
-        if(!allowed.containsAll(request.fields().keySet()))throw KftcFailure.invalidRequest();
-        KftcValues.pattern(request.token().reveal(),"[A-Za-z0-9._~+/-]+=*");
-        String query=request.fields().entrySet().stream().map(e->encode(e.getKey())+"="+encode(String.valueOf(e.getValue()))).collect(Collectors.joining("&"));
-        HttpRequest wire=HttpRequest.newBuilder(URI.create(ORIGIN+request.operation().path()+"?"+query))
-            .timeout(Duration.ofSeconds(10)).header("Accept","application/json").header("Authorization","Bearer "+request.token().reveal()).GET().build();
+        HttpRequest wire=wire(request);
         CompletableFuture<HttpResponse<byte[]>> pending=null;
         try {
             pending=http.sendAsync(wire,info->new LimitedBody());
@@ -66,6 +57,36 @@ public final class SandboxKftcTransport implements KftcTransport {
         catch(IOException e) { throw KftcFailure.invalidResponse(); }
         catch(IllegalArgumentException e) { throw KftcFailure.invalidRequest(); }
     }
+    private HttpRequest wire(KftcRequest request) {
+        var op=request.operation();var fields=request.fields();
+        boolean management=java.util.Set.of(KftcOperation.TOKEN,KftcOperation.ACCOUNT_LIST,KftcOperation.ACCOUNT_UNLINK).contains(op);
+        if(!(management?settings.bankLinksEnabled():settings.sandboxQueriesEnabled()))throw new KftcFailure(KftcFailure.Reason.DISABLED);
+        var builder=HttpRequest.newBuilder().timeout(Duration.ofSeconds(10)).header("Accept","application/json");
+        if(op==KftcOperation.TOKEN){
+            if(request.encoding()!=KftcRequest.Encoding.FORM||request.token()!=null)throw KftcFailure.invalidRequest();
+            String grant=String.valueOf(fields.get("grant_type"));
+            var required=grant.equals("authorization_code")?java.util.Set.of("client_id","client_secret","grant_type","code","redirect_uri"):grant.equals("refresh_token")?java.util.Set.of("client_id","client_secret","grant_type","refresh_token"):java.util.Set.<String>of();
+            if(required.isEmpty()||!fields.keySet().equals(required)||!settings.clientId().reveal().equals(fields.get("client_id"))||!settings.clientSecret().reveal().equals(fields.get("client_secret")))throw KftcFailure.invalidRequest();
+            if(grant.equals("authorization_code"))KftcValues.callback(URI.create(String.valueOf(fields.get("redirect_uri"))));
+            return builder.uri(URI.create(ORIGIN+op.path())).header("Content-Type","application/x-www-form-urlencoded; charset=UTF-8").POST(HttpRequest.BodyPublishers.ofString(encoded(fields))).build();
+        }
+        if(request.token()==null)throw KftcFailure.invalidRequest();
+        KftcValues.pattern(request.token().reveal(),"[A-Za-z0-9._~+/-]+=*");builder.header("Authorization","Bearer "+request.token().reveal());
+        if(op==KftcOperation.ACCOUNT_UNLINK){
+            if(request.encoding()!=KftcRequest.Encoding.JSON||!fields.keySet().equals(java.util.Set.of("bank_tran_id","scope","fintech_use_num"))||!"inquiry".equals(fields.get("scope")))throw KftcFailure.invalidRequest();
+            KftcValues.fintech(String.valueOf(fields.get("fintech_use_num")));KftcValues.pattern(String.valueOf(fields.get("bank_tran_id")),"[A-Za-z0-9]{20}");
+            try{return builder.uri(URI.create(ORIGIN+op.path())).header("Content-Type","application/json; charset=UTF-8").POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(fields))).build();}catch(com.fasterxml.jackson.core.JacksonException ignored){throw KftcFailure.invalidRequest();}
+        }
+        if(request.encoding()!=KftcRequest.Encoding.QUERY||!"GET".equals(op.method()))throw KftcFailure.invalidRequest();
+        java.util.Set<String> allowed;
+        if(op==KftcOperation.ACCOUNT_LIST){allowed=java.util.Set.of("user_seq_no");if(!fields.keySet().equals(allowed))throw KftcFailure.invalidRequest();KftcValues.pattern(String.valueOf(fields.get("user_seq_no")),"[A-Za-z0-9]{10}");}
+        else if(op==KftcOperation.BALANCE)allowed=java.util.Set.of("fintech_use_num","bank_tran_id","tran_dtime");
+        else if(op==KftcOperation.TRANSACTIONS)allowed=java.util.Set.of("fintech_use_num","bank_tran_id","tran_dtime","inquiry_type","inquiry_base","from_date","from_time","to_date","to_time","sort_order","befor_inquiry_trace_info");
+        else throw KftcFailure.invalidRequest();
+        if(!allowed.containsAll(fields.keySet()))throw KftcFailure.invalidRequest();
+        return builder.uri(URI.create(ORIGIN+op.path()+"?"+encoded(fields))).GET().build();
+    }
+    private static String encoded(java.util.Map<String,Object> fields){return fields.entrySet().stream().map(e->encode(e.getKey())+"="+encode(String.valueOf(e.getValue()))).collect(Collectors.joining("&"));}
     private static String encode(String value) { return URLEncoder.encode(value,StandardCharsets.UTF_8); }
     static final class LimitedBody implements HttpResponse.BodySubscriber<byte[]> {
         private final CompletableFuture<byte[]> result=new CompletableFuture<>();

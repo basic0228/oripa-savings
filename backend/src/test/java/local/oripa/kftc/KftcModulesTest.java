@@ -42,17 +42,18 @@ class KftcModulesTest {
     }
     @Test void oauthPreparationContainsOnlyReadonlyScopesAndNoClientSecret() {
         var api=new KftcAuthorizationApi(new KftcSettings(keys()));
-        URI prepared=api.prepare(URI.create("https://app.example.invalid/api/v1/bank-links/callback"),"s".repeat(43),Set.of("login","inquiry"));
+        URI prepared=api.prepare(URI.create("https://app.example.invalid/api/v1/bank-links/callback"),"s".repeat(32),Set.of("login","inquiry"));
         assertEquals("testapi.openbanking.or.kr",prepared.getHost());assertEquals("/oauth/2.0/authorize",prepared.getPath());
         var fields=new HashMap<String,String>();for(String part:prepared.getRawQuery().split("&")){var pair=part.split("=",2);fields.put(pair[0],URLDecoder.decode(pair[1],StandardCharsets.UTF_8));}
-        assertEquals("code",fields.get("response_type"));assertEquals("inquiry login",fields.get("scope"));assertFalse(prepared.toString().contains("fixture-secret"));
-        assertEquals(KftcFailure.Reason.SPECIFICATION_REQUIRED,assertThrows(KftcFailure.class,()->api.authorize(URI.create("https://app.example.invalid/callback"),"s".repeat(43),Set.of("inquiry"))).reason());
+        assertEquals("code",fields.get("response_type"));assertEquals("login inquiry",fields.get("scope"));assertFalse(prepared.toString().contains("fixture-secret"));
+        assertEquals(KftcFailure.Reason.INVALID_REQUEST,assertThrows(KftcFailure.class,()->api.authorize(URI.create("https://app.example.invalid/callback"),"s".repeat(32),Set.of("inquiry"))).reason());
+        assertEquals("0",fields.get("auth_type"));assertEquals(32,fields.get("state").length());assertEquals("A",fields.get("register_info"));
     }
     @Test void oauthRejectsInsecureCallbackAndTransferScope() {
         var api=new KftcAuthorizationApi(new KftcSettings(keys()));
-        assertThrows(KftcFailure.class,()->api.prepare(URI.create("http://outside.example/callback"),"s".repeat(43),Set.of("inquiry")));
-        assertThrows(KftcFailure.class,()->api.prepare(URI.create("https://app.example/callback#fragment"),"s".repeat(43),Set.of("inquiry")));
-        assertThrows(KftcFailure.class,()->api.prepare(URI.create("https://app.example/callback"),"s".repeat(43),Set.of("transfer")));
+        assertThrows(KftcFailure.class,()->api.prepare(URI.create("http://outside.example/callback"),"s".repeat(32),Set.of("inquiry")));
+        assertThrows(KftcFailure.class,()->api.prepare(URI.create("https://app.example/callback#fragment"),"s".repeat(32),Set.of("inquiry")));
+        assertThrows(KftcFailure.class,()->api.prepare(URI.create("https://app.example/callback"),"s".repeat(32),Set.of("transfer")));
         assertThrows(KftcFailure.class,()->api.prepare(URI.create("https://app.example/callback"),"short",Set.of("inquiry")));
     }
     @Test void tokenCodecsPrepareExchangeAndRefreshWithoutLoggingCredentials()throws Exception {
@@ -62,9 +63,9 @@ class KftcModulesTest {
         assertEquals("fixture-secret",request.fields().get("client_secret"));assertFalse(request.toString().contains("fixture-secret"));
         assertEquals("refresh_token",api.prepareRefresh(SecretValue.of("refresh-fixture")).fields().get("grant_type"));
         assertThrows(KftcFailure.class,()->api.exchange(SecretValue.of("code"),URI.create("https://app.example/callback"),Instant.now()));
-        assertThrows(KftcFailure.class,()->api.refresh(SecretValue.of("refresh"),Instant.now()));verifyNoInteractions(transport);
+        assertThrows(KftcFailure.class,()->api.refresh(SecretValue.of("refresh"),Instant.now()));verify(transport,times(2)).send(any());
         Instant now=Instant.parse("2026-11-04T00:00:00Z");
-        var tokens=KftcTokenApi.decode(json.readTree("{\"access_token\":\"access-fixture\",\"refresh_token\":\"refresh-fixture\",\"token_type\":\"Bearer\",\"expires_in\":3600,\"scope\":\"login inquiry\"}"),now);
+        var tokens=KftcTokenApi.decode(json.readTree("{\"access_token\":\"access-fixture\",\"refresh_token\":\"refresh-fixture\",\"token_type\":\"Bearer\",\"expires_in\":3600,\"scope\":\"login inquiry\",\"user_seq_no\":\"1000000001\"}"),now);
         assertEquals(now.plusSeconds(3600),tokens.expiresAt());assertFalse(tokens.toString().contains("access-fixture"));
         assertFalse(json.writeValueAsString(tokens).contains("access-fixture"));
     }
@@ -74,11 +75,9 @@ class KftcModulesTest {
             assertEquals(KftcFailure.Reason.INVALID_RESPONSE,failure.reason());assertFalse(failure.toString().contains("fixture-secret"));
         }
     }
-    @Test void unpublishedAccountAndRevocationContractsFailBeforeAnyIo() {
-        SecretValue token=SecretValue.of("fixture-token"),reference=SecretValue.of("123456789012345678901234");
-        assertEquals(KftcFailure.Reason.SPECIFICATION_REQUIRED,assertThrows(KftcFailure.class,()->new KftcAccountApi().list(token)).reason());
-        assertEquals(KftcFailure.Reason.SPECIFICATION_REQUIRED,assertThrows(KftcFailure.class,()->new KftcUnlinkApi().unlink(token,reference,UUID.randomUUID())).reason());
-        assertNull(KftcOperation.ACCOUNT_LIST.path());assertNull(KftcOperation.ACCOUNT_UNLINK.path());
+    @Test void managementRoutesMatchThePublishedProviderContract() {
+        assertEquals("/v2.0/user/me",KftcOperation.ACCOUNT_LIST.path());assertEquals("/v2.0/account/cancel",KftcOperation.ACCOUNT_UNLINK.path());
+        assertDoesNotThrow(()->KftcOperation.AUTHORIZE.requireExecutableContract());assertDoesNotThrow(()->KftcOperation.TOKEN.requireExecutableContract());
     }
     @Test void normalizedAccountsExposeAtMostFourVisibleDigits()throws Exception {
         var account=new KftcAccountApi.Account(SecretValue.of("123456789012345678901234"),"097","검수 은행","생활 계좌","000-1230000-***");

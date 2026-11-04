@@ -1,11 +1,18 @@
 package local.oripa.kftc.unlink;
 
-import java.util.UUID;
+import java.util.*;
 import local.oripa.kftc.common.*;
+import local.oripa.kftc.http.*;
 
-/** A missing revocation contract must never be represented as successful revocation. */
+/** Official v3.3.6 section 2.2.8. Revokes inquiry consent only. */
 public final class KftcUnlinkApi {
-    public void unlink(SecretValue accessToken,SecretValue accountReference,UUID operationId) {
-        KftcOperation.ACCOUNT_UNLINK.requireExecutableContract();throw KftcFailure.invalidResponse();
+    private final KftcTransport transport;
+    public KftcUnlinkApi(KftcTransport transport){this.transport=transport;}
+    public void unlink(SecretValue accessToken,SecretValue accountReference,String transactionId) {
+        KftcValues.fintech(accountReference.reveal());KftcValues.pattern(transactionId,"[A-Za-z0-9]{20}");
+        var body=transport.send(KftcRequest.json(KftcOperation.ACCOUNT_UNLINK,Map.of("bank_tran_id",transactionId,"scope","inquiry","fintech_use_num",accountReference.reveal()),accessToken));
+        if(!"A0000".equals(KftcResponses.text(body,"rsp_code",5)))throw new KftcFailure(KftcFailure.Reason.API_REJECTED);
+        KftcResponses.matches(body,"bank_tran_id",transactionId);
+        if(!Set.of("000","551","555","556").contains(KftcResponses.text(body,"bank_rsp_code",3)))throw new KftcFailure(KftcFailure.Reason.BANK_REJECTED);
     }
 }

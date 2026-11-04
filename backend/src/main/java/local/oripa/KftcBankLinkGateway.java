@@ -24,7 +24,7 @@ class BankLinkConfiguration {
  }
 }
 
-/** Connects the application port to API modules; missing contracts cannot be enabled by configuration. */
+/** KFTC official v3.3.6 account registration adapter; fixed sandbox host, no transfers. */
 final class KftcBankLinkGateway implements BankLinkGateway {
  private final KftcSettings settings;private final KftcAuthorizationApi auth;private final KftcTokenApi token;
  private final KftcAccountApi account;private final KftcUnlinkApi unlink;private final KftcBalanceApi balance;
@@ -42,11 +42,18 @@ final class KftcBankLinkGateway implements BankLinkGateway {
  private void ready(){if(!available())throw new KftcFailure(KftcFailure.Reason.SPECIFICATION_REQUIRED);}
  public String authorize(String state,String callback){ready();return auth.authorize(URI.create(callback),state,Set.of("login","inquiry")).toASCIIString();}
  public Grant exchange(String code,String callback){
-  ready();var tokens=token.exchange(SecretValue.of(code),URI.create(callback),clock.instant());var profile=account.profile(tokens.accessToken());
+  ready();var tokens=token.exchange(SecretValue.of(code),URI.create(callback),clock.instant());
+  if(!tokens.scopes().containsAll(Set.of("login","inquiry")))throw KftcFailure.invalidResponse();
+  var profile=account.profile(tokens.accessToken(),tokens.subject());
+  if(!profile.subject().equals(tokens.subject().reveal()))throw KftcFailure.invalidResponse();
   String credential=encode(tokens);
   return new Grant(profile.subject(),credential,profile.accounts().stream().map(a->new RemoteAccount(a.reference().reveal(),a.bankCode(),a.bankName(),a.label(),a.mask())).toList());
  }
- public void unlink(String credential,String reference,String operation){ready();unlink.unlink(usable(credential),SecretValue.of(reference),UUID.fromString(operation));}
+ public void unlink(String credential,String reference,String operation){
+  ready();var access=usable(credential);var profile=account.profile(access,subject(credential));
+  if(profile.accounts().stream().noneMatch(a->a.reference().reveal().equals(reference)))return;
+  unlink.unlink(access,SecretValue.of(reference),transactionId());
+ }
  public KftcBalanceApi.Balance balance(String credential,String reference){
   queryReady();return balance.read(usable(credential),SecretValue.of(reference),transactionId(),requestedAt());
  }
@@ -59,8 +66,9 @@ final class KftcBankLinkGateway implements BankLinkGateway {
  private String requestedAt(){return DateTimeFormatter.ofPattern("uuuuMMddHHmmss").withZone(ZoneId.of("Asia/Seoul")).format(clock.instant());}
  String encode(KftcTokenApi.Tokens tokens){
   try{return json.writeValueAsString(Map.of("v",1,"access",tokens.accessToken().reveal(),"refresh",tokens.refreshToken()==null?"":tokens.refreshToken().reveal(),
-      "expires",tokens.expiresAt().getEpochSecond(),"scopes",tokens.scopes()));}catch(Exception ignored){throw KftcFailure.invalidResponse();}
+      "expires",tokens.expiresAt().getEpochSecond(),"scopes",tokens.scopes(),"subject",tokens.subject().reveal()));}catch(Exception ignored){throw KftcFailure.invalidResponse();}
  }
+ SecretValue subject(String credential){try{String subject=KftcResponses.text(json.readTree(credential),"subject",10);KftcValues.pattern(subject,"[A-Za-z0-9]{10}");return SecretValue.of(subject);}catch(Exception ignored){throw KftcFailure.invalidResponse();}}
  SecretValue usable(String credential){
   try{var value=json.readTree(credential);if(value.path("v").asInt()!=1||!value.path("expires").isIntegralNumber()||!value.path("scopes").isArray())throw KftcFailure.invalidResponse();
    if(!Instant.ofEpochSecond(value.path("expires").asLong()).isAfter(clock.instant().plusSeconds(30)))throw Api.fault(422,"BANK_LINK_EXPIRED","계좌 인증 시간이 지났어요. 다시 연결해 주세요.","RECONNECT_ACCOUNT");

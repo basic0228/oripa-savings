@@ -13,15 +13,15 @@ import local.oripa.kftc.transaction.KftcTransactionApi;
 import local.oripa.kftc.deposit.KftcDepositApi;
 import local.oripa.kftc.withdraw.KftcWithdrawalApi;
 
-/** Internal clients only: no new public controller, bank-link activation, migration or ledger wiring. */
+/** Internal provider clients. Registration and inquiry activation are configured separately. */
 @Configuration(proxyBeanMethods=false)
 public class KftcApiConfiguration {
     @Bean KftcSettings kftcSettings(Environment env) { return new KftcSettings(env); }
     @Bean KftcTransport kftcTransport(KftcSettings settings,ObjectMapper json) { return new SandboxKftcTransport(settings,json); }
     @Bean KftcAuthorizationApi kftcAuthorizationApi(KftcSettings settings) { return new KftcAuthorizationApi(settings); }
     @Bean KftcTokenApi kftcTokenApi(KftcSettings settings,KftcTransport transport) { return new KftcTokenApi(settings,transport); }
-    @Bean KftcAccountApi kftcAccountApi() { return new KftcAccountApi(); }
-    @Bean KftcUnlinkApi kftcUnlinkApi() { return new KftcUnlinkApi(); }
+    @Bean KftcAccountApi kftcAccountApi(KftcTransport transport) { return new KftcAccountApi(transport); }
+    @Bean KftcUnlinkApi kftcUnlinkApi(KftcTransport transport) { return new KftcUnlinkApi(transport); }
     @Bean KftcBalanceApi kftcBalanceApi(KftcTransport transport) { return new KftcBalanceApi(transport); }
     @Bean KftcTransactionApi kftcTransactionApi(KftcTransport transport) { return new KftcTransactionApi(transport); }
     @Bean KftcDepositApi kftcDepositApi(KftcTransport transport) { return new KftcDepositApi(transport); }

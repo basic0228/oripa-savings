@@ -36,7 +36,7 @@ class KftcTransportTest {
     }
     @Test void missingContractsAndTransfersAreBlockedBeforeHttp() {
         var http=client();var transport=new SandboxKftcTransport(new KftcSettings(env()),json,http);clearInvocations(http);
-        assertEquals(KftcFailure.Reason.SPECIFICATION_REQUIRED,assertThrows(KftcFailure.class,()->transport.send(KftcRequest.form(KftcOperation.TOKEN,Map.of()))).reason());
+        assertEquals(KftcFailure.Reason.DISABLED,assertThrows(KftcFailure.class,()->transport.send(KftcRequest.form(KftcOperation.TOKEN,Map.of()))).reason());
         assertEquals(KftcFailure.Reason.TRANSFER_DISABLED,assertThrows(KftcFailure.class,()->transport.send(KftcRequest.json(KftcOperation.DEPOSIT,Map.of(),SecretValue.of("token")))).reason());verifyNoInteractions(http);
     }
     @Test void readonlyHttpUsesTheFixedSandboxHostAndBearerHeader() {
