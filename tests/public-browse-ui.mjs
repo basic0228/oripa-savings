@@ -28,7 +28,7 @@ try{
  check('Direct pack introduction and original card catalog render anonymously without account/preview requests')
  await a.page.getByRole('button',{name:/보낼 금액 확인/}).click();await a.page.waitForURL(/#\/login/);assert.equal(new URL(a.page.url()).hash.includes('returnTo='),true)
  await a.page.getByLabel('이메일',{exact:true}).fill('unknown-'+crypto.randomUUID()+'@example.invalid');await a.page.getByLabel('비밀번호',{exact:true}).fill(crypto.randomUUID());await a.page.getByRole('button',{name:'로그인',exact:true}).click();await a.page.getByRole('alert').filter({hasText:'이메일이나 비밀번호'}).waitFor();assert.match(hash(a),/^\/login/);assert.equal(actionPosts(a).length,0)
- await a.page.getByRole('link',{name:'취소하고 둘러보기 →',exact:true}).click();await a.page.locator('.detail-copy').waitFor();assert.equal(hash(a),'/packs/'+pack.id)
+ await a.page.getByRole('link',{name:'취소하고 둘러보기',exact:true}).click();await a.page.locator('.detail-copy').waitFor();assert.equal(hash(a),'/packs/'+pack.id)
  check('Protected transfer button requests login; invalid login preserves intent and cancel returns to public pack without a financial POST')
  await nav(a,'/');await a.page.locator('nav a[href="#/my"]').first().click();await a.page.waitForURL(/#\/login/);await a.page.goBack();await a.page.locator('.hero-panel').waitFor();assert.equal(hash(a),'/')
  check('Browser back from a login prompt returns to the public home without a redirect loop')

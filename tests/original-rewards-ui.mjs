@@ -26,7 +26,7 @@ try{
  await page.getByRole('button',{name:'팩 미리 열어보기'}).click();await page.locator('.springfire-result .springfire-card').waitFor();assert.equal(writes.length,before);assert.equal(await page.evaluate(()=>JSON.stringify({...localStorage})),storage)
  check('Free preview remains separate from saving grants and collection storage')
  const plan=plans.find(p=>p.originalSeriesId==='moonharbor'&&p.amountKrw===5000)
- await page.locator(`.original-reward-plans a[href="#/packs/${plan.id}"]`).click();await page.locator('.detail-copy button.primary:not([disabled])').waitFor();await page.getByRole('button',{name:'후보 카드 더 보기'}).click();await page.getByRole('button',{name:'후보 카드 더 보기'}).click();assert.equal(await page.locator('.candidate-section .original-reward').count(),50)
+ await page.locator(`.original-reward-plans a[href="#/packs/${plan.id}"]`).click();await page.locator('.detail-copy button.primary:not([disabled])').waitFor();await page.locator('.candidate-more').click();await page.locator('.candidate-more').click();assert.equal(await page.locator('.candidate-section .original-reward').count(),50)
  assert.equal(await page.locator('.original-amount-picker').count(),0)
  await page.locator('.detail-copy button.primary').click();await page.waitForURL(/#\/login/);assert.ok(decodeURIComponent(page.url()).includes('returnTo=/packs/'+plan.id))
  const member={email:'original-ui-'+crypto.randomUUID()+'@example.invalid',password:crypto.randomUUID()+'!aA9',nickname:'원본지급화면검수'}

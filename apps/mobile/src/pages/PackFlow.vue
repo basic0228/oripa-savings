@@ -13,11 +13,13 @@ import { loginLocation } from '../api/navigation.js'
 import ModalDialog from '../components/ModalDialog.vue'
 import {simulationControlsEnabled} from '../api/mode.js'
 import SandboxBankPanel from '../components/SandboxBankPanel.vue'
+import {packCardsByRarity} from '../api/card-order.js'
+import UiIcon from '../components/UiIcon.vue'
 const bankMode=ref(false)
 const route = useRoute(), router = useRouter(), store = useDemo(), auth = useAuth()
 const personal = computed(() => !serverMode || !!auth.member)
 const packs = computed(() => store.packs), accounts = computed(() => store.accounts)
-const detail=ref<Pack>(), detailLoading=ref(true), detailReady=ref(false), candidateLimit=ref(24)
+const detail=ref<Pack>(), detailLoading=ref(true), detailReady=ref(false), candidateLimit=ref(12)
 let detailRun=0,previewRun=0,disposed=false
 let previewFlight:{key:string;promise:Promise<void>}|undefined
 const pack = computed(() => detail.value?.id===route.params.id?detail.value:(packs.value.find(p => p.id === route.params.id) ?? (route.params.id?undefined:packs.value[0]))!)
@@ -30,7 +32,8 @@ const submitting=ref(false)
 const confirm = ref(false), slider = ref(0), eligible = ref(false), reason = ref(''), error = ref('')
 const dailyRewardQuota=ref<DailyRewardQuota>()
 const scenario = ref<Scenario>('SUCCESS')
-const candidateOpen=ref(false)
+const candidateCards=computed(()=>pack.value?packCardsByRarity(pack.value):[])
+const packDescription=computed(()=>pack.value?.description.replace(/[,，]\s*$/,'.'))
 const listLocation=computed(()=>({path:'/oripa',query:route.query.amount?{amount:String(route.query.amount)}:{}}))
 const cardChance=(id:string)=>((pack.value.weights?.find(w=>w.cardId===id)?.probability??1/pack.value.cards.length)*100).toLocaleString('ko-KR',{maximumFractionDigits:6})+'%'
 const money = (n: number) => `${n.toLocaleString('ko-KR')}원`
@@ -68,7 +71,7 @@ onMounted(async () => {
   } catch (e) { if(!disposed&&!store.preparationError)error.value = userMessage(e) }
 })
 async function loadDetail(){
-  const run=++detailRun;confirm.value=false;slider.value=0;detailLoading.value=true;detailReady.value=false;eligible.value=false;candidateLimit.value=24;error.value='';
+  const run=++detailRun;confirm.value=false;slider.value=0;detailLoading.value=true;detailReady.value=false;eligible.value=false;candidateLimit.value=12;error.value='';
   try{const id=String(route.params.id??packs.value[0]?.id??'');if(!id)return;const result=(await api.getPack(id,route.params.catalogPackId?String(route.params.catalogPackId):undefined)).data;if(disposed||run!==detailRun)return;detail.value=result;detailReady.value=true}catch(e){if(!disposed&&run===detailRun)error.value=userMessage(e)}finally{if(!disposed&&run===detailRun)detailLoading.value=false}
 }
 watch(()=>[route.params.id,route.params.catalogPackId],()=>void loadDetail())
@@ -93,10 +96,10 @@ onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefi
     <section v-if="accountsOnly" class="intro"><h1>어디에 차곡차곡 모아볼까요?</h1><p>준비된 체험 계좌만 골라 주세요. 실제 계좌번호는 입력하지 않아요.</p></section>
     <template v-else>
       <div class="detail-grid pack-detail-panel">
-        <div class="detail-stage" :style="!pack.catalogPackId&&!pack.originalSeriesId?{background:pack.color+'66'}:undefined"><PackCover :pack="pack" /></div>
+        <div class="detail-stage" :class="{'detail-stage--moon':pack.originalSeriesId==='moonharbor','detail-stage--snow':pack.originalSeriesId==='snowfort'}" :style="!pack.catalogPackId&&!pack.originalSeriesId?{background:pack.color+'66'}:undefined"><PackCover :pack="pack" /></div>
         <div class="detail-copy">
           <span class="detail-category">{{pack.originalSeriesId?'오리파 오리지널':'도감 수집 팩'}}</span>
-          <h1>{{pack.catalogPackName??pack.name}}</h1><p>{{pack.description}}</p>
+          <h1>{{pack.catalogPackName??pack.name}}</h1><p>{{packDescription}}</p>
           <ul class="detail-facts" aria-label="팩 구성"><li>구성 카드 <strong>{{pack.cards.length}}종</strong></li><li>한 번에 <strong>1장</strong></li></ul>
           <div class="detail-amount"><small>이 팩의 모의저축 금액</small><strong>{{money(pack.amountKrw)}}</strong></div>
           <p class="small-note">도착 확인 후 카드 한 장이 내 컬렉션에 담겨요.<br>같은 카드가 다시 나올 수 있어요.</p>
@@ -118,10 +121,13 @@ onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefi
         <div v-else class="transfer-ready"><div class="transfer-ready__summary"><span>{{pack.name}}</span><strong>{{money(pack.amountKrw)}} <small>모의저축</small></strong></div><button class="primary" @click="openConfirm" :disabled="!!store.pending||!store.preparationReady||detailLoading||!detailReady||!eligible">보낼 금액 확인 →</button><RouterLink v-if="store.pending" :to="`/transaction/${store.pending.opening.id}`" class="text-link">이전 결과 이어보기 →</RouterLink></div>
       </div>
     </section>
-    <details v-if="!accountsOnly" class="candidate-section" @toggle="candidateOpen=($event.target as HTMLDetailsElement).open">
-      <summary><strong>카드 구성과 정확한 확률 보기</strong><span>{{pack.cards.length}}종 · {{pack.probabilityPolicy==='RARITY_GROUP_V1'?'그룹별 확률':'카드마다 같은 확률'}}</span></summary>
-      <template v-if="candidateOpen"><ProbabilitySummary :pack="pack" /><div class="collection-grid"><article v-for="card in pack.cards.slice(0,candidateLimit)" :key="card.id"><GeoCard :card="card" compact/><h3>{{card.name}}</h3><p>{{card.rarity}} · {{cardChance(card.id)}}</p></article></div><button v-if="candidateLimit<pack.cards.length" class="secondary" @click="candidateLimit+=24">후보 카드 더 보기</button><p v-if="pack.catalogPackId" class="small-note">이 가상 수집 확률은 실제 상품의 봉입 확률과 달라요.</p></template>
-    </details>
+    <section v-if="!accountsOnly&&detailReady" class="candidate-section" aria-labelledby="candidate-heading">
+      <header class="candidate-heading"><div><p class="eyebrow">팩 속 작은 발견</p><h2 id="candidate-heading">이 팩에서 만날 카드</h2><p>{{pack.cards.length}}종 · 높은 등급부터 보여드려요.</p></div><span class="candidate-count">{{Math.min(candidateLimit,candidateCards.length)}} / {{candidateCards.length}}</span></header>
+      <ProbabilitySummary :pack="pack" />
+      <div class="collection-grid candidate-grid"><article v-for="card in candidateCards.slice(0,candidateLimit)" :key="card.id" :data-card-id="card.id" :data-rarity="card.rarity"><GeoCard :card="card" compact/><div class="candidate-card-caption"><span class="candidate-rarity">{{card.rarity}}</span><h3>{{card.name}}</h3><p>나올 확률 {{cardChance(card.id)}}</p></div></article></div>
+      <button v-if="candidateLimit<candidateCards.length" class="secondary candidate-more" @click="candidateLimit+=24">카드 더 보기 <span>{{candidateCards.length-Math.min(candidateLimit,candidateCards.length)}}장 남음</span><UiIcon name="plus"/></button>
+      <p v-if="pack.catalogPackId" class="small-note">이 가상 수집 확률은 실제 상품의 봉입 확률과 달라요.</p>
+    </section>
     <ModalDialog v-if="!bankMode && personal && source && target" v-model:open="confirm" :title="pack.catalogPackName??pack.name" labelled-by="confirm-title" :locked="store.busy||submitting" class="confirm-sheet">
       <p class="muted">체험으로 보낼 금액</p><strong class="confirm-amount">{{money(pack.amountKrw)}}</strong>
       <dl class="confirm-accounts"><div><dt>보낼 계좌</dt><dd><strong>{{source.label}}</strong><span>{{source.mask}}</span></dd></div><div><dt>받을 계좌</dt><dd><strong>{{target.label}}</strong><span>{{target.mask}}</span></dd></div></dl>
@@ -159,4 +165,7 @@ onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefi
 .pack-detail-panel .small-note{margin-top:16px!important}.pack-detail-panel .primary{margin-top:18px}
 @media(max-width:700px){.pack-flow-header{align-items:flex-start;flex-direction:column;gap:8px;margin:8px 0 20px}.flow-steps{width:100%;justify-content:space-between;gap:8px}.flow-steps li{gap:6px}.flow-steps li:not(:last-child)::after{width:12px;margin-left:4px}.pack-detail-panel{grid-template-columns:minmax(0,1fr);gap:24px;padding:20px}.pack-detail-panel .detail-stage{min-height:296px}}
 @media(max-width:540px){.flow-steps{font-size:12px}.flow-step-number{width:20px;height:20px}.flow-steps li:not(:last-child)::after{width:10px;margin-left:2px}.pack-detail-panel{padding:16px;border-radius:20px}.pack-detail-panel .detail-stage{min-height:260px;border-radius:14px}.pack-detail-panel .detail-copy h1{font-size:30px;margin-top:8px}.detail-facts{margin:16px 0}.pack-detail-panel .detail-amount{padding:16px;gap:12px}.pack-detail-panel .detail-amount strong{font-size:30px}}
+</style>
+<style scoped>
+.detail-grid.pack-detail-panel{gap:52px;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;align-items:center}.pack-detail-panel .detail-stage{min-height:370px;border:1px solid #d9e1df;border-radius:24px;background:radial-gradient(circle at 50% 40%,#f5f7fa,#e7edf4);overflow:hidden}.pack-detail-panel .detail-stage::before{width:min(282px,80%);background:linear-gradient(145deg,#dce6ed,#d5dfec);box-shadow:0 0 0 18px #f9fbfd70;border:1px solid #c7d4df6b}.pack-detail-panel .detail-stage--moon{background:radial-gradient(circle at 50% 40%,#f2f7fa,#e0eaf1)}.pack-detail-panel .detail-stage--snow{background:radial-gradient(circle at 50% 40%,#f8fbfc,#e7eff1)}.pack-detail-panel .detail-copy{padding:10px 0}.detail-category{display:inline-flex;align-items:center;gap:7px;color:#64758a;font-size:12px;font-weight:500;letter-spacing:.04em}.detail-category::before{content:'';width:5px;height:5px;border-radius:50%;background:#8ca0b7}.pack-detail-panel .detail-copy h1{font-size:clamp(31px,3.5vw,43px);line-height:1.3;letter-spacing:-1.8px;margin:14px 0;color:#293b45}.pack-detail-panel .detail-copy>p{font-size:15px;line-height:1.9;max-width:45ch}.detail-facts{gap:0;margin:20px 0 18px}.detail-facts li{padding:0 16px 0 0;background:transparent;border-radius:0;font-size:13px;color:var(--ui-muted)}.detail-facts li+li{border-left:1px solid #ccd5c6;padding-left:16px}.detail-facts strong{font-weight:600}.pack-detail-panel .detail-amount{align-items:baseline;justify-content:flex-start;flex-wrap:wrap;gap:8px 18px;margin:0;padding:20px 0;border:0;border-block:1px solid #d9e1d2;border-radius:0;background:transparent}.pack-detail-panel .detail-amount strong{font-size:36px;letter-spacing:-1.2px;color:#2e4e3b}.pack-detail-panel .detail-amount small{font-size:13px}.pack-detail-panel .small-note{font-size:14px!important;line-height:1.9}.pack-detail-panel .primary{border-radius:12px;min-height:50px;margin-top:20px}.candidate-section{padding:36px 0 0;margin-top:36px;border-top:1px solid #d5ddcd}.candidate-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:20px}.candidate-heading .eyebrow{font-size:12px;letter-spacing:.06em;color:#718365;margin:0 0 8px}.candidate-heading h2{font-size:26px;letter-spacing:-.8px;line-height:1.4;margin:0 0 8px}.candidate-heading p:last-child{font-size:14px;color:var(--ui-muted);line-height:1.7;margin:0}.candidate-count{flex-shrink:0;font-size:13px;font-variant-numeric:tabular-nums;color:#5b7251;padding:7px 12px;background:#eaf0e1;border-radius:20px}.candidate-section>.probability-summary{padding:18px 22px;margin:0 0 28px;border:1px solid #dbe3d2;border-radius:14px;background:#edf1e7}.candidate-grid{align-items:start;gap:32px 24px}.candidate-grid>article{min-width:0;text-align:left}.candidate-card-caption{padding:14px 3px 0}.candidate-rarity{display:inline-block;font-size:11px;line-height:1.5;letter-spacing:.05em;color:#516846;background:#e8eddf;border:1px solid #d8e1cc;border-radius:5px;padding:2px 6px;margin-bottom:7px}.candidate-card-caption h3{font-size:16px;line-height:1.5;letter-spacing:-.3px;margin:0 0 4px}.candidate-card-caption p{font-size:12px;color:var(--ui-muted);line-height:1.6}.candidate-more{width:100%;gap:12px;margin-top:32px;min-height:52px;border:1px solid #cbd8c0;border-radius:12px;background:#eaf0e2}.candidate-more>span{font-size:12px;font-weight:400;color:#617658}.candidate-more>.ui-icon{width:18px;height:18px;margin-left:2px}@media(max-width:800px){.detail-grid.pack-detail-panel{gap:32px}}@media(max-width:700px){.detail-grid.pack-detail-panel{grid-template-columns:minmax(0,1fr);gap:24px}.pack-detail-panel .detail-stage{min-height:310px}.pack-detail-panel .detail-copy{padding:0}.pack-detail-panel .detail-copy h1{font-size:34px}.candidate-heading h2{font-size:24px}}@media(max-width:540px){.pack-detail-panel .detail-stage{min-height:280px;border-radius:20px}.pack-detail-panel .detail-stage::before{width:min(238px,78%);box-shadow:0 0 0 12px #f9fbfd70}.pack-detail-panel .detail-copy h1{font-size:31px;letter-spacing:-1.2px}.pack-detail-panel .detail-copy>p{font-size:14px}.pack-detail-panel .detail-amount{padding:18px 0;gap:8px 14px}.pack-detail-panel .detail-amount strong{font-size:32px}.candidate-section{padding-top:28px;margin-top:28px}.candidate-heading{gap:12px}.candidate-heading h2{font-size:22px}.candidate-heading .eyebrow{font-size:11px}.candidate-heading p:last-child{font-size:12px}.candidate-count{font-size:12px;padding:6px 10px}.candidate-section>.probability-summary{padding:16px;margin-bottom:24px;font-size:14px}.candidate-grid{gap:28px 16px}.candidate-card-caption{padding-top:12px}.candidate-card-caption h3{font-size:14px}.candidate-card-caption p{font-size:11px}.candidate-rarity{font-size:10px}.candidate-more{margin-top:28px}}@media(max-width:350px){.candidate-heading h2{font-size:20px}.candidate-count{font-size:11px;padding:5px 8px}.candidate-card-caption h3{font-size:13px}}
 </style>
