@@ -6,7 +6,7 @@ import type { Scenario, Pack, DailyRewardQuota }  from '../../../../packages/con
 import { api, serverMode, useDemo } from '../stores/demo.js'
 import GeoCard from '../components/GeoCard.vue'
 import ProbabilitySummary from '../components/ProbabilitySummary.vue'
-import PackCover from '../components/PackCover.vue'
+import PackShowcase from '../components/PackShowcase.vue'
 import { userMessage, accountMessage } from '../api/ux-copy.js'
 import { useAuth } from '../stores/auth.js'
 import { loginLocation } from '../api/navigation.js'
@@ -101,7 +101,7 @@ onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefi
     <section v-if="accountsOnly" class="intro"><h1>어디에 차곡차곡 모아볼까요?</h1><p>준비된 체험 계좌만 골라 주세요. 실제 계좌번호는 입력하지 않아요.</p></section>
     <template v-else>
       <div class="detail-grid pack-detail-panel">
-        <div class="detail-stage" :class="{'detail-stage--moon':pack.originalSeriesId==='moonharbor','detail-stage--snow':pack.originalSeriesId==='snowfort'}" :style="!pack.catalogPackId&&!pack.originalSeriesId?{background:pack.color+'66'}:undefined"><PackCover :pack="pack" /></div>
+        <div class="detail-stage" :class="{'detail-stage--moon':pack.originalSeriesId==='moonharbor','detail-stage--snow':pack.originalSeriesId==='snowfort'}" :style="!pack.catalogPackId&&!pack.originalSeriesId?{background:pack.color+'66'}:undefined"><PackShowcase :pack="pack" /></div>
         <div class="detail-copy">
           <span class="detail-category">{{pack.originalSeriesId?'오리파 오리지널':'도감 수집 팩'}}</span>
           <h1>{{pack.catalogPackName??pack.name}}</h1><p>{{packDescription}}</p>
@@ -146,6 +146,12 @@ onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefi
     </ModalDialog>
   </div>
 </template>
+<style scoped>
+.pack-detail-panel{padding:40px 44px!important;gap:36px!important;border:1px solid #dce3d6!important;border-radius:22px!important;background:linear-gradient(118deg,#f0f2e9 0%,#f8f5ed 61%,#e9edef 100%)!important;box-shadow:none!important;align-items:center}
+.pack-detail-panel .detail-stage{min-height:0!important;height:auto!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}.pack-detail-panel .detail-stage::before,.pack-detail-panel .detail-stage::after{display:none!important}
+.pack-detail-panel .detail-category{font-size:10px;letter-spacing:1.4px;color:#71836e}.pack-detail-panel .detail-copy h1{font-size:clamp(28px,3vw,36px)!important;line-height:1.4!important;letter-spacing:-1.3px!important;color:#293431}.pack-detail-panel .detail-copy>p{font-size:14px!important;color:#788573;line-height:1.9!important}.pack-detail-panel .detail-facts{gap:0;margin:20px 0}.pack-detail-panel .detail-facts li{background:transparent;border:0;border-radius:0;padding:0 14px 0 0;font-size:12px;color:#788573}.pack-detail-panel .detail-facts li+li{border-left:1px solid #dce3d6;padding-left:14px}.pack-detail-panel .detail-amount{display:flex;justify-content:space-between;align-items:center;gap:16px;background:transparent;border:0;border-top:1px solid #dce3d6;border-bottom:1px solid #dce3d6;border-radius:0;padding:20px 0;margin:24px 0 18px}.pack-detail-panel .detail-amount>strong{font-size:30px!important;color:#425c47;font-weight:550}.pack-detail-panel .detail-amount small{font-size:12px;color:#788573}.pack-detail-panel .pack-open-button{font-size:14px;min-height:50px;border-radius:10px;background:#425c47;margin-top:22px}
+@media(max-width:650px){.pack-detail-panel{padding:24px!important;gap:12px!important}.pack-detail-panel .detail-copy h1{font-size:29px!important}.pack-detail-panel .detail-copy>p{font-size:13px!important}.pack-detail-panel .detail-amount{margin:20px 0 16px;padding:17px 0}.pack-detail-panel .detail-amount>strong{font-size:27px!important}.pack-detail-panel .detail-category{font-size:10px}}
+</style>
 
 <style scoped>.reward-source-picker{margin:28px 0}.reward-source-picker label{display:grid;gap:10px;max-width:600px}.reward-source-picker select{max-width:100%;min-width:0;padding:12px;background:#fff;border:1px solid #c8d2c3;border-radius:8px}.reward-source-picker p{font-size:12px;line-height:1.7;margin-top:10px;color:#66755f}.candidate-section .muted{overflow-wrap:anywhere;white-space:normal}</style>
 
