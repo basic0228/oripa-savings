@@ -30,19 +30,19 @@ try{
  await page.locator('.bank-balance-button[disabled]').waitFor();assert.equal(reads().length,1);release();hold=undefined;
  await page.locator('.bank-balance').filter({hasText:'12,345원'}).waitFor();assert.equal(reads().filter(c=>c.path.endsWith('/balance')).length,1);
  report.checks.push('Explicit balance lookup is scoped to the selected account and repeated input sends one request');
- await page.getByRole('button',{name:'거래내역 조회',exact:true}).click();await page.locator('.bank-transactions li').filter({hasText:'첫 입금'}).waitFor();
+ await page.getByRole('tab',{name:'거래내역',exact:true}).click();await page.getByRole('button',{name:'거래내역 조회',exact:true}).click();await page.locator('.bank-transactions li').filter({hasText:'첫 입금'}).waitFor();
  await page.getByRole('button',{name:'다음 거래 더 보기',exact:true}).click();await page.locator('.bank-transactions li').filter({hasText:'다음 거래'}).waitFor();
  assert.equal(await page.locator('.bank-transactions li').count(),2);assert.equal(await page.locator('.bank-more-button').count(),0);
  assert.equal(reads().filter(c=>c.path.endsWith('/transactions')).length,2);report.checks.push('Transaction paging reuses only the opaque server cursor and appends the requested page');
  const before=reads().length;await page.getByLabel('입출금 구분').selectOption('I');assert.equal(await page.locator('.bank-transactions').count(),0);assert.equal(reads().length,before);
- failNext=true;await page.getByRole('button',{name:'거래내역 조회',exact:true}).click();await page.locator('.bank-inquiry [role=alert]').waitFor();assert.equal(await page.locator('.bank-transactions').count(),0);
- await page.getByRole('button',{name:'거래내역 조회',exact:true}).click();await page.locator('.bank-transactions li').waitFor();
+ failNext=true;await page.getByRole('tab',{name:'거래내역',exact:true}).click();await page.getByRole('button',{name:'거래내역 조회',exact:true}).click();await page.locator('.bank-inquiry [role=alert]').waitFor();assert.equal(await page.locator('.bank-transactions').count(),0);
+ await page.getByRole('tab',{name:'거래내역',exact:true}).click();await page.getByRole('button',{name:'거래내역 조회',exact:true}).click();await page.locator('.bank-transactions li').waitFor();
  await page.locator('.bank-account').last().getByRole('button',{name:'기본 계좌로 선택',exact:true}).click();await page.locator('.bank-selection').filter({hasText:'****2001'}).waitFor();
  assert.equal(await page.locator('.bank-balance').count(),0);assert.equal(await page.locator('.bank-transactions').count(),0);
  report.checks.push('Changed filters and accounts clear previous results; a failed query can be retried without showing stale entries');
- for(const width of [1280,390,320]){await page.setViewportSize({width,height:1000});await go('/accounts/linked','.bank-inquiry');await page.locator('.bank-balance-button').click();await page.locator('.bank-balance').waitFor();await page.getByRole('button',{name:'거래내역 조회',exact:true}).click();await page.locator('.bank-transactions li').waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await shot('inquiry-'+width)}
+ for(const width of [1280,390,320]){await page.setViewportSize({width,height:1000});await go('/accounts/linked','.bank-inquiry');await page.getByRole('tab',{name:'잔액',exact:true}).click();await page.locator('.bank-balance-button').click();await page.locator('.bank-balance').waitFor();await page.getByRole('tab',{name:'거래내역',exact:true}).click();await page.getByRole('button',{name:'거래내역 조회',exact:true}).click();await page.locator('.bank-transactions li').waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await shot('inquiry-'+width)}
  report.checks.push('Populated bank lookup controls and results fit desktop, 390px and 320px screens');
- hold=new Promise(resolve=>release=resolve);await page.locator('.bank-balance-button').click();await page.locator('.bank-balance-button[disabled]').waitFor();state.signed=false;
+ hold=new Promise(resolve=>release=resolve);await page.getByRole('tab',{name:'잔액',exact:true}).click();await page.locator('.bank-balance-button').click();await page.locator('.bank-balance-button[disabled]').waitFor();state.signed=false;
  await page.evaluate(()=>window.dispatchEvent(new Event('oripa:auth-expired')));release();hold=undefined;await page.waitForURL(url=>url.hash.startsWith('#/login'));
  assert.equal(await page.locator('.bank-balance').count(),0);assert.equal(await page.locator('.bank-transactions').count(),0);
  report.checks.push('Session changes remove private results and a delayed response cannot repaint the old account');
