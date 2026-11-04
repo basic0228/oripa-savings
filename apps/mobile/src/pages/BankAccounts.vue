@@ -58,7 +58,7 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
    <div><p class="eyebrow">나의 계좌</p><h1>계좌 연결·관리</h1><p>{{state?.accounts.length?'연결한 계좌를 한눈에 확인하고 관리해요.':'내 계좌를 연결하고, 필요한 정보를 확인해요.'}}</p></div>
    <button v-if="state?.available&&state.accounts.length" class="primary bank-add" @click="connect" :disabled="busy||loading" :aria-busy="connecting"><UiIcon name="plus"/>{{connecting?'인증 화면 여는 중…':'계좌 추가하기'}}</button>
   </header>
-  <div v-if="state?.available" class="bank-context"><span class="bank-environment" v-if="state.environment==='SANDBOX'||state.environment==='TEST'"><i aria-hidden="true"></i>테스트 환경</span><p class="bank-readonly"><UiIcon name="shield"/><span>조회 전용 · 실제 이체는 지원하지 않아요.</span></p></div>
+  <div v-if="state?.available" class="bank-context"><span class="bank-environment" v-if="state.environment==='SANDBOX'||state.environment==='TEST'"><i aria-hidden="true"></i>테스트 환경</span><p class="bank-readonly"><UiIcon name="shield"/><span>{{state.transferConsentEnabled?'조회·이체 테스트용 · 실제 돈은 이동하지 않아요.':'조회 전용 · 실제 이체는 지원하지 않아요.'}}</span></p></div>
   <p v-if="message" ref="statusElement" role="status" tabindex="-1" class="bank-status"><UiIcon name="check"/><span>{{message}}</span></p>
   <p v-if="error&&!confirm" class="alert" role="alert">{{error}}</p>
   <div v-if="loading" role="status" class="bank-loading"><span>연결한 계좌를 확인하고 있어요.</span><div aria-hidden="true" class="bank-skeleton-grid"><div v-for="n in 2" :key="n"><i></i><i></i><i></i></div></div></div>

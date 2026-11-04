@@ -24,16 +24,19 @@ public final class KftcAccountApi {
             String consent=KftcResponses.text(row,"inquiry_agree_yn",1);if(!Set.of("Y","N").contains(consent))throw KftcFailure.invalidResponse();
             if(!consent.equals("Y"))continue;
             String name=KftcResponses.text(row,"bank_name",80),alias=KftcResponses.optionalText(row,"account_alias",100);
-            accounts.add(new Account(SecretValue.of(reference),KftcResponses.text(row,"bank_code_std",3),name,alias.isBlank()?name+" 계좌":alias,KftcResponses.text(row,"account_num_masked",40)));
+            String transfer=KftcResponses.optionalText(row,"transfer_agree_yn",1);if(!transfer.isBlank()&&!Set.of("Y","N").contains(transfer))throw KftcFailure.invalidResponse();
+            accounts.add(new Account(SecretValue.of(reference),KftcResponses.text(row,"bank_code_std",3),name,alias.isBlank()?name+" 계좌":alias,KftcResponses.text(row,"account_num_masked",40),"Y".equals(transfer)));
         }
-        return new Profile(subject.reveal(),accounts);
+        return new Profile(subject.reveal(),accounts,KftcResponses.optionalText(body,"user_name",20));
     }
     /** Internal normalized identity, not an assumed provider JSON schema. */
-    public record Profile(String subject,List<Account> accounts) {
+    public record Profile(String subject,List<Account> accounts,String customerName) {
+        public Profile(String subject,List<Account> accounts){this(subject,accounts,"");}
         public Profile { KftcValues.text(subject,256);accounts=List.copyOf(accounts); }
         @Override public String toString() { return "KftcAccountProfile[REDACTED]"; }
     }
-    public record Account(SecretValue reference,String bankCode,String bankName,String label,String mask) {
+    public record Account(SecretValue reference,String bankCode,String bankName,String label,String mask,boolean transferAgreed) {
+        public Account(SecretValue reference,String bankCode,String bankName,String label,String mask){this(reference,bankCode,bankName,label,mask,false);}
         public Account {
             KftcValues.fintech(reference.reveal());KftcValues.pattern(bankCode,"[0-9]{3}");
             KftcValues.text(bankName,80);KftcValues.text(label,100);mask=KftcValues.mask(mask);

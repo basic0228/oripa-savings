@@ -7,7 +7,7 @@ import static local.oripa.Api.*;
 
 /** Account-authorisation port only. It intentionally has no transfer capability. */
 interface BankLinkGateway {
- record RemoteAccount(String reference,String bankCode,String bankName,String label,String mask){@Override public String toString(){return "LinkedAccount[REDACTED]";}}
+ record RemoteAccount(String reference,String bankCode,String bankName,String label,String mask,boolean transferAgreed){RemoteAccount(String reference,String bankCode,String bankName,String label,String mask){this(reference,bankCode,bankName,label,mask,false);}@Override public String toString(){return "LinkedAccount[REDACTED]";}}
  record Grant(String subject,String credential,List<RemoteAccount> accounts){@Override public String toString(){return "BankGrant[REDACTED]";}}
  String provider();
  String environment();
@@ -15,6 +15,7 @@ interface BankLinkGateway {
  String authorize(String state,String callback);
  Grant exchange(String code,String callback);
  default boolean refreshAvailable(){return false;}
+ default boolean transferConsentEnabled(){return false;}
  default Grant refresh(String credential){throw UnconfiguredBankLinkGateway.unavailable();}
  /** Must revoke this account at the provider; throwing leaves a retryable REVOKING record. */
  void unlink(String credential,String accountReference,String operationId);

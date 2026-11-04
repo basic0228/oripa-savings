@@ -33,11 +33,10 @@ class KftcTransferTest {
         assertEquals("1000",request.fields().get("tran_amt"));assertEquals("TR",request.fields().get("transfer_purpose"));
         assertFalse(request.fields().containsKey("req_client_account_num"));
     }
-    @Test void neitherTransferCanReachTransportEvenWithAWorkingTransport() {
-        var transport=mock(KftcTransport.class);
+    @Test void transferExecutionIsRejectedByTheDisabledFixedSandboxTransport() {
+        var transport=new SandboxKftcTransport(new local.oripa.kftc.config.KftcSettings(new org.springframework.mock.env.MockEnvironment()),json);
         assertEquals(KftcFailure.Reason.TRANSFER_DISABLED,assertThrows(KftcFailure.class,()->new KftcDepositApi(transport).execute(token,deposit())).reason());
         assertEquals(KftcFailure.Reason.TRANSFER_DISABLED,assertThrows(KftcFailure.class,()->new KftcWithdrawalApi(transport).execute(token,withdrawal())).reason());
-        verifyNoInteractions(transport);
     }
     @Test void wireReceiptsMustMatchAmountReferenceAndTransactionId()throws Exception {
         var body=json.createObjectNode().put("rsp_code","A0000").put("bank_rsp_code","000").put("bank_tran_id",id)
@@ -48,6 +47,11 @@ class KftcTransferTest {
         var depositApi=new KftcDepositApi(mock(KftcTransport.class));assertEquals(1000,depositApi.decode(depositBody,deposit()).amountKrw());
         ((com.fasterxml.jackson.databind.node.ObjectNode)depositBody.path("res_list").get(0)).put("bank_rsp_code","999");
         assertEquals(KftcFailure.Reason.BANK_REJECTED,assertThrows(KftcFailure.class,()->depositApi.decode(depositBody,deposit())).reason());
+    }
+    @Test void simulatorDefaultPassPhraseAndLinkedWithdrawalAreRetained() {
+        var customer=new Customer("검수고객","MEMBER1","TR",reference);
+        var request=new KftcDepositApi(mock(KftcTransport.class)).prepare(token,new KftcDepositApi.Deposit(contract,SecretValue.of("NONE"),"ORIPA TEST",true,id,reference,"ORIPA TEST","1000",at,customer,id));
+        assertEquals("NONE",request.fields().get("wd_pass_phrase"));var item=(Map<?,?>)((List<?>)request.fields().get("req_list")).get(0);assertEquals(id,item.get("withdraw_bank_tran_id"));assertEquals(reference.reveal(),item.get("req_client_fintech_use_num"));
     }
     @Test void invalidAmountsHashesAndContractAccountsAreRejected() {
         assertThrows(KftcFailure.class,()->KftcValues.positiveAmount("0"));assertThrows(KftcFailure.class,()->KftcValues.positiveAmount("-1"));

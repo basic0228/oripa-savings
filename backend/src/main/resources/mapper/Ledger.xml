@@ -68,6 +68,7 @@
     INSERT INTO opening(opening_id,user_id,pack_version_id,source_account_id,target_account_id,source_display_snapshot,target_display_snapshot,amount_krw,client_request_id,request_payload_hash,idempotency_key,mock_scenario,catalog_snapshot_id,catalog_pack_id,created_at)
     VALUES(#{id},#{user},#{version},#{source},#{target},#{sourceDisplay},#{targetDisplay},#{amount},#{key},#{hash},#{providerKey},#{scenario},#{catalogSnapshot,jdbcType=OTHER},#{catalogPack,jdbcType=OTHER},COALESCE(CAST(#{acceptedAt,jdbcType=VARCHAR} AS timestamptz),statement_timestamp()))
   </insert>
+  <select id="sandboxBank" resultType="map">SELECT source_bank_id,target_bank_id,withdrawal_status,deposit_status,stopped FROM sandbox_bank_transfer WHERE opening_id=#{id}</select>
   <insert id="newTransfer">INSERT INTO transfer(transfer_id,opening_id,provider_idempotency_key,route_type) VALUES(#{transferId},#{id},#{providerKey},'DIRECT')</insert>
   <insert id="task">
     INSERT INTO provider_outbox(outbox_id,opening_id,transfer_id,task_type,task_key,next_attempt_at)

@@ -69,7 +69,11 @@ class LedgerService {
     });
   }
   record Created(UUID id,boolean fresh){}
+  record SandboxAccounts(UUID source,UUID target,String sourceDisplay,String targetDisplay){}
   Created create(Models.Create r){
+    return create(r,null);
+  }
+  Created create(Models.Create r,SandboxAccounts bank){
     return db.tx(()->{
       Map<String,Object> u=db.one("lockUser",obj("user",user()));
       if(u==null||!"ACTIVE".equals(u.get("status")))throw fault(401,"AUTH_REQUIRED","개발용 데모 사용자를 확인해 주세요.","SIGN_IN");
@@ -81,8 +85,8 @@ class LedgerService {
       Map<String,Object> pending=db.one("pending",obj("user",user()));
       if(pending!=null)throw new Fault(409,"OPENING_IN_PROGRESS","결과가 확정되지 않은 모의 송금이 있습니다.","VIEW_EXISTING_OPENING",str(pending,"opening_id"));
       Map<String,Object> p=validPack(r.packId(),r.packVersionId());
-      Map<String,Object> source=ownedAccount(r.sourceAccountId()),target=ownedAccount(r.targetAccountId());
-      eligible(source,"WITHDRAWAL");eligible(target,"SAVINGS");
+      Map<String,Object> source=ownedAccount(bank==null?r.sourceAccountId():bank.source()),target=ownedAccount(bank==null?r.targetAccountId():bank.target());
+      if(bank==null){eligible(source,"WITHDRAWAL");eligible(target,"SAVINGS");}
       Map<String,Object> catalog=sourcePack(r.packVersionId(),r.catalogPackId());
       var probability=db.one("probabilityPolicy",poolParams(r.packVersionId(),catalog==null?null:id(catalog,"id")));
       var own=db.one("originalVersion",obj("version",r.packVersionId()));
@@ -90,10 +94,10 @@ class LedgerService {
       pool(r.packVersionId(),catalog==null?null:id(catalog,"id")); // Revalidate this selected frozen pool before creating any transfer.
       // lockUser above serializes reservations across every pack/account for this member.
       var quota=rewardQuota.inspect(user());quota.requireAvailable();
-      UUID oid=UUID.randomUUID(),tid=UUID.randomUUID();String key="mock:"+oid;
-      String scenario=str(db.one("control",obj("user",user())),"fixture_event_code");
-      db.write("newOpening",obj("id",oid,"user",user(),"version",r.packVersionId(),"source",r.sourceAccountId(),"target",r.targetAccountId(),
-        "sourceDisplay",str(source,"product_name")+" "+str(source,"account_mask"),"targetDisplay",str(target,"product_name")+" "+str(target,"account_mask"),
+      UUID oid=UUID.randomUUID(),tid=UUID.randomUUID();String key=(bank==null?"mock:":"mock:sandbox:")+oid;
+      String scenario=bank==null?str(db.one("control",obj("user",user())),"fixture_event_code"):"SUCCESS";
+      db.write("newOpening",obj("id",oid,"user",user(),"version",r.packVersionId(),"source",source.get("account_id"),"target",target.get("account_id"),
+        "sourceDisplay",bank==null?str(source,"product_name")+" "+str(source,"account_mask"):bank.sourceDisplay(),"targetDisplay",bank==null?str(target,"product_name")+" "+str(target,"account_mask"):bank.targetDisplay(),
         "amount",p.get("amount_krw"),"key",r.clientRequestId(),"hash",r.hash(),"providerKey",key,"scenario",scenario,"acceptedAt",quota.acceptedAt().toString(),"catalogSnapshot",catalog==null?null:catalog.get("snapshot_id"),"catalogPack",catalog==null?null:catalog.get("id")));
       if(probability!=null)db.write("confirmOpeningPolicy",obj("id",oid,"policy",probability.get("policy_id")));
       db.write("newTransfer",obj("transferId",tid,"id",oid,"providerKey",key));task(oid,tid,"SUBMIT",0);
@@ -116,6 +120,8 @@ class LedgerService {
     if(o.get("catalog_pack_id")!=null){var policy=db.one("probabilityPolicy",poolParams(id(o,"pack_version_id"),id(o,"catalog_pack_id")));opening.put("probabilityPolicy",policy==null?"UNIFORM_CARD_WEIGHT_V1":policy.get("mode"));if(policy!=null)opening.put("probabilityVersionId",policy.get("policy_id"));}
     if(o.get("catalog_pack_id")!=null)opening.putAll(obj("catalogPackId",o.get("catalog_pack_id"),"catalogPackImageUrl",CatalogController.imageUrl(o.get("catalog_image_url"))));
     if(own!=null)opening.putAll(obj("originalSeriesId",own.get("series_id"),"originalPackImageUrl",own.get("cover_url")));
+    var sandbox=db.one("sandboxBank",obj("id",oid));
+    if(sandbox!=null){req.put("sourceAccountId",sandbox.get("source_bank_id"));req.put("targetAccountId",sandbox.get("target_bank_id"));opening.put("executionMode","KFTC_SANDBOX");opening.put("bankTest",obj("withdrawalStatus",sandbox.get("withdrawal_status"),"depositStatus",sandbox.get("deposit_status"),"stopped",sandbox.get("stopped")));}
     Map<String,Object> grant=null;
     if(g!=null){Map<String,Object> gc=new HashMap<>(g);gc.put("id",g.get("card_id"));gc.put("name",g.get("card_name_snapshot"));gc.put("rarity",g.get("rarity_label_snapshot"));grant=obj("id",g.get("grant_id"),"openingId",oid,"card",card(gc),"status",g.get("status"),"grantedAt",Models.timestamp(g,"granted_at"));}
     String next=Set.of("GRANTED","REVEALED").contains(status)?"VIEW_RESULT":Set.of("FAILED","REVERSED").contains(status)?"BACK_TO_PACK":"POLL_STATUS";

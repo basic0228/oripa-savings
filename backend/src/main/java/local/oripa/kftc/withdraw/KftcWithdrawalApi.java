@@ -25,10 +25,11 @@ public final class KftcWithdrawalApi {
         fields.put("tran_amt",withdrawal.amountKrw());fields.put("tran_dtime",withdrawal.requestedAt());
         fields.put("req_client_name",withdrawal.customer().name());fields.put("req_client_num",withdrawal.customer().memberNumber());
         fields.put("transfer_purpose",withdrawal.customer().purpose());
+        if(withdrawal.customer().fintech()!=null)fields.put("req_client_fintech_use_num",withdrawal.customer().fintech().reveal());
         return KftcRequest.json(KftcOperation.WITHDRAW,fields,token);
     }
     public JsonNode execute(SecretValue token,Withdrawal withdrawal) {
-        KftcOperation.WITHDRAW.requireExecutableContract();return transport.send(prepare(token,withdrawal));
+        return transport.send(prepare(token,withdrawal));
     }
     public Receipt decode(JsonNode body,Withdrawal request) {
         KftcResponses.bankSuccess(body);KftcResponses.matches(body,"bank_tran_id",request.transactionId());

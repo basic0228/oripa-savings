@@ -29,6 +29,6 @@ class KftcRegistrationTest {
   var capture=ArgumentCaptor.forClass(HttpRequest.class);verify(http,times(2)).sendAsync(capture.capture(),any(HttpResponse.BodyHandler.class));var requests=capture.getAllValues();
   assertEquals("POST",requests.get(0).method());assertEquals("/oauth/2.0/token",requests.get(0).uri().getPath());assertFalse(requests.get(0).uri().toString().contains("fixture-secret"));assertTrue(requests.get(0).headers().firstValue("Content-Type").orElseThrow().startsWith("application/x-www-form-urlencoded"));
   assertEquals("/v2.0/account/cancel",requests.get(1).uri().getPath());assertEquals("Bearer fixture-access",requests.get(1).headers().firstValue("Authorization").orElseThrow());
-  assertThrows(KftcFailure.class,()->transport.send(KftcRequest.json(KftcOperation.ACCOUNT_UNLINK,Map.of("bank_tran_id","F123456789U123456789","scope","transfer","fintech_use_num","123456789012345678901234"),access)));
+  assertThrows(KftcFailure.class,()->transport.send(KftcRequest.json(KftcOperation.ACCOUNT_UNLINK,Map.of("bank_tran_id","F123456789U123456789","scope","unsupported","fintech_use_num","123456789012345678901234"),access)));
  }
 }

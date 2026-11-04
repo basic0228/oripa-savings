@@ -21,6 +21,10 @@ class KftcBankMigrationPostgresTest {
     st.execute("INSERT INTO "+schema+".bank_link_account(account_id,connection_id,user_id,ref_hash,bank_code,bank_name,label,account_mask,status) VALUES('"+account+"','"+connection+"','"+user+"','fixture-ref','004','fixture','fixture','****1234','ACTIVE')");
     try(var update=getClass().getClassLoader().getResourceAsStream("db/public/V18__bank_mask_positions.sql")){assertNotNull(update);st.execute(new String(update.readAllBytes(),StandardCharsets.UTF_8).replace("oripa_mock",schema));}
     try(var rs=st.executeQuery("SELECT account_mask,account_mask_positioned FROM "+schema+".bank_link_account WHERE account_id='"+account+"'")){assertTrue(rs.next());assertEquals("****1234",rs.getString(1));assertNull(rs.getString(2));}
+    st.execute("CREATE TABLE "+schema+".opening(opening_id uuid PRIMARY KEY)");
+    try(var update=getClass().getClassLoader().getResourceAsStream("db/public/V19__sandbox_bank_transfers.sql")){assertNotNull(update);st.execute(new String(update.readAllBytes(),StandardCharsets.UTF_8).replace("oripa_mock",schema));}
+    try(var rs=st.executeQuery("SELECT transfer_agreed FROM "+schema+".bank_link_account WHERE account_id='"+account+"'")){assertTrue(rs.next());assertFalse(rs.getBoolean(1));}
+    try(var rs=st.executeQuery("SELECT to_regclass('"+schema+".sandbox_bank_transfer') IS NOT NULL")){assertTrue(rs.next());assertTrue(rs.getBoolean(1));}
     try(var rs=st.executeQuery("SELECT count(*) FROM "+schema+".app_user")){rs.next();assertEquals(1,rs.getInt(1));}
    }finally{c.rollback();c.setAutoCommit(true);try(var st=c.createStatement()){st.execute("DROP SCHEMA IF EXISTS "+schema+" CASCADE");}}
   }

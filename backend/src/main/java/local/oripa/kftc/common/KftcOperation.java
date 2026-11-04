@@ -8,6 +8,7 @@ public enum KftcOperation {
     ACCOUNT_UNLINK("POST", "/v2.0/account/cancel", Evidence.PUBLIC_MANAGEMENT),
     BALANCE("GET", "/v2.0/account/balance/fin_num", Evidence.PUBLIC_READ),
     TRANSACTIONS("GET", "/v2.0/account/transaction_list/fin_num", Evidence.PUBLIC_READ),
+    TRANSFER_RESULT("POST", "/v2.0/transfer/result", Evidence.PUBLIC_TRANSFER),
     DEPOSIT("POST", "/v2.0/transfer/deposit/fin_num", Evidence.PUBLIC_TRANSFER),
     WITHDRAW("POST", "/v2.0/transfer/withdraw/fin_num", Evidence.PUBLIC_TRANSFER);
 

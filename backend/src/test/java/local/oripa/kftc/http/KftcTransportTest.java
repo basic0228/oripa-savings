@@ -47,6 +47,15 @@ class KftcTransportTest {
         assertEquals("GET",request.method());assertEquals("Bearer fixture-token",request.headers().firstValue("Authorization").orElseThrow());
         assertFalse(request.uri().toString().contains("fixture-token"));assertFalse(request.uri().toString().contains("fixture-secret"));
     }
+    @Test void simulatorTransferActivationStillCannotSelectAProductionHost() {
+        var e=env().withProperty("ORIPA_KFTC_BANK_LINK_ENABLED","true").withProperty("ORIPA_KFTC_SANDBOX_TRANSFERS_ENABLED","true").withProperty("ORIPA_KFTC_SANDBOX_CONTRACT_ACCOUNT","12345678901234").withProperty("ORIPA_KFTC_BANK_TRAN_PREFIX","M202602949U");
+        var http=client();replies(http,response(200,"application/json","{\"rsp_code\":\"A0000\"}"));new SandboxKftcTransport(new KftcSettings(e),json,http).send(KftcRequest.json(KftcOperation.TRANSFER_RESULT,Map.of(),SecretValue.of("fixture-token")));
+        var capture=ArgumentCaptor.forClass(HttpRequest.class);verify(http).sendAsync(capture.capture(),org.mockito.ArgumentMatchers.<HttpResponse.BodyHandler<byte[]>>any());assertEquals("https://testapi.openbanking.or.kr/v2.0/transfer/result",capture.getValue().uri().toString());assertEquals("POST",capture.getValue().method());
+        e.withProperty("ORIPA_KFTC_ENVIRONMENT","LIVE");assertThrows(KftcFailure.class,()->new KftcSettings(e));
+    }
+    @Test void transferFlagWithoutAContractCannotCallTheBank() {
+        var e=env().withProperty("ORIPA_KFTC_BANK_LINK_ENABLED","true").withProperty("ORIPA_KFTC_SANDBOX_TRANSFERS_ENABLED","true");var http=client();var t=new SandboxKftcTransport(new KftcSettings(e),json,http);clearInvocations(http);assertThrows(KftcFailure.class,()->t.send(KftcRequest.json(KftcOperation.WITHDRAW,Map.of(),SecretValue.of("fixture-token"))));verifyNoInteractions(http);
+    }
     @Test void redirectsAndErrorsAreNeverRetriedOrEchoed() {
         for(int status:List.of(302,401,429,500)) {
             var http=client();replies(http,response(status,"application/json","{\"message\":\"fixture-secret\"}"));

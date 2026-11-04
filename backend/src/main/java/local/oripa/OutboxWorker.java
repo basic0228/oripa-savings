@@ -10,9 +10,9 @@ import static local.oripa.Api.*;
 
 @Component
 class OutboxWorker {
-  final Db db;final FinanceProvider provider;final LedgerService ledger;final boolean enabled;final long pollMs,grantRetryMs;
+  final Db db;final FinanceProvider provider;final LedgerService ledger;final SandboxBankService sandbox;final boolean enabled;final long pollMs,grantRetryMs;
   final SecureRandom random=new SecureRandom();
-  OutboxWorker(Db db,FinanceProvider provider,LedgerService ledger,@Value("${oripa.worker-enabled}")boolean enabled,@Value("${oripa.poll-delay-ms}")long pollMs,@Value("${oripa.grant-retry-ms}")long grantRetryMs){this.db=db;this.provider=provider;this.ledger=ledger;this.enabled=enabled;this.pollMs=pollMs;this.grantRetryMs=grantRetryMs;}
+  OutboxWorker(Db db,FinanceProvider provider,LedgerService ledger,SandboxBankService sandbox,@Value("${oripa.worker-enabled}")boolean enabled,@Value("${oripa.poll-delay-ms}")long pollMs,@Value("${oripa.grant-retry-ms}")long grantRetryMs){this.db=db;this.provider=provider;this.ledger=ledger;this.sandbox=sandbox;this.enabled=enabled;this.pollMs=pollMs;this.grantRetryMs=grantRetryMs;}
   @Scheduled(fixedDelayString="${oripa.worker-delay-ms}") void tick(){
     if(!enabled)return;
     for(int i=0;i<8;i++){
@@ -43,8 +43,9 @@ class OutboxWorker {
     if(o==null)return;
     String key=str(o,"idempotency_key");
     // Every restart/retry looks up the fixed provider key before considering submit.
-    FinanceProvider.Result result=provider.lookupTransfer(key);
-    if(result==null){
+    boolean bankTest=key.startsWith("mock:sandbox:");
+    FinanceProvider.Result result=bankTest?sandbox.execute(oid):provider.lookupTransfer(key);
+    if(result==null&&!bankTest){
       if(!type.equals("SUBMIT")||Set.of("UNKNOWN").contains(str(o,"status"))){retry(j,pollMs,"ACCEPTANCE_UNKNOWN");return;}
       Map<String,Object> t=db.one("transfer",obj("id",oid));
       Map<String,Object> s=db.one("account",obj("account",o.get("source_account_id"),"user",o.get("user_id"))),target=db.one("account",obj("account",o.get("target_account_id"),"user",o.get("user_id")));
@@ -85,6 +86,7 @@ class OutboxWorker {
     boolean ready=db.tx(()->{
       Map<String,Object> o=db.one("lockOpening",obj("id",oid)),t=db.one("lockTransfer",obj("id",oid));
       if(!"TRANSFER_SUCCEEDED".equals(o.get("status"))||!"SUCCEEDED".equals(t.get("status"))){done(j);return false;}
+      if(str(o,"idempotency_key").startsWith("mock:sandbox:")&&!sandbox.confirmed(oid))throw new IllegalStateException("Sandbox receipt required");
       if(db.one("draw",obj("id",oid))==null){
         List<Map<String,Object>> pool=ledger.pool(id(o,"pack_version_id"),(UUID)o.get("catalog_pack_id"));
         if(pool.isEmpty()){openCase(oid,id(t,"transfer_id"),"MISSING_GRANT","POOL_UNAVAILABLE");throw new IllegalStateException("pool unavailable");}
@@ -111,6 +113,7 @@ class OutboxWorker {
   }
   void fixture(UUID oid,String code){
     ledger.view(oid);Map<String,Object> t=db.one("transfer",obj("id",oid));
+    if(str(t,"provider_idempotency_key").startsWith("mock:sandbox:"))throw fault(422,"BANK_SANDBOX_EVENT_NOT_ALLOWED","은행 이체 테스트 결과는 금융결제원 응답으로 확인해요.","POLL_STATUS");
     FinanceProvider.Result result=provider.normalizeEvent(str(t,"provider_idempotency_key"),code);apply(oid,result);
   }
 }

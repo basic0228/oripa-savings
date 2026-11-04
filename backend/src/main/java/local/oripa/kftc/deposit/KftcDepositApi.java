@@ -6,33 +6,37 @@ import local.oripa.kftc.common.*;
 import local.oripa.kftc.http.*;
 import local.oripa.kftc.transfer.TransferFields.*;
 
-/** Fintech-number variant, one item per request. Execution is deliberately blocked. */
+/** Fintech-number variant, one item per request; executable only by the gated sandbox transport. */
 public final class KftcDepositApi {
     private final KftcTransport transport;
     public KftcDepositApi(KftcTransport transport) { this.transport=transport; }
     public record Deposit(ContractAccount contract,SecretValue passPhraseHash,String withdrawalDescription,
         boolean checkRecipientName,String transactionId,SecretValue destination,String depositDescription,
-        String amountKrw,String requestedAt,Customer customer) {
+        String amountKrw,String requestedAt,Customer customer,String withdrawalTransactionId) {
+        public Deposit(ContractAccount contract,SecretValue passPhraseHash,String withdrawalDescription,boolean checkRecipientName,String transactionId,SecretValue destination,String depositDescription,String amountKrw,String requestedAt,Customer customer){this(contract,passPhraseHash,withdrawalDescription,checkRecipientName,transactionId,destination,depositDescription,amountKrw,requestedAt,customer,null);}
         public Deposit {
             if(contract==null||passPhraseHash==null||destination==null||customer==null)throw KftcFailure.invalidRequest();
-            KftcValues.pattern(passPhraseHash.reveal(),"[a-fA-F0-9]{128}");KftcValues.text(withdrawalDescription,20);
+            KftcValues.pattern(passPhraseHash.reveal(),"(?:NONE|[a-fA-F0-9]{128})");KftcValues.text(withdrawalDescription,20);
             KftcValues.transactionId(transactionId);KftcValues.fintech(destination.reveal());KftcValues.text(depositDescription,20);
             KftcValues.positiveAmount(amountKrw);KftcValues.dateTime(requestedAt);
+            if(withdrawalTransactionId!=null)KftcValues.transactionId(withdrawalTransactionId);
         }
         @Override public String toString() { return "KftcDeposit[REDACTED]"; }
     }
     public KftcRequest prepare(SecretValue token,Deposit deposit) {
         Customer customer=deposit.customer();
-        Map<String,Object> item=Map.of("tran_no","1","bank_tran_id",deposit.transactionId(),"fintech_use_num",deposit.destination().reveal(),
+        Map<String,Object> item=new LinkedHashMap<>(Map.of("tran_no","1","bank_tran_id",deposit.transactionId(),"fintech_use_num",deposit.destination().reveal(),
             "print_content",deposit.depositDescription(),"tran_amt",deposit.amountKrw(),"req_client_name",customer.name(),
-            "req_client_num",customer.memberNumber(),"transfer_purpose",customer.purpose());
+            "req_client_num",customer.memberNumber(),"transfer_purpose",customer.purpose()));
+        if(customer.fintech()!=null)item.put("req_client_fintech_use_num",customer.fintech().reveal());
+        if(deposit.withdrawalTransactionId()!=null)item.put("withdraw_bank_tran_id",deposit.withdrawalTransactionId());
         return KftcRequest.json(KftcOperation.DEPOSIT,Map.of("cntr_account_type",deposit.contract().type(),
             "cntr_account_num",deposit.contract().number().reveal(),"wd_pass_phrase",deposit.passPhraseHash().reveal(),
             "wd_print_content",deposit.withdrawalDescription(),"name_check_option",deposit.checkRecipientName()?"on":"off",
             "tran_dtime",deposit.requestedAt(),"req_cnt","1","req_list",List.of(item)),token);
     }
     public JsonNode execute(SecretValue token,Deposit deposit) {
-        KftcOperation.DEPOSIT.requireExecutableContract();return transport.send(prepare(token,deposit));
+        return transport.send(prepare(token,deposit));
     }
     /** Wire receipt validation only; this does not update a ledger or grant a reward. */
     public Receipt decode(JsonNode body,Deposit request) {

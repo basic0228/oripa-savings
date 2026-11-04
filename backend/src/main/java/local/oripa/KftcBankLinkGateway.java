@@ -40,24 +40,25 @@ final class KftcBankLinkGateway implements BankLinkGateway {
  public String environment(){return available()?"SANDBOX":"DISABLED";}
  public boolean queriesAvailable(){return available()&&settings.sandboxQueriesEnabled()&&settings.transactionPrefixConfigured();}
  public boolean refreshAvailable(){return available();}
+ public boolean transferConsentEnabled(){return available()&&settings.sandboxTransfersEnabled();}
  private void ready(){if(!available())throw new KftcFailure(KftcFailure.Reason.SPECIFICATION_REQUIRED);}
- public String authorize(String state,String callback){ready();return auth.authorize(URI.create(callback),state,Set.of("login","inquiry")).toASCIIString();}
+ public String authorize(String state,String callback){ready();return auth.authorize(URI.create(callback),state,settings.sandboxTransfersEnabled()?Set.of("login","inquiry","transfer"):Set.of("login","inquiry")).toASCIIString();}
  public Grant exchange(String code,String callback){
   ready();var tokens=token.exchange(SecretValue.of(code),URI.create(callback),clock.instant());
   if(!tokens.scopes().containsAll(Set.of("login","inquiry")))throw KftcFailure.invalidResponse();
   var profile=account.profile(tokens.accessToken(),tokens.subject());
   if(!profile.subject().equals(tokens.subject().reveal()))throw KftcFailure.invalidResponse();
   String credential=encode(tokens);
-  return new Grant(profile.subject(),credential,profile.accounts().stream().map(a->new RemoteAccount(a.reference().reveal(),a.bankCode(),a.bankName(),a.label(),a.mask())).toList());
+  return new Grant(profile.subject(),credential,profile.accounts().stream().map(a->new RemoteAccount(a.reference().reveal(),a.bankCode(),a.bankName(),a.label(),a.mask(),a.transferAgreed()&&tokens.scopes().contains("transfer"))).toList());
  }
  public void unlink(String credential,String reference,String operation){
-  ready();var access=usable(credential);var profile=account.profile(access,subject(credential));
+  ready();var access=usable(credential);if(transferScope(credential))unlink.unlink(access,SecretValue.of(reference),transactionId(),"transfer");var profile=account.profile(access,subject(credential));
   if(profile.accounts().stream().noneMatch(a->a.reference().reveal().equals(reference)))return;
   unlink.unlink(access,SecretValue.of(reference),transactionId());
  }
  public Grant refresh(String credential){
   ready();var profile=account.profile(usable(credential),subject(credential));
-  return new Grant(profile.subject(),credential,profile.accounts().stream().map(a->new RemoteAccount(a.reference().reveal(),a.bankCode(),a.bankName(),a.label(),a.mask())).toList());
+  return new Grant(profile.subject(),credential,profile.accounts().stream().map(a->new RemoteAccount(a.reference().reveal(),a.bankCode(),a.bankName(),a.label(),a.mask(),a.transferAgreed()&&transferScope(credential))).toList());
  }
  public KftcBalanceApi.Balance balance(String credential,String reference){
   queryReady();return balance.read(usable(credential),SecretValue.of(reference),transactionId(),requestedAt());
@@ -67,8 +68,16 @@ final class KftcBankLinkGateway implements BankLinkGateway {
       KftcTransactionApi.Direction.valueOf(direction),from,null,to,null,KftcTransactionApi.Order.D,trace));
  }
  private void queryReady(){if(!queriesAvailable())throw new KftcFailure(KftcFailure.Reason.DISABLED);}
- private String transactionId(){String alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";var id=new StringBuilder(settings.transactionPrefix());for(int i=0;i<9;i++)id.append(alphabet.charAt(random.nextInt(alphabet.length())));return id.toString();}
- private String requestedAt(){return DateTimeFormatter.ofPattern("uuuuMMddHHmmss").withZone(ZoneId.of("Asia/Seoul")).format(clock.instant());}
+ String transactionId(){String alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";var id=new StringBuilder(settings.transactionPrefix());for(int i=0;i<9;i++)id.append(alphabet.charAt(random.nextInt(alphabet.length())));return id.toString();}
+ String requestedAt(){return DateTimeFormatter.ofPattern("uuuuMMddHHmmss").withZone(ZoneId.of("Asia/Seoul")).format(clock.instant());}
+ boolean transferScope(String credential){try{for(var scope:json.readTree(credential).path("scopes"))if("transfer".equals(scope.asText()))return true;return false;}catch(Exception ignored){return false;}}
+ record TransferIdentity(SecretValue access,String name){@Override public String toString(){return "SandboxIdentity[REDACTED]";}}
+ TransferIdentity transferIdentity(String credential,String source,String target){
+  if(!settings.sandboxTransfersReady()||!transferScope(credential))throw Api.fault(422,"BANK_TRANSFER_CONSENT_REQUIRED","출금 동의가 필요해요. 계좌를 다시 연결해 주세요.","RECONNECT_ACCOUNT");
+  var access=usable(credential);var profile=account.profile(access,subject(credential));
+  if(profile.accounts().stream().noneMatch(a->a.reference().reveal().equals(source)&&a.transferAgreed())||profile.accounts().stream().noneMatch(a->a.reference().reveal().equals(target))||profile.customerName().isBlank())throw Api.fault(422,"BANK_TRANSFER_CONSENT_REQUIRED","계좌 등록 정보와 출금 동의를 다시 확인해 주세요.","RECONNECT_ACCOUNT");
+  return new TransferIdentity(access,profile.customerName());
+ }
  String encode(KftcTokenApi.Tokens tokens){
   try{return json.writeValueAsString(Map.of("v",1,"access",tokens.accessToken().reveal(),"refresh",tokens.refreshToken()==null?"":tokens.refreshToken().reveal(),
       "expires",tokens.expiresAt().getEpochSecond(),"scopes",tokens.scopes(),"subject",tokens.subject().reveal()));}catch(Exception ignored){throw KftcFailure.invalidResponse();}
