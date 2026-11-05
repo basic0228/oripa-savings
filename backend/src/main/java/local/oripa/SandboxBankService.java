@@ -12,6 +12,7 @@ import local.oripa.kftc.withdraw.KftcWithdrawalApi;
 import local.oripa.kftc.deposit.KftcDepositApi;
 import local.oripa.kftc.receive.KftcRecipientApi;
 import local.oripa.kftc.transfer.TransferFields.*;
+import local.oripa.kftc.transfer.KftcTransferResultApi;
 import static local.oripa.Api.*;
 
 /** Executes a two-leg KFTC simulator transfer. The ledger, totals and rewards remain MOCK. */
@@ -51,6 +52,7 @@ class SandboxBankService {
  }
  Customer customer(UUID user,String name,String reference){return new Customer(name,user.toString().replace("-","").substring(0,20),"TR",SecretValue.of(reference));}
  Map<String,Object> row(UUID opening){return links.one("SELECT * FROM sandbox_bank_transfer WHERE opening_id=?",opening);}
+ FinanceProvider.Result interrupted(UUID opening,String failure,boolean definite){return result(opening,SandboxTransferSafety.interruptedStatus(row(opening),definite),failure);}
  boolean confirmed(UUID opening){var r=row(opening);return r!=null&&(!Boolean.TRUE.equals(r.get("recipient_check_required"))||Boolean.TRUE.equals(r.get("recipient_checked")))&&!Boolean.TRUE.equals(r.get("stopped"))&&"SUCCEEDED".equals(r.get("withdrawal_status"))&&"SUCCEEDED".equals(r.get("deposit_status"));}
  record Context(String credential,String source,String target){@Override public String toString(){return "SandboxContext[REDACTED]";}}
  Context context(Map<String,Object> r){return links.tx.execute(tx->{
@@ -64,31 +66,31 @@ class SandboxBankService {
  FinanceProvider.Result result(UUID opening,String status,String failure){return new FinanceProvider.Result("sandbox:"+opening,status,"SUCCEEDED".equals(status)?Instant.now().toString():null,"sandbox:"+opening+":"+status,failure);}
  FinanceProvider.Result execute(UUID opening){
   var r=row(opening);if(r==null)throw new IllegalStateException("Sandbox transfer metadata required");
-  if(Boolean.TRUE.equals(r.get("stopped")))return result(opening,"FAILED","BANK_SANDBOX_STOPPED");
+  if(Boolean.TRUE.equals(r.get("stopped")))return interrupted(opening,"BANK_SANDBOX_STOPPED",true);
   try{
    ready();Context ctx=context(r);var institution=tokens.institution();
    long amount=((Number)links.jdbc.queryForMap("SELECT amount_krw FROM opening WHERE opening_id=?",opening).get("amount_krw")).longValue();
    if(Boolean.TRUE.equals(r.get("recipient_check_required"))&&!Boolean.TRUE.equals(r.get("recipient_checked"))){
     var identity=gateway().transferIdentity(ctx.credential(),ctx.source(),ctx.target());var target=account(id(r,"user_id"),id(r,"target_bank_id"));
-    try{recipients.read(institution,new KftcRecipientApi.Request(new ContractAccount("N",settings.sandboxContract()),str(r,"recipient_id"),SecretValue.of(ctx.target()),str(target,"bank_code"),Long.toString(amount),gateway().requestedAt(),customer(id(r,"user_id"),identity.name(),ctx.source())));context(r);links.jdbc.update("UPDATE sandbox_bank_transfer SET recipient_checked=true,updated_at=now() WHERE opening_id=? AND stopped=false",opening);}catch(RuntimeException ignored){return result(opening,"FAILED","BANK_SANDBOX_RECIPIENT_FAILED");}
+    try{recipients.read(institution,new KftcRecipientApi.Request(new ContractAccount("N",settings.sandboxContract()),str(r,"recipient_id"),SecretValue.of(ctx.target()),str(target,"bank_code"),Long.toString(amount),gateway().requestedAt(),customer(id(r,"user_id"),identity.name(),ctx.source())));context(r);links.jdbc.update("UPDATE sandbox_bank_transfer SET recipient_checked=true,updated_at=now() WHERE opening_id=? AND stopped=false",opening);}catch(RuntimeException ignored){return interrupted(opening,"BANK_SANDBOX_RECIPIENT_FAILED",true);}
    }
    for(String leg:List.of("withdrawal","deposit")){
-    r=row(opening);String status=str(r,leg+"_status");if("FAILED".equals(status))return result(opening,"FAILED","BANK_SANDBOX_"+leg.toUpperCase()+"_FAILED");if("SUCCEEDED".equals(status))continue;
+    r=row(opening);String status=str(r,leg+"_status");if("FAILED".equals(status))return interrupted(opening,"BANK_SANDBOX_"+leg.toUpperCase()+"_FAILED",true);if("SUCCEEDED".equals(status))continue;
     ctx=context(r);
     if("NEW".equals(status)){
      var identity=gateway().transferIdentity(ctx.credential(),ctx.source(),ctx.target());String at=gateway().requestedAt();
      var claimRow=r;int claimed=links.tx.execute(tx->{context(claimRow);return links.jdbc.update("UPDATE sandbox_bank_transfer SET "+leg+"_status='STARTED',"+leg+"_day=?,updated_at=now() WHERE opening_id=? AND "+leg+"_status='NEW' AND stopped=false",at.substring(0,8),opening);});
-     if(claimed!=1)return result(opening,"UNKNOWN","BANK_SANDBOX_RESULT_PENDING");
+     if(claimed!=1)return interrupted(opening,"BANK_SANDBOX_RESULT_PENDING",false);
      var customer=new Customer(identity.name(),id(r,"user_id").toString().replace("-","").substring(0,20),"TR",SecretValue.of(ctx.source()));
      try{
       JsonNode body;
       if(leg.equals("withdrawal")){
        var req=new KftcWithdrawalApi.Withdrawal(new ContractAccount("N",settings.sandboxContract()),"ORIPA TEST",str(r,"withdrawal_id"),SecretValue.of(ctx.source()),Long.toString(amount),at,customer);
-       body=withdrawals.execute(identity.access(),req);status=wireStatus(body,false);
+       body=withdrawals.execute(identity.access(),req);status=KftcTransferResultApi.direct(body,false,req.transactionId(),ctx.source(),amount);
        if("SUCCEEDED".equals(status))withdrawals.decode(body,req);
       }else{
        var req=new KftcDepositApi.Deposit(new ContractAccount("N",settings.sandboxContract()),SecretValue.of("NONE"),"ORIPA TEST",true,str(r,"deposit_id"),SecretValue.of(ctx.target()),"ORIPA TEST",Long.toString(amount),at,customer,str(r,"withdrawal_id"),Boolean.TRUE.equals(r.get("recipient_checked"))?str(r,"recipient_id"):null);
-       body=deposits.execute(institution,req);status=wireStatus(body,true);
+       body=deposits.execute(institution,req);status=KftcTransferResultApi.direct(body,true,req.transactionId(),ctx.target(),amount);
        if("SUCCEEDED".equals(status))deposits.decode(body,req);
       }
      }catch(RuntimeException ignored){status="UNKNOWN";}
@@ -97,30 +99,17 @@ class SandboxBankService {
     }
     links.jdbc.update("UPDATE sandbox_bank_transfer SET "+leg+"_status=?,updated_at=now() WHERE opening_id=? AND "+leg+"_status NOT IN('SUCCEEDED','FAILED') AND stopped=false",status,opening);
     status=str(row(opening),leg+"_status");
-    if("UNKNOWN".equals(status))return result(opening,"UNKNOWN","BANK_SANDBOX_RESULT_PENDING");
-    if("FAILED".equals(status))return result(opening,"FAILED","BANK_SANDBOX_"+leg.toUpperCase()+"_FAILED");
+    if("UNKNOWN".equals(status))return interrupted(opening,"BANK_SANDBOX_RESULT_PENDING",false);
+    if("FAILED".equals(status))return interrupted(opening,"BANK_SANDBOX_"+leg.toUpperCase()+"_FAILED",true);
    }
    context(row(opening));return result(opening,"SUCCEEDED",null);
-  }catch(Api.Fault ignored){return result(opening,"FAILED","BANK_SANDBOX_CONNECTION_CHANGED");}
-   catch(RuntimeException ignored){return result(opening,"UNKNOWN","BANK_SANDBOX_RESULT_PENDING");}
+  }catch(Api.Fault ignored){return interrupted(opening,"BANK_SANDBOX_CONNECTION_CHANGED",true);}
+   catch(RuntimeException ignored){return interrupted(opening,"BANK_SANDBOX_RESULT_PENDING",false);}
  }
- static String wireStatus(JsonNode body,boolean deposit){
-  String code=KftcResponses.text(body,"rsp_code",5);if(!"A0000".equals(code))return Set.of("A0007","A0009").contains(code)?"UNKNOWN":"FAILED";
-  JsonNode item=body;if(deposit){if(!"1".equals(body.path("res_cnt").asText())||!body.path("res_list").isArray()||body.path("res_list").size()!=1)throw KftcFailure.invalidResponse();item=body.path("res_list").get(0);}
-  String bank=KftcResponses.text(item,"bank_rsp_code",3);return "000".equals(bank)?"SUCCEEDED":Set.of("400","803","804","822").contains(bank)?"UNKNOWN":"FAILED";
+ String lookup(SecretValue institution,Map<String,Object> row,String leg,long amount,Context context){
+  var original=new KftcTransferResultApi.Original(leg.equals("withdrawal")?KftcTransferResultApi.Leg.WITHDRAWAL:KftcTransferResultApi.Leg.DEPOSIT,
+    str(row,leg+"_id"),str(row,leg+"_day"),amount,SecretValue.of(leg.equals("withdrawal")?context.source():context.target()));
+  return new KftcTransferResultApi(transport).read(institution,original,gateway().requestedAt());
  }
- String lookup(SecretValue institution,Map<String,Object> r,String leg,long amount,Context ctx){
-  String transaction=str(r,leg+"_id"),day=str(r,leg+"_day");KftcValues.pattern(day,"[0-9]{8}");
-  var request=Map.<String,Object>of("check_type",leg.equals("withdrawal")?"1":"2","tran_dtime",gateway().requestedAt(),"req_cnt","1","req_list",List.of(Map.of("tran_no","1","org_bank_tran_id",transaction,"org_bank_tran_date",day,"org_tran_amt",Long.toString(amount))));
-  JsonNode body=transport.send(KftcRequest.json(KftcOperation.TRANSFER_RESULT,request,institution));
-  if(!"A0000".equals(KftcResponses.text(body,"rsp_code",5)))return "UNKNOWN";
-  if(body.has("res_list")==body.has("req_list"))throw KftcFailure.invalidResponse();
-  String count=body.has("res_cnt")?body.path("res_cnt").asText():body.path("req_cnt").asText();if(!"1".equals(count))throw KftcFailure.invalidResponse();
-  JsonNode rows=body.has("res_list")?body.path("res_list"):body.path("req_list");if(!rows.isArray()||rows.size()!=1)throw KftcFailure.invalidResponse();var item=rows.get(0);
-  KftcResponses.matches(item,"tran_no","1");KftcResponses.matches(item,"bank_tran_id",transaction);KftcResponses.matches(item,"bank_tran_date",day);
-  String referenceField=leg.equals("withdrawal")?"wd_fintech_use_num":"dps_fintech_use_num";if(item.hasNonNull(referenceField))KftcResponses.matches(item,referenceField,leg.equals("withdrawal")?ctx.source():ctx.target());
-  if(KftcResponses.amount(item,"tran_amt")!=amount)throw KftcFailure.invalidResponse();String code=KftcResponses.text(item,"bank_rsp_code",3);
-  return "000".equals(code)?"SUCCEEDED":Set.of("400","803","804","822").contains(code)?"UNKNOWN":"FAILED";
- }
- void stop(UUID user,UUID opening){links.tx.execute(tx->{links.lock(user);var o=links.one("SELECT status FROM opening WHERE opening_id=? AND user_id=? FOR UPDATE",opening,user);var r=row(opening);if(o==null||r==null||!user.equals(r.get("user_id")))throw links.missing();if(!"UNKNOWN".equals(o.get("status")))throw fault(409,"BANK_SANDBOX_NOT_PENDING","현재 테스트 결과를 다시 확인해 주세요.","POLL_STATUS");links.jdbc.update("UPDATE sandbox_bank_transfer SET stopped=true,updated_at=now() WHERE opening_id=? AND user_id=?",opening,user);ledger.db.write("transferState",obj("id",opening,"status","FAILED","failure","BANK_SANDBOX_STOPPED","ref",null));ledger.db.write("openingState",obj("id",opening,"status","FAILED","receipt",null));ledger.db.write("resolveCases",obj("id",opening));return null;});}
+ void stop(UUID user,UUID opening){links.tx.execute(tx->{links.lock(user);var o=links.one("SELECT status FROM opening WHERE opening_id=? AND user_id=? FOR UPDATE",opening,user);var r=row(opening);if(o==null||r==null||!user.equals(r.get("user_id")))throw links.missing();if(!"UNKNOWN".equals(o.get("status")))throw fault(409,"BANK_SANDBOX_NOT_PENDING","현재 테스트 결과를 다시 확인해 주세요.","POLL_STATUS");if(!SandboxTransferSafety.canStop(r))throw fault(409,"BANK_SANDBOX_RESULT_PENDING","이미 접수한 이체의 결과를 확인하고 있어요. 다시 보내지 않아도 돼요.","POLL_STATUS");links.jdbc.update("UPDATE sandbox_bank_transfer SET stopped=true,updated_at=now() WHERE opening_id=? AND user_id=? AND withdrawal_status='NEW' AND deposit_status='NEW'",opening,user);ledger.db.write("transferState",obj("id",opening,"status","FAILED","failure","BANK_SANDBOX_STOPPED","ref",null));ledger.db.write("openingState",obj("id",opening,"status","FAILED","receipt",null));ledger.db.write("resolveCases",obj("id",opening));return null;});}
 }

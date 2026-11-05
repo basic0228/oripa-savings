@@ -1,5 +1,19 @@
 # ORIPA 로컬 모의 저축 앱
 
+## 최신 보안 수정과 DB 검증 (2026-11-05)
+
+[릴리즈 범위·검증·한계](docs/security-release_2026-11-05.md). PostgreSQL17.11의 일회용 DB에서 116개를 포함한 Java237/237, 프런트50/50 및 두 모드 빌드를 확인했습니다. 미확정 결과의 재송금/부적절한 중단을 막고 요청 크기 제한·의존성 패치·MyBatis UUID 바인딩 호환을 적용했습니다. DB 마이그레이션·실제 키 설정/회전·보상/금액 정책은 바꾸지 않습니다.
+
+기존 PostgreSQL/Maven/Java/Python이 준비된 현재 Windows PC에서는 아래 명령으로 **기존 DB 암호 없이** 새 테스트 클러스터를 만들고 검사 후 정리할 수 있습니다. 새 도구를 자동 설치하지 않으며 기존 개발/운영 DB나 `.local/private`는 사용하지 않습니다.
+
+```powershell
+cd C:\workspace\oripa-savings
+powershell.exe -NoProfile -File .\scripts\Run-SecurePostgresTests.ps1 -DisposableCluster -CheckOnly
+powershell.exe -NoProfile -File .\scripts\Run-SecurePostgresTests.ps1 -DisposableCluster
+```
+
+실행기 검사만 다시 하려면 준비된 Python으로 `python -m unittest discover -s tests -p test_disposable_postgres_runner.py`, `python -m unittest discover -s tests -p test_secure_postgres_runner.py`를 실행합니다. [실제 DB 검증 기록](docs/disposable-postgres-validation_2026-11-05.md)을 참조하세요. 아래 초기 시연 기록은 해당 날짜의 과거 범위입니다. 실제 금융거래/공식 보안심사를 통과했다는 의미는 아닙니다.
+
 > 공개 체험: **https://oripa-app-production.up.railway.app/** · [배포·검증·운영 설정 안내](docs/deployment-railway_2026-11-01.md). 비공개 GitHub main과 연결되어 push 시 자동 배포됩니다. 실제 돈은 이동하지 않으며 로컬 회원 데이터는 옮기지 않았습니다.
 
 현재 메인 **http://127.0.0.1:5176/** 은 로그인 없이 볼 수 있습니다. 팩 소개는 공개이고 개인 계좌·모의 송금·컬렉션·내역을 선택하면 로그인 후 원래 준비/조회 화면으로 돌아옵니다. PostgreSQL·Spring Boot/MyBatis·Vue의 **회원별 데이터 분리**를 유지하며 로그인만으로 송금·개봉을 자동 실행하지 않습니다. 모든 금융 동작은 MOCK이며 실제 돈은 이동하지 않습니다.

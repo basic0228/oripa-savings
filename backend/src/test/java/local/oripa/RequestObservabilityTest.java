@@ -1,0 +1,15 @@
+package local.oripa;
+import java.io.IOException;import java.util.*;import org.junit.jupiter.api.*;import org.springframework.mock.web.*;import org.springframework.web.servlet.HandlerMapping;import org.slf4j.*;import ch.qos.logback.classic.spi.ILoggingEvent;import ch.qos.logback.core.read.ListAppender;import static org.junit.jupiter.api.Assertions.*;
+
+class RequestObservabilityTest {
+ static final String CANARY="synthetic-sensitive-canary";
+ ch.qos.logback.classic.Logger logger;ListAppender<ILoggingEvent> capture;
+ @BeforeEach void start(){logger=(ch.qos.logback.classic.Logger)LoggerFactory.getLogger(RequestObservability.class);capture=new ListAppender<>();capture.start();logger.addAppender(capture);}
+ @AfterEach void stop(){logger.detachAppender(capture);capture.stop();MDC.clear();}
+ MockHttpServletRequest request(){var r=new MockHttpServletRequest("POST","/api/v1/private/"+CANARY);r.setQueryString("code="+CANARY+"&email="+CANARY+"@invalid.test");r.addHeader("Authorization","Bearer "+CANARY);r.addHeader("Cookie","SESSION="+CANARY);r.setContent(("{\"password\":\""+CANARY+"\"}").getBytes());return r;}
+ String logs(){return capture.list.stream().map(ILoggingEvent::getFormattedMessage).reduce("",(a,b)->a+"\n"+b);}
+ @Test void serverErrorLogsOnlyRoutePatternCodeStatusAndRequestId()throws Exception{var req=request();req.setAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE,"/api/v1/openings/{id}");var res=new MockHttpServletResponse();new RequestObservability().doFilter(req,res,(a,b)->{res.setStatus(503);MDC.put("oripaErrorCode","MOCK_TEMPORARILY_UNAVAILABLE");});assertEquals(1,capture.list.size());assertTrue(logs().contains("route=/api/v1/openings/{id}"));assertTrue(logs().contains("status=503"));assertTrue(logs().contains("code=MOCK_TEMPORARILY_UNAVAILABLE"));assertFalse(logs().contains(CANARY));assertDoesNotThrow(()->UUID.fromString(res.getHeader("X-Request-Id")));assertNull(MDC.get("oripaRequestId"));assertNull(MDC.get("oripaErrorCode"));}
+ @Test void rateLimitRejectsUnsafeErrorCodeAndRawUnmatchedPath()throws Exception{var res=new MockHttpServletResponse();new RequestObservability().doFilter(request(),res,(a,b)->{res.setStatus(429);MDC.put("oripaErrorCode",CANARY+"\nforged-log");});assertTrue(logs().contains("code=HTTP_429"));assertTrue(logs().contains("route=UNMATCHED"));assertFalse(logs().contains(CANARY));assertFalse(logs().contains("forged-log"));}
+ @Test void successfulRequestDoesNotLogIdentityOrBody()throws Exception{var res=new MockHttpServletResponse();new RequestObservability().doFilter(request(),res,(a,b)->res.setStatus(200));assertTrue(capture.list.isEmpty());assertNull(MDC.get("oripaRequestId"));}
+ @Test void exceptionPathDoesNotLogExceptionMessageAndClearsContext()throws Exception{var res=new MockHttpServletResponse();assertThrows(IOException.class,()->new RequestObservability().doFilter(request(),res,(a,b)->{res.setStatus(500);throw new IOException(CANARY);}));assertFalse(logs().contains(CANARY));assertNull(MDC.get("oripaRequestId"));assertNull(MDC.get("oripaErrorCode"));}
+}
