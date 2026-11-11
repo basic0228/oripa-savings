@@ -29,6 +29,7 @@ class ImageAssetCacheTest {
  static class Web implements WebMvcConfigurer {
   @Bean ObjectMapper json(){return new ObjectMapper();}
   @Bean AuthService auth(){return mock(AuthService.class);}
+  @Bean SessionSecurityPolicy sessions(){return new SessionSecurityPolicy(1800,43200,java.time.Clock.systemUTC());}
   @Bean RuntimePolicy policy(){return new RuntimePolicy(new MockEnvironment().withProperty("oripa.runtime","RAILWAY_MOCK").withProperty("oripa.allowed-origin","https://oripa-test.up.railway.app").withProperty("oripa.cookie-secure","true").withProperty("server.servlet.session.cookie.secure","true"));}
   // Boot's ordinary static resource handler, kept separate from optimized assets.
   @Override public void addResourceHandlers(ResourceHandlerRegistry r){r.addResourceHandler("/**").addResourceLocations("classpath:/static/");}

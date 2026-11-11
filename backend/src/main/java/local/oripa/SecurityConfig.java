@@ -34,12 +34,12 @@ class SecurityConfig {
     CookieCsrfTokenRepository r=CookieCsrfTokenRepository.withHttpOnlyFalse();r.setCookieName("ORIPA_XSRF");r.setHeaderName("X-ORIPA-CSRF");
     r.setCookieCustomizer(c->c.path("/").sameSite("Strict").secure(policy.secureCookies));return r;
   }
-  @Bean SecurityFilterChain security(HttpSecurity http,CookieCsrfTokenRepository csrf,SecurityContextRepository contexts,ObjectMapper json,RuntimePolicy policy,AuthService authService)throws Exception {
+  @Bean SecurityFilterChain security(HttpSecurity http,CookieCsrfTokenRepository csrf,SecurityContextRepository contexts,ObjectMapper json,RuntimePolicy policy,AuthService authService,SessionSecurityPolicy sessions)throws Exception {
     AuthenticationEntryPoint unauthorized=(req,res,e)->write(json,res,Api.fault(401,"AUTH_REQUIRED","로그인이 필요하거나 세션이 만료되었습니다.","SIGN_IN"));
     http.cors(c->c.configurationSource(req->{CorsConfiguration cc=new CorsConfiguration();cc.setAllowedOrigins(policy.publicMode?List.of(policy.origin):List.of(policy.origin,"http://127.0.0.1:8087"));cc.setAllowedMethods(List.of("GET","POST","OPTIONS"));cc.setAllowedHeaders(List.of("Content-Type","X-ORIPA-CSRF"));cc.setAllowCredentials(true);cc.setMaxAge(600L);return cc;}))
       .csrf(c->c.csrfTokenRepository(csrf).csrfTokenRequestHandler(new SpaCsrfHandler()))
       .securityContext(c->c.securityContextRepository(contexts).requireExplicitSave(true))
-      .addFilterAfter(new SessionVersionFilter(authService,json),org.springframework.security.web.context.SecurityContextHolderFilter.class)
+      .addFilterAfter(new SessionVersionFilter(authService,json,sessions),org.springframework.security.web.context.SecurityContextHolderFilter.class)
       .requestCache(AbstractHttpConfigurer::disable)
       .formLogin(AbstractHttpConfigurer::disable).httpBasic(AbstractHttpConfigurer::disable)
       .authorizeHttpRequests(a->{if(policy.publicMode)a.requestMatchers(HttpMethod.GET,"/","/index.html","/assets/**","/favicon.ico").permitAll();a.requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
