@@ -5,6 +5,8 @@ RUN npm ci --ignore-scripts
 COPY apps/mobile ./apps/mobile
 COPY packages/contracts ./packages/contracts
 COPY tests ./tests
+COPY backend/src/main/resources/rarity/pack-rarity-v1.json ./backend/src/main/resources/rarity/pack-rarity-v1.json
+COPY backend/src/test/resources/rarity/primary58-candidate-counts.jsonl ./backend/src/test/resources/rarity/primary58-candidate-counts.jsonl
 COPY scripts/build-server-ui.mjs ./scripts/build-server-ui.mjs
 RUN npm test && VITE_CATALOG_PUBLISHED=true npm run build:server
 
