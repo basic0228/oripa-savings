@@ -1,0 +1,474 @@
+{
+  "kind": "APPLICATION_RARITY_PRIMARY58_SCOPE_V1",
+  "snapshotId": "d2ae4283-9c78-42e6-86ee-30fcf612d891",
+  "referenceHash": "10d16358c08aef300b8d7f1a742253658d743a38a2b4de7889a06f0e9195e0e0",
+  "expectedPackCount": 58,
+  "expectedCandidateCount": 4139,
+  "language": "KOR",
+  "targets": [
+    {
+      "catalogPackId": "01192fce-1659-bff3-c874-44534ee049a5",
+      "packId": "e0bd1a05-8db5-40d4-89e0-ba2b8c5c7611",
+      "oldVersionId": "f89e5462-e6c2-7d9a-31da-84af9c29d6c1",
+      "candidateCount": 66,
+      "totalWeight": "662",
+      "prefix": "SM1S"
+    },
+    {
+      "catalogPackId": "0224a2fd-9f45-3523-64a0-ba1172f7e258",
+      "packId": "e43070b6-67db-b36c-1e98-f96254fe65b1",
+      "oldVersionId": "d21ae6b7-317f-46a5-4ee2-f2f6aebe5823",
+      "candidateCount": 113,
+      "totalWeight": "973",
+      "prefix": "CP6"
+    },
+    {
+      "catalogPackId": "03a624b3-05a6-f719-3c98-8a9defc33d33",
+      "packId": "6d1a99ae-5bc8-7ed8-8f16-518528dea876",
+      "oldVersionId": "70e5855a-378d-f6ff-eeef-aba182e6776d",
+      "candidateCount": 76,
+      "totalWeight": "390",
+      "prefix": "BW7"
+    },
+    {
+      "catalogPackId": "07daefc3-06f0-7c40-eb2f-4dc36620e810",
+      "packId": "0c39672f-a4e2-a3de-bd5b-9828c06ba83e",
+      "oldVersionId": "df831aab-d1b9-8b94-e2ca-125dc36dff14",
+      "candidateCount": 63,
+      "totalWeight": "667",
+      "prefix": "XY1X"
+    },
+    {
+      "catalogPackId": "0838b865-0935-b288-ec3a-d8d09f53f627",
+      "packId": "562f3675-b980-20f5-f6a3-1afb3a5deb6c",
+      "oldVersionId": "9f697373-2399-924e-30fc-ab7682ff9dcd",
+      "candidateCount": 55,
+      "totalWeight": "287",
+      "prefix": "BW3P"
+    },
+    {
+      "catalogPackId": "0a883b06-3e8c-aa16-2b74-59a938076a5f",
+      "packId": "20fa38ac-9c48-6229-f29b-1c99240cae82",
+      "oldVersionId": "fef48439-9168-d3dd-aa49-2f64036ec503",
+      "candidateCount": 57,
+      "totalWeight": "566",
+      "prefix": "SM3H"
+    },
+    {
+      "catalogPackId": "1027b6ff-c734-934d-9b90-4e69f0a2faa9",
+      "packId": "a0682ba7-a5ad-02f7-d9b7-0ca3b8266ac8",
+      "oldVersionId": "2049a0c3-d48b-99ea-2a38-eee5efc40788",
+      "candidateCount": 64,
+      "totalWeight": "625",
+      "prefix": "XY8R"
+    },
+    {
+      "catalogPackId": "10b90ce5-ca77-5352-8cf2-71ed5bf10b50",
+      "packId": "d9046305-5133-6018-b09d-1a4178189b32",
+      "oldVersionId": "618f4d26-4976-c759-d44a-2c4d4732cc76",
+      "candidateCount": 102,
+      "totalWeight": "1971",
+      "prefix": "S8"
+    },
+    {
+      "catalogPackId": "11af5854-52ab-1dda-38f7-11ba9fc62807",
+      "packId": "7cf93ffc-c30d-33e5-9e8e-6a7010cfec46",
+      "oldVersionId": "2d9c0d36-fc40-32ae-14fe-1e1e47096853",
+      "candidateCount": 55,
+      "totalWeight": "537",
+      "prefix": "SM4A"
+    },
+    {
+      "catalogPackId": "1af37f2a-a515-de93-10b9-98694937d57a",
+      "packId": "523dc0f6-71c7-567f-a3a5-5ed6ad784c8f",
+      "oldVersionId": "abdd83c2-76a6-540b-fbb2-4e2d4175cd7b",
+      "candidateCount": 63,
+      "totalWeight": "326",
+      "prefix": "BW6F"
+    },
+    {
+      "catalogPackId": "222a3300-0433-1713-a580-17179c149859",
+      "packId": "4dee03e0-8de2-1603-4dfb-f0e118c87a8d",
+      "oldVersionId": "5624c1c4-bff1-2c5b-7882-0023f5764075",
+      "candidateCount": 25,
+      "totalWeight": "123",
+      "prefix": "SC"
+    },
+    {
+      "catalogPackId": "25adc866-cd21-b506-aabd-dc8847623c30",
+      "packId": "86746e85-833b-4742-81bd-6b2cc609bfc0",
+      "oldVersionId": "5c10a196-b2dc-b2d5-3f3b-40e2285317e3",
+      "candidateCount": 95,
+      "totalWeight": "947",
+      "prefix": "XY4"
+    },
+    {
+      "catalogPackId": "28db775f-4b06-b71f-8c6f-8c003db651fb",
+      "packId": "f698fef0-020b-66a0-e917-332c69736df7",
+      "oldVersionId": "91b7a161-514d-aa0a-a165-c6bd893efc2a",
+      "candidateCount": 55,
+      "totalWeight": "287",
+      "prefix": "BW3H"
+    },
+    {
+      "catalogPackId": "2a32f653-8054-1b4d-a7bb-2caa868f48a1",
+      "packId": "201c205e-2263-ab6f-f1b8-0f617d3c608b",
+      "oldVersionId": "f1725ec4-e507-3d90-0295-2b4ec3981ddf",
+      "candidateCount": 54,
+      "totalWeight": "533",
+      "prefix": "SM2K"
+    },
+    {
+      "catalogPackId": "2bd31fb2-33ab-67e1-0c53-da0ff102a42c",
+      "packId": "72ac00d6-afe9-ebae-c543-c8293a81e104",
+      "oldVersionId": "d36f688a-ab1a-6823-53b5-8f96a25536ed",
+      "candidateCount": 63,
+      "totalWeight": "326",
+      "prefix": "BW6C"
+    },
+    {
+      "catalogPackId": "315925ee-b955-4811-76cc-91078ab12408",
+      "packId": "36baaf78-2517-93c8-5e43-1c415eaba08e",
+      "oldVersionId": "20a680c1-54d8-4581-e620-06863acb1937",
+      "candidateCount": 78,
+      "totalWeight": "1430",
+      "prefix": "S1A"
+    },
+    {
+      "catalogPackId": "3771a92f-a173-cc7a-be1b-610da578c6bb",
+      "packId": "3638c40b-5a74-89ab-db20-599e256891fc",
+      "oldVersionId": "26c46ab4-6416-118d-cccc-8ebbe9013c47",
+      "candidateCount": 55,
+      "totalWeight": "296",
+      "prefix": "BW1B"
+    },
+    {
+      "catalogPackId": "3b671e0a-c38e-26a7-b48d-d44c681f15b1",
+      "packId": "de779821-6b24-1c80-6410-91c4ac9d5555",
+      "oldVersionId": "6db535a5-7b1b-edc7-c3f5-3f5a290e3e2c",
+      "candidateCount": 55,
+      "totalWeight": "537",
+      "prefix": "SM4S"
+    },
+    {
+      "catalogPackId": "3d57af2b-0368-26f1-d664-916bf7f51e00",
+      "packId": "d77177f8-b07a-0750-ea13-853fee9d6d5f",
+      "oldVersionId": "aa7c8159-6f6f-bfe5-a13b-e6687591852d",
+      "candidateCount": 27,
+      "totalWeight": "130",
+      "prefix": "CP2"
+    },
+    {
+      "catalogPackId": "4087d829-f627-c50c-5790-7cb5cd2c986a",
+      "packId": "326782b4-7761-e67c-27cf-6b4553936bae",
+      "oldVersionId": "26852a6d-9dbd-d79a-2f77-4fe5569cd5cb",
+      "candidateCount": 87,
+      "totalWeight": "821",
+      "prefix": "XY10"
+    },
+    {
+      "catalogPackId": "442a7e98-477a-dfb3-2cdf-310e652e04af",
+      "packId": "b5de5b37-36f5-ee1a-e63b-245ae93d0633",
+      "oldVersionId": "6f84389e-7eff-1e1b-71f4-799752f5ed30",
+      "candidateCount": 103,
+      "totalWeight": "1079",
+      "prefix": "XY3"
+    },
+    {
+      "catalogPackId": "46ed2cce-b212-9b69-0f40-2253cd799c16",
+      "packId": "6968b649-df70-aa6a-5a78-381ca7fe8fe5",
+      "oldVersionId": "a71d2af3-a490-b92b-6318-0ad0fbccf63d",
+      "candidateCount": 88,
+      "totalWeight": "846",
+      "prefix": "XY9"
+    },
+    {
+      "catalogPackId": "493aa36c-a10f-ebdf-3740-296ee39a6cc2",
+      "packId": "64d1350e-f411-7454-83bd-e0b16356a3e9",
+      "oldVersionId": "00681e11-6f1b-2ac1-9daa-c890c841d34c",
+      "candidateCount": 87,
+      "totalWeight": "1354",
+      "prefix": "S6A"
+    },
+    {
+      "catalogPackId": "4ed8e05c-79f1-82c6-6a5e-d8dc1e3f8948",
+      "packId": "eebeb7ac-fd69-0c2d-9d98-63aef1b7d24d",
+      "oldVersionId": "7f303c49-a076-949c-52b7-ff56808dde60",
+      "candidateCount": 127,
+      "totalWeight": "1331",
+      "prefix": "SM6B"
+    },
+    {
+      "catalogPackId": "560b066d-1b2d-48b5-8162-e49f2364c329",
+      "packId": "37c1848b-d6b3-0989-94e4-0cde07a4ccf1",
+      "oldVersionId": "7cd7a3cd-f1e2-b482-c112-ba9f22344850",
+      "candidateCount": 79,
+      "totalWeight": "1370",
+      "prefix": "S7D"
+    },
+    {
+      "catalogPackId": "5a42e580-7b07-dfc8-f644-fb23b4005cc4",
+      "packId": "a6291dbb-c567-6ff2-dc2d-7db2803f6ae5",
+      "oldVersionId": "0d73615c-9bd7-2ea5-9da6-87585880b10a",
+      "candidateCount": 32,
+      "totalWeight": "83",
+      "prefix": "CP3"
+    },
+    {
+      "catalogPackId": "6116d63d-bee0-91ce-74ea-6103454e9ac3",
+      "packId": "b1139d8c-1199-8753-df9b-04bcedf8146f",
+      "oldVersionId": "aa84332e-4a8c-472f-f0e0-937b7aa8fd99",
+      "candidateCount": 73,
+      "totalWeight": "390",
+      "prefix": "BW4"
+    },
+    {
+      "catalogPackId": "6384d490-0ac7-123c-97ff-605bc8c9398a",
+      "packId": "acfb375c-5379-5ae6-64d4-6bcaceb8b053",
+      "oldVersionId": "7c7034e2-78a5-2656-9a69-1fb78f3c35c4",
+      "candidateCount": 83,
+      "totalWeight": "1435",
+      "prefix": "S6H"
+    },
+    {
+      "catalogPackId": "669d1537-253e-802b-229a-04290817575c",
+      "packId": "5668b213-729a-2a7b-4fc5-5e7313776cf1",
+      "oldVersionId": "a39d36ae-6e08-12fe-0bee-3f542dd2c0af",
+      "candidateCount": 66,
+      "totalWeight": "669",
+      "prefix": "SM1M"
+    },
+    {
+      "catalogPackId": "680375fc-0b1e-231c-fa8a-33c8ce71cfaa",
+      "packId": "76f36ae8-737e-1fb5-84dc-3ca4753fd1db",
+      "oldVersionId": "8cb21cfa-ce06-9b06-b028-5f821e0b4bb7",
+      "candidateCount": 110,
+      "totalWeight": "2082",
+      "prefix": "S3"
+    },
+    {
+      "catalogPackId": "7befaeda-3ab9-a93d-7670-623e9263f130",
+      "packId": "b2ab9cfe-b825-3963-acef-3939aa81bddc",
+      "oldVersionId": "df7207ce-f10f-8c32-6a28-a1b7d6e5677e",
+      "candidateCount": 57,
+      "totalWeight": "566",
+      "prefix": "SM3N"
+    },
+    {
+      "catalogPackId": "7fb19411-4192-9631-0281-7d7108b1a8f6",
+      "packId": "7d8885b7-8bd2-2719-b6ce-7a1ce7e934b6",
+      "oldVersionId": "c38f8ba4-6851-7caf-b10d-b5d75eda6786",
+      "candidateCount": 78,
+      "totalWeight": "752",
+      "prefix": "XY5T"
+    },
+    {
+      "catalogPackId": "8353b346-40e6-e73b-a29d-1cbf62da8e70",
+      "packId": "ac36c703-48ca-4fd4-c97d-21822db43695",
+      "oldVersionId": "969d5499-7263-f494-8301-c45d7d8dc288",
+      "candidateCount": 83,
+      "totalWeight": "1435",
+      "prefix": "S6K"
+    },
+    {
+      "catalogPackId": "83dcc2cc-5d90-e7a1-12b8-0da7fded4cf1",
+      "packId": "09505e34-b9c2-c28c-2029-1669c70c2d6a",
+      "oldVersionId": "c597b4f3-ac54-83b4-8c77-fe9e2077e99e",
+      "candidateCount": 82,
+      "totalWeight": "426",
+      "prefix": "BW9"
+    },
+    {
+      "catalogPackId": "8b197845-1442-8ecf-e4ea-9af0fb8d35bd",
+      "packId": "67c5422e-38b3-b780-9be9-cdc0f807bd02",
+      "oldVersionId": "24647538-1501-0138-0c45-0c9e835851b9",
+      "candidateCount": 55,
+      "totalWeight": "549",
+      "prefix": "SM2L"
+    },
+    {
+      "catalogPackId": "9494a040-335f-55b0-7c2c-9fa75123cad0",
+      "packId": "45bfce11-d99c-fd76-0bdf-8a7e1356d542",
+      "oldVersionId": "b86bd848-ea9d-9b87-248a-051546318485",
+      "candidateCount": 92,
+      "totalWeight": "853",
+      "prefix": "XY7"
+    },
+    {
+      "catalogPackId": "99db4d7f-ca37-bee4-5ad2-c8750fb3d773",
+      "packId": "e8c09d8a-acc2-a240-bb09-29073714f5bd",
+      "oldVersionId": "7ea7410b-cc4f-3cc5-2231-ff6470f37d84",
+      "candidateCount": 58,
+      "totalWeight": "584",
+      "prefix": "XY11H"
+    },
+    {
+      "catalogPackId": "9a8da498-955b-8465-98a7-eeb593dfbc3a",
+      "packId": "edf46bd0-27eb-26a6-7ef9-e893edc6396c",
+      "oldVersionId": "f108fcc1-0de6-cabd-dbd7-d84173e38322",
+      "candidateCount": 68,
+      "totalWeight": "1228",
+      "prefix": "S1H"
+    },
+    {
+      "catalogPackId": "a2853014-96f5-c628-bec9-0e0aef1eb3cd",
+      "packId": "1be79112-808c-d52e-5a02-98319c7ffc44",
+      "oldVersionId": "ed74263f-f9ab-d40c-3ee5-9df3690c4afe",
+      "candidateCount": 55,
+      "totalWeight": "296",
+      "prefix": "BW1W"
+    },
+    {
+      "catalogPackId": "a5d0db2a-6eb0-c70b-8c81-677245d5d105",
+      "packId": "ee6b4cfe-64a0-74c4-bb63-94a464ebe456",
+      "oldVersionId": "8d108abe-de80-df00-7200-378d38645f4e",
+      "candidateCount": 68,
+      "totalWeight": "1228",
+      "prefix": "S1W"
+    },
+    {
+      "catalogPackId": "ae7e907b-3d88-f083-aee0-efbf30f1ca2d",
+      "packId": "0897fb1d-8cbe-9f76-98ea-3246e34b44ca",
+      "oldVersionId": "c700dc67-80a4-dd69-00e4-bdd21bd67e01",
+      "candidateCount": 63,
+      "totalWeight": "667",
+      "prefix": "XY1Y"
+    },
+    {
+      "catalogPackId": "b7aa3c2f-2370-73a8-f3a8-17b630c2c73d",
+      "packId": "44b8af53-ddf2-2df7-28ca-b9da6c26f4fd",
+      "oldVersionId": "4e0c13f3-d142-f8b5-97bf-48b29897c0c9",
+      "candidateCount": 55,
+      "totalWeight": "282",
+      "prefix": "BW8S"
+    },
+    {
+      "catalogPackId": "b8de9f99-0311-ed93-8465-d1148346d478",
+      "packId": "eda539c3-e10a-34fb-af06-6fb617331caf",
+      "oldVersionId": "d0dbc44a-a042-e197-5505-fcba399ee8dd",
+      "candidateCount": 81,
+      "totalWeight": "1433",
+      "prefix": "S5I"
+    },
+    {
+      "catalogPackId": "bb8aefb9-04a9-314b-5db1-42296a2086f4",
+      "packId": "f7377cdb-3f32-7e82-aed4-f9c73ddc280d",
+      "oldVersionId": "5ca691c4-8efe-91ad-6873-9e6f3142f2f4",
+      "candidateCount": 106,
+      "totalWeight": "1986",
+      "prefix": "S2"
+    },
+    {
+      "catalogPackId": "bd40bfad-e906-51a4-6e2e-ed2e61f03f33",
+      "packId": "af37f26d-3f6b-d24f-985a-698404c4ce96",
+      "oldVersionId": "2d2a0004-a89c-d785-0c7b-3564ec482634",
+      "candidateCount": 78,
+      "totalWeight": "1430",
+      "prefix": "S2A"
+    },
+    {
+      "catalogPackId": "c112182f-fcc2-187a-039b-69a5d9321925",
+      "packId": "69d23245-446b-33d5-24f7-448ba377120e",
+      "oldVersionId": "05b28e8f-b7df-f753-c591-09ec2cb73960",
+      "candidateCount": 53,
+      "totalWeight": "279",
+      "prefix": "BW5T"
+    },
+    {
+      "catalogPackId": "c23aa5aa-d88b-0a80-a8b4-d81727a45284",
+      "packId": "594f3554-d9e9-857c-85c9-07195e887421",
+      "oldVersionId": "7452e1d3-d8cd-0640-6180-0c705ce76afb",
+      "candidateCount": 64,
+      "totalWeight": "625",
+      "prefix": "XY8B"
+    },
+    {
+      "catalogPackId": "d5e77648-1d8f-60a9-fd50-ad12a15b0c76",
+      "packId": "576a6d0d-4ad4-887a-6a8f-e18d23bb686f",
+      "oldVersionId": "692abe57-a1f6-5dc4-7252-dc69352555d9",
+      "candidateCount": 53,
+      "totalWeight": "279",
+      "prefix": "BW5E"
+    },
+    {
+      "catalogPackId": "d6b88a44-9f55-70c3-bd26-00d64fb65a9a",
+      "packId": "d44e82d2-d9aa-dae6-4ee3-d2cc6cd3d924",
+      "oldVersionId": "f6c288af-91e1-60b0-545e-faeb515908ed",
+      "candidateCount": 111,
+      "totalWeight": "2083",
+      "prefix": "S4"
+    },
+    {
+      "catalogPackId": "d8f674d1-a209-bcc0-cbff-a80831c9e5af",
+      "packId": "03c40671-7ae8-3ca7-0f0c-877688fd398e",
+      "oldVersionId": "6632d39e-02a0-6f76-d55e-af5d0d699c4f",
+      "candidateCount": 87,
+      "totalWeight": "875",
+      "prefix": "XY2"
+    },
+    {
+      "catalogPackId": "e256ac9d-60a6-e1b5-c348-7d6d4b1679c8",
+      "packId": "b831f4ec-84da-6c4d-773e-bfa952a1c4de",
+      "oldVersionId": "710f84c7-85d9-0270-dc1f-6f3621a84da9",
+      "candidateCount": 55,
+      "totalWeight": "282",
+      "prefix": "BW8V"
+    },
+    {
+      "catalogPackId": "e4196a89-5296-752d-4d23-9ccbe8a14ef7",
+      "packId": "1a2f788c-5380-301e-3780-31123b0fbf30",
+      "oldVersionId": "e08b9e5c-49d7-961d-760a-3275c82e361f",
+      "candidateCount": 34,
+      "totalWeight": "174",
+      "prefix": "CP1"
+    },
+    {
+      "catalogPackId": "e59c809e-6069-2a39-c02e-36bd0f45f776",
+      "packId": "0c278bc9-d02a-6b0d-6386-607f2ad82149",
+      "oldVersionId": "97bfff0d-e66d-ed9b-7055-4c8e92492feb",
+      "candidateCount": 89,
+      "totalWeight": "833",
+      "prefix": "XY6"
+    },
+    {
+      "catalogPackId": "e8a746d3-a6c2-1ab7-c81c-a6d6926b3460",
+      "packId": "b48f2b5f-cc4b-1e2c-4792-d48cf636e6d4",
+      "oldVersionId": "4de52413-2fe2-57b3-48c4-d9f5f99a610f",
+      "candidateCount": 71,
+      "totalWeight": "371",
+      "prefix": "BW2"
+    },
+    {
+      "catalogPackId": "e97a51e4-fea7-c50f-024c-a58208d84ad1",
+      "packId": "fef7c50e-606f-1025-f995-12aa53f1589e",
+      "oldVersionId": "7c6122d4-f737-627a-f459-183dd37a9ae4",
+      "candidateCount": 58,
+      "totalWeight": "584",
+      "prefix": "XY11B"
+    },
+    {
+      "catalogPackId": "f9b14b7e-1241-b905-5e37-3dc38330488b",
+      "packId": "59f65414-cbc8-4a75-6a9d-5c06ebe33920",
+      "oldVersionId": "d923edcf-d398-1a1c-2633-90f54f9ca3c5",
+      "candidateCount": 78,
+      "totalWeight": "752",
+      "prefix": "XY5G"
+    },
+    {
+      "catalogPackId": "fadc193d-f0c5-a6da-b728-b32014140bbd",
+      "packId": "eed24bae-6de2-e949-38b6-c109b47ccdbe",
+      "oldVersionId": "50ab8624-885c-4d03-8202-ca53f880e2de",
+      "candidateCount": 70,
+      "totalWeight": "711",
+      "prefix": "S5A"
+    },
+    {
+      "catalogPackId": "fc9abb60-6ab0-a0c4-168a-8b1ae80a346d",
+      "packId": "344daf93-bafb-fb53-3fc1-cc4479227ad9",
+      "oldVersionId": "e097227e-f0c6-7df6-d7df-d9767b723784",
+      "candidateCount": 81,
+      "totalWeight": "1433",
+      "prefix": "S5R"
+    }
+  ]
+}

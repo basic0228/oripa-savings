@@ -1,0 +1,8 @@
+{
+  "fixtureSha256": "39a3a177a037860f08b9b05bd49bbfc9957005b6d3462a22e9652679e92d0416",
+  "sourceSnapshotId": "d2ae4283-9c78-42e6-86ee-30fcf612d891",
+  "sourceSnapshotSha256": "e7bfd3b7ea6ca72f49d47fa9ad11f93b699045d8f489dc64b6eaa841b513ac79",
+  "packs": 58,
+  "candidates": 4139,
+  "scope": "Audited per-label aggregates only; synthetic unit candidate IDs do not prove full original identity replay."
+}

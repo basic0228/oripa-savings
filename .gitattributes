@@ -3,3 +3,6 @@
 backend/src/main/resources/original-rewards-v1.json text eol=lf
 backend/src/main/resources/db/migration/V12__original_rewards.sql text eol=lf
 backend/src/main/resources/db/public/V13__original_rewards.sql text eol=lf
+# Rarity reference and audited fixture use pinned raw-byte SHA-256 anchors.
+backend/src/main/resources/rarity/*.json text eol=lf
+backend/src/test/resources/rarity/*.jsonl text eol=lf

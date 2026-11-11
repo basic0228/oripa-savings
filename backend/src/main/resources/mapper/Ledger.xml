@@ -10,7 +10,10 @@
     FROM pack p JOIN pack_version pv USING(pack_id) LEFT JOIN pack_active_version av ON av.pack_id=p.pack_id LEFT JOIN fixed_catalog_pack_version f ON f.pack_version_id=pv.pack_version_id LEFT JOIN catalog_pack cp ON cp.snapshot_id=f.snapshot_id AND cp.id=f.catalog_pack_id LEFT JOIN collection_probability_policy cpp ON cpp.pack_version_id=f.pack_version_id AND cpp.catalog_pack_id=f.catalog_pack_id
     WHERE (av.pack_version_id IS NULL OR av.pack_version_id=pv.pack_version_id) AND p.status='LIVE' AND pv.published_at IS NOT NULL AND pv.starts_at&lt;=now() AND(pv.ends_at IS NULL OR pv.ends_at&gt;now()) ORDER BY p.sort_order
   </select>
-  <select id="pack" resultType="map">SELECT p.status AS pack_status,pv.*,av.pack_version_id AS active_version_id FROM pack p JOIN pack_version pv USING(pack_id) LEFT JOIN pack_active_version av ON av.pack_id=p.pack_id WHERE pv.pack_version_id=#{version} AND p.pack_id=#{pack} FOR SHARE OF p,pv</select>
+  <!-- Acquire this lock in a separate statement before reading the active version. -->
+  <select id="lockPackForOpening" resultType="map" useCache="false" flushCache="true">SELECT pack_id FROM pack WHERE pack_id=#{pack} FOR SHARE</select>
+  <select id="applicationRarityOpeningVersion" resultType="map">SELECT r.* FROM opening o JOIN reward_pack_version r USING(pack_version_id) WHERE o.opening_id=#{opening}</select>
+  <select id="pack" resultType="map" useCache="false" flushCache="true">SELECT p.status AS pack_status,pv.*,av.pack_version_id AS active_version_id FROM pack p JOIN pack_version pv USING(pack_id) LEFT JOIN pack_active_version av ON av.pack_id=p.pack_id WHERE pv.pack_version_id=#{version} AND p.pack_id=#{pack} FOR SHARE OF p,pv</select>
   <select id="pool" resultType="map">
     SELECT c.card_id AS id,p.card_name_snapshot AS name,p.rarity_label_snapshot AS rarity,c.shape,c.color,p.weight,p.asset_id_snapshot,r.source_card_id,r.snapshot_id AS source_snapshot_id,r.image_url,r.original_rarity,r.language,r.card_number,oc.render_json::text AS original_render
     FROM pack_card_pool p JOIN card_catalog c USING(card_id) JOIN media_asset a ON a.asset_id=p.asset_id_snapshot LEFT JOIN reward_catalog_card r ON r.card_id=c.card_id AND r.asset_id=p.asset_id_snapshot LEFT JOIN original_reward_card oc ON oc.card_id=c.card_id AND oc.asset_id=p.asset_id_snapshot
@@ -23,7 +26,7 @@
   </select>
   <select id="rewardVersion" resultType="map">SELECT * FROM reward_pack_version WHERE pack_version_id=#{version}</select>
   <select id="originalVersion" resultType="map">SELECT * FROM original_reward_version WHERE pack_version_id=#{version}</select>
-  <select id="sourcePacks" resultType="map">SELECT p.id,p.name,p.payload-&gt;&gt;'imageUrl' AS image_url,r.snapshot_id FROM reward_pack_version r JOIN catalog_pack p ON p.snapshot_id=r.snapshot_id WHERE r.pack_version_id=#{version} AND NOT EXISTS(SELECT 1 FROM fixed_catalog_pack_version f WHERE f.pack_version_id=r.pack_version_id AND f.catalog_pack_id&lt;&gt;p.id) AND(r.policy='UNIFORM_CARD_WEIGHT_V1' OR EXISTS(SELECT 1 FROM collection_probability_policy cpp WHERE cpp.pack_version_id=r.pack_version_id AND cpp.catalog_pack_id=p.id)) AND EXISTS(SELECT 1 FROM catalog_inclusion i WHERE i.snapshot_id=p.snapshot_id AND i.box_id=p.box_id) ORDER BY p.source_record_id</select>
+  <select id="sourcePacks" resultType="map">SELECT p.id,p.name,p.payload-&gt;&gt;'imageUrl' AS image_url,r.snapshot_id FROM reward_pack_version r JOIN catalog_pack p ON p.snapshot_id=r.snapshot_id WHERE r.pack_version_id=#{version} AND NOT EXISTS(SELECT 1 FROM fixed_catalog_pack_version f WHERE f.pack_version_id=r.pack_version_id AND f.catalog_pack_id&lt;&gt;p.id) AND(r.policy IN('UNIFORM_CARD_WEIGHT_V1','APPLICATION_RARITY_V1') OR EXISTS(SELECT 1 FROM collection_probability_policy cpp WHERE cpp.pack_version_id=r.pack_version_id AND cpp.catalog_pack_id=p.id)) AND EXISTS(SELECT 1 FROM catalog_inclusion i WHERE i.snapshot_id=p.snapshot_id AND i.box_id=p.box_id) ORDER BY p.source_record_id</select>
   <select id="accounts" resultType="map">SELECT * FROM linked_account WHERE user_id=#{user} ORDER BY account_id</select>
   <update id="reconnectAccount">UPDATE linked_account SET link_status='ACTIVE' WHERE account_id=#{account} AND user_id=#{user}</update>
   <update id="reconnectConsent">UPDATE user_consent SET status='ACTIVE',expires_at=now()+interval '30 days',revoked_at=NULL WHERE user_id=#{user} AND account_id=#{account}</update>
@@ -164,4 +167,10 @@
 
 <select id="policyUnavailable" resultType="long">SELECT count(*) FROM collection_probability_candidate pc JOIN pack_card_pool pp ON pp.pack_version_id=pc.pack_version_id AND pp.card_id=pc.card_id JOIN card_catalog c ON c.card_id=pc.card_id WHERE pc.policy_id=#{policy} AND(c.status&lt;&gt;'ACTIVE' OR NOT mock_asset_allowed(pp.asset_id_snapshot))</select>
 <insert id="confirmOpeningPolicy">INSERT INTO collection_opening_policy(opening_id,policy_id) VALUES(#{id},#{policy})</insert>
+<select id="rarityDraftSourcePack" resultType="map">SELECT p.* FROM catalog_pack p JOIN catalog_current cc ON cc.snapshot_id=p.snapshot_id AND cc.singleton WHERE p.id=#{pack}</select>
+<select id="rarityDraftSourceCards" resultType="map">SELECT c.*,c.payload-&gt;&gt;'imageUrl' AS image_url FROM catalog_card c WHERE c.snapshot_id=#{snapshot} AND c.rights_status='PENDING' AND EXISTS(SELECT 1 FROM catalog_inclusion i JOIN catalog_pack p ON p.snapshot_id=i.snapshot_id AND p.box_id=i.box_id WHERE i.snapshot_id=c.snapshot_id AND i.card_id=c.id AND p.id=#{pack}) ORDER BY c.id</select>
+<insert id="inactiveRarityPolicyInsert">INSERT INTO inactive_rarity_policy_snapshot(policy_id,snapshot_hash,canonical_snapshot) VALUES(#{id},#{hash},#{canonical}) ON CONFLICT(policy_id) DO NOTHING</insert>
+<select id="inactiveRarityPolicy" resultType="map">SELECT * FROM inactive_rarity_policy_snapshot WHERE policy_id=#{id}</select>
+<insert id="inactiveRaritySimulationInsert">INSERT INTO inactive_rarity_simulation_evidence(simulation_id,policy_id,evidence_hash,canonical_evidence) VALUES(#{id},#{policy},#{hash},#{canonical})</insert>
+<select id="inactiveRaritySimulation" resultType="map">SELECT * FROM inactive_rarity_simulation_evidence WHERE simulation_id=#{id}</select>
 </mapper>

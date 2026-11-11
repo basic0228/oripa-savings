@@ -87,7 +87,9 @@ class OutboxWorker {
       Map<String,Object> o=db.one("lockOpening",obj("id",oid)),t=db.one("lockTransfer",obj("id",oid));
       if(!"TRANSFER_SUCCEEDED".equals(o.get("status"))||!"SUCCEEDED".equals(t.get("status"))){done(j);return false;}
       if(str(o,"idempotency_key").startsWith("mock:sandbox:")&&!sandbox.confirmed(oid))throw new IllegalStateException("Sandbox receipt required");
+      if(ledger.applicationRarity!=null&&ledger.applicationRarity.opening(oid)!=null)ledger.applicationRarity.requireEnabled();
       if(db.one("draw",obj("id",oid))==null){
+        if(ledger.applicationRarity!=null&&ledger.applicationRarity.draw(o,random))return true;
         List<Map<String,Object>> pool=ledger.pool(id(o,"pack_version_id"),(UUID)o.get("catalog_pack_id"));
         if(pool.isEmpty()){openCase(oid,id(t,"transfer_id"),"MISSING_GRANT","POOL_UNAVAILABLE");throw new IllegalStateException("pool unavailable");}
         Map<String,Object> card=CollectionProbability.choose(pool,random);

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="Ledger">
+ <select id="applicationRarityBinding" resultType="map">SELECT * FROM application_rarity_binding WHERE pack_version_id=#{version}</select>
+ <insert id="applicationRarityBind">INSERT INTO application_rarity_binding(binding_id,pack_version_id,catalog_pack_id,source_policy_id,snapshot_hash,canonical_snapshot) VALUES(#{id},#{version},#{catalog},#{proposal},#{hash},#{canonical}) ON CONFLICT(binding_id) DO NOTHING</insert>
+ <insert id="applicationRarityConfirm">INSERT INTO application_rarity_opening(opening_id,binding_id) VALUES(#{opening},#{binding})</insert>
+ <select id="applicationRarityOpening" resultType="map">SELECT b.* FROM application_rarity_opening o JOIN application_rarity_binding b USING(binding_id) WHERE o.opening_id=#{opening}</select>
+ <insert id="applicationRarityEvidence">INSERT INTO application_rarity_draw_evidence(draw_id,binding_id,ticket,source_card_id,numerator,denominator) VALUES(#{draw},#{binding},CAST(#{ticket} AS numeric),#{source},CAST(#{numerator} AS numeric),CAST(#{denominator} AS numeric))</insert>
+ <select id="applicationRarityReplay" resultType="map">SELECT e.*,b.source_policy_id,b.snapshot_hash,b.canonical_snapshot,d.card_id FROM application_rarity_draw_evidence e JOIN application_rarity_binding b USING(binding_id) JOIN card_draw_result d USING(draw_id) WHERE e.draw_id=#{draw}</select>
+</mapper>

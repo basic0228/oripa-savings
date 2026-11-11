@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ApiError } from '../api/mock.js'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { currentMemberId } from '../api/http.js'
@@ -14,7 +15,7 @@ import { loginLocation } from '../api/navigation.js'
 import ModalDialog from '../components/ModalDialog.vue'
 import {simulationControlsEnabled} from '../api/mode.js'
 import SandboxBankPanel from '../components/SandboxBankPanel.vue'
-import {packCardsByRarity} from '../api/card-order.js'
+import {packCardsByRarity,cardProbability} from '../api/card-order.js'
 import UiIcon from '../components/UiIcon.vue'
 const bankMode=ref(false),bankPanel=ref<InstanceType<typeof SandboxBankPanel>>()
 function accountSettings(){confirm.value=false;void router.push({path:'/accounts/linked',query:{configure:'savings',returnTo:route.path==='/accounts'?'/oripa':route.path}})}
@@ -24,7 +25,7 @@ const personal = computed(() => !serverMode || !!auth.member)
 const packs = computed(() => store.packs), accounts = computed(() => store.accounts)
 const detail=ref<Pack>(), detailLoading=ref(true), detailReady=ref(false), candidateLimit=ref(12)
 let detailRun=0,previewRun=0,disposed=false
-let previewFlight:{key:string;promise:Promise<void>}|undefined
+let previewFlight:{key:string;promise:Promise<void|false>}|undefined
 const pack = computed(() => detail.value?.id===route.params.id?detail.value:(packs.value.find(p => p.id === route.params.id) ?? (route.params.id?undefined:packs.value[0]))!)
 const targetKey = serverMode ? currentMemberId() ? `oripa.server.target.v2.${currentMemberId()}` : '' : 'oripa.mock.target'
 const savedPreferences=readSavingsPreferences(localStorage,currentMemberId())
@@ -39,7 +40,7 @@ const scenario = ref<Scenario>('SUCCESS')
 const candidateCards=computed(()=>pack.value?packCardsByRarity(pack.value):[])
 const packDescription=computed(()=>pack.value?.description.replace(/[,，]\s*$/,'.'))
 const listLocation=computed(()=>({path:'/oripa',query:route.query.amount?{amount:String(route.query.amount)}:{}}))
-const cardChance=(id:string)=>((pack.value.weights?.find(w=>w.cardId===id)?.probability??1/pack.value.cards.length)*100).toLocaleString('ko-KR',{maximumFractionDigits:6})+'%'
+const cardChance=(id:string)=>{const value=cardProbability(pack.value,id);return value===undefined?'확인 중':(value*100).toLocaleString('ko-KR',{maximumFractionDigits:6})+'%'}
 const money = (n: number) => `${n.toLocaleString('ko-KR')}원`
 const payload = () => ({ packId: pack.value.id, packVersionId: pack.value.versionId, sourceAccountId: sourceId.value, targetAccountId: targetId.value, ...(pack.value.catalogPackId?{catalogPackId:pack.value.catalogPackId}:{}),...(pack.value.probabilityVersionId?{probabilityVersionId:pack.value.probabilityVersionId}:{}) })
 async function preview() {
@@ -48,14 +49,14 @@ async function preview() {
   if(previewFlight?.key===key)return previewFlight.promise
   const run=++previewRun,detailVersion=detailRun,owner=currentMemberId()
   error.value=''
-  const current=()=>!disposed&&run===previewRun&&detailVersion===detailRun && owner===currentMemberId() && input.packId===pack.value?.id && input.packVersionId===pack.value?.versionId && input.sourceAccountId===sourceId.value && input.targetAccountId===targetId.value
+  const current=()=>!disposed&&run===previewRun&&detailVersion===detailRun && owner===currentMemberId() && input.packId===pack.value?.id && input.packVersionId===pack.value?.versionId && input.probabilityVersionId===pack.value?.probabilityVersionId && input.sourceAccountId===sourceId.value && input.targetAccountId===targetId.value
   const promise=(async()=>{try {
     const v=(await api.preview(input)).data
     if(!current())return
-    if(v.pack.versionId!==input.packVersionId){detail.value=v.pack;eligible.value=false;confirm.value=false;error.value='팩 구성이 변경됐어요. 확률을 확인하고 다시 진행해 주세요.';return}
+    if(v.pack.versionId!==input.packVersionId||v.pack.probabilityVersionId!==input.probabilityVersionId){detail.value=v.pack;eligible.value=false;confirm.value=false;error.value='팩 구성이 변경됐어요. 확률을 확인하고 다시 진행해 주세요.';return}
     dailyRewardQuota.value=v.dailyRewardQuota
     eligible.value=v.allowed;reason.value=v.allowed?'':v.reasonCode==='DAILY_REWARD_LIMIT_REACHED'?userMessage({code:v.reasonCode}):accountMessage(v.reason)
-  } catch(e){if(current()){eligible.value=false;error.value=userMessage(e)}}finally{if(run===previewRun)previewFlight=undefined}})()
+  } catch(e){if(current()){eligible.value=false;confirm.value=false;if(e instanceof ApiError&&e.code==='PACK_VERSION_CHANGED'){const reloadRun=detailRun+1,routeId=route.params.id;await loadDetail();if(!disposed&&reloadRun===detailRun&&owner===currentMemberId()&&routeId===route.params.id&&detailReady.value)error.value='팩 구성이 변경됐어요. 새 확률을 확인하고 다시 팩 열기를 눌러 주세요.'}else error.value=userMessage(e)}return false as const}finally{if(run===previewRun)previewFlight=undefined}})()
   previewFlight={key,promise};return promise
 }
 watch(targetId,()=>{if(!serverMode&&targetKey&&target.value)localStorage.setItem(targetKey,targetId.value)})
@@ -64,7 +65,7 @@ watch(()=>accounts.value,()=>{
   if(!sourceId.value)sourceId.value=accounts.value.find(a=>a.role==='SOURCE')?.id??''
   if(!targetId.value)targetId.value=accounts.value.find(a=>a.role==='TARGET'&&a.depositCapability==='ELIGIBLE')?.id??''
 },{immediate:true,flush:'sync'})
-watch([sourceId,targetId,detailReady,()=>pack.value?.versionId,()=>pack.value?.catalogPackId,()=>store.preparationReady],()=>{
+watch([sourceId,targetId,detailReady,()=>pack.value?.versionId,()=>pack.value?.probabilityVersionId,()=>pack.value?.catalogPackId,()=>store.preparationReady],()=>{
   previewRun++;previewFlight=undefined;eligible.value=false;reason.value='';dailyRewardQuota.value=undefined;confirm.value=false;void preview()
 },{flush:'sync'})
 watch(confirm,open=>{if(!open)slider.value=0})
@@ -79,15 +80,32 @@ async function loadDetail(){
   const run=++detailRun;confirm.value=false;slider.value=0;detailLoading.value=true;detailReady.value=false;eligible.value=false;candidateLimit.value=12;error.value='';
   try{const id=String(route.params.id??packs.value[0]?.id??'');if(!id)return;const result=(await api.getPack(id,route.params.catalogPackId?String(route.params.catalogPackId):undefined)).data;if(disposed||run!==detailRun)return;detail.value=result;detailReady.value=true}catch(e){if(!disposed&&run===detailRun)error.value=userMessage(e)}finally{if(!disposed&&run===detailRun)detailLoading.value=false}
 }
+async function reloadSandboxPack(){
+  const owner=currentMemberId(),routeId=route.params.id,reloadRun=detailRun+1
+  confirm.value=false;eligible.value=false;previewRun++;previewFlight=undefined
+  await loadDetail()
+  if(!disposed&&reloadRun===detailRun&&owner===currentMemberId()&&routeId===route.params.id&&detailReady.value)error.value='팩 구성이 변경됐어요. 새 확률을 확인하고 다시 팩 열기를 눌러 주세요.'
+}
 watch(()=>[route.params.id,route.params.catalogPackId],()=>void loadDetail())
 async function chooseSource(event:Event){const id=(event.target as HTMLSelectElement).value;if(pack.value&&id)await router.replace({path:'/packs/'+pack.value.id+'/source/'+id,query:route.query})}
-async function openConfirm() { if (!personal.value) { await router.push(loginLocation(route.path)); return }; if(!detailReady.value||detailLoading.value||!store.preparationReady||store.pending)return;const key=JSON.stringify(payload());await preview();if(disposed||!store.preparationReady||store.pending||key!==JSON.stringify(payload()))return;confirm.value=true;slider.value=0 }
+async function openConfirm() { if (!personal.value) { await router.push(loginLocation(route.path)); return }; if(!detailReady.value||detailLoading.value||!store.preparationReady||store.pending)return;const key=JSON.stringify(payload()),detailVersion=detailRun;const result=await preview();if(result===false||detailVersion!==detailRun||disposed||!store.preparationReady||store.pending||key!==JSON.stringify(payload()))return;confirm.value=true;slider.value=0 }
 function closeConfirm() { if(!store.busy&&!submitting.value) {confirm.value=false;slider.value=0} }
 async function completeSlider() {
   if (!personal.value || slider.value < 100 || submitting.value || store.busy || !eligible.value || store.pending || !store.preparationReady || !detailReady.value || detailLoading.value) {slider.value=0;return}
   submitting.value=true
-  try { if(simulationControlsEnabled)await api.setScenario(scenario.value); const v=await store.submit(payload()); if(v) await router.replace(`/transaction/${v.opening.id}`) }
-  catch(e) {error.value=userMessage(e);slider.value=0}finally{submitting.value=false}
+  const owner=currentMemberId(),run=detailRun,input=payload(),routeId=route.params.id
+  const current=()=>!disposed&&owner===currentMemberId()&&run===detailRun&&routeId===route.params.id&&input.packId===pack.value?.id&&input.packVersionId===pack.value?.versionId&&input.probabilityVersionId===pack.value?.probabilityVersionId
+  try { if(simulationControlsEnabled)await api.setScenario(scenario.value); const v=await store.submit(input); if(v&&current()) await router.replace(`/transaction/${v.opening.id}`) }
+  catch(e) {
+    if(!current())return
+    slider.value=0
+    if(e instanceof ApiError && e.code==='PACK_VERSION_CHANGED'){
+      confirm.value=false;eligible.value=false;previewRun++;previewFlight=undefined
+      const reloadRun=detailRun+1
+      await loadDetail()
+      if(!disposed&&reloadRun===detailRun&&owner===currentMemberId()&&routeId===route.params.id)error.value=detailReady.value?'팩 구성이 변경됐어요. 새 확률을 확인하고 다시 팩 열기를 눌러 주세요.':error.value
+    }else error.value=userMessage(e)
+  }finally{submitting.value=false}
 }
 onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefined})
 </script>
@@ -114,7 +132,7 @@ onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefi
     </template>
     <section v-if="!accountsOnly && (pack.sourcePacks?.length??0)>1" class="reward-source-picker"><label>어떤 팩을 열어볼까요?<select :value="pack.catalogPackId" @change="chooseSource" :disabled="detailLoading||!detailReady||store.busy||!!store.pending" aria-label="가상 수집 팩 선택"><option v-for="p in pack.sourcePacks" :key="p.id" :value="p.id">{{p.name}}</option></select></label><p>가상 카드 기록이 컬렉션에 담겨요. 실물 상품은 지급되지 않아요.</p></section>
     <p v-if="error" class="alert" role="alert">{{error}}</p><p v-if="detailLoading" role="status">팩 속 카드를 불러오고 있어요.</p>
-    <SandboxBankPanel ref="bankPanel" @settings="accountSettings" v-if="serverMode&&personal&&!accountsOnly&&detailReady" :pack="pack" :pending="!!store.pending" :preparing="!store.preparationReady" @mode="bankMode=$event" @created="id=>router.replace('/transaction/'+id)"/>
+    <SandboxBankPanel ref="bankPanel" @settings="accountSettings" @stale="reloadSandboxPack" v-if="serverMode&&personal&&!accountsOnly&&detailReady" :pack="pack" :pending="!!store.pending" :preparing="!store.preparationReady" @mode="bankMode=$event" @created="id=>router.replace('/transaction/'+id)"/>
     <div v-if="personal&&!store.preparationReady" class="preparation-status" :role="store.preparationError?'alert':'status'"><p>{{store.preparationError||'계좌와 진행 중인 기록을 확인하고 있어요.'}}</p><button v-if="store.preparationError" class="secondary" :disabled="store.preparationLoading" @click="store.prepare().catch(()=>{})">계좌 다시 불러오기</button></div>
     <section v-if="accountsOnly && !bankMode && personal && source && target" class="account-section">
       <div class="section-head"><h2>보내고 받을 체험 계좌</h2></div>
@@ -137,7 +155,7 @@ onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefi
       <p class="muted">체험으로 보낼 금액</p><strong class="confirm-amount">{{money(pack.amountKrw)}}</strong>
       <dl class="confirm-accounts"><div><dt>보낼 계좌</dt><dd><strong>{{source.label}}</strong><span>{{source.mask}}</span></dd></div><div><dt>받을 계좌</dt><dd><strong>{{target.label}}</strong><span>{{target.mask}}</span></dd></div></dl>
       <button class="text-link account-settings-link" :disabled="store.busy||submitting" @click="accountSettings">계좌 설정 변경 →</button><p class="mock-notice">모의 송금 · 실제 돈이 이동하지 않습니다</p><p class="small-note">도착이 확인되면 카드 한 장이 저장돼요.</p>
-      <details class="confirm-probability"><summary>확정 전 가상 확률 확인</summary><ProbabilitySummary :pack="pack" /><ul><li v-for="w in pack.weights" :key="w.cardId">{{pack.cards.find(c=>c.id===w.cardId)?.name}} · {{(w.probability*100).toLocaleString('ko-KR',{maximumFractionDigits:6})}}%</li></ul></details>
+      <details class="confirm-probability"><summary>확정 전 가상 확률 확인</summary><ProbabilitySummary :pack="pack" /><ul><li v-for="w in pack.weights" :key="w.cardId">{{pack.cards.find(c=>c.id===w.cardId)?.name}} · {{cardChance(w.cardId)}}</li></ul></details>
       <p v-if="dailyRewardQuota" class="small-note reward-quota">카드 보상은 회원당 하루 {{dailyRewardQuota.limit}}회 · 오늘 {{dailyRewardQuota.remaining}}회 남았어요.<br>저축 시작일 기준 · 한국 시간 자정에 새로 시작해요.</p>
       <p v-if="reason" class="alert">{{reason}}</p><p v-if="error" class="alert" role="alert">{{error}}</p>
       <details v-if="simulationControlsEnabled" class="test-controls"><summary>체험 결과 선택</summary><label>어떤 결과를 살펴볼까요?<select v-model="scenario"><option value="SUCCESS">도착 완료</option><option value="FAILED">보내기 실패</option><option value="UNKNOWN">결과 확인 중</option><option value="DEBIT_ONLY">출금만 확인됨</option><option value="GRANT_DELAY">도착 후 카드 준비가 늦어짐</option></select></label><small>체험 결과를 고르는 메뉴예요. 실제 은행과는 연결되지 않아요.</small></details>

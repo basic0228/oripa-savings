@@ -1,0 +1,4867 @@
+{
+  "version": "PACK_RARITY_REFERENCE_V1",
+  "sourceSnapshotId": "d2ae4283-9c78-42e6-86ee-30fcf612d891",
+  "verificationScope": "Rarity image review of650 blank entries; official detail name/asset and linked image identity re-review of56 previously held entries. Raw catalog values preserved; no full nonblank-label audit.",
+  "reviewedAt": "2026-11-08",
+  "provisionalPreviewRatio": 2,
+  "activation": "PREVIEW_ONLY",
+  "printedCorrections": [
+    {
+      "sourceCardId": "efc66064-89e6-e896-0ce1-becc2242b615",
+      "cardNumber": "CP2 009/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_009.jpg",
+      "code": "R"
+    },
+    {
+      "sourceCardId": "494c5949-5b62-f01d-6344-e706c7b5a372",
+      "cardNumber": "CP2 014/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_014.jpg",
+      "code": "C"
+    },
+    {
+      "sourceCardId": "895aac3a-2bf4-109c-a930-1cb0b3d72ade",
+      "cardNumber": "CP2 019/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_019.jpg",
+      "code": "R"
+    },
+    {
+      "sourceCardId": "e532d40c-63c8-28ff-840d-bddc51eacb19",
+      "cardNumber": "CP2 027/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_027.jpg",
+      "code": "C"
+    },
+    {
+      "sourceCardId": "2234ae83-3962-21a0-5981-53bb51a304e7",
+      "cardNumber": "CP2 025/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_025.jpg",
+      "code": "C"
+    },
+    {
+      "sourceCardId": "6a2f1490-4b07-4074-414f-9473eeee434f",
+      "cardNumber": "CP2 001/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_001.jpg",
+      "code": "C"
+    },
+    {
+      "sourceCardId": "4be01c26-3329-b156-a3bc-ed258025fa61",
+      "cardNumber": "CP2 018/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_018.jpg",
+      "code": "R"
+    },
+    {
+      "sourceCardId": "3c192206-6945-b976-a78d-46f0cc5330b0",
+      "cardNumber": "CP2 017/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_017.jpg",
+      "code": "R"
+    },
+    {
+      "sourceCardId": "3c043f1a-db7f-ee7d-6c90-9ccc0cd4151a",
+      "cardNumber": "CP2 010/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_010.jpg",
+      "code": "C"
+    },
+    {
+      "sourceCardId": "20e233c3-75da-b860-8bd0-f987d566b7b3",
+      "cardNumber": "CP2 026/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_026.jpg",
+      "code": "U"
+    },
+    {
+      "sourceCardId": "3692510d-8d70-cefe-7eb6-67a1d3cfb0d5",
+      "cardNumber": "CP2 005/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_005.jpg",
+      "code": "R"
+    },
+    {
+      "sourceCardId": "83d3aa0f-768d-ace7-1ce8-7d81c2d3ee04",
+      "cardNumber": "CP2 022/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_022.jpg",
+      "code": "C"
+    },
+    {
+      "sourceCardId": "2a0d5a13-f0e1-cb71-97a8-c7dc1d7b9446",
+      "cardNumber": "CP2 020/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_020.jpg",
+      "code": "R"
+    },
+    {
+      "sourceCardId": "793e7075-bd09-5c31-2b31-263ddf2945ec",
+      "cardNumber": "CP2 013/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_013.jpg",
+      "code": "C"
+    },
+    {
+      "sourceCardId": "169968c6-0ab5-62ad-e142-6e545ffa4225",
+      "cardNumber": "CP2 011/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_011.jpg",
+      "code": "C"
+    },
+    {
+      "sourceCardId": "304f3cbe-0455-a395-13f7-d5e90b267b42",
+      "cardNumber": "CP2 016/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_016.jpg",
+      "code": "C"
+    },
+    {
+      "sourceCardId": "d6a9ea7e-1109-2b18-601d-5b780264d8de",
+      "cardNumber": "CP2 024/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_024.jpg",
+      "code": "R"
+    },
+    {
+      "sourceCardId": "9e557d04-b08d-5594-9561-94f6b8393d74",
+      "cardNumber": "CP2 008/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_008.jpg",
+      "code": "RR"
+    },
+    {
+      "sourceCardId": "e2919517-4a59-f4c8-c5af-7290cc2a8717",
+      "cardNumber": "CP2 006/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_006.jpg",
+      "code": "C"
+    },
+    {
+      "sourceCardId": "eab7e22a-344c-4932-d002-b8756464989a",
+      "cardNumber": "CP2 003/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_003.jpg",
+      "code": "C"
+    },
+    {
+      "sourceCardId": "b9d7935f-96c0-3a24-a451-78c734880fe2",
+      "cardNumber": "CP2 007/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_007.jpg",
+      "code": "U"
+    },
+    {
+      "sourceCardId": "5b0b3b81-7d7c-3ab2-02cc-2195cbbf9186",
+      "cardNumber": "CP2 021/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_021.jpg",
+      "code": "R"
+    },
+    {
+      "sourceCardId": "4cfef853-1e1b-349d-374d-b2b873f1d9b4",
+      "cardNumber": "CP2 023/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_023.jpg",
+      "code": "R"
+    },
+    {
+      "sourceCardId": "8b91269f-075f-4397-73b2-37451fe64be4",
+      "cardNumber": "CP2 004/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_004.jpg",
+      "code": "U"
+    },
+    {
+      "sourceCardId": "cb782c01-bc85-ba8a-d8f8-ab250aca4203",
+      "cardNumber": "CP2 015/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_015.jpg",
+      "code": "C"
+    },
+    {
+      "sourceCardId": "83650e17-fdc9-0f3c-4e47-c0348d5798e8",
+      "cardNumber": "CP2 012/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_012.jpg",
+      "code": "RR"
+    },
+    {
+      "sourceCardId": "8899a0a9-8a39-c1e4-b6f8-81be9ebd8906",
+      "cardNumber": "CP2 002/027",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP2/CP2_002.jpg",
+      "code": "R"
+    },
+    {
+      "sourceCardId": "a453d0eb-b83d-2f71-3388-465f45636ddd",
+      "cardNumber": "SM3PLUS 010/072",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM3+/SM3plus_010.png",
+      "code": "SHINING"
+    },
+    {
+      "sourceCardId": "8fef04b2-92a0-a63e-d23c-3525efb3927f",
+      "cardNumber": "SM3PLUS 043/072",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM3+/SM3plus_043.png",
+      "code": "SHINING"
+    },
+    {
+      "sourceCardId": "fabea0cf-e52d-9e8a-c7ce-536cd4a56126",
+      "cardNumber": "SM3PLUS 057/072",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM3+/SM3plus_057.png",
+      "code": "SHINING"
+    },
+    {
+      "sourceCardId": "c403a233-f68a-0f84-81e6-43d2a9d163fe",
+      "cardNumber": "SM3PLUS 028/072",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM3+/SM3plus_028.png",
+      "code": "SHINING"
+    },
+    {
+      "sourceCardId": "233dd50c-4e1a-df2b-9e90-42c551cebecb",
+      "cardNumber": "SM3PLUS 004/072",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM3+/SM3plus_004.png",
+      "code": "SHINING"
+    },
+    {
+      "sourceCardId": "7e230c5b-0557-a226-095e-4ebd05d920d1",
+      "cardNumber": "SM3PLUS 059/072",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM3+/SM3plus_059.png",
+      "code": "SHINING"
+    },
+    {
+      "sourceCardId": "5082ac2a-0c4c-8efd-e17b-86e12ae8d004",
+      "cardNumber": "SM3PLUS 058/072",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM3+/SM3plus_058.png",
+      "code": "SHINING"
+    },
+    {
+      "sourceCardId": "66847477-461d-7b2c-ccee-e441b3be608a",
+      "cardNumber": "SM3PLUS 041/072",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM3+/SM3plus_041.png",
+      "code": "SHINING"
+    },
+    {
+      "sourceCardId": "da01865e-b164-4cb7-a0f9-f9962b6f5b70",
+      "cardNumber": "S8A 025/028",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/S/S8a/S8a_025.png",
+      "code": "RRR"
+    }
+  ],
+  "unmarkedSelectors": [
+    {
+      "prefix": "S8A",
+      "numberDenominator": 28,
+      "collectorNumbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "expectedCount": 17,
+      "catalogPackId": "1ca3e03b-4f51-06d9-d678-fb594d32510d",
+      "sourceCardIds": [
+        "dd5e6caa-010b-2731-3a31-83b676251381",
+        "3027cda5-0069-061b-66b6-3475fa0f15a2",
+        "a8cff6a4-86fd-7de5-d07f-ccd7391094fc",
+        "b2028d0f-997c-420e-5b69-417c40bcf420",
+        "f9224dc7-5376-d48b-25fd-07b46d4e5d1e",
+        "300ff27e-d706-0b25-3a41-61c627da5f74",
+        "271f59b2-266c-6082-033f-8f6e17b882e7",
+        "a159f930-b8b1-8d22-b735-30ae08a0e796",
+        "f9517a59-a144-21a5-23d8-5f03ff5674cf",
+        "38772115-ec2a-7075-abe9-25e4d9770b34",
+        "b5e6ed74-e81b-3390-c7d7-db00737fe0e9",
+        "a939b04a-0026-1211-db9e-b23a879e9449",
+        "ae3ee0fd-6016-c387-4d21-6b82dc716642",
+        "c13fa6a6-9d59-13ae-e929-3104a15d5256",
+        "27451b10-e2b8-f6b2-dbec-78273e7d4f1f",
+        "27ae5013-ca48-2954-b97a-da7f60c1469c",
+        "b10add65-c7c2-8add-bea1-413aa063cd83"
+      ],
+      "sourceCardIdsSha256": "50df271169d4532d4b5b8078ca10f996d9e65138f14ac977522730705677ba78"
+    },
+    {
+      "prefix": "EBB",
+      "numberDenominator": 93,
+      "collectorNumbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93
+      ],
+      "expectedCount": 93,
+      "catalogPackId": "223b43e1-08ca-22be-5c03-3f874b56bf76",
+      "sourceCardIds": [
+        "28715f5c-2cb5-b572-6cba-cd6c025e416c",
+        "dd57fca8-ffb7-2886-00f9-ebda1dc865a5",
+        "2f92d576-540f-950b-694f-3cde1be77a8a",
+        "dc34670f-e5cc-1028-2ca0-355747175a0f",
+        "3c53bee3-8d22-e2d5-f0a2-273f24c535e2",
+        "595ae1fe-0805-18f9-e6a4-bc73302fed6e",
+        "45d36b15-35c0-a693-25bd-dc73eb6bccfe",
+        "d015cafb-8c3f-ba81-94ea-9f999ce6b9a8",
+        "76e552e8-9c46-0bf4-2220-b2d674b9964a",
+        "8ac81599-2b35-db47-e516-c720a69abfe3",
+        "fcb5899d-5688-6a81-1a9b-128c51a42508",
+        "e3240eea-98b0-301e-5562-bbd679624cb8",
+        "1c9caf8b-c002-5689-23bf-43eb22740112",
+        "e18fd802-71a8-b6e5-8cc4-f4457551f10c",
+        "20b03ece-051d-3601-86f6-52820ce15eba",
+        "a285f130-dd54-1cb6-5c2f-e155ebfa50bf",
+        "5471653a-9357-b36d-3a78-8ffca2640ef1",
+        "a300b82a-fc55-a9dd-d462-16292e2e7d70",
+        "be251bd8-5d11-f67e-8dd0-f085befcdfc9",
+        "ef16e93a-c12d-0624-dce5-6869a41bd4bd",
+        "7f03452b-3242-38ca-8dca-947d604654cd",
+        "6a47c82b-1928-e416-2d14-fa0f91d7c52d",
+        "bc55a382-0ff5-727b-57e8-8a54c355c0d2",
+        "af63b18e-4aaf-321c-3811-3e14f4a2870f",
+        "d421ff78-9340-2799-acbd-734a7344834a",
+        "db08faf1-bbde-4e22-1f87-0a457debee58",
+        "a347ba73-18ec-c9d0-dde8-db11ecd184fb",
+        "b516a954-b275-0a84-4a15-a745c9637b7c",
+        "4bbcfc25-ede1-bff6-4eda-b5657f668f66",
+        "d747c140-f601-5b72-1917-0e15b91a152d",
+        "6a842687-8a62-ffdc-5199-4b3aa17869ac",
+        "cc90ce81-8c7a-be7d-15d4-d2f927ca8e5b",
+        "af30d65c-06d7-6da0-7b80-a3369ba1b206",
+        "9019e9a7-4038-b950-8058-2019bab1d3b9",
+        "70e9c359-2f1c-2b8a-aa96-63b30345610f",
+        "990c78d5-78bc-c38e-cbf6-1c28e6e66261",
+        "39fc5ce2-c63b-2473-76b3-8528b4c8353d",
+        "78229ee4-8866-e0fb-b91a-1d95cd43a11e",
+        "a04481dd-e9f0-7977-262c-8c38fbcf591d",
+        "bfc038dc-74fc-9589-b398-134bb05c6255",
+        "5c3d8c29-9729-2771-5e27-452dac0ff862",
+        "cfee1681-aec3-2e7f-f0ab-a2dbd0d28445",
+        "4291d8fd-3d8a-e456-80ce-a960f2c9ac83",
+        "4ee9397e-7219-7a85-d56b-845fdc608dd5",
+        "11b3f18a-5a7d-4696-5978-0e4809b64401",
+        "28b7bcd6-076c-ac45-3f79-4642e47133d5",
+        "3d8e4363-ab38-e260-8d09-bd7ba496daa6",
+        "dc6ef204-aebd-96c2-ab41-fb42f2cf32c1",
+        "2400372a-2161-2912-1951-644766c8caa9",
+        "0a5fbc14-01b6-22eb-7d42-73d1164f8f3d",
+        "a438b68a-711d-944e-e33c-ea964beccd97",
+        "aab19d59-bc04-a043-6449-951456975450",
+        "712bab2b-eef1-6ec3-a66b-b0e730cc1fa3",
+        "5e39aeb8-adc1-3672-c64b-01f567a17a5a",
+        "ff0fbb9c-9d15-9d92-1500-6576121aa1f0",
+        "1cb1ba4f-ca90-532b-277a-07160e41f29f",
+        "9f1db8df-5cd0-300c-c973-4f2799f540cc",
+        "6722e3c8-e765-bf25-e7e2-6aa97df80c2c",
+        "0409d98a-3ca2-6285-7419-494d073438c1",
+        "a9ab5e4b-3764-7977-50ef-f5abb689ee0c",
+        "fb3df8cd-6617-6821-706a-66f65b36df77",
+        "23c9b99d-2550-9a2f-b2d9-4112bddc568c",
+        "13a5f810-d62e-5dcb-f202-f06e7a3e99cb",
+        "7db2708d-094e-96b3-3d90-12d8d6096fa8",
+        "7e4d73c6-7e47-c779-485a-067a222ad5e7",
+        "13fa63e3-9a46-b18a-553a-a4163eb34b9e",
+        "bb4930eb-7e4c-4936-fd84-85130f049f82",
+        "478d7efc-c43d-bcd9-2804-e67284f519bd",
+        "fa54d235-6f80-33fd-fb57-ec8e759aabd3",
+        "95f95404-8c21-2ba5-0fe8-ce7f84349c18",
+        "d0cbbfd6-fafa-7ae4-1a0e-c7c7df4e0e27",
+        "80a5f153-9584-36f6-2dec-8054736eda22",
+        "38d3d247-925f-ac48-8300-44ad824b0e90",
+        "88d39eaf-5072-cb37-3bcf-1f59173726bf",
+        "6d764478-c47b-d543-7796-3ad90dc6dc12",
+        "7d5d302a-8287-24b1-c669-0dbbee4ce5bd",
+        "264a6077-f147-157f-7438-488eaff2e476",
+        "3fc17be3-7a3b-dbbd-5638-a8906bb9afd8",
+        "5d6fb562-79f9-bd21-f096-41ef20cb534f",
+        "51105410-e3fd-3f41-cc44-441869649e09",
+        "04e1adb3-db9e-3a7c-f497-7ce5eab0b7af",
+        "62427609-2720-b8a0-8849-5d0b0ed7de55",
+        "27658c0f-c7cc-ca31-8bac-487df66ca13a",
+        "9eb83bdc-e237-a77b-33c1-548f9baa468b",
+        "833c3ac6-2133-9686-ce63-8a2e55f06b8b",
+        "31fa2c00-7a47-4415-17a2-4d30eafbce20",
+        "7292e49c-6ff7-76e8-7bb5-e2fa67c40a43",
+        "c5ac6798-8d88-26bd-d3ae-f84fca0678df",
+        "04e2c588-7481-eb6f-b2bd-8d2bc481ac45",
+        "87bce72c-4c5d-fe3a-5e5c-6222b8e9c6c8",
+        "fc1d24b1-8b79-22f2-71d6-eb7eda4e56de",
+        "1f334d10-b1e8-3084-94fb-d52760ad6844",
+        "145b413d-8e93-42bf-0b51-554f0b611635"
+      ],
+      "sourceCardIdsSha256": "1f272766b61a6d111b8d67023e54ce3df7c2418df275802d08a469bdf7553b8c"
+    },
+    {
+      "prefix": "SM4PLUS",
+      "numberDenominator": 114,
+      "collectorNumbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        28,
+        29,
+        30,
+        31,
+        34,
+        35,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        46,
+        47,
+        48,
+        51,
+        52,
+        53,
+        54,
+        55,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        66,
+        67,
+        68,
+        69,
+        72,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        102,
+        110,
+        111,
+        114
+      ],
+      "expectedCount": 73,
+      "catalogPackId": "9596db8a-808e-6df7-e485-ec68430724c2",
+      "sourceCardIds": [
+        "1d9c9368-dd74-094a-5f2f-cea8ed2c4c55",
+        "f28bac55-ed56-dccc-3f2e-7c7333bbff52",
+        "866e35a1-1f3a-df11-2b2f-4c8302ee6adf",
+        "b1e6c5e7-ae43-3955-d76b-3cd0390357b3",
+        "82931d8f-8947-2f8b-f9b5-524e2b4c349d",
+        "97e9fa4d-bd4e-3c26-01a1-6e6e7c2052b2",
+        "cdf7b733-db78-8765-dad6-05bfce9c6d51",
+        "61dcbef2-f30f-f6c6-da3e-f28f4dbdf7c5",
+        "0df8c02a-e0eb-5ca5-b742-b1dd52cbe6d1",
+        "eee89a2f-40c7-fefb-2ec0-a1b6531a6d12",
+        "0e091ed3-d2cc-9e1a-ed09-5fcb5bd7f36a",
+        "c3978f6a-59bc-7d80-5ddf-29a4e4e70011",
+        "e77c734f-1c56-5dcd-63f3-643c467affd9",
+        "cf5c0b19-2d04-46c7-693c-ebebee3b645a",
+        "317f91c4-6bf3-8c50-c327-306216d7de90",
+        "51b5c465-41fa-33fb-004a-210b9a63e5b3",
+        "5cde51ab-6a04-8c61-05e2-7c132a38e861",
+        "681379f0-51fd-5964-5aac-d818ea2c6e3b",
+        "61193382-6483-b4be-1fb7-e0364a2970fd",
+        "b8c49bda-7f24-a0f0-9029-fd30552bc1e0",
+        "76bc69a3-ec0e-16aa-d4e4-a413147e95f3",
+        "d7e38113-1522-bd4f-957a-30c240ee8b0b",
+        "2cdcbeed-1034-d71a-c34f-d5fab86be72b",
+        "4f01d999-24ab-30f8-54d4-ab13ff83a2eb",
+        "4e51ed8f-1b4a-bf19-3f09-d1d428f42450",
+        "cbab9fc6-7943-fb40-79e8-c48e312feb0b",
+        "6340680d-6c59-8641-780e-d1fcd28f939d",
+        "20b7221f-73ef-48e8-3f87-12423b95b72d",
+        "fa1964aa-d698-7c60-b753-287d8de4d4b1",
+        "730472b4-fb71-6d61-2452-52c49b5906d6",
+        "febabb86-2e0f-ac5d-e155-b11d49b2abd4",
+        "3e4dbc01-71be-324c-5628-a535b9b7fcdb",
+        "be292ade-10e6-056d-46e9-7a363e06d53a",
+        "36ce9b2f-2e89-95b9-d31d-9c258f99f7fb",
+        "d79e2895-d93b-9ed7-0f2d-317ba63c0446",
+        "aa3ed841-dec9-804e-3ca3-d6bd808eafa9",
+        "35019d89-b9c5-ac8c-0c1b-f313cb9d52ca",
+        "7aa8b81c-f5ae-d1cf-d85f-1e3e7b6a6cc0",
+        "c378281b-7fca-2258-ebcd-e35c22818935",
+        "582018e1-b2ee-020b-1cce-7ee621f94d32",
+        "e53614d0-a9f1-35f2-1b79-d6f8b5791269",
+        "75ad69b5-cd21-7917-46eb-8c630f557ae7",
+        "1f356f06-fc43-54db-a4ae-0f7b37e19e7a",
+        "3895a67f-67d5-77a5-18fe-81b353b6f004",
+        "184f51fd-f99b-cf51-1ffe-1bffb3edd7cc",
+        "984e7056-d4bc-1007-1edf-2a85fe15de40",
+        "9f437738-8b3e-a5d7-67ee-7a6e09c1b03c",
+        "f5610d0e-e3cd-10bf-370b-07530efc5f7c",
+        "a9c16935-26f3-3cca-af69-882fc925a286",
+        "ae1060d7-8aff-ea5b-ef7f-a350c32eaaaf",
+        "193a0f47-ea18-ee9e-4640-813d0681d313",
+        "b2badb8d-0039-7c82-0c3d-d80874d496f0",
+        "96289931-9aa0-47e2-c230-30b2aa546959",
+        "a8fc5f87-a5e8-92ae-37cd-235cec96968f",
+        "dbf19077-0b6a-2ab0-967b-e8cb8f22072a",
+        "42a74170-6a08-4c0d-a704-60372b07c5e0",
+        "521e5640-f4bb-0128-a9c4-6fcbd10a4be5",
+        "72f003a7-853c-084d-fd70-201964e78b1a",
+        "5341d0ef-2102-46e9-0cf8-e08f19e86bc6",
+        "daabb0f1-41d7-9501-a87b-4037f449354e",
+        "a4080685-e7f2-b521-25c0-cce34e9bf067",
+        "d800b3ec-a92c-6b68-cb1e-91f0932a9566",
+        "6be1018b-127d-fbb4-9fe1-4abfc55bfcf0",
+        "57b754bd-9ffc-e7e6-0776-11f2cda96508",
+        "4d3d2211-760e-ec78-1ab1-36a2981ab359",
+        "19094ce3-e48d-944b-252d-ee52d33df8c2",
+        "a02e7bb3-92e5-93b3-51a0-b16219d7e317",
+        "7fa18161-92ed-a35a-fbbf-a1b5be0084c7",
+        "ec4bfaaa-1d99-abed-44f6-37766e1035e7",
+        "ceb035d7-2db7-9e27-fb2e-4f704956f65f",
+        "56a1efd6-e550-04c3-edcc-1b5b2bfc09c7",
+        "8eee654e-6b56-72c9-37a8-5d6e57793375",
+        "714287f2-ed59-b903-6c17-394f3d543f97"
+      ],
+      "sourceCardIdsSha256": "3ac85ad0a25772b7acb49f02de128cb14be3a4ce5ef6dc4a8cb23db3e3af37d0"
+    },
+    {
+      "prefix": "S10B",
+      "numberDenominator": 71,
+      "collectorNumbers": [
+        53
+      ],
+      "expectedCount": 1,
+      "catalogPackId": "467258c3-767f-2fa4-d2a7-abd25ee8d5ea",
+      "sourceCardIds": [
+        "dd2b04bc-6b36-203c-b7dd-17d7c07d38c7"
+      ],
+      "sourceCardIdsSha256": "0e9970ae7ac5e1f123523aff70de19c1005e8808b25b6d535229b200469e2b70"
+    },
+    {
+      "prefix": "DC",
+      "numberDenominator": 20,
+      "collectorNumbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "expectedCount": 20,
+      "catalogPackId": "813cd8e0-1235-80df-e4d6-dcf6d5c64dda",
+      "sourceCardIds": [
+        "89688810-0307-5a79-2052-6087b95a1113",
+        "a3b50e2e-1761-c76f-fcbe-ebb14bef4001",
+        "88b4bc20-3c0a-c8ea-d567-6fda01299254",
+        "2bf6eb9e-fb1d-7dee-f0dd-6d116950ef8c",
+        "0adfa020-71b1-d5ab-3d3a-fd32c90d58f9",
+        "8f51aa38-11e1-4482-16a2-d4ea098b1c4f",
+        "40fcbb47-8c51-aab6-f086-7d797c68c392",
+        "0dd30b91-627c-e931-b500-2a90c8b3fdfb",
+        "680af0f7-bc45-1cfa-b774-3a7fb2cfd55f",
+        "653a90d5-4294-a29e-47d0-9f43a34ec128",
+        "12b386f2-0bbc-6379-731a-4a8bba1cb7c1",
+        "93aa45b6-822f-20bd-1f04-abb5d23cbd49",
+        "5826f1ad-077d-dd2a-28d9-85b7c31205de",
+        "29533af1-a06b-3c5c-ca6c-244b5e70800d",
+        "f24c5c74-b85b-c987-c8b0-4145cb368e54",
+        "ba8d948c-ae96-8d0d-8748-0e28b4cfd609",
+        "9a751018-6e15-fd96-3b87-5ec28846ac1b",
+        "41caa699-d020-0b2b-672f-1dba14277357",
+        "ae93c325-5961-2efe-6128-811ec23f8ced",
+        "2e778556-220b-4c4a-4578-f76c1ee51665"
+      ],
+      "sourceCardIdsSha256": "1c60380de4ecd9ee0431033f2390d4a1f1a5a300711ad37df2c309f413b2c7d7"
+    },
+    {
+      "prefix": "SM2PLUS",
+      "numberDenominator": 49,
+      "collectorNumbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        30,
+        31,
+        32,
+        33,
+        35,
+        36,
+        37,
+        38,
+        39,
+        41,
+        42,
+        43,
+        44,
+        48
+      ],
+      "expectedCount": 78,
+      "catalogPackId": "f136d785-934c-0a64-8f65-1c84ce0b08ee",
+      "sourceCardIds": [
+        "e09f6044-105c-0a4d-a6cc-c7c81cbc1dd1",
+        "f2a68569-7265-5457-e3bc-37faace99902",
+        "538681a4-b91e-c3ce-2dbe-96a11857846f",
+        "2c8753cc-b20a-ebca-7255-3906448acfdc",
+        "fd023d44-3a1a-5ecc-fba0-10294f4a4f11",
+        "8e29997e-239a-ef67-60ac-072b8f0534dd",
+        "2b82096d-a1ee-506a-0956-5a8fa9683d89",
+        "19267afa-5893-5acb-cf58-5cf40e136f5e",
+        "b0a1b11f-9903-0d7b-846e-0291dff23368",
+        "edd7d75d-38a5-233a-cb50-047ad6e9a264",
+        "999cf61d-4503-fee2-cd02-ee4d62c97b16",
+        "cccd0125-9bb6-bb26-a035-3c10acc3bde4",
+        "c268ce4c-aef2-2dd1-79e0-e4441f189234",
+        "0c2e4731-0af7-2a3b-3310-c6f0fa717bd8",
+        "9d2b319c-af91-11f5-198b-496d6265b8ed",
+        "dfdb1b1c-f5d8-c4c3-d30f-d58f0bf2332d",
+        "f264e31c-82a7-9f6b-2463-658cb67a4cb8",
+        "b3af1333-0ac7-c9a0-1cde-3df687af7a6c",
+        "f07afe38-5b40-5607-2de4-41ec59577134",
+        "028d9670-76ae-b70f-ff33-3387be4b9ba5",
+        "0523f282-5692-2015-a95f-2cf4ddc84abd",
+        "39797202-d321-629f-e564-72423c564795",
+        "f2c8ea85-9504-9a56-47e9-160c9d376fd1",
+        "7ccacfc8-3a33-2861-ca2f-44b909a0610e",
+        "470d9c85-e008-c7fd-1aa1-e256aeef66fc",
+        "1197d98b-452b-d770-de21-d786c5d28e53",
+        "34572695-5ddc-82d2-dda7-234dccb2e54c",
+        "e7ffa810-db79-be30-ee51-9bd1fe5b57ed",
+        "ecda0467-126a-9784-4dbc-a73c93920681",
+        "ddb6e718-7a0c-8781-49b1-a3c2cfe87b89",
+        "3c8cd185-cbb8-3b65-13f2-69c222a7646d",
+        "37eda5e7-9baa-bb91-2fb3-126571e78c76",
+        "9f6eea6b-4e10-1462-1d42-f5d7bf59e6ce",
+        "9cf00e5a-bab6-79af-683b-cc2ed2ebee37",
+        "a4b03715-f8f4-58bd-7fdd-12f3f59dacd9",
+        "61eff356-a4d5-f46a-4a21-fc43652de3ca",
+        "508b546c-7e13-8ff4-ddd1-e710cc935f1d",
+        "fc811e7c-3a26-922a-725e-3421e78c1878",
+        "2e384676-f0de-3990-5d1d-9f47df0f91ca",
+        "abe11cfd-f24d-8289-59bb-36a7213839a9",
+        "62099d41-8003-7f49-6d8f-8203c21824b0",
+        "e829a5b3-b41d-44bf-6d38-8620bd9f9b14",
+        "e05ae852-ab3f-dea4-3240-eb42962e535f",
+        "5352ecf7-1ae8-9654-4d07-5329f159a92b",
+        "59fa771e-03e5-15d7-578c-cafff88cfb61",
+        "e73c26c5-f87d-8ea2-9aa7-b8c3c993934b",
+        "3e033c7f-5ce4-cb5c-2859-89a3e49d16c2",
+        "f35aad52-0ac5-30b3-c0da-93b14391a199",
+        "0287f23b-914a-dbfa-a6f1-c58bfeb220ff",
+        "dba727ce-485f-7ffd-21e5-4a115e65835a",
+        "82eaac55-a0e2-62a4-b86c-d058fb50f501",
+        "95eee731-0f5f-6946-3ab4-79e147034b37",
+        "6cc46005-1c3a-c2f7-1467-c2f367d5f14a",
+        "bb898a1e-38c3-344d-0b23-7c7334f64cf9",
+        "5e9dab09-70dd-ff01-8682-042dc9ae49a9",
+        "de5b4aeb-7668-2139-e37f-53ffea32e2d9",
+        "eb09b4db-1704-4a29-6c68-53ac82619d60",
+        "f3d3a529-1fd6-505d-be1c-ed34ebe46a84",
+        "aafee0a8-47bf-7f8a-00a1-2c3d11c99e96",
+        "724f3019-8577-29f6-ea5c-908924a6721c",
+        "8fc759a0-a84d-f615-acdf-c43f0d79b35d",
+        "33c115d4-b7b8-f917-9a55-10e486cc600c",
+        "d14df049-159b-3f89-c86b-bd0f527a3a72",
+        "ad1cbe45-d59d-9622-c713-c039a926c653",
+        "b9e93536-5bc7-d840-7ed2-15379351a54c",
+        "77662d82-b051-389d-19b1-59db90c9075d",
+        "bd15d8c6-dd6e-1b38-126a-131783795548",
+        "2a5ae367-afcd-9541-1502-383522c2f303",
+        "85abfb63-332f-cf9a-8495-5de18d16b9d2",
+        "51c4aaed-512d-1773-5856-e747a698b411",
+        "30232e88-89fb-b728-e053-e349a6e43454",
+        "67c53ab5-e02e-eb5d-e9dd-6423ca2a5a22",
+        "9a7c9ed4-7405-abe8-1577-3e67ba5ba7aa",
+        "4475ae9c-56c7-323c-64b6-16cf1d4e1641",
+        "94e856ff-7e49-b432-e5a0-cb2e4a7ee493",
+        "6cf21c7a-e1ee-a07b-3bd2-a2dc830ebf2a",
+        "43888c81-99f9-16d0-8ad1-231d6c886658",
+        "300c844c-c443-f8bf-df75-a71f78c438d0"
+      ],
+      "sourceCardIdsSha256": "9dfeb648299bccbdbd8f01432a27f77dae593bce773daca240d9e20f9382a421"
+    },
+    {
+      "prefix": "SM1PLUS",
+      "numberDenominator": 51,
+      "collectorNumbers": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24,
+        25,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        41,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "expectedCount": 88,
+      "catalogPackId": "ea965852-5b4d-bb6a-46ae-c7e7c72ffa27",
+      "sourceCardIds": [
+        "6ec3611e-e966-c728-1acb-176df9677ba1",
+        "a7906f80-8ba3-9efe-3948-f484128333ed",
+        "533bc02d-7ea5-31d0-27bb-cfd8300dbf90",
+        "93183e2e-cf70-223d-6525-b6950ad15839",
+        "ca635820-5845-ce96-ce99-e744c4f39167",
+        "2ee59303-9c28-8a74-f0a9-d11918139c47",
+        "4a5962cb-a35a-95b5-5d82-7af673949171",
+        "9468814c-2808-2a8e-1cca-44618d7973fb",
+        "790c5f03-4172-40b3-eca7-ab5b29644f3e",
+        "a30b7c55-9b1e-a2fb-6981-1bdb26dd0f02",
+        "f94430d7-dedd-409d-ce3b-7faf26ac2ed4",
+        "be981be2-d3b2-fec7-d501-4ca415f851b4",
+        "29cf246e-ee21-beb4-3558-2a08fcb6dd88",
+        "bd2f6434-0ae4-afc4-bf6d-2adb7ea28f0b",
+        "16784e9f-79df-ae2e-cbac-d2c52f269fc9",
+        "3e3c2712-9032-abf3-af93-1a11dc9b48a0",
+        "c5233c8a-306f-27b7-090b-3b6f904583c2",
+        "36de83c8-5bf6-1477-c001-2e2c443880a0",
+        "13e4ceb7-6ca2-9a8d-ac85-c48d28fb2a70",
+        "ef8b5d67-f1a6-19fc-d890-b9366332bf58",
+        "9c179a08-23e4-34d2-d50d-23537af8934d",
+        "b81f1d37-86e5-1b94-071f-0ec00baed69b",
+        "ef037137-f1a2-9aaf-9b73-15890f9da6f1",
+        "d790b093-a664-96cd-0a63-c309ec25b178",
+        "c48a96af-e99e-3616-a1cb-da2e3ba133f9",
+        "d467a472-846d-91f6-04af-1de48aae679d",
+        "472dd89b-5d56-7df2-e75f-37e283355ace",
+        "33a7529b-ab26-49d8-3234-e2871333d18c",
+        "520338a8-9d3c-8685-6fdd-cdac6194c0cc",
+        "858b675c-a364-aa2f-e469-4ab817abe597",
+        "2fc55043-0f70-c71b-6b4e-72edfead6ae2",
+        "c20f9f23-1d95-971b-603f-2507952bf49f",
+        "46cfa261-b7dc-7c7d-ee4d-0c6a0359e435",
+        "964a8e86-2b29-c33d-fd85-c2c570c06306",
+        "f0eca6f4-8349-b663-8f95-df15f12107c3",
+        "125e048d-8128-5adf-6c87-e12d5e4e7b3b",
+        "38afded5-3875-841d-9440-591678400f8b",
+        "0a393658-d095-85cc-35b1-ac9a47da26ff",
+        "7347503d-9ed1-a721-7b5d-33fb3132fbc7",
+        "39f99c65-a1da-d0a2-e727-9e9acd956a01",
+        "3a9b750c-929d-eadd-d17a-5067c782d095",
+        "6539699f-a7b8-cac1-e3e1-8f1ac8f9fe11",
+        "f694c10c-6653-8535-7028-c07c2da48932",
+        "fc0095e5-98ca-43d7-840e-d3c66521ec33",
+        "dbb5e88e-2f97-dbfa-9301-0d221bac08a6",
+        "35481f89-3d67-2fed-7c92-d5a52c14615e",
+        "3ac84769-e60c-31e6-9d93-da9614ed2521",
+        "a7b7c42e-d178-9317-fea5-ac3de13451c4",
+        "64cc6542-05fd-e750-47af-ddb158ac8a5d",
+        "e6d600a2-b79e-2d6d-46fc-052e37cf35e6",
+        "9abc53b0-6029-48b7-212c-b98633325281",
+        "0026234c-d721-e864-3af9-fbb48167e727",
+        "022eac18-6cf0-2246-156e-07d5ebf86c77",
+        "bd5c0042-7643-c526-6851-826ac8b721f1",
+        "95f45c47-ee7c-04d1-415e-062e3da69b4d",
+        "7b61a18b-a6ee-aa53-18cb-683166916ebd",
+        "ffecd523-09db-f5b2-ae83-f62b6352bf2f",
+        "e9aed67e-e50f-d108-a148-78cd6c688d35",
+        "bf2f7535-39c6-3eb8-3abc-145682d4a315",
+        "a94f8078-e74f-e74b-c2d1-e4b434880f34",
+        "0e65ca12-704b-b99e-57c0-cd9d83cac91d",
+        "3711b92d-ea9e-eb25-9774-d8ed4cf196b4",
+        "2bb79cfb-d370-ad2b-b291-f2ee7dadf38c",
+        "ec0bec42-f6f1-1e35-f23b-1d7b39b25a0f",
+        "b774a232-48cc-80ae-a705-30cb18bd7868",
+        "202263c9-ef88-2769-2baa-d3732f002046",
+        "1b08ce3b-5b1c-fedd-6726-0524d1254829",
+        "7e973001-59aa-7604-e547-8b0fd002afa8",
+        "2d36f782-b40a-baca-dba9-2d73920ac309",
+        "a095259e-00ec-b470-67ed-f7e68b50af58",
+        "e4791969-8a5d-eff0-80c6-22b3ee301e0a",
+        "52f0a22a-9ff3-d9e8-76d4-3c9001a50a7d",
+        "93a78dd7-f0c2-254d-4bfe-8f0c75671bbc",
+        "f752e011-0cc1-be58-e29d-a5a1b6abef08",
+        "b49f8b50-a6a2-a40e-2270-25b094e092c7",
+        "ed27f3c1-f806-d9b8-2ea0-7cf93c486e4d",
+        "df037c00-ccc0-c2f2-f905-b299cdf8e957",
+        "e4ebb826-6dd6-c75a-2a0b-f691d2d4d393",
+        "8d3f04d1-7462-239e-e58f-545d6fe584ea",
+        "9b5a6d4d-07c8-950c-2616-e2d5a1eb8a00",
+        "653bbe3c-bb18-b994-d692-96d2204a2634",
+        "6abfad1f-a33d-4874-a373-9d3ed46b6b04",
+        "562b5e6b-083d-302c-9656-728bb56259de",
+        "29435be3-0236-28fc-eccb-422a861367ef",
+        "0889e995-78c6-298d-9ba5-36b017d2f812",
+        "7ba12e19-c89c-42de-c960-279e94bfe72f",
+        "291bf423-578f-e8cf-458a-8a1c5d3e92d3",
+        "aee1b7be-d559-c506-92a4-96abfd633e0c"
+      ],
+      "sourceCardIdsSha256": "96d4fbf5c20e35d467751bccd81ebf9b260efb44f3ff33b46ff73fafdde83ba5"
+    },
+    {
+      "prefix": "SM5PLUS",
+      "numberDenominator": 50,
+      "collectorNumbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        31,
+        32,
+        33,
+        34,
+        36,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        49,
+        50
+      ],
+      "expectedCount": 82,
+      "catalogPackId": "dc333bb3-7656-4ea4-a3c4-687d2cd1f4a9",
+      "sourceCardIds": [
+        "e58bcb29-169d-e43d-1fc7-c06bd2eed09b",
+        "f0f49156-f396-c990-1fed-6248cb4a6463",
+        "419710c8-55d9-ee2a-6816-1de78e6608f3",
+        "b72fe967-136e-4f7c-aa7b-1f623dc98691",
+        "5e1706d8-4028-c54c-d667-f6757f1c9c22",
+        "9b58315d-628c-0da1-cce2-b536d2d922bd",
+        "33e2a2d2-f6df-87ac-b8ba-1eb354d3bf2b",
+        "4223412c-dc92-c9d6-6334-e2720a2193a4",
+        "b6c1e556-1b14-c36b-529c-674ddbb19790",
+        "30a06822-3c46-c080-9247-d8ea574af521",
+        "06ed0a3a-87a0-8b06-978b-2d2d32f93cb0",
+        "475c8530-49ba-891c-2836-9edf102be60d",
+        "3bdff5f0-8367-9abf-7fba-98799996b946",
+        "042d796b-30dd-9427-8ccb-65fe3dfb9860",
+        "957c4e16-5298-8fc2-a137-ceaa9990a952",
+        "6226d3ea-82cc-7b79-ee52-5f9dcc2c09af",
+        "35b32ef2-81d8-7806-0d49-d5abdc159267",
+        "22c7e41a-e569-7cd7-3f02-9964ba072e15",
+        "6a19a399-b3aa-fe01-52cb-7219a4ed4ae4",
+        "c08d41fc-9a3c-4894-47e8-89fee12bd3eb",
+        "d5018b93-d5a5-90df-ff72-4178a27b7679",
+        "4fa054e0-0bf0-aeac-2c4a-af954dca9bcd",
+        "0d0395cd-6bd5-c087-2169-8b2154158ba5",
+        "ce4f2a26-7210-d746-c800-2fe11b0f2025",
+        "cc7157a6-b0a2-5081-8de6-dd9bbf08cf18",
+        "6a7ca1ec-a89e-9557-ef55-f2fa64831bce",
+        "10891529-0438-cd7e-782a-6d236ba4f598",
+        "a5abd44a-b1d9-950c-dcdd-50ce4bfd4f99",
+        "1df03a7d-a2a6-7c42-bb5e-445ea4b6de25",
+        "eb0f694f-0203-62e9-751a-5e3ba60a41ac",
+        "a638b78e-e5dd-f09a-1275-ac6f243ebab7",
+        "6acd4e95-01da-3861-e03b-177c07e2c083",
+        "84ce73f6-ff7f-af75-02cf-8a03e8f259bf",
+        "d3edf17b-79cf-2d75-72f7-88e452021b32",
+        "f3e1f7ce-9477-3114-c0f9-a2c87ed55157",
+        "9c96a60c-d216-d409-b999-058c630190ed",
+        "bf86a464-79ea-aac7-751d-bd0736738646",
+        "05a51a22-e99e-c784-7f91-de14a0d5d4b0",
+        "af5db212-394d-151b-6c33-d01f2cc94ca7",
+        "ef750d4d-2a9d-a5c0-1a30-59306f7652f3",
+        "b2719d89-df95-0079-2172-f6fd62f7e91b",
+        "d71024e9-6bcb-c182-a796-fe6cd8eea5e5",
+        "2c8e2549-2363-c892-e8fb-f8b1a8405e87",
+        "b76baec3-55c5-1eac-b052-e0641a9cf00f",
+        "107b69ce-24fb-22c4-463a-3db14ba9398b",
+        "ec9086d8-6f96-b565-dc83-a28478348991",
+        "203acfce-818c-3126-71e3-14e7adc285ce",
+        "06c95dae-a7ec-e2ca-8a1f-5002392c3bda",
+        "be4d6fa5-a2af-9b5b-18e5-687083d00dcc",
+        "e9df173f-951d-4a17-e3a8-bc9a96b33fc9",
+        "e39d454f-e72b-78a2-5154-b0fcffca2250",
+        "8cb30ae9-034c-9f23-054f-b7c9f570e0af",
+        "fae754f6-2b32-7162-b370-1267f1f0a795",
+        "c005daba-c076-d78f-a981-a391f9da57b7",
+        "c56f3b09-d1c5-8624-e6a0-645b4a28f1b3",
+        "fe12122f-389c-2ce9-3583-8c11d5268cb4",
+        "8084ba67-10db-7a3d-67a5-8be73fe21d8f",
+        "57ca375b-643d-54bd-70ce-2595257ae7a7",
+        "79ba7f32-7556-d013-0826-970cbfdab1f5",
+        "41cd817c-5c79-f511-d8c7-042b20ba7eec",
+        "94d14cce-c670-2881-6c81-4e870a2f98c4",
+        "984413ce-7419-cee1-1bcc-13709816ca99",
+        "293a49bc-b8d2-fe8b-d63f-abf975c0f8d5",
+        "d77e4fa5-75ec-8aeb-1743-924b999fc8fe",
+        "21a4b8d6-2dc2-f570-23af-b405ceb8b75c",
+        "97812e93-6538-b3fa-ada2-b1bcf9234318",
+        "c55bfd66-bb87-378a-b924-11c99ad31d58",
+        "112d101b-b7d8-094a-d60e-95c562019856",
+        "c3a997b2-1d36-2465-1ce2-e15e188a417b",
+        "1e1baa0d-81bd-9383-55eb-397973032da8",
+        "ef39409d-e9d7-383f-749a-f91456eb4618",
+        "ba06d551-e122-8dc4-4e16-ee4d0049b375",
+        "4eb6fedc-45c6-894d-5426-b983542b11ce",
+        "2115731d-709f-8c8d-3288-e6f1acc351be",
+        "5d384b6f-cc0f-e687-bc4c-32fb3186e594",
+        "23459f11-06d9-93bb-f762-eb88ab42b864",
+        "72d5c63b-e31a-37ed-a011-759264091368",
+        "fee8f6f4-3bc1-c213-d6c5-179e34055a2a",
+        "4d4d476f-331b-d97d-47f9-38eedefb6278",
+        "4e5b11dd-dd44-6028-2c11-3a373d7e089a",
+        "9cf6af24-20b1-aa79-2a0d-ec96c3582777",
+        "6d8ca3eb-3b30-7d08-591c-d6bc339bed13"
+      ],
+      "sourceCardIdsSha256": "73ea411bc66bf8c9f58d4f851152f6622720f5ddf60a9c1ff6ff2bcaed496cc9"
+    },
+    {
+      "prefix": "CP4",
+      "numberDenominator": 131,
+      "collectorNumbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        104,
+        109,
+        115,
+        117,
+        126,
+        127,
+        131
+      ],
+      "expectedCount": 106,
+      "catalogPackId": "c5377151-83d2-218c-7eb9-7874bcb834e5",
+      "sourceCardIds": [
+        "cdf8d187-29c9-14f8-a929-2a6a759a8a41",
+        "f7d721fc-1985-99d3-2862-44195e034edc",
+        "60e3971a-4789-32d3-4758-217de4ba5268",
+        "58f9cd1a-ca22-7734-e955-b96dc1901342",
+        "182eb547-c73b-baa9-95ed-2d50164c2eb6",
+        "3488819a-a1b1-81ec-11b6-7e4c9057b4fe",
+        "d3be1a2c-fe01-e034-1415-f2af8e99ba14",
+        "cee7b3ca-bb45-5150-873e-ad22ee4449a3",
+        "2ee1d3e6-e190-dedf-e9b7-6509075151d8",
+        "8f956930-22ce-b303-3306-3e2be85cc7b2",
+        "c897a16c-355b-e831-c740-181ec227759a",
+        "172a5a9a-3c28-e71e-bcb6-81e2eea9f036",
+        "afddaebc-a821-1bb7-2b6b-e2c110efab9d",
+        "8fdc0667-65e1-f989-7649-cb2514aefd63",
+        "1fab8b78-2ac8-3655-7962-da85dc0688d5",
+        "60bad98e-32e1-9c47-6d91-086dfa343d34",
+        "db086f18-acfc-ed5a-2ad8-9ce7a2e7e903",
+        "15a61fe1-2f48-53bd-10b2-370b7ec84234",
+        "17c7ee62-1847-2a4b-c605-83535654b8ec",
+        "3d9a7038-b3a6-6edb-c3bb-792bbe91ae1a",
+        "4774d086-c987-9a94-33a4-ae072f9da71a",
+        "171f1a21-25a4-be34-ff61-cb9234d61f9d",
+        "2d4b04eb-30b8-53d7-bba0-99d35ab139b9",
+        "2497a20f-7b0e-889f-1e9b-29c1a4c45925",
+        "56b6599a-0de6-dce5-8e6d-477e039c61db",
+        "6104fc42-03c5-f61a-1ee1-c0dfbc783a84",
+        "d604c847-2ca2-583f-e4f7-affb5a7e7dbc",
+        "5e511ce4-a0c1-a8de-3811-a668569aaae0",
+        "f800736d-652c-0a60-2e00-6058b70029b1",
+        "bebae253-c0e8-788b-41cf-67aefb4b8b53",
+        "6a15a607-5113-3fa9-5363-fc308b164394",
+        "cee5ed05-32eb-1460-21d3-16cd86a8f5f8",
+        "029177a9-415b-823d-ea97-962f56ea4254",
+        "39696d98-e990-0bdd-2511-f15c36f65e36",
+        "d5ceb617-36b7-b81c-8e5e-b6234032ea0c",
+        "efe0535d-cd64-d20d-736a-4203ee56fc5d",
+        "58dfa186-1d5b-006d-3f96-936a3097d701",
+        "78154d7c-6ffc-849f-f263-539871e122a0",
+        "e82eaa21-837e-3284-8bdd-849aa066b01e",
+        "bcb4214f-6de2-83a9-0b78-22278133b635",
+        "ccaf4171-a4cc-23ad-e9fd-52a317597f45",
+        "b5f18323-f17b-5dc5-a953-6317e5f34f12",
+        "7980bdb5-6ac9-30f3-5e21-a9e57fd2b33e",
+        "e6dca42f-ceaa-eae8-ef90-b5c18bf8afd6",
+        "f6ace255-58a4-ddc3-ba88-a250ff9942bf",
+        "d80c7c62-1b1d-1e80-5b2f-42fc7e45b091",
+        "1f8d0c8e-b39e-374a-9b39-29fd409cfa46",
+        "68b7e271-f28d-bd92-f6c7-8a539288bed3",
+        "fd2f85f9-bea4-d086-943f-e0b2c636ca92",
+        "29f334b2-f519-b47b-a9e4-2231227826e6",
+        "6eb5f203-7e5a-0d81-15ad-8f5f95ef0305",
+        "a8647897-6700-5889-8eb7-8ca5113caccc",
+        "c907b2a5-da22-7894-ef09-66b6f60a8249",
+        "4e312c6f-9ea9-ce34-f859-343cbe93b192",
+        "fec0073f-6a66-0a0f-0b90-45889e804a7e",
+        "730b3f0d-9fd9-1ee0-f945-f44edef2acf2",
+        "4e24c7b3-c6f7-54c5-5567-45b0978cc4ef",
+        "6ce67373-82ee-b54a-23f2-f24098b5b085",
+        "4c0ca873-376c-f2f6-6be8-166ace8685f0",
+        "4bd1865e-fb8f-c5ce-e3cd-c70c2153f3ee",
+        "e1631111-3238-73c8-6aa0-4931a541f94b",
+        "130804fc-79cc-521b-a415-88dd21aab600",
+        "526d1a4b-2ddb-7106-626f-e2ecd6326d1a",
+        "9357b427-2ec5-d1c6-70e0-436ceb4a1df2",
+        "0d4ae5a1-aa21-d581-6377-fc0751200f4c",
+        "08b689fa-fd88-9a1b-4538-f9bc2875bd92",
+        "68e6e693-953e-c699-dfdd-765301c6aa2a",
+        "b6ebbe14-ce13-5ed6-8d81-34679e22bdc8",
+        "7b1da5c0-aa5b-27e8-aaa9-211a2aee0af7",
+        "b902c049-88b7-5b36-39f7-f5744e620c03",
+        "bcf37df5-6c8c-48b6-4ccd-4a46a2fe0962",
+        "70dae8fb-9d8e-6468-fff0-8627b0de25fe",
+        "1d2f3072-8a1c-5980-895a-5356741b7e1f",
+        "220723de-40a4-74e8-4fa0-5b8735a46014",
+        "83d95116-e520-02c9-d5fe-37a438edb5bf",
+        "b55387e8-69fc-137f-e80a-375f20fcfea8",
+        "07918d68-d381-4dfc-84ad-1d67fa9f4919",
+        "2a737fd9-0848-e268-3885-a1bfd3628086",
+        "e4c04f04-9ab0-0179-edf1-eb4697a6d379",
+        "8f078b6d-f6bd-03a0-cab6-c17be61aa483",
+        "66db531d-8c49-774a-4c45-879a92057f1d",
+        "3c53d6de-132d-797c-f585-fe468956c81c",
+        "4c477ab9-d5a3-f2b8-3fca-e3a12ccc4c18",
+        "454f789c-7e09-696e-6765-ee6436c12224",
+        "c5dadd7b-6524-cd5d-6822-12e956e803ba",
+        "4b979303-c7b0-1d2e-82d7-251dabdabcfd",
+        "7f16abbb-661b-6703-7613-c8ba404ac34d",
+        "e2dd6603-1941-e721-1172-a20631536f0c",
+        "0a4eca4c-21ec-86e4-1ad1-cdefe92ec80a",
+        "4946ef77-fc9a-0d2c-28b1-da4194dc71ba",
+        "9ac8926a-c745-65ab-83be-88e6304acee4",
+        "033453b1-3c6b-a5d9-25fe-918d09c24c22",
+        "1028c12b-54e2-debe-db54-bb70fa1d153e",
+        "88e1464b-eaf2-924f-6ee9-6b05b61c4a89",
+        "89763cd2-66cb-d7cc-8046-0bfba549f98b",
+        "1af28c12-3692-1756-18d6-4666ea0de8be",
+        "eb78191a-4ed1-6b57-a40f-a08bdef4f54a",
+        "514bdc3b-a364-a866-93c8-9682806e2728",
+        "a8642f31-3b08-f15c-1e87-4f2ab2752673",
+        "3dde848e-8848-495e-a289-4133040f8b98",
+        "4372dbbf-7398-0669-d15e-fbb79bf27555",
+        "d81ce1d2-b7c9-f32b-a692-45f34f6caee6",
+        "10d9d226-a529-7643-0751-d50215db3802",
+        "f1a93cd7-008b-62e5-0036-c08300effd6b",
+        "9ce4a539-7c7a-ab5d-d9a9-bfd89dc39303",
+        "8d8121ad-be28-8ffd-45a1-ef4ee230a51c"
+      ],
+      "sourceCardIdsSha256": "d433f6fbe4efa16a4c172ded1ec0b464c36aafc60ac81092ed42f1592c96377e"
+    }
+  ],
+  "identityReview": [
+    {
+      "sourceCardId": "b70c015d-9045-1bdc-5ac4-1b9ea69a6d6c",
+      "cardNumber": "SM4PLUS 100/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_099.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "b29aa903-a9d3-e1a3-0d0b-67bfa8ea2796",
+      "cardNumber": "SM4PLUS 109/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_104.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "30ef8d1b-85f3-f222-9bb2-c9067068edf0",
+      "cardNumber": "SM4PLUS 097/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_091.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "452b3240-414b-c0f2-6df8-b5784c5fee4f",
+      "cardNumber": "SM4PLUS 104/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_109.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "26a4a364-ba92-cb9c-c92f-67032b42b6c1",
+      "cardNumber": "SM4PLUS 106/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_107.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "45151375-dc1b-f2b6-43fd-255d106edfa8",
+      "cardNumber": "SM4PLUS 088/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_094.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "32cdada8-69d6-b9dd-ef29-a3ca1921a651",
+      "cardNumber": "SM4PLUS 092/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_089.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "735c8f35-7809-71c3-9926-caf1f1f36054",
+      "cardNumber": "SM4PLUS 113/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_112.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "47fa2149-4b9d-2765-870d-5392f3762863",
+      "cardNumber": "SM4PLUS 094/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_095.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "f202bff9-7fd5-662d-0d1f-eeac2831bd1e",
+      "cardNumber": "SM4PLUS 098/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_092.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "b460baa4-88e0-cba6-8bec-73ab30a46f62",
+      "cardNumber": "SM4PLUS 090/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_088.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "bcbce615-ffac-412b-5774-cee935e5458d",
+      "cardNumber": "SM4PLUS 099/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_101.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "dceb73a3-f824-3a19-8aac-c6f62ee86423",
+      "cardNumber": "SM4PLUS 091/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_096.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "66e117d1-cf70-1c7a-4344-bf9058366204",
+      "cardNumber": "SM4PLUS 107/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_106.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "849f4082-874a-7bfc-49bf-247bac2498c3",
+      "cardNumber": "SM4PLUS 096/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_097.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "8bd96ea1-e4bc-9001-36bf-c33290ecaae4",
+      "cardNumber": "SM4PLUS 101/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_100.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "92167584-7e0c-5a61-3434-e9735deb940e",
+      "cardNumber": "SM4PLUS 112/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_113.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "ca9821d6-0211-5193-dc9d-a166d07fafaa",
+      "cardNumber": "SM4PLUS 089/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_090.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "ed80b4ce-0311-3542-8eb3-74748c2814d5",
+      "cardNumber": "SM4PLUS 093/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_098.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "fec85f9b-6e0c-ace2-01de-ac927ebc86de",
+      "cardNumber": "SM4PLUS 103/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_108.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "b979ffe8-98cc-b72a-3f72-7caf3c112332",
+      "cardNumber": "SM4PLUS 095/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_093.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "78a6ab68-c369-a132-1ba0-ede72fb8b9dc",
+      "cardNumber": "SM4PLUS 108/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_105.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "20040d0d-e2f6-01a2-263c-0f63b3a26a9f",
+      "cardNumber": "SM4PLUS 105/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_103.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "2686b11c-d3e0-031a-bd5e-6f28164e91c6",
+      "cardNumber": "SM2PLUS 046/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_045.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "0271a1fa-92c4-215b-37a9-b2c059773209",
+      "cardNumber": "SM2PLUS 046/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_105.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "7d844d34-55fd-eece-d3ad-450095e64671",
+      "cardNumber": "SM2PLUS 045/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_046.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "b867480f-bc31-c5d3-3130-5ebba951389e",
+      "cardNumber": "SM2PLUS 045/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_106.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "c899c725-fe86-586a-3e89-adfc9aa8bec5",
+      "cardNumber": "SM2PLUS 047/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_109.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "e0de6b85-a7ec-491c-1239-326040f516a4",
+      "cardNumber": "SM2PLUS 049/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_047.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "2a8d81f5-3a3d-5fe4-c132-7665de96a9f3",
+      "cardNumber": "SM2PLUS 047/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_049.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "e7545e39-2154-d9fa-b50b-5010d38385d1",
+      "cardNumber": "SM2PLUS 049/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_107.png",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "e0c38a14-33ec-8868-7b48-aa1d3f038a31",
+      "cardNumber": "CP4 116/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_113.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "a25380df-8854-bdec-aea6-e7f47ca594f0",
+      "cardNumber": "CP4 110/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_110.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "a8b55ac0-8754-b87a-9c28-3e48c0e06722",
+      "cardNumber": "CP4 103/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_108.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "0547c632-d66e-9d0b-7501-6c0a1dfb7a9e",
+      "cardNumber": "CP4 113/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_112.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "a2e7c4dd-1f7a-ceac-63d5-83583b57d5a5",
+      "cardNumber": "CP4 100/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_102.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "fac04c78-4f7d-9007-aa7c-5c7a9f5bd4eb",
+      "cardNumber": "CP4 130/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_130.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "b6de2ce8-bd88-74e0-0ffa-33514d65cae7",
+      "cardNumber": "CP4 105/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_104.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "c790a030-fc1e-22d0-680d-4575c57ea02e",
+      "cardNumber": "CP4 114/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_114.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "f76eb9d1-9d41-077c-0f8c-4c67b227ecd2",
+      "cardNumber": "CP4 118/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_121.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "2ffbf4d7-b8f8-40b4-46e1-da562724d5c0",
+      "cardNumber": "CP4 107/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_106.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "5b1e1dd9-1022-da90-6721-7b12df2e1ca5",
+      "cardNumber": "CP4 119/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_123.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "b690ab62-e900-910f-a93f-ff91eeee86e9",
+      "cardNumber": "CP4 112/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_111.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "3293e8bb-d94c-a6c1-ba9d-2aa3c4866600",
+      "cardNumber": "CP4 125/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_124.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "216b2428-39e3-67a9-a6a0-02235cbfdef0",
+      "cardNumber": "CP4 124/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_125.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "c4e1ba88-6e3e-67dd-ad91-9c12687aac5c",
+      "cardNumber": "CP4 111/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_116.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "d3b4ddd4-a5f8-c01c-9188-25d11005d80a",
+      "cardNumber": "CP4 102/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_107.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "6a0bbea7-642e-fa80-026d-85314ad96ea8",
+      "cardNumber": "CP4 120/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_122.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "23bf6b9a-bc44-40af-6cfe-f280d609b685",
+      "cardNumber": "CP4 123/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_120.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "299eb7d4-bbd2-1f04-998d-aa154f3c2994",
+      "cardNumber": "CP4 129/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_128.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "db7e6d19-f4e9-3911-84c4-afdaf4339153",
+      "cardNumber": "CP4 101/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_100.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "0fe746c1-fc90-46fc-2b96-dfb9ddbb5c3e",
+      "cardNumber": "CP4 121/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_118.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "102ebfd0-9d7d-d3e3-90b7-39cfe71c7247",
+      "cardNumber": "CP4 106/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_101.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "ca328443-1177-df0d-dd63-6b171c30d590",
+      "cardNumber": "CP4 122/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_119.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "62c0ec90-60d4-6790-ba5a-0852ed797566",
+      "cardNumber": "CP4 128/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_129.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    },
+    {
+      "sourceCardId": "b5932fec-3f17-76d9-04e8-512be183e96a",
+      "cardNumber": "CP4 108/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_103.jpg",
+      "reason": "COLLECTOR_NUMBER_CONFLICT"
+    }
+  ],
+  "packRules": [
+    {
+      "catalogPackId": "0224a2fd-9f45-3523-64a0-ba1172f7e258",
+      "numberPrefix": "CP6",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "07daefc3-06f0-7c40-eb2f-4dc36620e810",
+      "numberPrefix": "XY1X",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "ae7e907b-3d88-f083-aee0-efbf30f1ca2d",
+      "numberPrefix": "XY1Y",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "f9b14b7e-1241-b905-5e37-3dc38330488b",
+      "numberPrefix": "XY5G",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "99db4d7f-ca37-bee4-5ad2-c8750fb3d773",
+      "numberPrefix": "XY11H",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "442a7e98-477a-dfb3-2cdf-310e652e04af",
+      "numberPrefix": "XY3",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "9494a040-335f-55b0-7c2c-9fa75123cad0",
+      "numberPrefix": "XY7",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "1027b6ff-c734-934d-9b90-4e69f0a2faa9",
+      "numberPrefix": "XY8R",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "e59c809e-6069-2a39-c02e-36bd0f45f776",
+      "numberPrefix": "XY6",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "d8f674d1-a209-bcc0-cbff-a80831c9e5af",
+      "numberPrefix": "XY2",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "46ed2cce-b212-9b69-0f40-2253cd799c16",
+      "numberPrefix": "XY9",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "4087d829-f627-c50c-5790-7cb5cd2c986a",
+      "numberPrefix": "XY10",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "e97a51e4-fea7-c50f-024c-a58208d84ad1",
+      "numberPrefix": "XY11B",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "7fb19411-4192-9631-0281-7d7108b1a8f6",
+      "numberPrefix": "XY5T",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "25adc866-cd21-b506-aabd-dc8847623c30",
+      "numberPrefix": "XY4",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "c23aa5aa-d88b-0a80-a8b4-d81727a45284",
+      "numberPrefix": "XY8B",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "3d57af2b-0368-26f1-d664-916bf7f51e00",
+      "numberPrefix": "CP2",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "e4196a89-5296-752d-4d23-9ccbe8a14ef7",
+      "numberPrefix": "CP1",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "5a42e580-7b07-dfc8-f644-fb23b4005cc4",
+      "numberPrefix": "CP3",
+      "seriesFamily": "XY",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "RR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    },
+    {
+      "catalogPackId": "3b671e0a-c38e-26a7-b48d-d44c681f15b1",
+      "numberPrefix": "SM4S",
+      "seriesFamily": "SM",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "669d1537-253e-802b-229a-04290817575c",
+      "numberPrefix": "SM1M",
+      "seriesFamily": "SM",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "7befaeda-3ab9-a93d-7670-623e9263f130",
+      "numberPrefix": "SM3N",
+      "seriesFamily": "SM",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "01192fce-1659-bff3-c874-44534ee049a5",
+      "numberPrefix": "SM1S",
+      "seriesFamily": "SM",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "8b197845-1442-8ecf-e4ea-9af0fb8d35bd",
+      "numberPrefix": "SM2L",
+      "seriesFamily": "SM",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "2a32f653-8054-1b4d-a7bb-2caa868f48a1",
+      "numberPrefix": "SM2K",
+      "seriesFamily": "SM",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "0a883b06-3e8c-aa16-2b74-59a938076a5f",
+      "numberPrefix": "SM3H",
+      "seriesFamily": "SM",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "4ed8e05c-79f1-82c6-6a5e-d8dc1e3f8948",
+      "numberPrefix": "SM6B",
+      "seriesFamily": "SM",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "11af5854-52ab-1dda-38f7-11ba9fc62807",
+      "numberPrefix": "SM4A",
+      "seriesFamily": "SM",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "315925ee-b955-4811-76cc-91078ab12408",
+      "numberPrefix": "S1A",
+      "seriesFamily": "S",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf"
+      ],
+      "referenceScope": "JAPANESE_S3A_WRAPPER_ERA_REFERENCE",
+      "sourcePage": 7,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "560b066d-1b2d-48b5-8162-e49f2364c329",
+      "numberPrefix": "S7D",
+      "seriesFamily": "S",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf"
+      ],
+      "referenceScope": "JAPANESE_S3A_WRAPPER_ERA_REFERENCE",
+      "sourcePage": 7,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "680375fc-0b1e-231c-fa8a-33c8ce71cfaa",
+      "numberPrefix": "S3",
+      "seriesFamily": "S",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf"
+      ],
+      "referenceScope": "JAPANESE_S3A_WRAPPER_ERA_REFERENCE",
+      "sourcePage": 7,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "bb8aefb9-04a9-314b-5db1-42296a2086f4",
+      "numberPrefix": "S2",
+      "seriesFamily": "S",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf"
+      ],
+      "referenceScope": "JAPANESE_S3A_WRAPPER_ERA_REFERENCE",
+      "sourcePage": 7,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "6384d490-0ac7-123c-97ff-605bc8c9398a",
+      "numberPrefix": "S6H",
+      "seriesFamily": "S",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf"
+      ],
+      "referenceScope": "JAPANESE_S3A_WRAPPER_ERA_REFERENCE",
+      "sourcePage": 7,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "a5d0db2a-6eb0-c70b-8c81-677245d5d105",
+      "numberPrefix": "S1W",
+      "seriesFamily": "S",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf"
+      ],
+      "referenceScope": "JAPANESE_S3A_WRAPPER_ERA_REFERENCE",
+      "sourcePage": 7,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "9a8da498-955b-8465-98a7-eeb593dfbc3a",
+      "numberPrefix": "S1H",
+      "seriesFamily": "S",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf"
+      ],
+      "referenceScope": "JAPANESE_S3A_WRAPPER_ERA_REFERENCE",
+      "sourcePage": 7,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "d6b88a44-9f55-70c3-bd26-00d64fb65a9a",
+      "numberPrefix": "S4",
+      "seriesFamily": "S",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf"
+      ],
+      "referenceScope": "JAPANESE_S3A_WRAPPER_ERA_REFERENCE",
+      "sourcePage": 7,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "fc9abb60-6ab0-a0c4-168a-8b1ae80a346d",
+      "numberPrefix": "S5R",
+      "seriesFamily": "S",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf"
+      ],
+      "referenceScope": "JAPANESE_S3A_WRAPPER_ERA_REFERENCE",
+      "sourcePage": 7,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "493aa36c-a10f-ebdf-3740-296ee39a6cc2",
+      "numberPrefix": "S6A",
+      "seriesFamily": "S",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf"
+      ],
+      "referenceScope": "JAPANESE_S3A_WRAPPER_ERA_REFERENCE",
+      "sourcePage": 7,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "b8de9f99-0311-ed93-8465-d1148346d478",
+      "numberPrefix": "S5I",
+      "seriesFamily": "S",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf"
+      ],
+      "referenceScope": "JAPANESE_S3A_WRAPPER_ERA_REFERENCE",
+      "sourcePage": 7,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "8353b346-40e6-e73b-a29d-1cbf62da8e70",
+      "numberPrefix": "S6K",
+      "seriesFamily": "S",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf"
+      ],
+      "referenceScope": "JAPANESE_S3A_WRAPPER_ERA_REFERENCE",
+      "sourcePage": 7,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "bd40bfad-e906-51a4-6e2e-ed2e61f03f33",
+      "numberPrefix": "S2A",
+      "seriesFamily": "S",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf"
+      ],
+      "referenceScope": "JAPANESE_S3A_WRAPPER_ERA_REFERENCE",
+      "sourcePage": 7,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "10b90ce5-ca77-5352-8cf2-71ed5bf10b50",
+      "numberPrefix": "S8",
+      "seriesFamily": "S",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf"
+      ],
+      "referenceScope": "JAPANESE_S3A_WRAPPER_ERA_REFERENCE",
+      "sourcePage": 7,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "354b57b7-ea8a-e99a-facd-847c3931d438",
+      "numberPrefix": "S11",
+      "seriesFamily": "S",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR",
+        "HR",
+        "UR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://magi.camp/blogs/296991674"
+      ]
+    },
+    {
+      "catalogPackId": "9bb76231-89da-40eb-74ce-cc135ecb21d6",
+      "numberPrefix": "S9",
+      "seriesFamily": "S",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR",
+        "HR",
+        "UR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://magi.camp/blogs/296991674"
+      ]
+    },
+    {
+      "catalogPackId": "ec7012de-62f2-4488-ae39-ffb2a0740149",
+      "numberPrefix": "S10D",
+      "seriesFamily": "S",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR",
+        "HR",
+        "UR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://magi.camp/blogs/296991674"
+      ]
+    },
+    {
+      "catalogPackId": "fadc193d-f0c5-a6da-b728-b32014140bbd",
+      "numberPrefix": "S5A",
+      "seriesFamily": "S",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf"
+      ],
+      "referenceScope": "JAPANESE_S3A_WRAPPER_ERA_REFERENCE",
+      "sourcePage": 7,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "bf14755c-9aa4-ce0b-13ae-fe54cdb38ea1",
+      "numberPrefix": "SV4K",
+      "seriesFamily": "SV",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "6ee6847e-7284-3743-15fb-fcad82add597",
+      "numberPrefix": "SV3A",
+      "seriesFamily": "SV",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "114c2f37-ded8-660c-2e18-8c933c0840b3",
+      "numberPrefix": "SV10",
+      "seriesFamily": "SV",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "af5a6a35-31b9-958d-2723-52f4c796d6a9",
+      "numberPrefix": "SV4M",
+      "seriesFamily": "SV",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "18af8b82-bf3e-2f47-7653-9f171fbb976c",
+      "numberPrefix": "SV1V",
+      "seriesFamily": "SV",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "a32e6d20-465e-00fa-bcf3-70567e94b96a",
+      "numberPrefix": "SV9",
+      "seriesFamily": "SV",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "88bed262-a65d-2e78-e7ea-11d827b9acf6",
+      "numberPrefix": "SV2P",
+      "seriesFamily": "SV",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "bcda2fd8-cabf-952f-7adc-ce5e7fd98769",
+      "numberPrefix": "SV1S",
+      "seriesFamily": "SV",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "fead5af8-1ec5-3dc9-fa6a-fd5fd96b2716",
+      "numberPrefix": "SV9A",
+      "seriesFamily": "SV",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "80289418-4657-3c37-f4f3-4f770336f5fc",
+      "numberPrefix": "SV2D",
+      "seriesFamily": "SV",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "76f679b6-cb21-1d9e-3fc5-4fb2a785d389",
+      "numberPrefix": "SV1A",
+      "seriesFamily": "SV",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "9f43e007-238c-dd45-3043-f90b5334ff00",
+      "numberPrefix": "SV11B",
+      "seriesFamily": "SV",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "BWR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html",
+        "https://www.pokemon-card.com/ex/sv11/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "d913015d-0f57-88cd-03e9-2092abe0578e",
+      "numberPrefix": "SV11W",
+      "seriesFamily": "SV",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "BWR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html",
+        "https://www.pokemon-card.com/ex/sv11/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "a09b2b57-f9ef-7c7d-944d-cb7dbaba08da",
+      "numberPrefix": "M3",
+      "seriesFamily": "MEGA",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": []
+    },
+    {
+      "catalogPackId": "15b003ea-d644-8d88-c14f-3f00f883c3a7",
+      "numberPrefix": "M2",
+      "seriesFamily": "MEGA",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": []
+    },
+    {
+      "catalogPackId": "39f2d70c-4830-c78a-bbc7-3d93301b3d21",
+      "numberPrefix": "M4",
+      "seriesFamily": "MEGA",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "MUR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": []
+    },
+    {
+      "catalogPackId": "c71918c2-996d-d29a-b448-332accd396ba",
+      "numberPrefix": "M1L",
+      "seriesFamily": "MEGA",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "MUR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": []
+    },
+    {
+      "catalogPackId": "8286d391-6a0a-25c1-c1ab-0b2a4f785738",
+      "numberPrefix": "M1S",
+      "seriesFamily": "MEGA",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "MUR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": []
+    },
+    {
+      "catalogPackId": "189c31ec-d21f-11ea-dd13-f3cd93073512",
+      "numberPrefix": "M5",
+      "seriesFamily": "MEGA",
+      "referenceStatus": "CONVENTIONAL",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": []
+    },
+    {
+      "catalogPackId": "6116d63d-bee0-91ce-74ea-6103454e9ac3",
+      "numberPrefix": "BW4",
+      "seriesFamily": "BW",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf"
+      ],
+      "referenceScope": "KOREAN_BW_RULEBOOK_ERA_REFERENCE",
+      "sourcePage": 4,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "c112182f-fcc2-187a-039b-69a5d9321925",
+      "numberPrefix": "BW5T",
+      "seriesFamily": "BW",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf"
+      ],
+      "referenceScope": "KOREAN_BW_RULEBOOK_ERA_REFERENCE",
+      "sourcePage": 4,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "d5e77648-1d8f-60a9-fd50-ad12a15b0c76",
+      "numberPrefix": "BW5E",
+      "seriesFamily": "BW",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf"
+      ],
+      "referenceScope": "KOREAN_BW_RULEBOOK_ERA_REFERENCE",
+      "sourcePage": 4,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "e8a746d3-a6c2-1ab7-c81c-a6d6926b3460",
+      "numberPrefix": "BW2",
+      "seriesFamily": "BW",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf"
+      ],
+      "referenceScope": "KOREAN_BW_RULEBOOK_ERA_REFERENCE",
+      "sourcePage": 4,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "83dcc2cc-5d90-e7a1-12b8-0da7fded4cf1",
+      "numberPrefix": "BW9",
+      "seriesFamily": "BW",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf"
+      ],
+      "referenceScope": "KOREAN_BW_RULEBOOK_ERA_REFERENCE",
+      "sourcePage": 4,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "e256ac9d-60a6-e1b5-c348-7d6d4b1679c8",
+      "numberPrefix": "BW8V",
+      "seriesFamily": "BW",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf"
+      ],
+      "referenceScope": "KOREAN_BW_RULEBOOK_ERA_REFERENCE",
+      "sourcePage": 4,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "3771a92f-a173-cc7a-be1b-610da578c6bb",
+      "numberPrefix": "BW1B",
+      "seriesFamily": "BW",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf"
+      ],
+      "referenceScope": "KOREAN_BW_RULEBOOK_ERA_REFERENCE",
+      "sourcePage": 4,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "0838b865-0935-b288-ec3a-d8d09f53f627",
+      "numberPrefix": "BW3P",
+      "seriesFamily": "BW",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf"
+      ],
+      "referenceScope": "KOREAN_BW_RULEBOOK_ERA_REFERENCE",
+      "sourcePage": 4,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "222a3300-0433-1713-a580-17179c149859",
+      "numberPrefix": "SC",
+      "seriesFamily": "BW",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf"
+      ],
+      "referenceScope": "KOREAN_BW_RULEBOOK_ERA_REFERENCE",
+      "sourcePage": 4,
+      "referenceCaveat": "Special all-holo Shiny Collection: era-reference labels only, not product-specific pull-rate validation."
+    },
+    {
+      "catalogPackId": "b7aa3c2f-2370-73a8-f3a8-17b630c2c73d",
+      "numberPrefix": "BW8S",
+      "seriesFamily": "BW",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf"
+      ],
+      "referenceScope": "KOREAN_BW_RULEBOOK_ERA_REFERENCE",
+      "sourcePage": 4,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "2bd31fb2-33ab-67e1-0c53-da0ff102a42c",
+      "numberPrefix": "BW6C",
+      "seriesFamily": "BW",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf"
+      ],
+      "referenceScope": "KOREAN_BW_RULEBOOK_ERA_REFERENCE",
+      "sourcePage": 4,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "1af37f2a-a515-de93-10b9-98694937d57a",
+      "numberPrefix": "BW6F",
+      "seriesFamily": "BW",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf"
+      ],
+      "referenceScope": "KOREAN_BW_RULEBOOK_ERA_REFERENCE",
+      "sourcePage": 4,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "03a624b3-05a6-f719-3c98-8a9defc33d33",
+      "numberPrefix": "BW7",
+      "seriesFamily": "BW",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf"
+      ],
+      "referenceScope": "KOREAN_BW_RULEBOOK_ERA_REFERENCE",
+      "sourcePage": 4,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "28db775f-4b06-b71f-8c6f-8c003db651fb",
+      "numberPrefix": "BW3H",
+      "seriesFamily": "BW",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf"
+      ],
+      "referenceScope": "KOREAN_BW_RULEBOOK_ERA_REFERENCE",
+      "sourcePage": 4,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "a2853014-96f5-c628-bec9-0e0aef1eb3cd",
+      "numberPrefix": "BW1W",
+      "seriesFamily": "BW",
+      "referenceStatus": "PRIMARY_SOURCE",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "unplacedLabels": [],
+      "sourceUrls": [
+        "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf"
+      ],
+      "referenceScope": "KOREAN_BW_RULEBOOK_ERA_REFERENCE",
+      "sourcePage": 4,
+      "referenceCaveat": "Era-reference qualitative order applied only to observed labels. Not product-specific or numeric pull-rate validation."
+    },
+    {
+      "catalogPackId": "1ca3e03b-4f51-06d9-d678-fb594d32510d",
+      "numberPrefix": "S8A",
+      "seriesFamily": "S",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "RR",
+        "RRR"
+      ],
+      "unplacedLabels": [
+        "NO_PRINTED_RARITY"
+      ],
+      "sourceUrls": [
+        "https://magi.camp/blogs/296991674"
+      ]
+    },
+    {
+      "catalogPackId": "223b43e1-08ca-22be-5c03-3f874b56bf76",
+      "numberPrefix": "EBB",
+      "seriesFamily": "BW",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [],
+      "unplacedLabels": [
+        "NO_PRINTED_RARITY"
+      ],
+      "sourceUrls": []
+    },
+    {
+      "catalogPackId": "813cd8e0-1235-80df-e4d6-dcf6d5c64dda",
+      "numberPrefix": "DC",
+      "seriesFamily": "BW",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [],
+      "unplacedLabels": [
+        "NO_PRINTED_RARITY"
+      ],
+      "sourceUrls": []
+    },
+    {
+      "catalogPackId": "d8328204-edb5-29ff-187e-e1b31863f01e",
+      "numberPrefix": "SM10A",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "TR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "44f640f3-f69c-08cd-ab5b-60708578072b",
+      "numberPrefix": "SM9A",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "TR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "fbc6cb59-3585-cecb-6d69-f1cc0ff85913",
+      "numberPrefix": "SM10",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "TR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "17faa82c-ab60-12b8-8aec-d85a7da86fc3",
+      "numberPrefix": "SM11A",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "TR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "865b1521-577f-77bd-4538-da361442b9f8",
+      "numberPrefix": "SM11",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "TR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "8de7f627-0cfc-9068-346e-78446160de5d",
+      "numberPrefix": "SM10B",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "TR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "536e8722-ae9a-ffa1-9527-c8fa5086a17a",
+      "numberPrefix": "SM12",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "TR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "03265f86-a7e4-093c-5e30-4930e412f4fb",
+      "numberPrefix": "SM9",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "TR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "ae271a62-f90b-3adc-22d8-67c62297e3a5",
+      "numberPrefix": "SM9B",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "TR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "9596db8a-808e-6df7-e485-ec68430724c2",
+      "numberPrefix": "SM4PLUS",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "NO_PRINTED_RARITY"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "f136d785-934c-0a64-8f65-1c84ce0b08ee",
+      "numberPrefix": "SM2PLUS",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "NO_PRINTED_RARITY"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "ea965852-5b4d-bb6a-46ae-c7e7c72ffa27",
+      "numberPrefix": "SM1PLUS",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "NO_PRINTED_RARITY"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "467258c3-767f-2fa4-d2a7-abd25ee8d5ea",
+      "numberPrefix": "S10B",
+      "seriesFamily": "S",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR",
+        "HR",
+        "UR"
+      ],
+      "unplacedLabels": [
+        "K",
+        "NO_PRINTED_RARITY"
+      ],
+      "sourceUrls": [
+        "https://magi.camp/blogs/296991674"
+      ]
+    },
+    {
+      "catalogPackId": "13b892e8-a75a-1b4f-cd47-846a78ea04bd",
+      "numberPrefix": "SM6",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "PR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "1fbb535f-0e2f-5d09-3551-4fc5cb3d6513",
+      "numberPrefix": "SM8A",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "PR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "fbc9dc97-773c-f075-fce9-1a524e7c594d",
+      "numberPrefix": "SM6A",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "PR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "d4c0488f-9a0f-db4d-5798-aa3f04238ff1",
+      "numberPrefix": "SM8",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "PR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "63596b71-6236-81f3-9853-32f9ca52f0ec",
+      "numberPrefix": "SM5M",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "PR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "6b0de7cf-9d35-adbb-cb11-9343fd6936b7",
+      "numberPrefix": "SM5S",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "PR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "d22cbef2-1106-dc0f-a1be-1212b8beecfe",
+      "numberPrefix": "SM7",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "PR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "d330eae5-f3bb-8a57-a648-7e030e8e4498",
+      "numberPrefix": "SM7B",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "PR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "5aad0ac7-8559-bd5c-275f-3083585e7a2e",
+      "numberPrefix": "SM7A",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "PR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "f8e5d954-aaa1-09c0-0b60-0ac0e77da473",
+      "numberPrefix": "SV6A",
+      "seriesFamily": "SV",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [
+        "ACE"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "716a1a54-f259-2115-a109-942f2577e0fb",
+      "numberPrefix": "SV7A",
+      "seriesFamily": "SV",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [
+        "ACE"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "04532c83-5a85-fbf5-8b3a-1272400a4fc0",
+      "numberPrefix": "SV6",
+      "seriesFamily": "SV",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [
+        "ACE"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "7ad2ca1a-c026-1cb5-b5c6-0b841bd7b4d8",
+      "numberPrefix": "SV5M",
+      "seriesFamily": "SV",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [
+        "ACE"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "da6fa89d-2c9b-6ed9-36f6-2a50c1b08b40",
+      "numberPrefix": "SV7",
+      "seriesFamily": "SV",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [
+        "ACE"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "74aa9e4d-5b50-4ad5-e23d-4590da0864f6",
+      "numberPrefix": "SV5K",
+      "seriesFamily": "SV",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [
+        "ACE"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "da8c6c53-1456-05a3-472b-83aa0f6fdfb2",
+      "numberPrefix": "SV8",
+      "seriesFamily": "SV",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [
+        "ACE"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "6acbe2e2-6fb4-51e3-d673-32656b551711",
+      "numberPrefix": "SV5A",
+      "seriesFamily": "SV",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "AR",
+        "SR",
+        "SAR",
+        "UR"
+      ],
+      "unplacedLabels": [
+        "ACE"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/ex/sv1/index.html"
+      ]
+    },
+    {
+      "catalogPackId": "625aab50-2519-3d38-3065-a0933cf3a9b6",
+      "numberPrefix": "S10A",
+      "seriesFamily": "S",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR",
+        "HR",
+        "UR"
+      ],
+      "unplacedLabels": [
+        "K",
+        "CSR",
+        "CHR"
+      ],
+      "sourceUrls": [
+        "https://magi.camp/blogs/296991674"
+      ]
+    },
+    {
+      "catalogPackId": "8a15dcfe-7b93-c0ff-8f0c-d490be3503dc",
+      "numberPrefix": "SM11B",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "CHR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "a5548deb-a025-a177-fe6a-21c7d6fd3fd2",
+      "numberPrefix": "S9A",
+      "seriesFamily": "S",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR",
+        "HR",
+        "UR"
+      ],
+      "unplacedLabels": [
+        "K",
+        "CHR"
+      ],
+      "sourceUrls": [
+        "https://magi.camp/blogs/296991674"
+      ]
+    },
+    {
+      "catalogPackId": "154949f4-2491-7936-9ae9-bdb0defca3b4",
+      "numberPrefix": "S11A",
+      "seriesFamily": "S",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR",
+        "HR",
+        "UR"
+      ],
+      "unplacedLabels": [
+        "CHR",
+        "K",
+        "CSR"
+      ],
+      "sourceUrls": [
+        "https://magi.camp/blogs/296991674"
+      ]
+    },
+    {
+      "catalogPackId": "206a9859-eab0-9425-0b6f-7da767b75305",
+      "numberPrefix": "SM3PLUS",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "SHINING"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "dc333bb3-7656-4ea4-a3c4-687d2cd1f4a9",
+      "numberPrefix": "SM5PLUS",
+      "seriesFamily": "SM",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "RR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "NO_PRINTED_RARITY",
+        "PR"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html",
+        "https://www.pokemon-card.com/info/2017/20170810_000839.html",
+        "https://www.pokemon-card.com/info/2018/20180610_001221.html"
+      ]
+    },
+    {
+      "catalogPackId": "0abde2b6-7658-8d08-91ff-5dc57b4c439a",
+      "numberPrefix": "S3A",
+      "seriesFamily": "S",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [
+        "C",
+        "U",
+        "R",
+        "RR",
+        "RRR",
+        "SR"
+      ],
+      "unplacedLabels": [
+        "A"
+      ],
+      "sourceUrls": [
+        "https://magi.camp/blogs/296991674"
+      ]
+    },
+    {
+      "catalogPackId": "c5377151-83d2-218c-7eb9-7874bcb834e5",
+      "numberPrefix": "CP4",
+      "seriesFamily": "XY",
+      "referenceStatus": "UNRESOLVED",
+      "orderedLabels": [],
+      "unplacedLabels": [
+        "NO_PRINTED_RARITY"
+      ],
+      "sourceUrls": [
+        "https://www.pokemon-card.com/products/xy/xy7/xy7_000144.html"
+      ]
+    }
+  ],
+  "printedCorrectionsSha256": "49d85a4b2a568871bb4c2eaa11662f251ccf0126fe771718ebbfe0b353134b59",
+  "identityReviewSha256": "7703778c3751575349823411772bd4cf203681bdd39058a63ba041efce2b0bb1",
+  "identityResolutions": [
+    {
+      "sourceCardId": "0271a1fa-92c4-215b-37a9-b2c059773209",
+      "cardNumber": "SM2PLUS 046/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_105.png",
+      "sourceName": "소원의 바통",
+      "printedCardNumber": "SM2PLUS 045/049",
+      "printedName": "소원의 바통",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2017007105"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "0547c632-d66e-9d0b-7501-6c0a1dfb7a9e",
+      "cardNumber": "CP4 113/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_112.jpg",
+      "sourceName": "독침붕 소울링크",
+      "printedCardNumber": "CP4 112/131",
+      "printedName": "독침붕 소울링크",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004113"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "0fe746c1-fc90-46fc-2b96-dfb9ddbb5c3e",
+      "cardNumber": "CP4 121/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_118.jpg",
+      "sourceName": "비주기의 계획",
+      "printedCardNumber": "CP4 118/131",
+      "printedName": "비주기의 계획",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004121"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "102ebfd0-9d7d-d3e3-90b7-39cfe71c7247",
+      "cardNumber": "CP4 106/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_101.jpg",
+      "sourceName": "깜짝메가폰",
+      "printedCardNumber": "CP4 101/131",
+      "printedName": "깜짝메가폰",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004106"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "20040d0d-e2f6-01a2-263c-0f63b3a26a9f",
+      "cardNumber": "SM4PLUS 105/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_103.png",
+      "sourceName": "구즈마",
+      "printedCardNumber": "SM4PLUS 103/114",
+      "printedName": "구즈마",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011103"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "216b2428-39e3-67a9-a6a0-02235cbfdef0",
+      "cardNumber": "CP4 124/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_125.jpg",
+      "sourceName": "플라타느박사",
+      "printedCardNumber": "CP4 125/131",
+      "printedName": "플라타느박사",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004124"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "23bf6b9a-bc44-40af-6cfe-f280d609b685",
+      "cardNumber": "CP4 123/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_120.jpg",
+      "sourceName": "선배&후배",
+      "printedCardNumber": "CP4 120/131",
+      "printedName": "선배&후배",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004123"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "2686b11c-d3e0-031a-bd5e-6f28164e91c6",
+      "cardNumber": "SM2PLUS 046/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_045.png",
+      "sourceName": "소원의 바통",
+      "printedCardNumber": "SM2PLUS 045/049",
+      "printedName": "소원의 바통",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2017007045"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "26a4a364-ba92-cb9c-c92f-67032b42b6c1",
+      "cardNumber": "SM4PLUS 106/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_107.png",
+      "sourceName": "수련",
+      "printedCardNumber": "SM4PLUS 107/114",
+      "printedName": "수련",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011107"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "299eb7d4-bbd2-1f04-998d-aa154f3c2994",
+      "cardNumber": "CP4 129/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_128.jpg",
+      "sourceName": "스카이필드",
+      "printedCardNumber": "CP4 128/131",
+      "printedName": "스카이필드",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004129"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "2a8d81f5-3a3d-5fe4-c132-7665de96a9f3",
+      "cardNumber": "SM2PLUS 047/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_049.png",
+      "sourceName": "아세로라",
+      "printedCardNumber": "SM2PLUS 049/049",
+      "printedName": "아세로라",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2017007049"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "2ffbf4d7-b8f8-40b4-46e1-da562724d5c0",
+      "cardNumber": "CP4 107/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_106.jpg",
+      "sourceName": "이상한사탕",
+      "printedCardNumber": "CP4 106/131",
+      "printedName": "이상한사탕",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004107"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "30ef8d1b-85f3-f222-9bb2-c9067068edf0",
+      "cardNumber": "SM4PLUS 097/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_091.png",
+      "sourceName": "레스큐탱크",
+      "printedCardNumber": "SM4PLUS 091/114",
+      "printedName": "레스큐탱크",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011091"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "3293e8bb-d94c-a6c1-ba9d-2aa3c4866600",
+      "cardNumber": "CP4 125/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_124.jpg",
+      "sourceName": "플라드리",
+      "printedCardNumber": "CP4 124/131",
+      "printedName": "플라드리",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004125"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "32cdada8-69d6-b9dd-ef29-a3ca1921a651",
+      "cardNumber": "SM4PLUS 092/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_089.png",
+      "sourceName": "네스트볼",
+      "printedCardNumber": "SM4PLUS 089/114",
+      "printedName": "네스트볼",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011089"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "45151375-dc1b-f2b6-43fd-255d106edfa8",
+      "cardNumber": "SM4PLUS 088/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_094.png",
+      "sourceName": "아쿠아패치",
+      "printedCardNumber": "SM4PLUS 094/114",
+      "printedName": "아쿠아패치",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011094"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "452b3240-414b-c0f2-6df8-b5784c5fee4f",
+      "cardNumber": "SM4PLUS 104/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_109.png",
+      "sourceName": "키아웨",
+      "printedCardNumber": "SM4PLUS 109/114",
+      "printedName": "키아웨",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011109"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "47fa2149-4b9d-2765-870d-5392f3762863",
+      "cardNumber": "SM4PLUS 094/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_095.png",
+      "sourceName": "이상한사탕",
+      "printedCardNumber": "SM4PLUS 095/114",
+      "printedName": "이상한사탕",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011095"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "5b1e1dd9-1022-da90-6721-7b12df2e1ca5",
+      "cardNumber": "CP4 119/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_123.jpg",
+      "sourceName": "크세로시키",
+      "printedCardNumber": "CP4 123/131",
+      "printedName": "크세로시키",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004119"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "62c0ec90-60d4-6790-ba5a-0852ed797566",
+      "cardNumber": "CP4 128/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_129.jpg",
+      "sourceName": "차원의 계곡",
+      "printedCardNumber": "CP4 129/131",
+      "printedName": "차원의 계곡",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004128"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "66e117d1-cf70-1c7a-4344-bf9058366204",
+      "cardNumber": "SM4PLUS 107/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_106.png",
+      "sourceName": "마오",
+      "printedCardNumber": "SM4PLUS 106/114",
+      "printedName": "마오",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011106"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "6a0bbea7-642e-fa80-026d-85314ad96ea8",
+      "cardNumber": "CP4 120/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_122.jpg",
+      "sourceName": "코르니",
+      "printedCardNumber": "CP4 122/131",
+      "printedName": "코르니",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004120"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "735c8f35-7809-71c3-9926-caf1f1f36054",
+      "cardNumber": "SM4PLUS 113/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_112.png",
+      "sourceName": "일륜의 제단",
+      "printedCardNumber": "SM4PLUS 112/114",
+      "printedName": "일륜의 제단",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011112"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "78a6ab68-c369-a132-1ba0-ede72fb8b9dc",
+      "cardNumber": "SM4PLUS 108/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_105.png",
+      "sourceName": "릴리에",
+      "printedCardNumber": "SM4PLUS 105/114",
+      "printedName": "릴리에",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011105"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "7d844d34-55fd-eece-d3ad-450095e64671",
+      "cardNumber": "SM2PLUS 045/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_046.png",
+      "sourceName": "약점보험",
+      "printedCardNumber": "SM2PLUS 046/049",
+      "printedName": "약점보험",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2017007046"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "849f4082-874a-7bfc-49bf-247bac2498c3",
+      "cardNumber": "SM4PLUS 096/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_097.png",
+      "sourceName": "풀회복약",
+      "printedCardNumber": "SM4PLUS 097/114",
+      "printedName": "풀회복약",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011097"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "8bd96ea1-e4bc-9001-36bf-c33290ecaae4",
+      "cardNumber": "SM4PLUS 101/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_100.png",
+      "sourceName": "구애머리띠",
+      "printedCardNumber": "SM4PLUS 100/114",
+      "printedName": "구애머리띠",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011100"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "92167584-7e0c-5a61-3434-e9735deb940e",
+      "cardNumber": "SM4PLUS 112/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_113.png",
+      "sourceName": "잔잔한물가언덕",
+      "printedCardNumber": "SM4PLUS 113/114",
+      "printedName": "잔잔한물가언덕",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011113"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "a25380df-8854-bdec-aea6-e7f47ca594f0",
+      "cardNumber": "CP4 110/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_110.jpg",
+      "sourceName": "그란돈 소울링크",
+      "printedCardNumber": "CP4 110/131",
+      "printedName": "그란돈 소울링크",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "VERIFIED_MATCH",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004110"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "a2e7c4dd-1f7a-ceac-63d5-83583b57d5a5",
+      "cardNumber": "CP4 100/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_102.jpg",
+      "sourceName": "동굴탈출로프",
+      "printedCardNumber": "CP4 102/131",
+      "printedName": "동굴탈출로프",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004100"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "a8b55ac0-8754-b87a-9c28-3e48c0e06722",
+      "cardNumber": "CP4 103/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_108.jpg",
+      "sourceName": "하이퍼볼",
+      "printedCardNumber": "CP4 108/131",
+      "printedName": "하이퍼볼",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004103"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "b29aa903-a9d3-e1a3-0d0b-67bfa8ea2796",
+      "cardNumber": "SM4PLUS 109/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_104.png",
+      "sourceName": "루자미네",
+      "printedCardNumber": "SM4PLUS 104/114",
+      "printedName": "루자미네",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011104"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "b460baa4-88e0-cba6-8bec-73ab30a46f62",
+      "cardNumber": "SM4PLUS 090/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_088.png",
+      "sourceName": "개조해머",
+      "printedCardNumber": "SM4PLUS 088/114",
+      "printedName": "개조해머",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011088"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "b5932fec-3f17-76d9-04e8-512be183e96a",
+      "cardNumber": "CP4 108/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_103.jpg",
+      "sourceName": "레드카드",
+      "printedCardNumber": "CP4 103/131",
+      "printedName": "레드카드",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004108"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "b690ab62-e900-910f-a93f-ff91eeee86e9",
+      "cardNumber": "CP4 112/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_111.jpg",
+      "sourceName": "나무킹 소울링크",
+      "printedCardNumber": "CP4 111/131",
+      "printedName": "나무킹 소울링크",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004112"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "b6de2ce8-bd88-74e0-0ffa-33514d65cae7",
+      "cardNumber": "CP4 105/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_104.jpg",
+      "sourceName": "배틀서처",
+      "printedCardNumber": "CP4 104/131",
+      "printedName": "배틀서처",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004105"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "b70c015d-9045-1bdc-5ac4-1b9ea69a6d6c",
+      "cardNumber": "SM4PLUS 100/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_099.png",
+      "sourceName": "고대의 크리스탈",
+      "printedCardNumber": "SM4PLUS 099/114",
+      "printedName": "고대의 크리스탈",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011099"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "b867480f-bc31-c5d3-3130-5ebba951389e",
+      "cardNumber": "SM2PLUS 045/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_106.png",
+      "sourceName": "약점보험",
+      "printedCardNumber": "SM2PLUS 046/049",
+      "printedName": "약점보험",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2017007106"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "b979ffe8-98cc-b72a-3f72-7caf3c112332",
+      "cardNumber": "SM4PLUS 095/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_093.png",
+      "sourceName": "멀티 갈아 달기",
+      "printedCardNumber": "SM4PLUS 093/114",
+      "printedName": "멀티 갈아 달기",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011093"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "bcbce615-ffac-412b-5774-cee935e5458d",
+      "cardNumber": "SM4PLUS 099/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_101.png",
+      "sourceName": "일렉트릭메모리",
+      "printedCardNumber": "SM4PLUS 101/114",
+      "printedName": "일렉트릭메모리",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011101"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "c4e1ba88-6e3e-67dd-ad91-9c12687aac5c",
+      "cardNumber": "CP4 111/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_116.jpg",
+      "sourceName": "팬텀 소울링크",
+      "printedCardNumber": "CP4 116/131",
+      "printedName": "팬텀 소울링크",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004111"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "c790a030-fc1e-22d0-680d-4575c57ea02e",
+      "cardNumber": "CP4 114/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_114.jpg",
+      "sourceName": "뮤츠 소울링크",
+      "printedCardNumber": "CP4 114/131",
+      "printedName": "뮤츠 소울링크",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "VERIFIED_MATCH",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004114"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "c899c725-fe86-586a-3e89-adfc9aa8bec5",
+      "cardNumber": "SM2PLUS 047/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_109.png",
+      "sourceName": "아세로라",
+      "printedCardNumber": "SM2PLUS 049/049",
+      "printedName": "아세로라",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2017007109"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "ca328443-1177-df0d-dd63-6b171c30d590",
+      "cardNumber": "CP4 122/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_119.jpg",
+      "sourceName": "사나",
+      "printedCardNumber": "CP4 119/131",
+      "printedName": "사나",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004122"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "ca9821d6-0211-5193-dc9d-a166d07fafaa",
+      "cardNumber": "SM4PLUS 089/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_090.png",
+      "sourceName": "동굴탈출로프",
+      "printedCardNumber": "SM4PLUS 090/114",
+      "printedName": "동굴탈출로프",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011090"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "d3b4ddd4-a5f8-c01c-9188-25d11005d80a",
+      "cardNumber": "CP4 102/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_107.jpg",
+      "sourceName": "트레이너스 우편함",
+      "printedCardNumber": "CP4 107/131",
+      "printedName": "트레이너스 우편함",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004102"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "db7e6d19-f4e9-3911-84c4-afdaf4339153",
+      "cardNumber": "CP4 101/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_100.jpg",
+      "sourceName": "개조해머",
+      "printedCardNumber": "CP4 100/131",
+      "printedName": "개조해머",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004101"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "dceb73a3-f824-3a19-8aac-c6f62ee86423",
+      "cardNumber": "SM4PLUS 091/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_096.png",
+      "sourceName": "타이마볼",
+      "printedCardNumber": "SM4PLUS 096/114",
+      "printedName": "타이마볼",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011096"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "e0c38a14-33ec-8868-7b48-aa1d3f038a31",
+      "cardNumber": "CP4 116/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_113.jpg",
+      "sourceName": "레쿠쟈 소울링크",
+      "printedCardNumber": "CP4 113/131",
+      "printedName": "레쿠쟈 소울링크",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004116"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "e0de6b85-a7ec-491c-1239-326040f516a4",
+      "cardNumber": "SM2PLUS 049/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_047.png",
+      "sourceName": "라이치",
+      "printedCardNumber": "SM2PLUS 047/049",
+      "printedName": "라이치",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2017007047"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "e7545e39-2154-d9fa-b50b-5010d38385d1",
+      "cardNumber": "SM2PLUS 049/049",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM2+/SM2plus_107.png",
+      "sourceName": "라이치",
+      "printedCardNumber": "SM2PLUS 047/049",
+      "printedName": "라이치",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2017007107"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "ed80b4ce-0311-3542-8eb3-74748c2814d5",
+      "cardNumber": "SM4PLUS 093/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_098.png",
+      "sourceName": "필드블로어",
+      "printedCardNumber": "SM4PLUS 098/114",
+      "printedName": "필드블로어",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011098"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "f202bff9-7fd5-662d-0d1f-eeac2831bd1e",
+      "cardNumber": "SM4PLUS 098/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_092.png",
+      "sourceName": "로토무도감",
+      "printedCardNumber": "SM4PLUS 092/114",
+      "printedName": "로토무도감",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011092"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "f76eb9d1-9d41-077c-0f8c-4c67b227ecd2",
+      "cardNumber": "CP4 118/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_121.jpg",
+      "sourceName": "재인",
+      "printedCardNumber": "CP4 121/131",
+      "printedName": "재인",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004118"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "fac04c78-4f7d-9007-aa7c-5c7a9f5bd4eb",
+      "cardNumber": "CP4 130/131",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/CP4/CP4_130.jpg",
+      "sourceName": "파이팅 스타디움",
+      "printedCardNumber": "CP4 130/131",
+      "printedName": "파이팅 스타디움",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "VERIFIED_MATCH",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2016004130"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_LOW_RESOLUTION_IMAGE_VISUAL_REVIEW"
+    },
+    {
+      "sourceCardId": "fec85f9b-6e0c-ace2-01de-ac927ebc86de",
+      "cardNumber": "SM4PLUS 103/114",
+      "imageUrl": "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM4+/SM4plus_108.png",
+      "sourceName": "아세로라",
+      "printedCardNumber": "SM4PLUS 108/114",
+      "printedName": "아세로라",
+      "rarity": "NO_PRINTED_RARITY",
+      "resolution": "CATALOG_IMAGE_NUMBER_DISAGREEMENT",
+      "sourceUrls": [
+        "https://pokemoncard.co.kr/cards/detail/BS2018011108"
+      ],
+      "verificationMethod": "OFFICIAL_DETAIL_NAME_ASSET_MATCH_AND_IMAGE_VISUAL_REVIEW"
+    }
+  ],
+  "followupEvidence": {
+    "reviewedAt": "2026-11-08",
+    "identityResolvedCount": 56,
+    "catalogImageNumberDisagreementCount": 53,
+    "verifiedMatchCount": 3,
+    "smReviewSha256": "db13ffa21cf8dbfe5c12703a382694d90012f3933c2fd969ec9fea07392b72e3",
+    "cp4ReviewSha256": "89ed561d5a18eb4b7ba18eabc665dd51b96cbf7732eacd2509f07e9c7e74894d",
+    "promotionPrefixes": [
+      "BW1B",
+      "BW1W",
+      "BW2",
+      "BW3H",
+      "BW3P",
+      "BW4",
+      "BW5E",
+      "BW5T",
+      "BW6C",
+      "BW6F",
+      "BW7",
+      "BW8S",
+      "BW8V",
+      "BW9",
+      "S1A",
+      "S1H",
+      "S1W",
+      "S2",
+      "S2A",
+      "S3",
+      "S4",
+      "S5A",
+      "S5I",
+      "S5R",
+      "S6A",
+      "S6H",
+      "S6K",
+      "S7D",
+      "S8",
+      "SC"
+    ],
+    "promotionPrefixesSha256": "c9b1abae126de0b3710c0babbf078ecd53e9571d585a1a67fcdedcd607946354",
+    "sources": [
+      {
+        "url": "https://pokemonkorea.co.kr/templates/default/cardgame/images/Official_Rule_Ver2.5.pdf",
+        "page": 4,
+        "sha256": "481b2f99f21a204b5c438e594848b179ad32c4b300c810718147c1c2df278036",
+        "orderedLabels": [
+          "C",
+          "U",
+          "R",
+          "SR"
+        ]
+      },
+      {
+        "url": "https://www.pokemon-card.com/info/2020/07/images/sh_fl_2.pdf",
+        "page": 7,
+        "sha256": "f13074518eb9d74c9c6eef3f3bb9cf1414578330538d88e10f02a36b5ea454ed",
+        "orderedLabels": [
+          "C",
+          "U",
+          "R",
+          "RR",
+          "RRR",
+          "SR",
+          "HR"
+        ]
+      }
+    ]
+  },
+  "identityResolutionsSha256": "204f9ade68868af1a9731d3c3b35bd0abcba91e81fb4d1124d98686f410467f7",
+  "packRulesSha256": "8753cdd07df4ff346a2daf885157ebfdf540f02218b5e1580790389ebe3a1ae0"
+}

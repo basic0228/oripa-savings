@@ -21,5 +21,5 @@
     <resource><directory>src/main/resources</directory></resource>
     <resource><directory>../dist-server</directory><targetPath>static</targetPath></resource>
   </resources></build></profile></profiles>
-  <build><plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin></plugins></build>
+  <build><plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId><configuration><mainClass>local.oripa.Application</mainClass></configuration></plugin></plugins></build>
 </project>
