@@ -36,7 +36,7 @@ class SecurityConfig {
   }
   @Bean SecurityFilterChain security(HttpSecurity http,CookieCsrfTokenRepository csrf,SecurityContextRepository contexts,ObjectMapper json,RuntimePolicy policy,AuthService authService,SessionSecurityPolicy sessions)throws Exception {
     AuthenticationEntryPoint unauthorized=(req,res,e)->write(json,res,Api.fault(401,"AUTH_REQUIRED","로그인이 필요하거나 세션이 만료되었습니다.","SIGN_IN"));
-    http.cors(c->c.configurationSource(req->{CorsConfiguration cc=new CorsConfiguration();cc.setAllowedOrigins(policy.publicMode?List.of(policy.origin):List.of(policy.origin,"http://127.0.0.1:8087"));cc.setAllowedMethods(List.of("GET","POST","OPTIONS"));cc.setAllowedHeaders(List.of("Content-Type","X-ORIPA-CSRF"));cc.setAllowCredentials(true);cc.setMaxAge(600L);return cc;}))
+    http.cors(c->c.configurationSource(req->{CorsConfiguration cc=new CorsConfiguration();cc.setAllowedOrigins(policy.publicMode?policy.publicOrigins:List.of(policy.origin,"http://127.0.0.1:8087"));cc.setAllowedMethods(List.of("GET","POST","OPTIONS"));cc.setAllowedHeaders(List.of("Content-Type","X-ORIPA-CSRF"));cc.setAllowCredentials(true);cc.setMaxAge(600L);return cc;}))
       .csrf(c->c.csrfTokenRepository(csrf).csrfTokenRequestHandler(new SpaCsrfHandler()))
       .securityContext(c->c.securityContextRepository(contexts).requireExplicitSave(true))
       .addFilterAfter(new SessionVersionFilter(authService,json,sessions),org.springframework.security.web.context.SecurityContextHolderFilter.class)

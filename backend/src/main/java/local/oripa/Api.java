@@ -50,8 +50,8 @@ class LocalBoundary extends org.springframework.web.filter.OncePerRequestFilter 
       res.setHeader("Referrer-Policy","same-origin");res.setHeader("Permissions-Policy","camera=(), microphone=(), geolocation=()");
       if(req.isSecure())res.setHeader("Strict-Transport-Security","max-age=31536000");
       boolean health="GET".equals(req.getMethod())&&"/api/v1/mock/health".equals(req.getRequestURI())&&"healthcheck.railway.app".equals(host)&&from==null;
-      boolean sameHost=host!=null&&(host.equalsIgnoreCase(policy.publicHost)||host.equalsIgnoreCase(policy.publicHost+":443"));
-      boolean sameOrigin=from==null||from.equals(policy.origin);
+      boolean sameHost=policy.allowsPublicHost(host);
+      boolean sameOrigin=from==null||policy.publicOrigins.contains(from);
       if(health||(sameHost&&sameOrigin&&req.isSecure())){chain.doFilter(req,res);return;}
       write(res,Api.fault(403,"ORIGIN_REQUIRED","접속 주소를 확인해 주세요.","NONE"));return;
     }
