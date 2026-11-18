@@ -35,7 +35,7 @@ async function submit() {
       <button class="primary" type="submit" :disabled="busy">{{busy ? '확인 중…' : registering ? '회원가입' : '로그인'}}</button>
     </form>
     <div class="auth-actions"><RouterLink :to="loginLocation(destination, registering ? '/login' : '/register')" class="auth-switch" :aria-label="registering?'이미 계정이 있나요? 로그인':'처음인가요? 회원가입'"><span>{{registering?'이미 계정이 있나요?':'처음인가요?'}}</span><strong>{{registering?'로그인':'회원가입'}} <span aria-hidden="true">↗</span></strong></RouterLink><RouterLink :to="cancel" class="auth-back" replace><span aria-hidden="true">←</span> 취소하고 둘러보기</RouterLink><RouterLink v-if="!registering && auth.mail.passwordReset" to="/forgot-password" class="text-link auth-reset">비밀번호를 잊으셨나요?</RouterLink></div>
-    <div class="auth-notice"><UiIcon name="shield"/><div><p>가입하면 내 체험 계좌가 준비돼요. 실제 돈은 이동하지 않아요.</p><p v-if="!auth.mail.emailVerification&&!auth.mail.passwordReset">이메일 인증·비밀번호 찾기는 아직 준비 중이에요.</p></div></div>
+    <div class="auth-notice"><UiIcon name="shield"/><div><p>가입하면 내 체험 계좌가 준비돼요. 실제 돈은 이동하지 않아요.</p><p v-if="registering && auth.mail.emailVerification">가입 후 입력한 주소로 이메일 인증 링크를 보내드려요.</p><p v-if="!auth.mail.emailVerification&&!auth.mail.passwordReset">이메일 인증·비밀번호 찾기는 아직 준비 중이에요.</p></div></div>
   </section>
   <section v-else class="intro"><h1>이 기기에서 가볍게 체험 중이에요</h1><p>가입하고 내 기록을 보관하려면 회원용 화면으로 이동해 주세요.</p><a href="http://127.0.0.1:5176/">회원용 화면 열기</a></section>
 </template>

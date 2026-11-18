@@ -17,7 +17,7 @@ async function submit(){if(busy.value||done.value||!enabled.value)return;error.v
  <p v-if="!enabled" role="status">이메일 기능을 준비하고 있어요. 기존 로그인과 체험은 계속 이용할 수 있어요.</p>
  <template v-else><p v-if="auth.mail.delivery==='LOCAL_STUB'" class="mail-stub-note">테스트 화면이에요. 실제 이메일은 보내지 않아요.</p>
  <p v-if="error" role="alert" class="alert">{{error}}</p>
- <p v-if="done" role="status">{{kind==='request'?'해당 계정이 있으면 안내를 보냈어요. 메일함을 확인해 주세요.':kind==='verify'?'이메일 확인을 마쳤어요.':'비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요.'}}</p>
+ <p v-if="done" role="status">{{kind==='request'?'해당 계정이 있으면 안내 메일을 받을 수 있어요. 잠시 후 메일함을 확인해 주세요.':kind==='verify'?'이메일 확인을 마쳤어요.':'비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요.'}}</p>
  <p v-else-if="kind!=='request'&&!token" role="status">안내 링크를 다시 열어 주세요. 만료됐다면 새 안내를 요청해 주세요.</p>
  <button v-if="done&&kind==='request'" type="button" class="text-link" @click="done=false">안내 다시 요청하기</button>
  <form v-if="!done&&(kind==='request'||token)" @submit.prevent="submit">
