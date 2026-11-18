@@ -139,6 +139,15 @@
   <select id="mailTokenLookup" resultType="map">SELECT user_id FROM member_mail_token WHERE token_hash=#{hash}</select>
   <select id="mailTokenLock" resultType="map">SELECT * FROM member_mail_token WHERE token_hash=#{hash} FOR UPDATE</select>
   <update id="mailSupersede">UPDATE member_mail_token SET superseded_at=#{now} WHERE user_id=#{user} AND purpose=#{purpose} AND consumed_at IS NULL AND superseded_at IS NULL</update>
+  <update id="mailSupersedeOlder">
+    UPDATE member_mail_token SET superseded_at=#{now}
+    WHERE user_id=#{user} AND purpose=#{purpose} AND token_id&lt;&gt;#{id}
+      AND created_at&lt;=#{issuedAt} AND consumed_at IS NULL AND superseded_at IS NULL
+  </update>
+  <update id="mailRevokeDelivery">
+    UPDATE member_mail_token SET superseded_at=#{now}
+    WHERE token_id=#{id} AND consumed_at IS NULL AND superseded_at IS NULL
+  </update>
   <update id="mailSupersedeAll">UPDATE member_mail_token SET superseded_at=#{now} WHERE user_id=#{user} AND consumed_at IS NULL AND superseded_at IS NULL</update>
   <insert id="mailTokenInsert">INSERT INTO member_mail_token(token_id,user_id,purpose,token_hash,email_hash,credential_version,created_at,expires_at) VALUES(#{id},#{user},#{purpose},#{hash},#{emailHash},#{version},#{now},#{expires})</insert>
   <update id="mailTokenConsume">UPDATE member_mail_token SET consumed_at=#{now} WHERE token_id=#{id} AND consumed_at IS NULL AND superseded_at IS NULL</update>

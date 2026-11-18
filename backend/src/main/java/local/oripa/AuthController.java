@@ -34,7 +34,10 @@ class AuthController {
   }
   @PostMapping("/register") ResponseEntity<?> register(@Valid @RequestBody Signup input,HttpServletRequest req){
     attempts.use("register:"+req.getRemoteAddr(),20);
-    return ResponseEntity.status(201).body(ok(auth.register(input.email(),input.password(),input.nickname())));
+    Map<String,Object> member=new LinkedHashMap<>(auth.register(input.email(),input.password(),input.nickname()));
+    boolean requested=mail.scheduleSignupVerification(UUID.fromString(member.get("id").toString()));
+    member.put("verificationRequested",requested);
+    return ResponseEntity.status(201).body(ok(member));
   }
   @PostMapping("/login") Map<String,Object> login(@Valid @RequestBody Login input,HttpServletRequest req,HttpServletResponse res){
     String key="login:"+req.getRemoteAddr()+":"+digest(input.email().trim().toLowerCase(Locale.ROOT));
