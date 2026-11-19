@@ -49,34 +49,34 @@ class DailyRewardQuotaPostgresTest {
   void drain(int steps){for(int i=0;i<steps;i++){var job=worker.claim();if(job!=null)worker.run(job);}}
   void settle(UUID id){for(int i=0;i<25;i++){if(Set.of("GRANTED","REVEALED","FAILED","UNKNOWN","REVERSED").contains(as(()->ledger.view(id)).get("openingStatus")))return;drain(1);}}
   long openings(){return jdbc.queryForObject("select count(*) from opening where user_id=?",Long.class,member.id());}
-  void fillFrom(int used){for(int i=used;i<100;i++)success(i%3);}
+  void fillFrom(int used){for(int i=used;i<DailyRewardQuota.LIMIT;i++)success(i%3);}
   void full(){selectSource(source);var fault=as(()->assertThrows(Fault.class,()->ledger.create(request(0,source))));assertEquals(DailyRewardQuota.CODE,fault.code);assertEquals(422,fault.status);}
-  @Test void hundredAcrossPacksAndAccountsBlockNextBeforeAnyTransferAndReplayStillWorks(){
-    var first=request(0,source);UUID id=create(first);settle(id);fillFrom(1);assertEquals(100,quota.inspect(member.id()).used());
-    full();assertEquals(100,openings());assertEquals(100,jdbc.queryForObject("select count(*) from transfer t join opening o using(opening_id) where o.user_id=?",Integer.class,member.id()));
-    assertFalse(as(()->ledger.create(first)).fresh());assertEquals(id,create(first));assertEquals(100,openings());
+  @Test void tenAcrossPacksAndAccountsBlockNextBeforeAnyTransferAndReplayStillWorks(){
+    var first=request(0,source);UUID id=create(first);settle(id);fillFrom(1);assertEquals(DailyRewardQuota.LIMIT,quota.inspect(member.id()).used());
+    full();assertEquals(DailyRewardQuota.LIMIT,openings());assertEquals(DailyRewardQuota.LIMIT,jdbc.queryForObject("select count(*) from transfer t join opening o using(opening_id) where o.user_id=?",Integer.class,member.id()));
+    assertFalse(as(()->ledger.create(first)).fresh());assertEquals(id,create(first));assertEquals(DailyRewardQuota.LIMIT,openings());
     var p=plans.get(0);var preview=as(()->ledger.preview((UUID)p.get("id"),source,target,(UUID)p.get("catalogPackId")));assertEquals(false,preview.get("allowed"));assertEquals(DailyRewardQuota.CODE,preview.get("reasonCode"));assertEquals(0L,((Map<?,?>)preview.get("dailyRewardQuota")).get("remaining"));
     var changed=new Models.Create(first.packId(),first.packVersionId(),secondSource,target,first.clientRequestId(),first.catalogPackId(),first.probabilityVersionId());assertEquals("IDEMPOTENCY_CONFLICT",as(()->assertThrows(Fault.class,()->ledger.create(changed))).code);
   }
   @Test void concurrentDifferentRequestsCannotReserveMoreThanLastSlot()throws Exception{
-    for(int i=0;i<99;i++)success(i%3);selectSource(secondSource);var pool=Executors.newFixedThreadPool(8);
-    try{var jobs=new ArrayList<Future<UUID>>();for(int i=0;i<8;i++)jobs.add(pool.submit(()->as(()->{try{return ledger.create(request(2,secondSource)).id();}catch(Fault f){assertEquals("OPENING_IN_PROGRESS",f.code);return null;}})));var accepted=new ArrayList<UUID>();for(var job:jobs){UUID id=job.get(20,TimeUnit.SECONDS);if(id!=null)accepted.add(id);}assertEquals(1,accepted.size());assertEquals(100,openings());settle(accepted.get(0));full();}finally{pool.shutdownNow();}
+    for(int i=0;i<DailyRewardQuota.LIMIT-1;i++)success(i%3);selectSource(secondSource);var pool=Executors.newFixedThreadPool(8);
+    try{var jobs=new ArrayList<Future<UUID>>();for(int i=0;i<8;i++)jobs.add(pool.submit(()->as(()->{try{return ledger.create(request(2,secondSource)).id();}catch(Fault f){assertEquals("OPENING_IN_PROGRESS",f.code);return null;}})));var accepted=new ArrayList<UUID>();for(var job:jobs){UUID id=job.get(20,TimeUnit.SECONDS);if(id!=null)accepted.add(id);}assertEquals(1,accepted.size());assertEquals(DailyRewardQuota.LIMIT,openings());settle(accepted.get(0));full();}finally{pool.shutdownNow();}
   }
   @Test void finalFailureAndReturnBeforeGrantReleaseReservations(){
     as(()->{ledger.scenario("INSUFFICIENT_FUNDS");return null;});UUID failed=create(request(0,source));settle(failed);assertEquals(0,quota.inspect(member.id()).used());
     as(()->{ledger.scenario("SUCCESS");return null;});UUID returned=create(request(0,source));
     for(int i=0;i<20&&!"TRANSFER_SUCCEEDED".equals(as(()->ledger.view(returned)).get("openingStatus"));i++)drain(1);
     assertEquals(1,quota.inspect(member.id()).used());as(()->{worker.fixture(returned,"RETURNED");return null;});drain(2);assertEquals(0,quota.inspect(member.id()).used());
-    success(0);fillFrom(1);full();assertEquals(102,openings());
+    success(0);fillFrom(1);full();assertEquals(DailyRewardQuota.LIMIT+2,openings());
   }
   @Test void revokingAlreadyGrantedCardDoesNotRefillDailyQuota(){
-    UUID id=success(0);fillFrom(1);as(()->{worker.fixture(id,"RETURNED");return null;});assertEquals("REVOKED",db.one("grant",obj("id",id)).get("status"));assertEquals(100,quota.inspect(member.id()).used());full();
+    UUID id=success(0);fillFrom(1);as(()->{worker.fixture(id,"RETURNED");return null;});assertEquals("REVOKED",db.one("grant",obj("id",id)).get("status"));assertEquals(DailyRewardQuota.LIMIT,quota.inspect(member.id()).used());full();
   }
   @Test void kstMidnightResetsByImmutableStartDateAndDoesNotDuplicateYesterdayReplay(){
     quota.now=Instant.parse("2026-11-04T14:59:59.999Z");var first=request(0,source);UUID id=create(first);settle(id);fillFrom(1);full();
     assertEquals("2026-11-04",quota.inspect(member.id()).day().toString());assertEquals(Instant.parse("2026-11-04T15:00:00Z"),quota.inspect(member.id()).resetsAt());
-    quota.now=Instant.parse("2026-11-04T15:00:00Z");assertEquals(0,quota.inspect(member.id()).used());assertEquals(id,create(first));assertEquals(0,quota.inspect(member.id()).used());success(0);assertEquals(1,quota.inspect(member.id()).used());assertEquals(101,openings());
-    assertEquals(100,quota.at(member.id(),Instant.parse("2026-11-04T14:59:59Z")).used());
+    quota.now=Instant.parse("2026-11-04T15:00:00Z");assertEquals(0,quota.inspect(member.id()).used());assertEquals(id,create(first));assertEquals(0,quota.inspect(member.id()).used());success(0);assertEquals(1,quota.inspect(member.id()).used());assertEquals(DailyRewardQuota.LIMIT+1,openings());
+    assertEquals(DailyRewardQuota.LIMIT,quota.at(member.id(),Instant.parse("2026-11-04T14:59:59Z")).used());
   }
   @Test void pendingResultRemainsBlockedAcrossMidnightAndGrantRetryKeepsReservation()throws Exception{
     quota.now=Instant.parse("2026-11-04T14:59:59Z");as(()->{ledger.scenario("UNKNOWN");return null;});UUID unknown=create(request(0,source));settle(unknown);quota.now=Instant.parse("2026-11-04T15:00:00Z");assertEquals(0,quota.inspect(member.id()).used());assertEquals("OPENING_IN_PROGRESS",as(()->assertThrows(Fault.class,()->ledger.create(request(0,source)))).code);
@@ -85,6 +85,6 @@ class DailyRewardQuotaPostgresTest {
   @Test void httpMemberLimitIsPrivateAndDoesNotAffectAnotherMember()throws Exception{
     String email=AuthClient.email(),password=AuthClient.password();AuthClient client=new AuthClient(http.getRootUri(),json);assertEquals(201,client.register(email,password,"다른회원").status());assertEquals(200,client.login(email,password).status());var other=auth.authenticate(email,password);success(0);fillFrom(1);full();assertEquals(0,quota.inspect(other.id()).used());
     assertEquals(401,http.getForEntity("/api/v1/me/accounts",Map.class).getStatusCode().value());
-    AuthClient own=new AuthClient(http.getRootUri(),json);assertEquals(200,own.login(this.email,this.password).status());var result=own.post("/openings",request(0,source).json());assertEquals(422,result.status());assertEquals(DailyRewardQuota.CODE,result.code());assertEquals(100,openings());
+    AuthClient own=new AuthClient(http.getRootUri(),json);assertEquals(200,own.login(this.email,this.password).status());var result=own.post("/openings",request(0,source).json());assertEquals(422,result.status());assertEquals(DailyRewardQuota.CODE,result.code());assertEquals(DailyRewardQuota.LIMIT,openings());
   }
 }

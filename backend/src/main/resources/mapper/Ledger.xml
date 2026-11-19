@@ -47,6 +47,27 @@
   <select id="transfer" resultType="map">SELECT * FROM transfer WHERE opening_id=#{id}</select>
   <select id="lockTransfer" resultType="map">SELECT * FROM transfer WHERE opening_id=#{id} FOR UPDATE</select>
   <select id="grant" resultType="map">SELECT g.*,c.shape,c.color,r.source_card_id,r.snapshot_id AS source_snapshot_id,r.image_url,r.original_rarity,r.language,r.card_number,oc.render_json::text AS original_render FROM card_grant g JOIN card_catalog c USING(card_id) LEFT JOIN reward_catalog_card r ON r.card_id=g.card_id AND r.asset_id=g.asset_id_snapshot LEFT JOIN original_reward_card oc ON oc.card_id=g.card_id AND oc.asset_id=g.asset_id_snapshot WHERE g.opening_id=#{id}</select>
+  <!-- Internal review only: caller must supply an explicit, eligible participant set for each independent mode. -->
+  <select id="collectorDailyRanks" resultType="map">
+    WITH scores AS (
+      SELECT g.user_id, sum(g.collector_points) AS score
+        FROM card_grant g
+       WHERE g.collector_points IS NOT NULL
+         AND g.granted_at &gt;= CAST(#{start} AS timestamptz)
+         AND g.granted_at &lt; CAST(#{end} AS timestamptz)
+         AND EXISTS(SELECT 1 FROM sandbox_bank_transfer s WHERE s.opening_id=g.opening_id)=#{sandbox}
+         AND (#{sandbox} OR EXISTS(SELECT 1 FROM transfer t WHERE t.opening_id=g.opening_id AND t.provider_code='MOCK'))
+         <choose>
+           <when test="participants != null and !participants.isEmpty()">
+             AND g.user_id IN <foreach collection="participants" item="member" open="(" separator="," close=")">#{member}</foreach>
+           </when>
+           <otherwise>AND false</otherwise>
+         </choose>
+       GROUP BY g.user_id
+    )
+    SELECT user_id,score,rank() OVER (ORDER BY score DESC) AS rank
+      FROM scores ORDER BY score DESC,user_id
+  </select>
   <select id="draw" resultType="map">SELECT * FROM card_draw_result WHERE opening_id=#{id}</select>
   <select id="history" resultType="map">
     SELECT o.opening_id FROM opening o JOIN transfer t USING(opening_id) WHERE o.user_id=#{user}
@@ -85,8 +106,19 @@
     VALUES(#{drawId},#{id},#{user},#{version},#{card},'snapshot','snapshot',#{asset},#{algorithm}) ON CONFLICT(opening_id) DO NOTHING
   </insert>
   <insert id="grantInsert">
-    INSERT INTO card_grant(grant_id,opening_id,user_id,card_id,draw_id,card_name_snapshot,rarity_label_snapshot,asset_id_snapshot,pack_version_id)
-    SELECT #{grantId},opening_id,user_id,card_id,draw_id,card_name_snapshot,rarity_label_snapshot,asset_id_snapshot,pack_version_id FROM card_draw_result WHERE opening_id=#{id} ON CONFLICT(opening_id) DO NOTHING
+    INSERT INTO card_grant(grant_id,opening_id,user_id,card_id,draw_id,card_name_snapshot,rarity_label_snapshot,asset_id_snapshot,pack_version_id,collector_points)
+    SELECT #{grantId},d.opening_id,d.user_id,d.card_id,d.draw_id,d.card_name_snapshot,d.rarity_label_snapshot,d.asset_id_snapshot,d.pack_version_id,
+           (SELECT LEAST(1+(c.value-&gt;&gt;'rank')::integer,5)
+              FROM application_rarity_draw_evidence e
+              JOIN application_rarity_binding b USING(binding_id)
+              JOIN inactive_rarity_policy_snapshot p ON p.policy_id=b.source_policy_id
+              CROSS JOIN LATERAL jsonb_array_elements(p.canonical_snapshot::jsonb-&gt;'candidates') c
+             WHERE e.draw_id=d.draw_id AND c.value-&gt;&gt;'sourceCardId'=e.source_card_id::text
+               AND EXISTS(SELECT 1 FROM jsonb_array_elements(b.canonical_snapshot::jsonb-&gt;'candidates') bound
+                           WHERE bound.value-&gt;&gt;'cardId'=d.card_id::text
+                             AND bound.value-&gt;&gt;'sourceCardId'=e.source_card_id::text)
+               AND (c.value-&gt;&gt;'rank')::integer&gt;=0)
+      FROM card_draw_result d WHERE d.opening_id=#{id} ON CONFLICT(opening_id) DO NOTHING
   </insert>
   <update id="consumeGrantFailure">UPDATE opening SET mock_grant_failure_consumed=true WHERE opening_id=#{id}</update>
   <update id="revoke">UPDATE card_grant SET status='REVOKED',revoked_at=now() WHERE opening_id=#{id} AND status='ACTIVE'</update>

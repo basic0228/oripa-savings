@@ -21,7 +21,7 @@ export interface DailyRewardQuota {limit:number;used:number;remaining:number;day
 export interface Preview { pack: Pack; source: Account; target: Account; allowed: boolean; reason?: string; reasonCode?:string;dailyRewardQuota?:DailyRewardQuota }
 export interface Opening { executionMode?:'KFTC_SANDBOX';bankTest?:{withdrawalStatus:string;depositStatus:string;stopped:boolean;canStop?:boolean;recipientStatus?:string}; id: string; userId: string; request: CreateOpeningRequest; payloadHash?: string; providerKey?: string; packName: string; originalSeriesId?:string;originalPackImageUrl?:string; catalogPackId?: string; catalogPackImageUrl?: string | null; amountKrw: number; sourceSnapshot: string; targetSnapshot: string; status: OpeningStatus; createdAt: string; transferSucceededAt?: string; revealedAt?: string; failureCode?: string; scenario: Scenario }
 export interface Transfer { id: string; openingId: string; providerKey?: string; status: TransferStatus }
-export interface Grant { id: string; openingId: string; card: Card; status: 'ACTIVE' | 'REVOKED'; grantedAt: string }
+export interface Grant { id: string; openingId: string; card: Card; status: 'ACTIVE' | 'REVOKED'; grantedAt: string; collectorPoints?: number | null }
 export interface OpeningView { opening: Opening; transfer: Transfer; grant?: Grant }
 export interface SavingsApi {
   listPacks(): Promise<Envelope<Pack[]>>
