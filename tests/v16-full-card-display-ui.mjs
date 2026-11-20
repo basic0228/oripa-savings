@@ -416,7 +416,21 @@ try {
  assert.equal(await page.locator('.layout-topbar').getByRole('button',{name:'로그아웃',exact:true}).count(),0)
  await page.locator('.v16-my-signout').getByRole('button',{name:'로그아웃',exact:true}).click()
  await page.waitForURL(url=>url.hash==='#/')
- await page.locator('.layout-topbar .publishing-profile[aria-label="로그인"]').waitFor()
+ const guestLogin=page.locator('.layout-topbar').getByRole('link',{name:'로그인',exact:true})
+ for(const path of ['/', '/oripa', '/packs/'+packId+'?amount=1000&from=home']){
+   await page.goto(root+'/?auth-fixture=anonymous#'+path)
+   assert.equal(await guestLogin.innerText(),'로그인')
+   assert.equal(await guestLogin.locator('svg').count(),0)
+   const bounds=await guestLogin.boundingBox()
+   assert.ok(bounds.width>=44&&bounds.height>=44)
+   await guestLogin.click()
+   await page.waitForURL(url=>url.hash.startsWith('#/login?'))
+   assert.equal(new URLSearchParams(new URL(page.url()).hash.slice('#/login?'.length)).get('returnTo'),path)
+   assert.equal(await guestLogin.count(),0)
+   await page.goBack()
+   await page.waitForURL(url=>url.hash==='#'+path)
+   assert.ok(await guestLogin.isVisible())
+ }
  assert.equal(await page.locator('.layout-topbar .member-avatar').count(),0)
  sessionMember=null
  await page.goto(root+'/?auth-fixture=anonymous#/'); assert.equal(await page.locator('.member-avatar').count(),0); await page.getByRole('navigation',{name:'주 메뉴'}).getByRole('link',{name:'오늘의 콜렉터'}).click()

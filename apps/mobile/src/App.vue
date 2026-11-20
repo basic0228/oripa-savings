@@ -43,7 +43,10 @@ provide(layoutSessionKey,{logout,logoutBusy})
    <RouterLink v-if="chrome.heading==='brand'&&chrome.profile!=='none'&&serverMode&&auth.member" to="/catalog" class="publishing-catalog-entry" aria-label="도감찾기"><UiIcon name="collection" aria-hidden="true"/><span>도감찾기</span></RouterLink>
   </template>
   <template #profile>
-   <RouterLink v-if="showHeaderProfile" :to="serverMode&&!auth.member?loginLocation(publicBrowsePath(route.path)?route.fullPath:'/my'):'/my'" class="publishing-profile" :class="{'member-avatar':!!auth.member}" :aria-label="serverMode&&!auth.member?'로그인':'내 기록'"><UiIcon name="person" aria-hidden="true"/></RouterLink>
+   <template v-if="showHeaderProfile">
+    <RouterLink v-if="serverMode&&!auth.member" :to="loginLocation(publicBrowsePath(route.path)?route.fullPath:'/my')" class="layout-login">로그인</RouterLink>
+    <RouterLink v-else to="/my" class="publishing-profile" :class="{'member-avatar':!!auth.member}" aria-label="내 기록"><UiIcon name="person" aria-hidden="true"/></RouterLink>
+   </template>
   </template>
   <template #status>
    <div v-if="simulationControlsEnabled" class="mock-banner" role="note"><span class="status-dot"></span>체험용 서비스 · 실제 돈이 이동하지 않습니다</div>
