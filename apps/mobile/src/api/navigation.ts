@@ -42,6 +42,6 @@ export function safeContextReturnTo(value: unknown): string {
   if(from==='series'&&series&&['springfire','moonharbor','snowfort'].includes(series)){query.set('from','series');query.set('series',series)}
  }else if(path==='/history'||path.startsWith('/transaction/')){
   for(const [k,v] of Object.entries(safeHistoryQuery(raw.get('month'),raw.get('status'))))if(v)query.set(k,v)
- }else {return safeReturnTo(value)}
+ }else {return path}
  return path+(query.size?'?'+query.toString():'')
 }

@@ -24,6 +24,7 @@ test('valid pack and history navigation survives without arbitrary routes or que
  assert.equal(safeContextReturnTo('/packs/abc?from=catalog&origin=https%3A%2F%2Fexample.invalid'),'/packs/abc')
  assert.equal(safeContextReturnTo('/transaction/abc?month=2026-11&status=PENDING&name=omitted'),'/transaction/abc?month=2026-11&status=PENDING')
  assert.equal(safeContextReturnTo('/history?month=2026-99&status=other'),'/history')
+ assert.equal(safeContextReturnTo('/accounts/linked?configure=untrusted'),'/accounts/linked')
  assert.equal(safeContextReturnTo('//example.invalid/packs/abc?from=home'),'/my')
  assert.equal(cancelLocation('/transaction/abc?month=2026-11&status=PENDING'),'/')
 })
