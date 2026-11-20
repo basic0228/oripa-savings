@@ -26,7 +26,7 @@ try {
     if(req.method()!=='GET'){
       if(p==='/auth/logout'){
        permittedFixtureWrites.push(p);sessionMember=null
-       return r.fulfill({json:{data:{ok:true}}})
+       return r.fulfill({json:{data:{ok:true},meta:{mode:'MOCK',realMoneyMoved:false}}})
       }
       const cardPath='/me/collection/cards/'+cards[0]?.id
       if(p==='/openings/'+oid+'/revealed')openingState='REVEALED'
