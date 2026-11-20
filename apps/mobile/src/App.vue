@@ -10,7 +10,11 @@ import { simulationControlsEnabled } from './api/mode.js'
 import TermsFooter from './components/TermsFooter.vue'
 const route = useRoute(), router = useRouter(), store = useDemo(), auth = useAuth()
 const startupError = ref(''), startupLoading = ref(true), logoutBusy = ref(false)
-const transaction = computed(() => route.path.startsWith('/transaction'))
+const transaction = computed(() => route.path.startsWith('/transaction/'))
+const brandHeader = computed(() => ['/', '/oripa', '/catalog', '/my'].includes(route.path) || authPath(route.path))
+const showHeaderProfile = computed(() => !authPath(route.path) && (brandHeader.value || transaction.value || route.path.startsWith('/packs/') || route.path.startsWith('/catalog/')))
+const showBottomNav = computed(() => !transaction.value && !authPath(route.path))
+const initializing = computed(() => startupLoading.value || (serverMode && !auth.ready))
 async function restore() {
   if(!serverMode)startupLoading.value = true; startupError.value = ''
   try { const restored = serverMode?await store.prepare():await store.recover(); if (!serverMode && restored && !transaction.value) await router.replace(`/transaction/${restored.opening.id}`) }
@@ -33,18 +37,19 @@ async function logout() {
 </script>
 <template>
   <div class="app-shell app-v16-publishing" :class="{'publishing-home':route.path!=='/oripa','publishing-auth':authPath(route.path)}">
-    <header class="topbar">
-      <RouterLink to="/" class="wordmark v16-wordmark"><img src="/assets/brand/moa.webp" alt="" width="34" height="34"/>티끌모아도감</RouterLink>
-      <div v-if="serverMode&&auth.member" class="member-tools"><RouterLink to="/catalog" class="publishing-catalog-entry">도감찾기</RouterLink><button @click="logout" :disabled="logoutBusy">로그아웃</button></div>
-      <RouterLink v-else-if="serverMode&&authPath(route.path)" :to="loginLocation('/my')" class="text-link publishing-login-link">로그인</RouterLink>
-      <RouterLink v-else :to="serverMode?loginLocation(publicBrowsePath(route.path)?route.path:'/my'):'/my'" class="publishing-profile" :aria-label="serverMode?'로그인':'내 기록'"><UiIcon name="person"/></RouterLink>
+
+    <header class="topbar layout-topbar" :class="brandHeader?'layout-topbar--brand':'layout-topbar--context'" :data-header="brandHeader?'brand':'context'">
+      <RouterLink v-if="brandHeader" to="/" class="wordmark v16-wordmark"><img src="/assets/brand/moa.webp" alt="" width="34" height="34"/>티끌모아도감</RouterLink>
+      <div id="app-context-heading" v-show="!brandHeader" class="layout-context-heading"><span v-if="initializing" class="layout-header-loading">화면 준비 중</span></div>
+      <div v-if="brandHeader&&serverMode&&auth.member" class="member-tools"><RouterLink to="/catalog" class="publishing-catalog-entry">도감찾기</RouterLink><button @click="logout" :disabled="logoutBusy">로그아웃</button></div>
+      <RouterLink v-else-if="showHeaderProfile" :to="serverMode&&!auth.member?loginLocation(publicBrowsePath(route.path)?route.path:'/my'):'/my'" class="publishing-profile" :aria-label="serverMode&&!auth.member?'로그인':'내 기록'"><UiIcon name="person"/></RouterLink>
     </header>
     <div v-if="simulationControlsEnabled" class="mock-banner" role="note"><span class="status-dot"></span>체험용 서비스 · 실제 돈이 이동하지 않습니다</div>
     <div v-if="startupError" class="alert" role="alert">{{startupError}}</div>
-    <main v-if="startupLoading || (serverMode && !auth.ready)" role="status">화면을 준비하고 있어요.</main>
-    <main v-else><RouterView :key="serverMode ? auth.member?.id ?? 'anonymous' : 'browser-demo'" /></main>
-    <TermsFooter :with-navigation="!transaction && !authPath(route.path)" />
-    <nav v-if="!transaction && !authPath(route.path)" class="bottom-nav" aria-label="주 메뉴">
+    <main v-if="initializing" role="status">화면을 준비하고 있어요.</main>
+    <main v-else :aria-labelledby="brandHeader?undefined:'layout-page-title'"><RouterView :key="serverMode ? auth.member?.id ?? 'anonymous' : 'browser-demo'" /></main>
+    <TermsFooter :with-navigation="showBottomNav" />
+    <nav v-if="showBottomNav" class="bottom-nav" aria-label="주 메뉴">
       <RouterLink to="/" :class="{selected:route.path==='/'}"><UiIcon name="home"/>홈</RouterLink>
       <RouterLink to="/oripa" :class="{selected:route.path==='/oripa'||route.path.startsWith('/packs')||route.path.startsWith('/catalog')}"><UiIcon name="savings"/>오리파</RouterLink>
       <RouterLink to="/my" :class="{selected:['/my','/history','/collection','/accounts','/accounts/linked','/account/security','/collectors/today'].includes(route.path)}"><UiIcon name="chart"/>내 기록</RouterLink>

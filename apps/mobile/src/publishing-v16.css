@@ -281,3 +281,29 @@
  .v16-month img{max-width:82px}
  .v16-preview-heading{flex-wrap:wrap;row-gap:5px}
 }
+
+
+/* The layout owns the only navigational header. Brand destinations keep the wordmark;
+   contextual routes put their actual heading in the same stable header slot. */
+.app-v16-publishing .layout-topbar{min-height:62px;height:auto;position:relative;column-gap:8px;margin-bottom:12px}
+.app-v16-publishing .layout-topbar--context{grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid #cbd9e5;padding-block:7px;margin-bottom:16px}
+.layout-context-heading{grid-area:1/1;display:grid;grid-template-columns:44px minmax(0,1fr);gap:9px;align-items:center;min-width:0}
+.app-v16-publishing .layout-topbar--context .publishing-profile{grid-area:1/2}
+.layout-context-title,.layout-header-loading{grid-column:2;margin:0;color:var(--ui-ink);font-family:var(--display-face);font-weight:400;font-size:clamp(22px,5.4vw,31px);line-height:1.15;letter-spacing:0;overflow-wrap:anywhere;text-wrap:pretty}
+.layout-header-loading{font-size:16px;grid-column:1/-1}
+.layout-back{grid-area:1/1;display:grid;place-items:center;width:44px;height:44px;border:1px solid #bdcfe0;border-radius:13px;background:#f0f4f8;color:#314f6d}
+.layout-back svg{width:20px;height:20px;transform:rotate(180deg)}
+.layout-context-title:focus-visible{outline:2px solid #3b5c80;outline-offset:3px;border-radius:3px}
+.app-v16-publishing .layout-topbar--brand .member-tools button,.app-v16-publishing .layout-topbar--brand .publishing-catalog-entry{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.app-v16-publishing .layout-topbar--brand .member-tools{flex-wrap:nowrap}
+.app-v16-publishing .v16-oripa-title h1{grid-column:2}
+.app-v16-publishing .v16-oripa-title img{grid-column:3}
+.v16-pack-detail .v16-pack-showcase{margin-top:0}
+.v16-transaction-header:empty{display:none}
+@media(max-width:360px){
+ .app-v16-publishing .layout-topbar{column-gap:4px}
+ .app-v16-publishing .layout-topbar--brand .v16-wordmark{font-size:22px}
+ .app-v16-publishing .layout-topbar--brand .member-tools{gap:2px;font-size:11px}
+ .app-v16-publishing .layout-topbar--brand .member-tools button{padding-inline:6px}
+ .layout-context-heading{gap:6px}
+}

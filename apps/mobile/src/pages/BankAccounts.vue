@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LayoutHeading from '../components/LayoutHeading.vue'
 import {computed,nextTick,onBeforeUnmount,onMounted,ref,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import type {BankLinkState,LinkedBankAccount,BankBalance,BankTransactionPage,BankRegistration} from '../../../../packages/contracts/bank-links.js'
@@ -11,6 +12,7 @@ import {simulationControlsEnabled} from '../api/mode.js'
 import OwnedSavingsSettings from '../components/OwnedSavingsSettings.vue'
 import SavingsAccountSettings from '../components/SavingsAccountSettings.vue'
 import {safeReturnTo} from '../api/navigation.js'
+const headerBack = computed(() => { const target=safeReturnTo(route.query.returnTo); return route.query.configure==='savings'&&target.startsWith('/packs/')?target:'/my' })
 const route=useRoute(),router=useRouter(),state=ref<BankLinkState>(),loading=ref(true),busy=ref(false),error=ref(''),message=ref(''),confirm=ref(false),removing=ref<LinkedBankAccount>()
 const statusElement=ref<HTMLElement>()
 const inquiryElement=ref<HTMLElement>()
@@ -67,11 +69,11 @@ onMounted(async()=>{const ticket=typeof route.query.complete==='string'?route.qu
 onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
 </script>
 <template>
+ <LayoutHeading :title="route.query.configure==='savings'?'저축 계좌 설정':route.path==='/accounts'?'계좌 연결 및 선택':'계좌 연결·관리'" :back="headerBack" :back-label="headerBack==='/my'?'내 기록으로 돌아가기':'선택한 팩으로 돌아가기'"/>
  <section class="bank-accounts v16-account-shell" :data-account-screen="route.query.configure==='savings' ? 'settings' : route.path==='/accounts' ? 'connect' : 'manage'">
-  <RouterLink to="/my" class="back-link">← 내 기록</RouterLink>
   <header class="bank-heading binder-page">
    <span class="v16-account-rings" aria-hidden="true"><i></i><i></i></span>
-   <div><p class="eyebrow">나의 계좌</p><h1>{{route.query.configure==='savings'?'저축 계좌 설정':route.path==='/accounts'?'계좌 연결 및 선택':'계좌 연결·관리'}}</h1><p>{{state?.accounts.length?'연결한 계좌를 한눈에 확인하고 관리해요.':'내 계좌를 연결하고, 필요한 정보를 확인해요.'}}</p></div>
+   <div><p class="eyebrow">나의 계좌</p><p>{{state?.accounts.length?'연결한 계좌를 한눈에 확인하고 관리해요.':'내 계좌를 연결하고, 필요한 정보를 확인해요.'}}</p></div>
    <img class="v16-account-moa" src="/assets/brand/moa.webp" width="72" height="72" alt=""/>
    <button v-if="state?.available&&state.accounts.length" class="primary bank-add" @click="connect" :disabled="busy||loading" :aria-busy="connecting"><UiIcon name="plus"/>{{connecting?'인증 화면 여는 중…':'계좌 추가하기'}}</button>
   </header>

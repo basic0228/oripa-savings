@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LayoutHeading from '../components/LayoutHeading.vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import SpringfireCard from '../components/SpringfireCard.vue'
 import OriginalPackCover from '../components/OriginalPackCover.vue'
@@ -32,14 +33,14 @@ async function openPreview(){
 async function closePreview(){selected.value=undefined;await nextTick();openButton.value?.focus()}
 </script>
 <template>
+  <LayoutHeading :title="series.name" back="/oripa" back-label="팩 목록으로 돌아가기"/>
   <div class="springfire-series" :class="'springfire-series--'+series.theme">
-    <RouterLink to="/oripa" class="back-link">← 팩 목록</RouterLink>
     <nav class="series-navigation v16-series-navigation" aria-label="오리지널 시리즈 선택"><RouterLink v-for="item in originalSeries" :key="item.id" :to="`/catalog/series/${item.id}`" :aria-current="item.id===series.id?'page':undefined">{{item.name}}</RouterLink></nav>
     <section class="springfire-intro v16-series-intro binder-page binding-top">
       <img class="v16-series-scene" :src="scenes[activeScene]" :alt="series.name+' 풍경'" width="960" height="640"/>
-      <h1 class="brush-mark">{{series.name}}</h1><p>{{series.headline.join(' ')}}</p><p>팩 속 카드 {{cards.length}}장</p>
+      <p>{{series.headline.join(' ')}}</p><p>팩 속 카드 {{cards.length}}장</p>
       <div class="v16-series-actions"><button ref="openButton" type="button" class="secondary" @click="openPreview">팩 미리 열어보기</button>
-        <RouterLink v-if="rewardPlan" :to="`/packs/${rewardPlan.id}`" class="primary">{{rewardPlan.amountKrw.toLocaleString('ko-KR')}}원 팩 살펴보기 ›</RouterLink>
+        <RouterLink v-if="rewardPlan" :to="{path:`/packs/${rewardPlan.id}`,query:{from:'series',series:series.id}}" class="primary">{{rewardPlan.amountKrw.toLocaleString('ko-KR')}}원 팩 살펴보기 ›</RouterLink>
       </div>
       <div v-if="scenes.length>1" class="v16-series-thumbs" role="group" aria-label="시리즈 풍경 선택">
         <button v-for="(scene,i) in scenes" :key="scene" type="button" :aria-pressed="activeScene===i" :aria-label="`풍경 ${i+1}`" @click="activeScene=i"><img :src="scene" alt="" width="320" height="180"/></button>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LayoutHeading from '../components/LayoutHeading.vue'
 import {computed,onMounted,ref,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {catalogPage,catalogPack,catalogFilters} from '../api/catalog.js'
@@ -47,14 +48,14 @@ function product(row:CatalogCard|CatalogPack){return row as CatalogPack}
 function setKind(next:'series'|'cards'|'packs'){return router.replace({path:'/catalog',query:next==='series'?{}:{tab:next}})}
 </script>
 <template>
- <section v-if="packId" class="v16-catalog-pack binder-page" aria-labelledby="catalog-pack-title">
-  <RouterLink :to="{path:'/catalog',query:{tab:'packs'}}" class="text-link">← 팩 목록</RouterLink>
+ <LayoutHeading v-if="packId" :title="pack?.name??'팩 구성 카드'" :back="{path:'/catalog',query:{tab:'packs'}}" back-label="공개 팩 목록으로 돌아가기"/>
+ <section v-if="packId" class="v16-catalog-pack binder-page" aria-labelledby="layout-page-title">
   <div class="v16-catalog-pack-hero">
    <PackArtwork v-if="pack" :image-url="pack.imageUrl" :name="pack.name" variant="list"/>
-   <div><p class="eyebrow">공개 도감 · 팩 구성</p><h1 id="catalog-pack-title">{{pack?.name??'팩 구성 카드'}}</h1>
+   <div><p class="eyebrow">공개 도감 · 팩 구성</p>
     <p v-if="pack?.seriesName">{{pack.seriesName}}</p>
     <p v-if="pack" class="v16-catalog-count">구성 카드 {{pack.cardCount.toLocaleString('ko-KR')}}종</p>
-    <RouterLink v-if="pack?.rewardPackId" :to="{path:`/packs/${pack.rewardPackId}/source/${pack.id}`}" class="primary inline catalog-saving">{{pack.amountKrw ? pack.amountKrw.toLocaleString('ko-KR') + '원 기준 ' : ''}}이 팩으로 저축하기 →</RouterLink>
+    <RouterLink v-if="pack?.rewardPackId" :to="{path:`/packs/${pack.rewardPackId}/source/${pack.id}`,query:{from:'catalog',origin:pack.id}}" class="primary inline catalog-saving">{{pack.amountKrw ? pack.amountKrw.toLocaleString('ko-KR') + '원 기준 ' : ''}}이 팩으로 저축하기 →</RouterLink>
     <p v-if="packLoading" role="status">팩 정보를 확인하고 있어요.</p>
     <p v-if="packError" role="alert">{{packError}} <button type="button" class="text-link" @click="loadScreen()">다시 확인</button></p>
    </div>

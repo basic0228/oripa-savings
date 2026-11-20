@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LayoutHeading from '../components/LayoutHeading.vue'
 import { ApiError } from '../api/mock.js'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -52,7 +53,18 @@ const dailyRewardQuota=ref<DailyRewardQuota>()
 const scenario = ref<Scenario>('SUCCESS')
 const candidateCards=computed(()=>pack.value?packCardsByRarity(pack.value):[])
 const packDescription=computed(()=>pack.value?.description.replace(/[,，]\s*$/,'.'))
-const listLocation=computed(()=>({path:route.query.from==='home'?'/':'/oripa',query:route.query.amount?{amount:String(route.query.amount)}:{}}))
+const contextBack=computed(()=>{
+ const amount=Number(route.query.amount)
+ const query=[1000,5000,10000].includes(amount)?{amount:String(amount)}:{}
+ if(route.query.from==='home')return {to:{path:'/',query},label:'홈으로 돌아가기'}
+ const catalogOrigin=route.query.origin
+ if(route.query.from==='catalog'&&typeof catalogOrigin==='string'&&/^[a-zA-Z0-9-]{1,80}$/.test(catalogOrigin))
+   return {to:{path:'/catalog/packs/'+catalogOrigin},label:'공개 팩으로 돌아가기'}
+ const series=route.query.series
+ if(route.query.from==='series'&&typeof series==='string'&&['springfire','moonharbor','snowfort'].includes(series))
+   return {to:{path:'/catalog/series/'+series},label:'원본 시리즈로 돌아가기'}
+ return {to:{path:'/oripa',query},label:'팩 목록으로 돌아가기'}
+})
 const cardChance=(id:string)=>{const value=cardProbability(pack.value,id);return value===undefined?'확인 중':(value*100).toLocaleString('ko-KR',{maximumFractionDigits:6})+'%'}
 const money = (n: number) => `${n.toLocaleString('ko-KR')}원`
 const payload = () => ({ packId: pack.value.id, packVersionId: pack.value.versionId, sourceAccountId: sourceId.value, targetAccountId: targetId.value, ...(pack.value.catalogPackId?{catalogPackId:pack.value.catalogPackId}:{}),...(pack.value.probabilityVersionId?{probabilityVersionId:pack.value.probabilityVersionId}:{}) })
@@ -133,13 +145,12 @@ async function submitTransfer() {
 onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefined})
 </script>
 <template>
-  <section v-if="error && !pack"><RouterLink :to="listLocation" class="back-link">← 팩 목록</RouterLink><p class="alert" role="alert">{{error}}</p></section>
+  <LayoutHeading :title="accountsOnly?'이체 계좌 선택':pack ? (pack.catalogPackName??pack.name) : '팩 상세'" :back="accountsOnly?'/my':contextBack.to" :back-label="accountsOnly?'내 기록으로 돌아가기':contextBack.label"/>
+  <section v-if="error && !pack"><p class="alert" role="alert">{{error}}</p></section>
   <div v-if="pack">
-    <section v-if="accountsOnly" class="intro"><RouterLink to="/my" class="back-link">← 내 기록</RouterLink><h1>이체 계좌 선택</h1></section>
-    <section v-else class="v16-pack-detail binder-page binding-top" aria-labelledby="pack-detail-name">
-      <header class="v16-pack-detail-header"><RouterLink :to="listLocation" aria-label="팩 목록으로 돌아가기" class="back-link">←</RouterLink><strong>팩 상세</strong></header>
+    <section v-if="!accountsOnly" class="v16-pack-detail binder-page binding-top" aria-labelledby="layout-page-title">
       <div class="v16-pack-detail-art"><PackShowcase :pack="pack"/><img class="v16-detail-moa" src="/assets/brand/moa.webp" width="58" height="58" alt=""/></div>
-      <div class="v16-pack-detail-copy"><h1 id="pack-detail-name">{{pack.catalogPackName??pack.name}}</h1>
+      <div class="v16-pack-detail-copy">
        <strong class="v16-price">{{money(pack.amountKrw)}}</strong><span class="v16-detail-card-count"><UiIcon name="collection"/> 카드 {{pack.cardCount??pack.cards.length}}장</span>
       </div>
       <section v-if="(pack.sourcePacks?.length??0)>1" class="reward-source-picker">

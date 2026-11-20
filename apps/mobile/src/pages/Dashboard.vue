@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LayoutHeading from '../components/LayoutHeading.vue'
 import {simulationControlsEnabled} from '../api/mode.js'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -101,6 +102,7 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
 
 </script>
 <template>
+  <LayoutHeading v-if="route.path==='/collection' || route.path==='/history'" :title="route.path==='/collection'?'내 도감':'저축 기록'" back="/my" back-label="내 기록으로 돌아가기"/>
   <div v-if="store.error" class="alert" role="alert">{{ store.error }}</div>
   <RouterLink v-if="personal && store.pending" :to="`/transaction/${store.pending.opening.id}`" class="pending-strip">전에 보낸 기록의 결과를 확인하고 있어요 <span>결과 이어보기 →</span></RouterLink>
   <template v-if="route.path === '/'">
@@ -131,7 +133,6 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
   </template>
   <template v-else-if="route.path === '/oripa'">
     <section class="v16-oripa-title binder-page binding-top">
-      <RouterLink to="/" class="v16-oripa-back" aria-label="홈으로 돌아가기">←</RouterLink>
       <h1>오리파</h1><img src="/assets/brand/moa.webp" width="50" height="50" alt=""/>
     </section>
     <div class="chips amount-tabs" role="group" aria-label="저축 기준 금액"><button v-for="amount in [0,1000,5000,10000]" :key="amount" :class="{active:filter===amount}" :aria-pressed="filter===amount" @click="filter=amount">{{amount?money(amount):'전체'}}</button></div>
@@ -166,7 +167,7 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
     <RouterLink v-if="serverMode&&(auth.mail.emailVerification||auth.mail.passwordReset)" to="/account/security" class="text-link">내 계정과 이메일 확인 ↗</RouterLink>
   </template>
   <template v-else-if="route.path === '/collection'">
-    <section class="v16-notebook-title"><h1 class="brush-mark">내 도감</h1><p v-if="dashboardState==='ready'">{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장</p></section>
+    <section class="v16-notebook-title"><p v-if="dashboardState==='ready'">{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장</p></section>
     <div class="collection-filters"><label>시리즈<select v-model="collectionSeries" aria-label="컬렉션 시리즈"><option>전체</option><option v-for="key in collectionSeriesOptions" :key="key" :value="key">{{seriesLabel(key)}}</option></select></label><RouterLink to="/history" class="text-link">전체 저축 기록 보기 →</RouterLink></div>
     <div class="chips" aria-label="카드 등급 선택"><button v-for="r in ['전체',...new Set(catalogSeries?.cards.map(c=>c.rarity)??seriesCollection.map(c=>c.card.rarity))]" :key="r" :class="{active:rarity===r}" :aria-pressed="rarity===r" @click="rarity=r">{{r}}</button></div>
     <section class="collection-book binder-page" aria-label="카드 보관 바인더">
@@ -192,7 +193,7 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
     <ModalDialog v-if="selectedCard" v-model:open="cardDialogOpen" :title="selectedCard.card.name" labelled-by="collection-card-title" class="collection-card-dialog"><div class="collection-card-detail"><GeoCard :card="selectedCard.card" :effect-level="selectedCard.upgrade?.level"/></div><dl class="card-metadata"><div><dt>시리즈</dt><dd>{{seriesLabel(seriesKey(selectedCard.card))}}</dd></div><div v-if="selectedCard.card.originalArt?.id||selectedCard.card.cardNumber"><dt>카드 번호</dt><dd>{{selectedCard.card.originalArt?.id??selectedCard.card.cardNumber}}</dd></div><div><dt>보유</dt><dd>{{selectedCard.count}}장 · {{selectedCard.card.rarity}}</dd></div></dl><p v-if="selectedCard.card.originalArt?.quote" class="card-quote">{{selectedCard.card.originalArt.quote}}</p><p v-if="selectedCard.card.originalArt?.story">{{selectedCard.card.originalArt.story}}</p><section class="card-records"><h3>이 카드의 획득 기록</h3><p v-if="!selectedCardHistory.length" class="muted">개별 기록은 전체 저축 기록에서 확인해 주세요.</p><RouterLink v-for="record in selectedCardHistory" :key="record.opening.id" :to="`/transaction/${record.opening.id}`" @click="cardDialogOpen=false">{{new Date(record.opening.createdAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}} · {{record.opening.packName}} →</RouterLink></section><template #actions><RouterLink to="/history" class="secondary" @click="cardDialogOpen=false">전체 저축 기록 보기 →</RouterLink></template></ModalDialog>
   </template>
   <template v-else-if="route.path === '/history'">
-    <section class="v16-notebook-title"><h1 class="brush-mark">저축 기록</h1><p>저축 계좌에 입금이 확인된 금액만 합산해요. 되돌려진 이체는 합계에서 빠져요.</p></section>
+    <section class="v16-notebook-title"><p>저축 계좌에 입금이 확인된 금액만 합산해요. 되돌려진 이체는 합계에서 빠져요.</p></section>
     <div class="history-controls v16-history-controls">
       <div class="v16-month-controls" role="group" aria-label="기록 월 이동"><button class="secondary" type="button" aria-label="이전 달" @click="shiftMonth(-1)">‹</button><strong>{{visibleMonth}}</strong><button class="secondary" type="button" aria-label="다음 달" :disabled="month>=currentMonth" @click="shiftMonth(1)">›</button></div>
       <label class="v16-month-picker"><span>월 선택</span><input type="month" v-model="month" :max="currentMonth" aria-label="월 선택"/></label>
