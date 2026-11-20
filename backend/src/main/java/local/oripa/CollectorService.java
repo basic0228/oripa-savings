@@ -50,10 +50,19 @@ final class CollectorService {
       db.write("deleteCollectorProfile",obj("user",member));
       return profile();
     }
-    String name=nickname(choice.nickname()),key=name.toLowerCase(Locale.ROOT);
+    saveNickname(member,nickname(choice.nickname()));
+    return profile();
+  }
+
+  String validateSignupChoice(String value){
+    if(!profileAvailable)throw fault(503,"COLLECTOR_UNAVAILABLE","오늘의 콜렉터는 아직 준비 중이에요.","NONE");
+    return nickname(value);
+  }
+
+  void saveNickname(UUID member,String name){
+    String key=name.toLowerCase(Locale.ROOT);
     try { db.write("setCollectorProfile",obj("user",member,"name",name,"key",key)); }
     catch(DuplicateKeyException e){throw fault(409,"COLLECTOR_NICKNAME_TAKEN","이미 사용 중인 공개 별명이에요.","NONE");}
-    return profile();
   }
 
   Map<String,Object> today(String raw) {

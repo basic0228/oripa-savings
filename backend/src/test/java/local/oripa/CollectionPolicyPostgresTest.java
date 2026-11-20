@@ -139,4 +139,31 @@ class CollectionPolicyPostgresTest {
   assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM sandbox_bank_transfer WHERE opening_id=?",Integer.class,oid));
   assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM qa_transfer_receipt WHERE opening_id=? AND withdrawal_confirmed_at IS NOT NULL AND deposit_confirmed_at IS NOT NULL",Integer.class,oid));
  }
+
+ @Autowired AuthController authController;
+ @Test void signupCollectorChoiceIsExplicitPrivateAndAtomic() throws Exception {
+  authController.attempts.clear("register:127.0.0.1");
+  var candidate=new AuthClient(http.getRootUri(),json);
+  String email=AuthClient.email(),pass=AuthClient.password(),name="Signup"+UUID.randomUUID().toString().substring(0,8);
+  candidate.fresh();
+  assertEquals(400,candidate.post("/auth/register",obj("email",email,"password",pass,"nickname",name,"collectorParticipation","true")).status());
+  assertEquals(400,candidate.post("/auth/register",obj("email",email,"password",pass,"nickname","Too.Long.For.Public.Name","collectorParticipation",true)).status());
+  assertNull(db.one("memberByEmail",obj("email",email)));
+  assertEquals(201,candidate.post("/auth/register",obj("email",email,"password",pass,"nickname",name,"collectorParticipation",true)).status());
+  assertEquals(401,candidate.get("/collectors/today").status());
+  assertEquals(200,candidate.login(email,pass).status());
+  assertEquals(name,candidate.get("/me/collector-profile").data().get("nickname"));
+  assertFalse(candidate.get("/collectors/today").data().get("items").toString().contains(name));
+  var other=new AuthClient(http.getRootUri(),json); other.fresh();
+  String otherEmail=AuthClient.email();
+  assertEquals(409,other.post("/auth/register",obj("email",otherEmail,"password",pass,"nickname",name.toUpperCase(Locale.ROOT),"collectorParticipation",true)).status());
+  assertNull(db.one("memberByEmail",obj("email",otherEmail)));
+  assertEquals(201,other.post("/auth/register",obj("email",otherEmail,"password",pass,"nickname",name,"collectorParticipation",false)).status());
+  assertEquals(200,other.login(otherEmail,pass).status());
+  assertEquals(false,other.get("/me/collector-profile").data().get("participating"));
+  assertEquals(false,client.get("/me/collector-profile").data().get("participating"));
+  assertEquals(200,candidate.post("/me/collector-profile",obj("participating",false)).status());
+  assertEquals(false,candidate.get("/me/collector-profile").data().get("participating"));
+  assertEquals(200,candidate.post("/me/collector-profile",obj("participating",true,"nickname",name+"A")).status());
+ }
 }

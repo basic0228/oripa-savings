@@ -18,7 +18,7 @@ class SessionVersionFilterTest {
   final Db db=mock(Db.class);
   final org.springframework.security.crypto.password.PasswordEncoder encoder=mock(org.springframework.security.crypto.password.PasswordEncoder.class);
   final SessionSecurityPolicy policy=new SessionSecurityPolicy(1800,43200,Clock.fixed(now,ZoneOffset.UTC));
-  final AuthService auth=new AuthService(db,encoder);
+  final AuthService auth=new AuthService(db,encoder,mock(CollectorService.class));
   final SessionVersionFilter filter=new SessionVersionFilter(auth,new ObjectMapper(),policy);
   final MockHttpServletRequest request=new MockHttpServletRequest("GET","/api/v1/me/accounts");
   final MockHttpServletResponse response=new MockHttpServletResponse();

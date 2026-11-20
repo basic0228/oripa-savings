@@ -6,7 +6,7 @@ const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Micr
 const dir='test-results/v16-auth'
 await fs.mkdir(dir,{recursive:true})
 const email='flow-fixture@example.invalid', first='Fixture-pass-123', next='Second-pass-987'
-let member=null, account=null, password='', verificationToken=null, resetToken=null
+let member=null, account=null, password='', verificationToken=null, resetToken=null, choosingPublic=false
 const mail={delivery:'LOCAL_STUB',emailVerification:true,passwordReset:true}
 const attempts=[],external=[]
 try{
@@ -23,7 +23,7 @@ try{
   const reply=(data,status=200)=>route.fulfill({status,json:envelope(data)})
   if(path==='/auth/session')return reply({member,mailCapabilities:mail})
   if(path==='/auth/register'){
-   attempts.push(path);assert.equal(body.email,email);assert.equal(body.password,first)
+   attempts.push(path);assert.equal(body.email,email);assert.equal(body.password,first);assert.equal(body.collectorParticipation,choosingPublic?true:undefined)
    account={id:'dddddddd-dddd-4ddd-8ddd-dddddddddddd',email,nickname:body.nickname,emailVerified:false}
    password=body.password;verificationToken='v'.repeat(43)
    return reply({...account,verificationRequested:true},201)
@@ -64,6 +64,23 @@ try{
  assert.equal(await page.locator('input[autocomplete="new-password"]').getAttribute('type'),'text')
  await page.getByRole('button',{name:'비밀번호 숨기기',exact:true}).click()
  await page.screenshot({path:dir+'/signup-320.png'})
+ const rankChoice=page.getByRole('checkbox',{name:/오늘의 콜렉터/})
+ assert.equal(await rankChoice.isChecked(),false)
+ await page.locator('form button[type=submit]').click()
+ await page.waitForURL(u=>u.hash.startsWith('#/login'))
+ await page.setViewportSize({width:390,height:900})
+ await open('/register?returnTo=/collection')
+ await userEmail().fill(email)
+ const signupNickname=page.locator('input[autocomplete="nickname"]')
+ await signupNickname.fill('abcdefghijklmnopqrst')
+ await page.locator('input[autocomplete="new-password"]').fill(first)
+ await rankChoice.check()
+ await page.locator('form button[type=submit]').click()
+ await page.getByRole('alert').waitFor()
+ assert.equal(attempts.filter(a=>a==='/auth/register').length,1)
+ await signupNickname.fill('Fixture Name')
+ choosingPublic=true
+ await page.screenshot({path:dir+'/signup-collector-choice-390.png'})
  await page.locator('form button[type=submit]').click()
  await page.waitForURL(u=>u.hash.startsWith('#/login'))
  await open('/verify-email?token='+verificationToken)
@@ -101,6 +118,6 @@ try{
  assert.equal(member.emailVerified,true)
  assert.deepEqual(errors,[])
  assert.deepEqual(external,[])
- assert.deepEqual(attempts,['/auth/register','/auth/email-verification/confirm','/auth/login','/auth/password-reset/request','/auth/password-reset/confirm','/auth/login','/auth/login'])
+ assert.deepEqual(attempts,['/auth/register','/auth/register','/auth/email-verification/confirm','/auth/login','/auth/password-reset/request','/auth/password-reset/confirm','/auth/login','/auth/login'])
  console.log('Browser auth UI: signup, verify, login, reset, reject old password, login; entirely isolated fixture')
 }finally{await browser.close()}

@@ -10,16 +10,19 @@ import static local.oripa.Api.*;
 
 @Service
 class AuthService {
-  final Db db;final PasswordEncoder passwords;final String dummyHash;
-  AuthService(Db db,PasswordEncoder passwords){this.db=db;this.passwords=passwords;this.dummyHash=passwords.encode(UUID.randomUUID().toString());}
+  final Db db;final CollectorService collectors;final PasswordEncoder passwords;final String dummyHash;
+  AuthService(Db db,PasswordEncoder passwords,CollectorService collectors){this.db=db;this.collectors=collectors;this.passwords=passwords;this.dummyHash=passwords.encode(UUID.randomUUID().toString());}
   String email(String input){String email=input==null?"":input.trim().toLowerCase(Locale.ROOT);if(email.length()>254||!email.matches("[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\\.[a-z]{2,63}"))throw fault(400,"VALIDATION_ERROR","이메일 형식을 확인해 주세요.","CORRECT_INPUT");return email;}
   void password(String p){if(p==null||p.length()<12||p.length()>64||p.getBytes(StandardCharsets.UTF_8).length>72||p.codePoints().anyMatch(c->Character.isISOControl(c)))throw fault(400,"VALIDATION_ERROR","비밀번호는 12~64자, UTF-8 72바이트 이하여야 합니다.","CORRECT_INPUT");}
-  Map<String,Object> register(String email,String password,String nickname){
+  Map<String,Object> register(String email,String password,String nickname){return register(email,password,nickname,false);}
+  Map<String,Object> register(String email,String password,String nickname,boolean collectorParticipation){
     String canonical=email(email);password(password);String nick=nickname==null?"":nickname.trim();
     if(!nick.matches("[\\p{L}\\p{N} _.-]{2,24}"))throw fault(400,"VALIDATION_ERROR","닉네임은 2~24자의 글자·숫자·공백·._-를 사용해 주세요.","CORRECT_INPUT");
+    String publicName=collectorParticipation?collectors.validateSignupChoice(nick):null;
     String hash=passwords.encode(password);UUID user=UUID.randomUUID();
     try{return db.tx(()->{
       db.write("insertMember",obj("user",user,"email",canonical,"nickname",nick,"hash",hash));
+      if(publicName!=null)collectors.saveNickname(user,publicName);
       db.write("memberAccounts",obj("user",user,"source",UUID.randomUUID(),"target",UUID.randomUUID(),"unknown",UUID.randomUUID()));
       db.write("memberConsents",obj("user",user));db.write("memberTerms",obj("user",user,"consent",UUID.randomUUID()));db.write("memberControl",obj("user",user));
       return view(db.one("memberById",obj("user",user)));

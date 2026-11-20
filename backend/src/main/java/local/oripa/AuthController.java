@@ -5,6 +5,7 @@ import java.time.*;
 import java.security.MessageDigest;
 import java.nio.charset.StandardCharsets;
 import jakarta.servlet.http.*;
+import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,7 +22,7 @@ import static local.oripa.Api.*;
 @RestController
 @RequestMapping("/api/v1/auth")
 class AuthController {
-  record Signup(@NotBlank @Size(max=254)String email,@NotNull @Size(max=72)String password,@NotBlank @Size(max=24)String nickname){}
+  record Signup(@NotBlank @Size(max=254)String email,@NotNull @Size(max=72)String password,@NotBlank @Size(max=24)String nickname,JsonNode collectorParticipation){}
   record Login(@NotBlank @Size(max=254)String email,@NotNull @Size(max=72)String password){}
   final AuthService auth;final SecurityContextRepository contexts;final CookieCsrfTokenRepository csrf;final SessionSecurityPolicy sessions;
   final Attempts attempts=new Attempts();final MemberMailService mail;
@@ -34,7 +35,9 @@ class AuthController {
   }
   @PostMapping("/register") ResponseEntity<?> register(@Valid @RequestBody Signup input,HttpServletRequest req){
     attempts.use("register:"+req.getRemoteAddr(),20);
-    Map<String,Object> member=new LinkedHashMap<>(auth.register(input.email(),input.password(),input.nickname()));
+    JsonNode choice=input.collectorParticipation();
+    if(choice!=null&&!choice.isNull()&&!choice.isBoolean())throw fault(400,"VALIDATION_ERROR","순위 공개 선택을 다시 확인해 주세요.","CORRECT_INPUT");
+    Map<String,Object> member=new LinkedHashMap<>(auth.register(input.email(),input.password(),input.nickname(),choice!=null&&choice.isBoolean()&&choice.booleanValue()));
     boolean requested=mail.scheduleSignupVerification(UUID.fromString(member.get("id").toString()));
     member.put("verificationRequested",requested);
     return ResponseEntity.status(201).body(ok(member));
