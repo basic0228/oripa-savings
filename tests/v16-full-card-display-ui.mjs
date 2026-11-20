@@ -17,7 +17,7 @@ try {
  const upgradeId='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
  const upgradePreview=()=>({supported:true,level:upgradeLevel,recordedLevel:upgradeLevel,suspended:false,totalAcquired:4,activeQuantity:4,usedQuantity:upgradeLevel?3:0,availableQuantity:upgradeLevel?1:4,nextCost:upgradeLevel?5:3,canUpgrade:!upgradeLevel,...(upgradeLevel?{latestActionId:upgradeId}:{})})
  const oid='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
- let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorName=null,qaAvailable=false,linkedFixture=false,unlinkFailure=true
+ let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorRows=false,collectorName=null,qaAvailable=false,linkedFixture=false,unlinkFailure=true
  page.on('pageerror',error=>errors.push(error.message))
  await page.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(7)
@@ -49,7 +49,7 @@ try {
       permittedFixtureWrites.push(p)
     }
     const value=p==='/auth/session'?{member:sessionMember,mailCapabilities:{delivery:'DISABLED',passwordReset:true,emailVerification:true}}:
-      p==='/collectors/today'?{available:collectorAvailable,items:collectorAvailable?[{rank:1,nickname:'별자리',points:7},{rank:1,nickname:'빛나무',points:7},{rank:3,nickname:collectorName??'종이별',points:5}]:[]}:
+      p==='/collectors/today'?{available:collectorAvailable,items:collectorAvailable&&collectorRows?[{rank:1,nickname:'별자리',points:7},{rank:1,nickname:'빛나무',points:7},{rank:3,nickname:collectorName??'종이별',points:5}]:[]}:
       p==='/me/collector-profile'?{available:collectorAvailable,participating:collectorName!==null,nickname:collectorName}:
       p==='/me/bank-links'?linkedState():
       p==='/catalog/filters'?{rarities:['N','R'],languages:['ko']}:
@@ -161,10 +161,17 @@ try {
  assert.equal(await page.locator('#collector-nickname').count(),0)
  collectorAvailable=true
  await page.goto(root+'/?rank-fixture=available#/collectors/today')
+ await page.getByText('오늘은 아직 순위가 없어요.',{exact:true}).waitFor()
+ assert.equal(await page.locator('.collector-page table').count(),0)
+ await page.screenshot({path:dir+'/collectors-empty-390.png'})
  await page.locator('#collector-nickname').fill('수집연습')
  assert.equal(await page.getByRole('button',{name:'순위 공개하기'}).isDisabled(),true)
  await page.locator('.collector-page input[type=checkbox]').check()
  await page.getByRole('button',{name:'순위 공개하기'}).click()
+ await page.getByText('순위 공개 설정을 저장했어요.',{exact:true}).waitFor()
+ await page.getByText('오늘은 아직 순위가 없어요.',{exact:true}).waitFor()
+ collectorRows=true
+ await page.getByRole('button',{name:'첫 페이지 / 새로고침',exact:true}).click()
  await page.getByText('수집연습',{exact:true}).waitFor()
  assert.deepEqual(await page.locator('.collector-page tbody tr td:first-child').allTextContents(),['1위','1위','3위'])
  await page.getByRole('button',{name:'공개 끄기',exact:true}).click()

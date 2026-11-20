@@ -54,7 +54,7 @@ onBeforeUnmount(()=>{disposed=true;++request})
    <template v-else-if="boardError"><p role="alert">{{boardError}}</p><button class="secondary" type="button" @click="loadBoard()">다시 불러오기</button></template>
    <p v-else-if="board&&!board.available">아직 오늘의 콜렉터를 이용할 수 없어요.</p>
    <template v-else-if="board?.available">
-    <p v-if="!board.items.length" role="status">표시할 순위가 아직 없어요.</p>
+    <p v-if="!board.items.length" role="status">오늘은 아직 순위가 없어요.</p>
     <table v-else aria-label="오늘의 콜렉터 순위"><thead><tr><th scope="col">순위</th><th scope="col">공개 닉네임</th><th scope="col">점수</th></tr></thead>
     <tbody><tr v-for="item in board.items" :key="item.nickname"><td>{{item.rank}}위</td><td>{{item.nickname}}</td><td>{{item.points}}점</td></tr></tbody></table>
     <div class="collector-actions"><button class="secondary" type="button" @click="loadBoard()">첫 페이지 / 새로고침</button><button v-if="board.nextCursor" class="secondary" type="button" @click="loadBoard(board.nextCursor)">다음 순위</button></div>

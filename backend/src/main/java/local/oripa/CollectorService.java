@@ -14,7 +14,7 @@ final class CollectorService {
   private static final ZoneId KST = ZoneId.of("Asia/Seoul");
   private static final int PAGE = 30;
   private final Db db;
-  private final boolean isolatedQa;
+  private final boolean isolatedQa, profileAvailable;
 
   CollectorService(Db db, RuntimePolicy policy, Environment env) {
     this.db=db;
@@ -23,6 +23,7 @@ final class CollectorService {
     isolatedQa=!policy.publicMode && env.getProperty("oripa.collector-qa-enabled", Boolean.class, false)
         && testUrl.equals(env.getProperty("spring.datasource.url",""))
         && testUrl.matches("jdbc:postgresql://127[.]0[.]0[.]1:[0-9]+/oripa_mock_test_run_[a-f0-9]{32}");
+    profileAvailable=policy.publicMode||isolatedQa;
   }
 
   record Choice(Boolean participating,String nickname) {}
@@ -30,7 +31,7 @@ final class CollectorService {
 
   Map<String,Object> profile() {
     UUID member=user();
-    if(!isolatedQa)return profileResult(false,null);
+    if(!profileAvailable)return profileResult(false,null);
     Map<String,Object> row=db.one("collectorProfile",obj("user",member));
     return profileResult(true,row==null?null:(String)row.get("public_nickname"));
   }
@@ -43,7 +44,7 @@ final class CollectorService {
 
   Map<String,Object> setProfile(Choice choice) {
     UUID member=user();
-    if(!isolatedQa)throw fault(503,"COLLECTOR_UNAVAILABLE","오늘의 콜렉터는 아직 준비 중이에요.","NONE");
+    if(!profileAvailable)throw fault(503,"COLLECTOR_UNAVAILABLE","오늘의 콜렉터는 아직 준비 중이에요.","NONE");
     if(choice==null||choice.participating()==null)throw invalid();
     if(!choice.participating()) {
       db.write("deleteCollectorProfile",obj("user",member));
@@ -57,7 +58,9 @@ final class CollectorService {
 
   Map<String,Object> today(String raw) {
     user();
-    if(!isolatedQa)return obj("available",false,"items",List.of());
+    // Production can opt in now. The existing ledger has no approved real receipt provenance.
+    // Do not reuse mock, sandbox, or unknown receipt records for real participants.
+    if(!isolatedQa)return obj("available",profileAvailable,"items",List.of());
     LocalDate day=LocalDate.now(KST);
     Cursor after=raw==null?null:readCursor(raw,day);
     var rows=db.list("visibleQaCollectorRanks",obj("start",day.atStartOfDay(KST).toInstant().toString(),
