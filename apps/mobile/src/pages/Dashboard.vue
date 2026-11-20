@@ -118,7 +118,7 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
     <section class="v16-home-packs" aria-labelledby="recommend-title">
       <div class="v16-section-head"><h2 id="recommend-title">어떤 시작이 끌리나요?</h2></div>
       <div class="chips v16-home-amounts" role="group" aria-label="추천 팩 저축 기준 금액"><button v-for="amount in [1000,5000,10000]" :key="amount" type="button" :disabled="!featuredPacks.some(p=>p.amountKrw===amount)" :class="{active:heroPack?.amountKrw===amount}" :aria-pressed="heroPack?.amountKrw===amount" @click="filter=amount">{{money(amount)}}</button></div>
-      <RouterLink v-if="heroPack" :to="{path:`/packs/${heroPack.id}`,query:filter?{amount:filter,from:'home'}:{from:'home'}}" class="v16-feature" :aria-label="heroPack.name+' 팩 살펴보기'">
+      <RouterLink v-if="heroPack" :to="{path:`/packs/${heroPack.id}`,query:filter?{amount:filter,from:'home'}:{from:'home'}}" class="v16-feature" :aria-label="(heroPack.catalogPackName??heroPack.name)+' 팩 살펴보기'">
         <span class="feature-bookmark" aria-hidden="true"><UiIcon name="pack"/></span>
         <div class="v16-feature-art"><PackShowcase :pack="heroPack" variant="hero"/></div>
         <div class="v16-feature-copy"><h3>{{heroPack.catalogPackName??heroPack.name}}</h3>
@@ -140,7 +140,7 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
     <p class="v16-visually-hidden result-count" role="status">{{catalogPending?'팩을 불러오는 중이에요.':visiblePacks.length+'개 팩'}}</p>
     <div class="v16-pack-list pack-grid">
       <RouterLink v-for="p in pickerPacks" :key="p.id" :to="{path:`/packs/${p.id}`,query:filter?{amount:filter}:undefined}" class="v16-pack-row pack-item">
-        <div class="v16-pack-row-art"><PackShowcase :pack="p" variant="list"/></div>
+        <div class="v16-pack-row-art" aria-hidden="true"><PackShowcase :pack="p" variant="list"/></div>
         <div class="v16-pack-row-copy"><h2>{{p.catalogPackName??p.name}}</h2><p><strong class="v16-price">{{money(p.amountKrw)}}</strong><span>카드 {{p.cardCount??p.cards.length}}장</span></p>
           <div class="v16-row-actions"><span class="v16-row-available"><UiIcon name="check"/> 둘러보기</span><span class="v16-row-action">팩 보기 <UiIcon name="chevron"/></span></div></div>
       </RouterLink>

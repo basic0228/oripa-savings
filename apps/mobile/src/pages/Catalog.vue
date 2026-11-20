@@ -83,7 +83,7 @@ function setKind(next:'series'|'cards'|'packs'){return router.replace({path:'/ca
  </section>
  <div class="catalog-grid" :class="{'catalog-grid--packs':effectiveKind==='packs'}">
   <article v-for="row in rows" :key="row.id" class="catalog-item">
-   <RouterLink v-if="kind==='packs'&&!packId" :to="`/catalog/packs/${row.id}`"><div class="pack-stage"><PackArtwork :image-url="row.imageUrl" :name="row.name" variant="list"/></div><h2>{{row.name}}</h2><p>{{product(row).seriesName}}</p><p v-if="product(row).amountKrw">{{product(row).amountKrw?.toLocaleString('ko-KR')}}원 모의저축</p><small>구성 카드 {{product(row).cardCount}}장 보기 →</small></RouterLink>
+   <RouterLink v-if="kind==='packs'&&!packId" :to="`/catalog/packs/${row.id}`"><div class="pack-stage" aria-hidden="true"><PackArtwork :image-url="row.imageUrl" :name="row.name" variant="list"/></div><h2>{{row.name}}</h2><p>{{product(row).seriesName}}</p><p v-if="product(row).amountKrw">{{product(row).amountKrw?.toLocaleString('ko-KR')}}원 저축 기준</p><small>구성 카드 {{product(row).cardCount}}장 보기 →</small></RouterLink>
    <template v-else><CatalogArt :image-url="row.imageUrl" :name="row.name"/><h2>{{row.name}}</h2><p>{{card(row).cardNumber}}</p><small>{{card(row).rarity}} · {{card(row).language||'언어 미분류'}}</small></template>
   </article>
  </div>
