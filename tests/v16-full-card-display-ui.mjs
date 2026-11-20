@@ -145,7 +145,7 @@ try {
   await openCardButton.waitFor()
   assert.equal(await openCardButton.count(),1)
   if(entry==='keyboard'){
-   await page.locator('.v16-transaction-back').focus()
+   await page.locator('.layout-back').focus()
    await page.keyboard.press('Tab')
    assert.equal(await openCardButton.evaluate(el=>document.activeElement===el),true)
    await page.keyboard.press('Enter')
