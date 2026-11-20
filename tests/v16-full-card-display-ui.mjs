@@ -17,12 +17,13 @@ try {
  const upgradeId='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
  const upgradePreview=()=>({supported:true,level:upgradeLevel,recordedLevel:upgradeLevel,suspended:false,totalAcquired:4,activeQuantity:4,usedQuantity:upgradeLevel?3:0,availableQuantity:upgradeLevel?1:4,nextCost:upgradeLevel?5:3,canUpgrade:!upgradeLevel,...(upgradeLevel?{latestActionId:upgradeId}:{})})
  const oid='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
- let historyFixture=false, historyReads=0, mailAvailable=true; let collectionMode='one', biggerCollection=[]; let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorRows=false,collectorName=null,qaAvailable=false,linkedFixture=false,unlinkFailure=true
+ let historyFixture=false, historyReads=0, mailAvailable=true; let collectionMode='one', biggerCollection=[]; let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorError=false,collectorRows=false,collectorName=null,qaAvailable=false,linkedFixture=false,unlinkFailure=true
  page.on('pageerror',error=>errors.push(error.message))
  await page.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(7)
     if(u.origin!==root)return r.abort()
     if(!u.pathname.startsWith('/api/'))return req.method()==='GET'?r.continue():r.abort()
+    if(p==='/collectors/today'&&collectorError)return r.fulfill({status:503,json:{error:{code:'FIXTURE_RANK_UNAVAILABLE'}}})
     if(req.method()!=='GET'){
       if(p==='/auth/logout'){
        permittedFixtureWrites.push(p);sessionMember=null
@@ -223,7 +224,7 @@ try {
   const rect=loc=>loc.evaluate(el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})
   assert.equal(await header.count(),1,name);assert.equal(await page.getByRole('heading',{level:1}).count(),1,name)
   const hr=await rect(header),mr=await rect(main);assert.equal(hr[3],64,name);assert.equal(hr[0],mr[0],name);assert.equal(hr[2],mr[2],name)
-  if(['/','/oripa','/my','/collection','/catalog'].includes(route)){
+  if(['/','/oripa','/my','/collection','/catalog','/collectors/today'].includes(route)){
    const g=[hr,await rect(header.locator('.v16-wordmark')),await rect(header.locator('.member-avatar'))]
    assert.equal(g[2][2],44);assert.equal(g[2][3],44)
    if(layoutRects.has(width))assert.deepEqual(g,layoutRects.get(width),name);else layoutRects.set(width,g)
@@ -233,7 +234,7 @@ try {
   ['home','/','.v16-month.binder-page'],['packs','/oripa','.v16-pack-list .v16-pack-row'],
   ['packdetail','/packs/'+packId,'.v16-pack-detail.binder-page'],['catalog','/catalog','.v16-catalog-landing .original-series-shelf'],
   ['series','/catalog/series/springfire','.v16-series-intro.binder-page'],['my','/my','.v16-my-links'],
-  ['history','/history','.v16-history-filters'],['collection','/collection','.collection-book.binder-page']
+  ['rank','/collectors/today','.collector-page .v16-menu-intro'],['history','/history','.v16-history-filters'],['collection','/collection','.collection-book.binder-page']
  ]
  for(const width of [320,390,1280]){
   await page.setViewportSize({width,height:844})
@@ -367,6 +368,14 @@ try {
  await page.getByText('오늘은 아직 순위가 없어요.',{exact:true}).waitFor()
  assert.equal(await page.locator('.collector-page table').count(),0)
  await page.screenshot({path:dir+'/collectors-empty-390.png'})
+ collectorError=true
+ await page.goto(root+'/?rank-fixture=error#/collectors/today')
+ await page.locator('.collector-panel [role=alert]').waitFor()
+ assert.equal(await page.locator('.collector-panel table,.collector-empty').count(),0)
+ collectorError=false
+ await page.locator('.collector-panel').first().getByRole('button').click()
+ await page.locator('.collector-empty').waitFor()
+
  await page.locator('#collector-nickname').fill('수집연습')
  assert.equal(await page.getByRole('button',{name:'순위 공개하기'}).isDisabled(),true)
  await page.locator('.collector-page input[type=checkbox]').check()

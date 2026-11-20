@@ -311,3 +311,14 @@
 .app-v16-publishing .v16-oripa-title img{grid-column:3}
 .v16-pack-detail .v16-pack-showcase{margin-top:0}
 .v16-transaction-header:empty{display:none}
+/* Main-menu notebook covers share the app's paper, blue and gold palette. */
+.v16-menu-intro{display:grid;justify-items:center;text-align:center;margin:4px 0 12px;padding:14px 17px 13px}
+.v16-menu-intro h1{font:400 clamp(27px,7vw,42px)/1.12 var(--display-face);color:var(--ui-ink);margin:0}
+.v16-menu-intro p{max-width:40ch;margin:5px 0 0;color:var(--ui-muted);font-size:13px;line-height:1.55;text-wrap:pretty}
+.v16-shelf-filters{gap:8px;margin-bottom:8px}
+.v16-shelf-filters select,.v16-shelf-filters a{min-height:44px}
+.v16-shelf-filters a{display:inline-flex;align-items:center}
+.v16-shelf-rarities{gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.v16-shelf-rarities button{min-width:44px;min-height:44px;padding-inline:11px}
+.v16-shelf-rarities button[aria-pressed=true]{border-color:#d6b95f;background:#ffdf83;color:var(--ui-ink)}
+.v16-shelf-filters :is(select,a):focus-visible,.v16-shelf-rarities button:focus-visible{outline:2px solid #3c5e80;outline-offset:2px}
