@@ -10,14 +10,14 @@ try {
  const member={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',email:'qa@example.invalid',nickname:'화면 검수'}
  const packId='aaaaaaaa-bbbb-4bbb-8bbb-aaaaaaaaaaaa'
  const oid='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
- let cards=[],pack
+ let cards=[],pack,sessionMember=member
  page.on('pageerror',error=>errors.push(error.message))
  await page.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(7)
     if(u.origin!==root)return r.abort()
     if(!u.pathname.startsWith('/api/'))return req.method()==='GET'?r.continue():r.abort()
     if(req.method()!=='GET'){writes.push(p);return r.abort()}
-    const value=p==='/auth/session'?{member,mailCapabilities:{delivery:'DISABLED'}}:
+    const value=p==='/auth/session'?{member:sessionMember,mailCapabilities:{delivery:'DISABLED',passwordReset:true,emailVerification:true}}:
       p==='/catalog/filters'?{rarities:['N','R'],languages:['ko']}:
       p==='/catalog/cards'?{items:[],total:0}:
       p==='/catalog/preview-pool'?{ids:[]}:
@@ -41,11 +41,16 @@ try {
     const dimensions=await loc.evaluate(el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,frame:!!el.querySelector('header'),title:!!el.querySelector('h2'),code:!!el.querySelector('footer')}})
     assert.ok(dimensions.w>0 && Math.abs(dimensions.w/dimensions.h - 63/88)<.03, JSON.stringify(dimensions))
     assert.ok(dimensions.frame&&dimensions.title&&dimensions.code)
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth ? [...document.querySelectorAll("body *")].filter(x=>x.getBoundingClientRect().right>innerWidth+1).slice(0,15).map(x=>[x.className,x.getBoundingClientRect().right]) : []); assert.deepEqual(overflow,[],name+" "+width)
     if(name)await loc.screenshot({path:dir+'/'+name+'-'+width+'.png'})
  }
- for(const width of [1280,390]) {
+ for(const width of [1280,390,320]) {
    await page.setViewportSize({width,height:900})
+   await page.goto(root+'/#/');
+   await page.locator('.first-pack-preview').waitFor();
+   await page.getByRole('button',{name:'다시 불러오기',exact:true}).waitFor();
+   assert.equal(await page.locator('.preview-pack-button').isDisabled(),true);
+   assert.equal(await page.locator('.preview-card.visible').count(),0);
    await page.goto(root+'/#/catalog')
    const search=page.locator('.catalog-controls input')
    await search.fill('SF01-001')
@@ -60,6 +65,14 @@ try {
    await page.goto(root+'/#/transaction/'+oid)
    await check('.springfire-card',width,'receipt')
  }
+ sessionMember=null
+ await page.goto(root+'/?auth-fixture=anonymous#/login')
+ const password=page.locator('input[autocomplete="current-password"]')
+ await password.waitFor()
+ await page.getByRole('button',{name:'비밀번호 보기',exact:true}).click()
+ assert.equal(await password.getAttribute('type'),'text')
+ await page.getByRole('button',{name:'비밀번호 숨기기',exact:true}).click()
+ assert.equal(await password.getAttribute('type'),'password')
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[])
- console.log('Catalogue, pack candidates, binder, receipt: full 63:88 card with frame/name/code at 1280 and 390, no API writes')
+ console.log('Catalogue, pack candidates, binder, receipt: full 63:88 card with frame/name/code at 1280, 390 and 320; empty preview and password toggle; no API writes')
 } finally {await browser.close()}

@@ -33,7 +33,7 @@ const router = createRouter({ history: createWebHashHistory(), scrollBehavior(to
   { path: '/packs/:id', component: PackFlow }, { path: '/packs/:id/source/:catalogPackId', component: PackFlow }, { path: '/transaction/:id', component: Transaction }
 ] })
 router.beforeEach(async to => {
-  if (to.path === '/accounts' && !simulationControlsEnabled) return '/my'
+  if (to.path === '/accounts' && !simulationControlsEnabled) return {path:'/accounts/linked',query:to.query}
   if (!serverMode) return true
   const auth = useAuth(pinia)
   try { await auth.ensure() } catch { auth.ready = true; return publicBrowsePath(to.path) || authPath(to.path) ? true : loginLocation(to.path) }

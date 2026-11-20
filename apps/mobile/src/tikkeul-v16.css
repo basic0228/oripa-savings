@@ -5,3 +5,26 @@
 .topbar{background:linear-gradient(#fffaf0d9,#fffaf0d9),url('/assets/brand/paper.webp');border-color:var(--paper-edge)}
 .original-search{padding-block:20px;border-block-end:1px solid var(--ui-border)}
 .original-search>h2{font-family:TikkeulJua,'Malgun Gothic',sans-serif;font-weight:400}
+.password-toggle{justify-self:start;min-height:44px;min-width:44px;margin-block:-9px 0;text-align:left}
+/* v1.6 shared surfaces: editorial slate, ivory paper, gold emphasis. Card fronts keep their own palettes. */
+.app-shell{background-color:var(--ui-paper)}
+.app-shell :is(.summary-panel,.my-summary,.history-summary,.bank-empty,.bank-context,.hero-panel,.first-pack-preview){background-color:var(--ui-surface);border-color:var(--paper-edge)}
+.app-shell :is(.primary,.preview-primary){background:var(--ui-brand);color:#fff}
+.app-shell :is(.secondary,.text-link){color:var(--ui-brand)}
+.app-shell :is(.primary,.secondary,.password-toggle):focus-visible{outline:3px solid var(--ui-brand);outline-offset:3px}
+.app-shell :is(.eyebrow,.muted){color:var(--ui-muted)}
+.app-shell :is(.my-summary,.history-summary,.bank-empty,.first-pack-preview,.auth-card){box-shadow:var(--paper-shadow)}
+.app-shell :is(h1,h2,p){overflow-wrap:anywhere}
+@media(max-width:360px){
+ .app-shell .topbar{gap:6px;padding-inline:10px}
+ .app-shell .topbar .edition{display:none}
+ .app-shell .member-tools{gap:6px;min-width:0;margin-left:auto}
+ .app-shell .member-tools>a{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .app-shell .v16-wordmark{font-size:17px;gap:5px}
+ .app-shell .v16-wordmark img{width:26px;height:26px}
+}
+.home-amount-tabs{grid-column:1/-1;margin:0}
+.home-amount-tabs [aria-pressed=true]{background:var(--paper-yellow);border-color:var(--paper-edge);color:var(--ui-ink)}
+.v16-month-controls,.v16-pagination{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.v16-month-controls button,.v16-pagination button{width:auto;margin:0;min-height:44px}
+.v16-pagination{justify-content:center;margin-block:20px}

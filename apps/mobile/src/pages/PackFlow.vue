@@ -39,7 +39,7 @@ const dailyRewardQuota=ref<DailyRewardQuota>()
 const scenario = ref<Scenario>('SUCCESS')
 const candidateCards=computed(()=>pack.value?packCardsByRarity(pack.value):[])
 const packDescription=computed(()=>pack.value?.description.replace(/[,，]\s*$/,'.'))
-const listLocation=computed(()=>({path:'/oripa',query:route.query.amount?{amount:String(route.query.amount)}:{}}))
+const listLocation=computed(()=>({path:route.query.from==='home'?'/':'/oripa',query:route.query.amount?{amount:String(route.query.amount)}:{}}))
 const cardChance=(id:string)=>{const value=cardProbability(pack.value,id);return value===undefined?'확인 중':(value*100).toLocaleString('ko-KR',{maximumFractionDigits:6})+'%'}
 const money = (n: number) => `${n.toLocaleString('ko-KR')}원`
 const payload = () => ({ packId: pack.value.id, packVersionId: pack.value.versionId, sourceAccountId: sourceId.value, targetAccountId: targetId.value, ...(pack.value.catalogPackId?{catalogPackId:pack.value.catalogPackId}:{}),...(pack.value.probabilityVersionId?{probabilityVersionId:pack.value.probabilityVersionId}:{}) })
@@ -128,6 +128,7 @@ onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefi
           <div class="detail-amount"><small>{{simulationControlsEnabled?'이 팩의 모의저축 금액':'저축 기준 금액'}}</small><strong>{{money(pack.amountKrw)}}</strong></div>
           <p class="small-note">도착 확인 후 카드 한 장이 내 컬렉션에 담겨요.<br>같은 카드가 다시 나올 수 있어요.</p>
           <p v-if="!simulationControlsEnabled" class="small-note" role="status">저축 이체와 팩 개봉은 아직 이용할 수 없어요. 이 팩의 구성 카드는 아래에서 볼 수 있어요.</p>
+          <button v-if="!simulationControlsEnabled&&serverMode&&personal" type="button" class="text-link account-settings-link" @click="accountSettings">저축 계좌 확인</button>
           <button v-if="simulationControlsEnabled" class="primary pack-open-button" @click="openPack" :disabled="detailLoading||!detailReady||(personal&&(!store.preparationReady||!!store.pending))">{{personal?'팩 개봉하기':'로그인하고 팩 개봉하기'}} <span aria-hidden="true">↗</span></button><RouterLink v-if="store.pending" :to="`/transaction/${store.pending.opening.id}`" class="text-link">이전 결과 이어보기 →</RouterLink>
         </div>
       </div>

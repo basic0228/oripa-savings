@@ -75,6 +75,9 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
   <div v-if="state?.available" class="bank-context"><span class="bank-environment" v-if="state.environment==='SANDBOX'||state.environment==='TEST'"><i aria-hidden="true"></i>테스트 환경</span><p class="bank-readonly"><UiIcon name="shield"/><span>{{state.transferConsentEnabled?'조회·이체 테스트용 · 실제 돈은 이동하지 않아요.':'조회 전용 · 실제 이체는 지원하지 않아요.'}}</span></p></div>
   <p v-if="message" ref="statusElement" role="status" tabindex="-1" class="bank-status"><UiIcon name="check"/><span>{{message}}</span></p>
   <p v-if="error&&!confirm" class="alert" role="alert">{{error}}</p>
+  <section v-if="!simulationControlsEnabled&&route.query.configure==='savings'" class="bank-context" aria-labelledby="savings-availability-title">
+   <div><h2 id="savings-availability-title">저축 계좌 설정</h2><p>저축 이체를 이용할 수 있게 되면 본인 명의의 서로 다른 출금 계좌와 저축 계좌를 선택할 수 있어요.</p><RouterLink v-if="route.query.returnTo" :to="safeReturnTo(route.query.returnTo)" class="text-link">팩 상세로 돌아가기</RouterLink></div>
+  </section>
   <SavingsAccountSettings v-if="simulationControlsEnabled && state" :state="state" :busy="busy"/>
   <div v-if="loading" role="status" class="bank-loading"><span>연결한 계좌를 확인하고 있어요.</span><div aria-hidden="true" class="bank-skeleton-grid"><div v-for="n in 2" :key="n"><i></i><i></i><i></i></div></div></div>
   <div v-else-if="state&&!state.available" class="bank-empty bank-unavailable"><span class="bank-empty-icon" aria-hidden="true"><UiIcon name="accounts"/></span><h2>실제 계좌 연결을 준비하고 있어요.</h2><p>계좌 연결이 가능해지면 여기에서 안내할게요.</p></div>

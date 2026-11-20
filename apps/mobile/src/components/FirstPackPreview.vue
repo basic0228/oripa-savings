@@ -11,14 +11,20 @@ const destination = computed(() => safeReturnTo(props.preparationPath))
 const action = computed(() => props.signedIn ? destination.value : loginLocation(destination.value, '/register'))
 const ids=ref<string[]>([]),selected=ref<CatalogCard>(),ready=ref(false),error=ref('')
 let generation=0,disposed=false
-onMounted(async()=>{try{ids.value=await previewPool()}catch{}finally{if(!disposed)ready.value=true}})
+async function loadPool(){
+ ready.value=false;error.value=''
+ try{const pool=await previewPool();if(!disposed){ids.value=pool;if(!pool.length)error.value='아직 미리 볼 수 있는 카드가 없어요.'}}
+ catch{if(!disposed)error.value='미리보기 카드를 불러오지 못했어요.'}
+ finally{if(!disposed)ready.value=true}
+}
+onMounted(loadPool)
 const announcement = computed(() => error.value || (state.value === 'closed' ? '체험용 미리보기입니다. 카드는 저장되거나 지급되지 않습니다.' : state.value === 'opening' ? '체험 팩을 열고 있습니다.' : (selected.value?.name ?? '첫걸음')+' 카드가 나타났습니다. 미리보기이며 저장되지 않습니다.'))
 async function open() {
- if(state.value!=='closed'||!ready.value)return
+ if(state.value!=='closed'||!ready.value||!ids.value.length)return
  const run=++generation,start=performance.now(),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
  state.value='opening';error.value='';selected.value=undefined
  const id=choosePreviewId(ids.value)
- try{const result=id?await catalogCard(id):undefined;if(disposed||run!==generation)return;selected.value=result
+ try{if(!id)throw new Error('Preview pool empty');const result=await catalogCard(id);if(disposed||run!==generation)return;selected.value=result
  const reveal=()=>{if(!disposed&&run===generation){state.value='revealed';timer=undefined}}
  const delay=reduced?0:Math.max(0,700-(performance.now()-start));if(delay===0)reveal();else timer=setTimeout(reveal,delay)
  }catch{if(!disposed&&run===generation){state.value='closed';error.value='카드를 불러오지 못했어요. 다시 체험해 주세요.'}}
@@ -47,17 +53,15 @@ onBeforeUnmount(()=>{disposed=true;generation++;clearTimeout(timer)})
       <div v-if="state === 'opening'" class="preview-glow" aria-hidden="true"></div>
       <div class="preview-card" :class="{visible:state==='revealed','catalog-preview':!!selected}" :aria-hidden="state!=='revealed'" role="group" :aria-label="(selected?.name??'첫걸음')+' · 미리보기 · 저장되지 않음'">
         <template v-if="selected"><CatalogArt :image-url="selected.imageUrl" :name="selected.name"/><div class="catalog-preview-caption"><strong>{{selected.name}}</strong><small>{{selected.cardNumber}} · {{selected.rarity}} · {{selected.language}}</small></div></template>
-        <template v-else-if="!ids.length">        <div class="card-meta"><span>오리파 · 첫걸음</span><span>01</span></div>
-        <div class="first-step-art" aria-hidden="true"><i></i><i></i><i></i><b>✦</b></div>
-        <div class="first-step-copy"><span>모든 시작을 기억해요</span><strong>첫걸음</strong><p>작은 시작을 기억하는 조각</p><small class="preview-result-badge">미리보기 · 저장되지 않음</small></div>
-</template>
+
       </div>
-      <button v-if="state !== 'revealed'" type="button" class="preview-pack-button" @click="open" :disabled="state === 'opening' || !ready" :aria-label="state === 'opening' ? '체험 팩 열리는 중' : '체험 팩 열기'">
+      <button v-if="state !== 'revealed'" type="button" class="preview-pack-button" @click="open" :disabled="state === 'opening' || !ready || !ids.length" :aria-label="state === 'opening' ? '체험 팩 열리는 중' : '체험 팩 열기'">
         <span class="preview-packet" aria-hidden="true"><span class="packet-lid"></span><span class="packet-body"><span class="packet-label">오리파 · 작은 시작</span><span class="packet-symbol">✦</span><span class="packet-title">작은 저축,<br>새로운 발견.</span><span class="packet-foot">카드 도감 · 저장되지 않는 체험</span></span></span>
         <span class="preview-open-label">{{!ready?'카드 준비 중…':state === 'opening' ? '열리는 중…' : '체험 팩 열기'}} <span aria-hidden="true">{{state === 'opening' ? '·' : '↗'}}</span></span>
       </button>
 
-      <p v-if="ids.length" class="preview-probability-note">도감 카드 중 균등하게 보여드려요. 실제 팩의 구성 확률과는 달라요.</p>
+      <div v-if="error" class="preview-probability-note"><p>{{error}}</p><button class="secondary" type="button" @click="loadPool">다시 불러오기</button></div>
+      <p v-else-if="ids.length" class="preview-probability-note">도감 카드 중 균등하게 보여드려요. 실제 팩의 구성 확률과는 달라요.</p>
     </div>
   </section>
 </template>
