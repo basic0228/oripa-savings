@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import LayoutHeading from '../components/LayoutHeading.vue'
 import {simulationControlsEnabled} from '../api/mode.js'
-import { computed, inject, ref, watch } from 'vue'
+import { computed, inject, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type {Card,CollectionEntry,OpeningView} from '../../../../packages/contracts/index.js'
 import GeoCard from '../components/GeoCard.vue'
 import CollectionUpgrade from '../components/CollectionUpgrade.vue'
+import { binderPage,binderPageSize,createBinderPockets } from '../data/collection-binder.js'
 import PackShowcase from '../components/PackShowcase.vue'
 import FirstPackPreview from '../components/FirstPackPreview.vue'
 import { statusText, transferDisplayKey } from '../api/ux-copy.js'
@@ -36,8 +37,9 @@ const seriesCollection=computed(()=>store.collection.filter(c=>collectionSeries.
 const catalogSeries=computed(()=>originalSeries.find(s=>s.code===collectionSeries.value))
 const ownedSeriesIds=computed(()=>new Set(seriesCollection.value.flatMap(c=>c.card.originalArt && c.count>0 ? [c.card.originalArt.id] : [])))
 const seriesOwnedCount=computed(()=>catalogSeries.value?.cards.filter(c=>ownedSeriesIds.value.has(c.id)).length??0)
-const missingSeriesCards=computed(()=>catalogSeries.value?.cards.filter(c=>!ownedSeriesIds.value.has(c.id) && (rarity.value==='전체'||c.rarity===rarity.value))??[])
 const selectedCard=computed(()=>store.collection.find(c=>c.card.id===selectedCardId.value))
+const upgradeControl=ref<InstanceType<typeof CollectionUpgrade>>()
+async function openUpgrade(undo:boolean){cardDialogOpen.value=false;await nextTick();await upgradeControl.value?.open(undo)}
 const selectedCardHistory=computed(()=>store.history.filter(v=>v.grant?.card.id===selectedCard.value?.card.id))
 function openCard(entry:CollectionEntry){selectedCardId.value=entry.card.id;cardDialogOpen.value=true}
 watch(collectionSeries,()=>rarity.value='전체')
@@ -52,12 +54,15 @@ function shiftMonth(offset:number){
  month.value=date.toISOString().slice(0,7)
 }
 const heroPack=computed(()=>featuredPacks.value.find(p=>p.amountKrw===filter.value)??packs.value[0])
-const collectionPage=ref(1), collectionPageSize=24
+const collectionPage=ref(1)
 watch([rarity,collectionSeries],()=>{collectionPage.value=1})
 const visiblePacks = computed(() => packs.value.filter(p => !filter.value || p.amountKrw === filter.value))
 const visibleCollection = computed(() => seriesCollection.value.filter(c => rarity.value === '전체' || c.card.rarity === rarity.value))
-const collectionPageCount=computed(()=>Math.max(1,Math.ceil(visibleCollection.value.length/collectionPageSize)))
-const collectionPageItems=computed(()=>visibleCollection.value.slice((collectionPage.value-1)*collectionPageSize,collectionPage.value*collectionPageSize))
+const knownCards=originalSeries.flatMap(s=>s.cards)
+const catalogueFilter=computed(()=>collectionSeries.value==='전체'?knownCards:catalogSeries.value?.cards??[])
+const binderItems=computed(()=>createBinderPockets(seriesCollection.value,knownCards,catalogueFilter.value,rarity.value))
+const collectionPageCount=computed(()=>Math.max(1,Math.ceil(binderItems.value.length/binderPageSize)))
+const collectionPageItems=computed(()=>binderPage(binderItems.value,Math.min(collectionPage.value,collectionPageCount.value)))
 watch(collectionPageCount,value=>{collectionPage.value=Math.min(collectionPage.value,value)})
 const historyFilters=[{id:'전체',name:'전체'},{id:'COMPLETE',name:'완료'},{id:'PENDING',name:'확인 중'},{id:'FAILED',name:'실패'}]
 const history = computed(() => store.history.filter(v => {
@@ -171,28 +176,36 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
   <template v-else-if="route.path === '/collection'">
     <section class="v16-notebook-title"><h1 class="brush-mark">내 도감</h1><p v-if="dashboardState==='ready'">{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장</p></section>
     <div class="collection-filters"><label>시리즈<select v-model="collectionSeries" aria-label="컬렉션 시리즈"><option>전체</option><option v-for="key in collectionSeriesOptions" :key="key" :value="key">{{seriesLabel(key)}}</option></select></label><RouterLink to="/history" class="text-link">전체 저축 기록 보기 →</RouterLink></div>
-    <div class="chips" aria-label="카드 등급 선택"><button v-for="r in ['전체',...new Set(catalogSeries?.cards.map(c=>c.rarity)??seriesCollection.map(c=>c.card.rarity))]" :key="r" :class="{active:rarity===r}" :aria-pressed="rarity===r" @click="rarity=r">{{r}}</button></div>
+    <div class="chips" aria-label="카드 등급 선택"><button v-for="r in ['전체',...new Set([...catalogueFilter.map(c=>c.rarity),...seriesCollection.map(c=>c.card.rarity)])]" :key="r" :class="{active:rarity===r}" :aria-pressed="rarity===r" @click="rarity=r">{{r}}</button></div>
     <section class="collection-book binder-page" aria-label="카드 보관 바인더">
       <div v-if="dashboardState==='ready'" class="v16-book-progress"><span>{{catalogSeries?.name??'오리지널 카드'}} 수집률</span><progress :value="catalogSeries?seriesOwnedCount:allOriginalOwned" :max="catalogSeries?.cards.length??allOriginalIds.size" aria-label="수집률"/><strong>{{catalogSeries?seriesOwnedCount:allOriginalOwned}} / {{catalogSeries?.cards.length??allOriginalIds.size}}종</strong></div>
     <p v-if="dashboardState==='loading'" class="empty" role="status">내 도감을 펼치고 있어요.</p>
     <div v-else-if="dashboardState==='error'" class="empty"><p>내 도감을 불러오지 못했어요.</p><button class="text-link v16-text-button" type="button" @click="refreshDashboard">다시 시도</button></div>
     <div v-else-if="!visibleCollection.length" class="empty"><p>{{collectionEmpty}}</p><button v-if="store.collection.length" class="text-link v16-text-button" type="button" @click="clearCollectionFilters">필터 초기화</button><RouterLink v-else to="/oripa" class="text-link">팩 둘러보기 →</RouterLink></div>
-    <div v-else class="collection-grid"><article v-for="c in collectionPageItems" :key="c.card.id"><button class="card-open" @click="openCard(c)" :aria-label="c.card.name+' 카드 상세 보기'"><GeoCard :card="c.card" :effect-level="c.upgrade?.level" /><span class="card-open__hint">카드 자세히 보기 ↗</span></button><h3>{{c.card.name}} <small>×{{c.count}}</small></h3><p>{{seriesLabel(seriesKey(c.card))}} · {{c.card.rarity}}</p><CollectionUpgrade v-if="serverMode&&c.upgrade?.supported" :entry="c" /></article></div>
-      <div v-if="dashboardState==='ready'&&!visibleCollection.length" class="v16-empty-pages" aria-hidden="true"><span v-for="n in 9" :key="n"><UiIcon name="savings"/></span></div>
+    <div v-if="dashboardState==='ready'" class="collection-grid v16-pocket-grid" aria-label="카드 포켓">
+      <article v-for="pocket in collectionPageItems" :key="pocket.key" class="v16-pocket" :data-pocket="pocket.kind" :data-pocket-key="pocket.key">
+        <button v-if="pocket.kind==='owned'" type="button" class="card-open v16-pocket-button" @click="openCard(pocket.entry)" :aria-label="pocket.entry.card.name+' 카드 상세 보기'">
+          <span class="v16-pocket-face"><GeoCard :card="pocket.entry.card" :effect-level="pocket.entry.upgrade?.level" /></span>
+          <span class="v16-pocket-caption"><strong>{{pocket.entry.card.name}} <small>×{{pocket.entry.count}}</small></strong><small>{{pocket.entry.card.rarity}}</small></span>
+        </button>
+        <div v-else class="v16-pocket-blank" :aria-hidden="pocket.kind==='empty'?'true':undefined">
+          <span class="v16-pocket-face"><UiIcon name="savings" aria-hidden="true"/></span>
+          <span v-if="pocket.kind==='missing'" class="v16-visually-hidden">미획득: {{pocket.card.name}}</span>
+        </div>
+      </article>
+    </div>
     </section>
-    <section v-if="catalogSeries&&dashboardState==='ready'" class="v16-series-progress" aria-labelledby="series-progress-title">
-      <h2 id="series-progress-title">{{catalogSeries.name}} 수집 현황</h2>
-      <p>전체 {{catalogSeries.cards.length}}종 중 {{seriesOwnedCount}}종 수집</p>
-      <progress :value="seriesOwnedCount" :max="catalogSeries.cards.length" :aria-label="catalogSeries.name+' 수집 진행률'"/>
-      <details v-if="missingSeriesCards.length">
-        <summary>아직 모으지 못한 카드 {{missingSeriesCards.length}}종</summary>
-        <ul class="v16-binder-pockets"><li v-for="card in missingSeriesCards" :key="card.id">
-          <span aria-hidden="true" class="v16-empty-pocket">?</span><strong>{{card.name}}</strong><small>{{card.id}} · {{card.rarity}}</small><small>미획득</small>
-        </li></ul>
-      </details>
-    </section>
-    <nav v-if="collectionPageCount>1" class="v16-pagination" aria-label="도감 페이지"><button class="secondary" :disabled="collectionPage<=1" @click="collectionPage--">이전</button><span role="status">{{collectionPage}} / {{collectionPageCount}}</span><button class="secondary" :disabled="collectionPage>=collectionPageCount" @click="collectionPage++">다음</button></nav>
-    <ModalDialog v-if="selectedCard" v-model:open="cardDialogOpen" :title="selectedCard.card.name" labelled-by="collection-card-title" class="collection-card-dialog"><div class="collection-card-detail"><GeoCard :card="selectedCard.card" :effect-level="selectedCard.upgrade?.level"/></div><dl class="card-metadata"><div><dt>시리즈</dt><dd>{{seriesLabel(seriesKey(selectedCard.card))}}</dd></div><div v-if="selectedCard.card.originalArt?.id||selectedCard.card.cardNumber"><dt>카드 번호</dt><dd>{{selectedCard.card.originalArt?.id??selectedCard.card.cardNumber}}</dd></div><div><dt>보유</dt><dd>{{selectedCard.count}}장 · {{selectedCard.card.rarity}}</dd></div></dl><p v-if="selectedCard.card.originalArt?.quote" class="card-quote">{{selectedCard.card.originalArt.quote}}</p><p v-if="selectedCard.card.originalArt?.story">{{selectedCard.card.originalArt.story}}</p><section class="card-records"><h3>이 카드의 획득 기록</h3><p v-if="!selectedCardHistory.length" class="muted">개별 기록은 전체 저축 기록에서 확인해 주세요.</p><RouterLink v-for="record in selectedCardHistory" :key="record.opening.id" :to="`/transaction/${record.opening.id}`" @click="cardDialogOpen=false">{{new Date(record.opening.createdAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}} · {{record.opening.packName}} →</RouterLink></section><template #actions><RouterLink to="/history" class="secondary" @click="cardDialogOpen=false">전체 저축 기록 보기 →</RouterLink></template></ModalDialog>
+
+    <nav v-if="dashboardState==='ready'&&collectionPageCount>1" class="v16-pagination" aria-label="도감 페이지"><button class="secondary" :disabled="collectionPage<=1" @click="collectionPage--">이전</button><span role="status">{{collectionPage}} / {{collectionPageCount}}</span><button class="secondary" :disabled="collectionPage>=collectionPageCount" @click="collectionPage++">다음</button></nav>
+    <ModalDialog v-if="selectedCard" v-model:open="cardDialogOpen" :title="selectedCard.card.name" labelled-by="collection-card-title" class="collection-card-dialog"><div class="collection-card-detail"><GeoCard :card="selectedCard.card" :effect-level="selectedCard.upgrade?.level"/></div><dl class="card-metadata"><div><dt>시리즈</dt><dd>{{seriesLabel(seriesKey(selectedCard.card))}}</dd></div><div v-if="selectedCard.card.originalArt?.id||selectedCard.card.cardNumber"><dt>카드 번호</dt><dd>{{selectedCard.card.originalArt?.id??selectedCard.card.cardNumber}}</dd></div><div><dt>보유</dt><dd>{{selectedCard.count}}장 · {{selectedCard.card.rarity}}</dd></div></dl><section v-if="serverMode&&selectedCard.upgrade?.supported" class="v16-card-management">
+      <p>총 획득 {{selectedCard.upgrade.totalAcquired}}장 · 사용 중 {{selectedCard.upgrade.usedQuantity}}장</p>
+      <p v-if="selectedCard.upgrade.suspended" class="alert">재료의 환입으로 강화 효과가 중지됐어요. 마지막 강화부터 되돌려 주세요.</p>
+      <div class="upgrade-actions">
+        <button v-if="(selectedCard.upgrade.recordedLevel<2&&!selectedCard.upgrade.suspended)||upgradeControl?.hasPending" class="secondary" type="button" @click="openUpgrade(false)">중복 강화 확인</button>
+        <button v-if="selectedCard.upgrade.latestActionId" class="text-link v16-text-button" type="button" @click="openUpgrade(true)">마지막 강화 되돌리기</button>
+      </div>
+    </section><p v-if="selectedCard.card.originalArt?.quote" class="card-quote">{{selectedCard.card.originalArt.quote}}</p><p v-if="selectedCard.card.originalArt?.story">{{selectedCard.card.originalArt.story}}</p><section class="card-records"><h3>이 카드의 획득 기록</h3><p v-if="!selectedCardHistory.length" class="muted">개별 기록은 전체 저축 기록에서 확인해 주세요.</p><RouterLink v-for="record in selectedCardHistory" :key="record.opening.id" :to="`/transaction/${record.opening.id}`" @click="cardDialogOpen=false">{{new Date(record.opening.createdAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}} · {{record.opening.packName}} →</RouterLink></section><template #actions><RouterLink to="/history" class="secondary" @click="cardDialogOpen=false">전체 저축 기록 보기 →</RouterLink></template></ModalDialog>
+    <CollectionUpgrade v-if="serverMode&&selectedCard?.upgrade?.supported" :key="selectedCard.card.id" ref="upgradeControl" :entry="selectedCard"/>
   </template>
   <template v-else-if="route.path === '/history'">
     <section class="v16-notebook-title"><p>저축 계좌에 입금이 확인된 금액만 합산해요. 되돌려진 이체는 합계에서 빠져요.</p></section>

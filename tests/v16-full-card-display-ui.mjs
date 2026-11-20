@@ -17,7 +17,7 @@ try {
  const upgradeId='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
  const upgradePreview=()=>({supported:true,level:upgradeLevel,recordedLevel:upgradeLevel,suspended:false,totalAcquired:4,activeQuantity:4,usedQuantity:upgradeLevel?3:0,availableQuantity:upgradeLevel?1:4,nextCost:upgradeLevel?5:3,canUpgrade:!upgradeLevel,...(upgradeLevel?{latestActionId:upgradeId}:{})})
  const oid='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
- let historyFixture=false, historyReads=0, mailAvailable=true; let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorRows=false,collectorName=null,qaAvailable=false,linkedFixture=false,unlinkFailure=true
+ let historyFixture=false, historyReads=0, mailAvailable=true; let collectionMode='one', biggerCollection=[]; let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorRows=false,collectorName=null,qaAvailable=false,linkedFixture=false,unlinkFailure=true
  page.on('pageerror',error=>errors.push(error.message))
  await page.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(7)
@@ -66,7 +66,7 @@ try {
       p==='/me/qa-transfer'?{available:qaAvailable,accountIds:qaAvailable?[qaSource.id,qaSourceSecond.id,qaTarget.id]:[]}:
       p==='/packs/'+packId+'/transfer-preview'?{pack,allowed:true,source:qaSource,target:qaTarget}:
       p==='/me/transfers'?{items:historyFixture?[{opening:{id:oid,createdAt:new Date().toISOString(),packName:'상태 검수 팩',targetSnapshot:'검수 계좌',amountKrw:1000,status:'UNKNOWN'},transfer:{status:'DEBIT_ONLY'}}]:[],mockTotalKrw:0,mockMonthTotalKrw:0}:
-      p==='/me/collection'?{items:cards.length?[{card:cards[0],count:upgradePreview().availableQuantity,upgrade:upgradePreview()}]:[]}:
+      p==='/me/collection'?{items:collectionMode==='zero'?[]:collectionMode==='many'?biggerCollection:collectionMode==='external'?[{card:{id:'ext-test-card',sourceCardId:'external-source-test-card',name:'외부 검수 카드',rarity:'R',rendererVersion:1,shape:'orbit',color:'#415342'},count:2}]:cards.length?[{card:cards[0],count:upgradePreview().availableQuantity,upgrade:upgradePreview()}]:[]}:
       p.endsWith('/upgrade-preview')?upgradePreview():
       p==='/packs'?{items:pack?[pack]:[]}:
       p==='/packs/'+packId?pack:
@@ -74,8 +74,9 @@ try {
     return r.fulfill({json:{meta:{mode:'MOCK',realMoneyMoved:false,memberId:member.id,requestId:crypto.randomUUID()},data:value}})
  })
  await page.goto(root+'/#/catalog?tab=cards')
- const fixture=await page.evaluate(async()=>{const s=(await import('/src/data/original-series.ts')).originalSeries[0];return {cover:s.cover,cards:s.cards.slice(0,3)}})
+ const fixture=await page.evaluate(async()=>{const s=(await import('/src/data/original-series.ts')).originalSeries[0];return {cover:s.cover,cards:s.cards.slice(0,3),many:s.cards.slice(0,15)}})
  cards=fixture.cards.map((originalArt,i)=>({id:'00000000-0000-4000-8000-00000000000'+i,name:originalArt.name,rarity:originalArt.rarity,originalArt,rendererVersion:1,shape:'orbit',color:'#415342'}))
+ biggerCollection=fixture.many.map((originalArt,i)=>({card:{id:'binder-fixture-'+i,name:originalArt.name,rarity:originalArt.rarity,originalArt,rendererVersion:1,shape:'orbit',color:'#415342'},count:i+1}))
  pack={id:packId,versionId:packId,originalSeriesId:'springfire',name:'봄불 원정대',amountKrw:1000,description:'Original card catalogue',imageUrl:fixture.cover,cards,weights:cards.map(c=>({cardId:c.id,probability:1/3})),color:'#415342'}
  async function check(selector,width,name) {
     const loc=page.locator(selector).first()
@@ -109,15 +110,65 @@ try {
    await page.goto(root+'/#/transaction/'+oid)
    await check('.springfire-card',width,'receipt')
  }
- await page.goto(root+'/#/collection')
+ await page.goto(root+'/?binder=one#/');await page.getByRole('navigation',{name:'주 메뉴'}).getByRole('link',{name:'내 도감',exact:true}).click()
+ await page.waitForURL(url=>url.hash==='#/collection')
+ const ownedPocket=page.locator('.v16-pocket[data-pocket=owned]').first()
+ await ownedPocket.waitFor()
+ for(const width of [320,390]){
+  await page.setViewportSize({width,height:900})
+  const grid=page.locator('.v16-pocket-grid')
+  assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),3)
+  const frame=ownedPocket.locator('.v16-pocket-face').first(),missing=grid.locator('[data-pocket=missing]').first()
+  await missing.waitFor()
+  const [firstBox,otherBox]=await Promise.all([ownedPocket.boundingBox(),missing.boundingBox()])
+  assert.ok(firstBox&&otherBox&&firstBox.y===otherBox.y&&Math.abs(firstBox.width-otherBox.width)<1&&Math.abs(firstBox.height-otherBox.height)<1)
+  assert.equal(await missing.locator('button,a,[tabindex]').count(),0)
+  const image=ownedPocket.locator('.springfire-card');const [face,card]=await Promise.all([frame.boundingBox(),image.boundingBox()])
+  assert.ok(face&&card&&Math.abs(card.width/card.height-63/88)<.025&&Math.abs(face.width-card.width)<2)
+  await page.screenshot({path:dir+'/sc10-binder-one-'+width+'.png'})
+ }
  await page.getByLabel('컬렉션 시리즈').selectOption('SF01')
- assert.equal(await page.locator('.v16-series-progress progress').getAttribute('value'),'1')
- assert.equal(await page.locator('.v16-empty-pocket').count(),49)
- await page.getByRole('button',{name:'중복 강화 확인',exact:true}).click()
+ assert.equal(await page.locator('.v16-book-progress progress').getAttribute('value'),'1')
+ assert.equal(await page.locator('[data-pocket=missing]').count(),11)
+ const ownedButton=ownedPocket.getByRole('button'),md03=page.locator('.collection-card-dialog[open]')
+ await ownedButton.click();await md03.waitFor();await page.keyboard.press('Escape');await md03.waitFor({state:'detached'})
+ await page.waitForFunction(()=>document.activeElement?.classList.contains('v16-pocket-button'))
+ await ownedButton.click();await md03.getByRole('button',{name:'중복 강화 확인',exact:true}).click()
+ assert.equal(await md03.count(),0)
  await page.getByRole('button',{name:'재료 사용 확정',exact:true}).click()
- await page.getByRole('button',{name:'마지막 강화 되돌리기',exact:true}).click()
+ await page.locator('.v16-upgrade-dialog[open]').waitFor({state:'detached'})
+ await ownedButton.click();await md03.getByRole('button',{name:'마지막 강화 되돌리기',exact:true}).click()
  await page.getByRole('button',{name:'되돌리기 확정',exact:true}).click()
- await page.getByRole('button',{name:'중복 강화 확인',exact:true}).waitFor()
+ await page.locator('.v16-upgrade-dialog[open]').waitFor({state:'detached'})
+ await page.waitForFunction(()=>document.activeElement?.classList.contains('v16-pocket-button'))
+ for(const mode of ['zero','many','external']){
+   collectionMode=mode;await page.goto(root+'/?binder='+mode+'#/collection')
+   const grid=page.locator('.v16-pocket-grid');await grid.waitFor()
+   if(mode==='zero'){assert.equal(await grid.locator('[data-pocket=owned]').count(),0);assert.equal(await page.getByText('아직 모은 카드가 없어요.',{exact:true}).count(),1)}
+   if(mode==='many'){
+    assert.equal(await grid.locator('[data-pocket=owned]').count(),12)
+    await page.screenshot({path:dir+'/sc10-binder-many-owned-390.png'})
+    const first=await grid.locator('[data-pocket=owned]').evaluateAll(els=>els.map(e=>e.dataset.pocketKey))
+    await page.getByRole('button',{name:'다음',exact:true}).click()
+    assert.equal(await grid.locator('[data-pocket=owned]').count(),3)
+    const second=await grid.locator('[data-pocket=owned]').evaluateAll(els=>els.map(e=>e.dataset.pocketKey))
+    assert.equal(new Set([...first,...second]).size,15)
+    await page.getByLabel('컬렉션 시리즈').selectOption('SF02')
+    assert.equal(await grid.locator('[data-pocket=owned]').count(),0)
+    assert.equal(await page.getByText('선택한 조건에 맞는 카드가 없어요.',{exact:true}).count(),1)
+    assert.equal(await page.getByRole('button',{name:'이전',exact:true}).isDisabled(),true)
+   }
+   if(mode==='external'){
+    await page.getByLabel('컬렉션 시리즈').selectOption('catalog')
+    assert.equal(await grid.locator('[data-pocket=owned]').count(),1)
+    assert.equal(await grid.locator('[data-pocket=missing]').count(),0)
+    assert.equal(await grid.locator('[data-pocket=empty]').count(),8)
+    await grid.getByRole('button',{name:'외부 검수 카드 카드 상세 보기',exact:true}).waitFor()
+   }
+   await page.screenshot({path:dir+'/sc10-binder-'+mode+'-390.png'})
+ }
+ collectionMode='one'
+ await page.goto(root+'/?binder=restored#/collection')
  openingState='UNKNOWN';transferState='DEBIT_ONLY'
  await page.goto(root+'/#/transaction/'+oid)
  await page.locator('.v16-transfer-steps').getByText('확인 완료').waitFor()
