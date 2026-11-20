@@ -36,6 +36,29 @@ class CollectionPolicyPostgresTest {
  }
  @Test void insufficientAndConcurrentDifferentRequestsCannotDoubleSpend()throws Exception{earn(4);var pool=Executors.newFixedThreadPool(2);try{var futures=new ArrayList<Future<String>>();for(int i=0;i<2;i++)futures.add(pool.submit(()->as(user,()->{try{upgrades.upgrade(card,UUID.randomUUID(),1);return "OK";}catch(Fault e){return e.code;}})));var values=new ArrayList<String>();for(var f:futures)values.add(f.get(30,TimeUnit.SECONDS));assertEquals(1,values.stream().filter("OK"::equals).count());assertEquals(1,((Number)state().get("availableQuantity")).intValue());assertEquals("INSUFFICIENT_DUPLICATES",as(user,()->assertThrows(Fault.class,()->upgrades.upgrade(card,UUID.randomUUID(),2))).code);}finally{pool.shutdownNow();}}
 
+
+ // Stage real opening/transfer/draw and insert an immutable scored QA receipt once.
+ // The separate bound-rarity test covers automatic scoring from actual frozen evidence.
+ void earnRankedFixture(int score,java.time.Instant... receiptTimes){
+  as(user,()->{
+   ledger.scenario("GRANT_WRITE_FAILURE");
+   for(var receiptTime:receiptTimes){
+    var opening=ledger.create(new Models.Create(pack,version,source,target,UUID.randomUUID(),single,policy(single))).id();
+    for(int attempt=0;attempt<12&&db.one("draw",obj("id",opening))==null;attempt++){
+     var job=worker.claim();if(job!=null)worker.run(job);
+    }
+    assertEquals("TRANSFER_SUCCEEDED",ledger.view(opening).get("openingStatus"));
+    db.tx(()->{
+     assertEquals(1,jdbc.update("INSERT INTO card_grant(grant_id,opening_id,user_id,card_id,draw_id,card_name_snapshot,rarity_label_snapshot,asset_id_snapshot,pack_version_id,collector_points,granted_at) SELECT ?,opening_id,user_id,card_id,draw_id,card_name_snapshot,rarity_label_snapshot,asset_id_snapshot,pack_version_id,?,CAST(? AS timestamptz) FROM card_draw_result WHERE opening_id=?",UUID.randomUUID(),score,receiptTime.toString(),opening));
+     db.write("openingState",obj("id",opening,"status","GRANTED"));
+     db.write("resolveCases",obj("id",opening));
+     return null;
+    });
+    assertEquals("GRANTED",ledger.view(opening).get("openingStatus"));
+   }
+   return null;
+  });
+ }
  @Test void collectorVisibilityIsOptInAndDailyReceiptTotalsSurviveUpgradeUndoAndRetries()throws Exception{
   final String profile="/me/collector-profile", today="/collectors/today";
   assertEquals(401,new AuthClient(http.getRootUri(),json).get(today).status());
@@ -43,22 +66,27 @@ class CollectionPolicyPostgresTest {
   assertEquals(400,client.post(profile,obj("participating",true,"nickname","private@example.invalid")).status());
   assertEquals(403,client.call(profile,obj("participating",true,"nickname","Fixture One"),false).status());
 
-  // Real local grants provide the duplicate cards. This uniform test pack is deliberately not
-  // eligible for points; frozen seeded scores exercise points invariance independently of draw fixture.
-  earn(4);
-  jdbc.update("WITH ids AS (SELECT grant_id,row_number() OVER (ORDER BY grant_id) AS n FROM card_grant WHERE user_id=?) UPDATE card_grant g SET collector_points=2,granted_at=(date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul') + CASE WHEN ids.n=1 THEN interval '-1 microsecond' ELSE interval '0 microseconds' END FROM ids WHERE g.grant_id=ids.grant_id",user);
+  var kst=java.time.ZoneId.of("Asia/Seoul");
+  var day=java.time.LocalDate.now(kst);
+  var start=day.atStartOfDay(kst).toInstant();
+  var previous=day.minusDays(1).atStartOfDay(kst).toInstant();
+  earnRankedFixture(2,start.minusNanos(1000),start,start.plusNanos(1000),start.plusNanos(2000));
   UUID firstUser=user; AuthClient first=client;
   assertEquals(List.of(),first.get(today).data().get("items"));
   assertEquals(200,first.post(profile,obj("participating",true,"nickname","Fixture One")).status());
-  member(); earn(3); jdbc.update("UPDATE card_grant SET collector_points=2,granted_at=(date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul') WHERE user_id=?",user);
+  member(); earnRankedFixture(2,start,start.plusNanos(1000),start.plusNanos(2000));
   AuthClient second=client;
   assertEquals(409,second.post(profile,obj("participating",true,"nickname","fixture one")).status());
   assertEquals(200,second.post(profile,obj("participating",true,"nickname","Fixture Two")).status());
-  member(); earn(1); jdbc.update("UPDATE card_grant SET collector_points=5,granted_at=(date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul') WHERE user_id=?",user);
+  member(); earnRankedFixture(5,start);
   AuthClient third=client;
   assertEquals(200,third.post(profile,obj("participating",true,"nickname","Fixture Three")).status());
   var expected=List.of(obj("rank",1,"nickname","Fixture One","points",6),obj("rank",1,"nickname","Fixture Two","points",6),obj("rank",3,"nickname","Fixture Three","points",5));
   assertEquals(expected,third.get(today).data().get("items"));
+  var yesterday=db.list("visibleQaCollectorRanks",obj("start",previous.toString(),"end",start.toString(),"limit",10));
+  assertEquals(1,yesterday.size());
+  assertEquals("Fixture One",yesterday.get(0).get("public_nickname"));
+  assertEquals(2,((Number)yesterday.get(0).get("score")).intValue());
   assertEquals(400,third.get(today+"?cursor=bad").status());
 
   var before=jdbc.queryForList("SELECT grant_id,granted_at,collector_points FROM card_grant WHERE user_id=? ORDER BY grant_id",firstUser);
