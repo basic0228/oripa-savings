@@ -158,7 +158,7 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
     <button v-if="visiblePacks.length>pickerPacks.length" class="secondary" type="button" @click="extraRows=(extraRows||(!pickerPacks.some(p=>featuredIds.has(p.id))?12:0))+12">다른 팩 더 보기</button>
   </template>
   <template v-else-if="route.path === '/my'">
-    <section class="v16-notebook-title"><h1 class="brush-mark">내 기록</h1></section>
+    <section class="v16-notebook-title"><h1>내 기록</h1></section>
     <section class="my-summary v16-month binder-page">
       <span class="binder-tab" aria-hidden="true"><UiIcon name="savings"/></span>
       <div><h2>지금까지 쌓은 저축액</h2><p class="v16-savings-value" :data-kind="overallSavings.kind" role="status">{{overallSavings.text}}</p>
@@ -174,7 +174,7 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
     <div v-if="serverMode&&auth.member&&sessionActions" class="v16-my-signout"><button type="button" class="text-link v16-text-button" :disabled="sessionActions.logoutBusy.value" @click="sessionActions.logout">로그아웃</button></div>
   </template>
   <template v-else-if="route.path === '/collection'">
-    <section class="v16-notebook-title"><h1 class="brush-mark">내 도감</h1><p v-if="dashboardState==='ready'">{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장</p></section>
+    <section class="v16-notebook-title"><h1>내 도감</h1><p v-if="dashboardState==='ready'">{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장</p></section>
     <div class="collection-filters"><label>시리즈<select v-model="collectionSeries" aria-label="컬렉션 시리즈"><option>전체</option><option v-for="key in collectionSeriesOptions" :key="key" :value="key">{{seriesLabel(key)}}</option></select></label><RouterLink to="/history" class="text-link">전체 저축 기록 보기 →</RouterLink></div>
     <div class="chips" aria-label="카드 등급 선택"><button v-for="r in ['전체',...new Set([...catalogueFilter.map(c=>c.rarity),...seriesCollection.map(c=>c.card.rarity)])]" :key="r" :class="{active:rarity===r}" :aria-pressed="rarity===r" @click="rarity=r">{{r}}</button></div>
     <section class="collection-book binder-page" aria-label="카드 보관 바인더">

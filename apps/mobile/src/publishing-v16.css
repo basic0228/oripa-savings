@@ -21,8 +21,6 @@
 .v16-month .text-link .ui-icon{width:13px;height:13px}
 .binder-tab{position:absolute;display:grid;place-items:center;right:-19px;top:16%;width:23px;height:56px;border-radius:0 12px 12px 0;background:linear-gradient(120deg,#5c88ab,#87b1d3);color:white;box-shadow:0 2px 4px #50667b55}
 .binder-tab .ui-icon{width:16px}
-.brush-mark{isolation:isolate;position:relative;width:fit-content}
-.brush-mark:after{position:absolute;z-index:-1;content:'';width:60%;height:5px;background:#e9b947;border-radius:57% 48% 49% 37%;transform:rotate(-4deg);left:0;bottom:-5px}
 .v16-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 13px}
 .v16-section-head h2{font-size:clamp(21px,6.1vw,38px);line-height:1.2}
 .v16-section-head a{font-size:12px}
@@ -70,7 +68,7 @@
  .app-v16-publishing .v16-pack-list.pack-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .v16-notebook-title{text-align:center;margin:10px auto 25px}
-.app-v16-publishing .v16-notebook-title h1{font-size:clamp(27px,7vw,46px);margin:0 auto}
+.app-v16-publishing .v16-notebook-title h1{font-size:clamp(27px,7vw,46px);margin:0 auto;width:fit-content}
 .v16-notebook-title p{line-height:1.65;color:var(--ui-muted);margin:14px 0 0;font-size:14px}
 .app-v16-publishing .my-summary.v16-month{border-color:var(--ui-border);box-shadow:5px 6px 0 #a7bfd3,var(--paper-shadow);padding:13px 16px 13px 23px}
 .app-v16-publishing .my-summary.v16-month h2{font-size:17px;margin:0;font-weight:400}

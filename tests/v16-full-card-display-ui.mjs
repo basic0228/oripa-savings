@@ -242,6 +242,10 @@ try {
    await page.locator(selector).first().waitFor({timeout:10000})
    assert.equal(await page.locator('.bottom-nav>a').count(),4,name)
    await measureLayout(name,route,width)
+   if(name==='collection'){
+    assert.equal(await page.locator('.layout-tabs a[href="#/collection"]').getAttribute('aria-current'),'page')
+    assert.equal(await page.locator('.layout-tabs .selected').count(),1)
+   }
    if(name==='home'){
     await page.locator('.v16-feature-copy h3').waitFor()
     assert.equal(await page.locator('.v16-month .brush-mark,#recommend-title.brush-mark,.v16-feature-copy h3.brush-mark').count(),0)
@@ -268,6 +272,9 @@ try {
    await page.goto(root+'/#'+path)
    await page.locator(selector).first().waitFor({timeout:12000}).catch(e=>{throw Error(id+' '+path+' '+selector,{cause:e})})
    assert.equal(await page.locator('.mock-banner,.test-controls').count(),0,id)
+   const marks=await page.locator('h1,h2,h3').evaluateAll(headings=>headings.filter(h=>['::before','::after'].some(p=>{const c=getComputedStyle(h,p);return c.content==='""'&&parseFloat(c.height)>0&&parseFloat(c.height)<=7&&parseFloat(c.width)>12&&c.position==='absolute'})).map(h=>h.textContent))
+   assert.deepEqual(marks,[],id)
+
   }
  }
  await page.setViewportSize({width:390,height:900})
