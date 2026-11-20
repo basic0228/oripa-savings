@@ -243,6 +243,22 @@ try {
    await page.locator(selector).first().waitFor({timeout:10000})
    assert.equal(await page.locator('.bottom-nav>a').count(),4,name)
    await measureLayout(name,route,width)
+   if(name==='my'){
+    const rows=page.locator('.v16-my-links').locator(':scope > a,:scope > button')
+    assert.equal(await rows.count(),4)
+    const sizes=await rows.evaluateAll(els=>els.map(e=>[e.tagName,Math.round(e.getBoundingClientRect().width),e.getBoundingClientRect().height]))
+    assert.ok(sizes.every(([,w,h])=>w===sizes[0][1]&&h>=55))
+    assert.equal(sizes[3][0],'BUTTON')
+    assert.equal(await rows.nth(2).getAttribute('href'),'#/account/security')
+   }
+   if(name==='collection'){
+    const controls=page.locator('.v16-shelf-refine')
+    const select=await controls.getByRole('combobox').boundingBox()
+    const action=await controls.getByRole('link').boundingBox()
+    assert.ok(select.height>=44&&action.height>=44&&select.x+select.width<action.x)
+    assert.ok(await controls.getByRole('button',{pressed:true}).count()===1)
+   }
+
    if(name==='collection'){
     assert.equal(await page.locator('.layout-tabs a[href="#/collection"]').getAttribute('aria-current'),'page')
     assert.equal(await page.locator('.layout-tabs .selected').count(),1)

@@ -175,8 +175,10 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
   </template>
   <template v-else-if="route.path === '/collection'">
     <section class="v16-menu-intro binder-page binding-top"><h1>내 도감</h1><p v-if="dashboardState==='ready'">{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장</p></section>
-    <div class="collection-filters v16-shelf-filters"><label>시리즈<select v-model="collectionSeries" aria-label="컬렉션 시리즈"><option>전체</option><option v-for="key in collectionSeriesOptions" :key="key" :value="key">{{seriesLabel(key)}}</option></select></label><RouterLink to="/history" class="text-link">전체 저축 기록 보기 →</RouterLink></div>
-    <div class="chips v16-shelf-rarities" role="group" aria-label="카드 등급 선택"><button v-for="r in ['전체',...new Set([...catalogueFilter.map(c=>c.rarity),...seriesCollection.map(c=>c.card.rarity)])]" :key="r" :class="{active:rarity===r}" :aria-pressed="rarity===r" @click="rarity=r">{{r}}</button></div>
+    <div class="v16-shelf-refine">
+      <div class="collection-filters v16-shelf-filters"><label>시리즈<span class="v16-shelf-select"><select v-model="collectionSeries" aria-label="컬렉션 시리즈"><option>전체</option><option v-for="key in collectionSeriesOptions" :key="key" :value="key">{{seriesLabel(key)}}</option></select><UiIcon name="chevron"/></span></label><RouterLink to="/history" class="text-link v16-shelf-history">전체 저축 기록 보기 <span aria-hidden="true">→</span></RouterLink></div>
+      <div class="chips v16-shelf-rarities" role="group" aria-label="카드 등급 선택"><button v-for="r in ['전체',...new Set([...catalogueFilter.map(c=>c.rarity),...seriesCollection.map(c=>c.card.rarity)])]" :key="r" type="button" :class="{active:rarity===r}" :aria-pressed="rarity===r" @click="rarity=r">{{r}}</button></div>
+    </div>
     <section class="collection-book binder-page" aria-label="카드 보관 바인더">
       <div v-if="dashboardState==='ready'" class="v16-book-progress"><span>{{catalogSeries?.name??'오리지널 카드'}} 수집률</span><progress :value="catalogSeries?seriesOwnedCount:allOriginalOwned" :max="catalogSeries?.cards.length??allOriginalIds.size" aria-label="수집률"/><strong>{{catalogSeries?seriesOwnedCount:allOriginalOwned}} / {{catalogSeries?.cards.length??allOriginalIds.size}}종</strong></div>
     <p v-if="dashboardState==='loading'" class="empty" role="status">내 도감을 펼치고 있어요.</p>
