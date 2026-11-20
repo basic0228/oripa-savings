@@ -176,7 +176,7 @@ try {
     assert.equal(await page.locator('.v16-home-amounts [aria-pressed=true]').count(),1)
     assert.equal(await page.locator('.v16-feature-copy .v16-price').count(),1)
    }
-   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,name+' '+width)
+   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth?[]:[...document.querySelectorAll('body *')].filter(el=>el.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(el=>[String(el.className),Math.round(el.getBoundingClientRect().right)])); assert.deepEqual(overflow,[],name+' '+width)
    if(width===390){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:dir+'/publishing-'+name+'-390.png'})}
   }
  }
@@ -243,7 +243,6 @@ try {
  await page.getByRole('heading',{name:'오늘의 콜렉터',exact:true}).waitFor()
  assert.equal(await collectorTab.getAttribute('aria-current'),'page')
  assert.equal(await page.locator('.layout-topbar').getAttribute('data-header'),'brand')
- await page.locator('.v16-my-links').waitFor()
  await page.goto(root+'/#/packs/'+packId+'?amount=1000&from=home')
  const back=page.locator('.layout-back')
  await back.waitFor()

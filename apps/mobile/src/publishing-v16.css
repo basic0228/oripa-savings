@@ -318,3 +318,11 @@
 }
 
 .v16-my-signout{margin-top:22px;padding-top:8px;border-top:1px solid #ccd9e4}.v16-my-signout button{color:#42586e}
+
+/* Keep the centered Oripa mark without compressing three fixed-size action targets on narrow screens. */
+@media(max-width:400px){
+ .app-v16-publishing:not(.publishing-home) .layout-topbar--brand{grid-template-columns:minmax(0,1fr) minmax(0,max-content) minmax(0,1fr)}
+ .app-v16-publishing:not(.publishing-home) .layout-topbar--brand .v16-wordmark{font-size:20px;padding-inline:5px}
+ .app-v16-publishing:not(.publishing-home) .layout-topbar--brand .v16-wordmark img{width:27px;height:27px}
+ .app-v16-publishing .layout-topbar .member-tools{min-width:0}
+}
