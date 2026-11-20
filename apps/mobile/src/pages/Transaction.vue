@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import type { OpeningView } from '../../../../packages/contracts/index.js'
 import { api, useDemo } from '../stores/demo.js'
@@ -12,7 +12,7 @@ import {stopSandboxBank} from '../api/bank-sandbox.js'
 const route=useRoute(), store=useDemo(), view=ref<OpeningView>(), loading=ref(false), error=ref(''), showing=ref(false), revealing=ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
 let animationTimer: ReturnType<typeof setTimeout> | undefined,finishAnimation:(()=>void)|undefined,revealRun=0,disposed=false
-const openingAnimation=ref(false)
+const openingAnimation=ref(false), receiptTitle=ref<HTMLElement>()
 function cancelReveal(){revealRun++;clearTimeout(animationTimer);finishAnimation?.();finishAnimation=undefined;openingAnimation.value=false;revealing.value=false}
 const state=computed(()=>view.value?.opening.status)
 const good=computed(()=>['GRANTED','REVEALED'].includes(state.value??'')&&view.value?.transfer.status==='SUCCEEDED'&&view.value.grant?.status==='ACTIVE')
@@ -52,7 +52,7 @@ async function check() {
 }
 async function reveal() {
  if(!good.value||revealing.value||showing.value)return
- const run=++revealRun,id=String(route.params.id);revealing.value=true;error.value=''
+ const run=++revealRun,id=String(route.params.id),trigger=document.activeElement;revealing.value=true;error.value=''
  const current=()=>!disposed&&run===revealRun&&id===String(route.params.id)
  try{
   const result=(await api.reveal(id)).data;if(!current())return
@@ -60,7 +60,9 @@ async function reveal() {
   const duration=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:700
   if(duration)await new Promise<void>(resolve=>{finishAnimation=resolve;animationTimer=setTimeout(resolve,duration)})
   if(!current())return
-  finishAnimation=undefined;openingAnimation.value=false;showing.value=true;await store.refresh()
+  finishAnimation=undefined;openingAnimation.value=false;showing.value=true
+  await nextTick();if(current()&&(document.activeElement===trigger||document.activeElement===document.body))receiptTitle.value?.focus()
+  await store.refresh()
  }catch(e){if(current()){error.value=userMessage(e);openingAnimation.value=false}}finally{if(current())revealing.value=false}
 }
 async function inject(code:'SUCCESS'|'FAILED'|'RETURNED') {if(!simulationControlsEnabled)return;try {await api.injectEvent(String(route.params.id),code);await check()}catch(e){error.value=userMessage(e)} }
@@ -83,17 +85,17 @@ onBeforeUnmount(()=>{disposed=true;clearTimeout(timer);cancelReveal()})
   <article class="v16-transaction-paper binder-page">
   <span class="v16-transaction-rings" aria-hidden="true"><i></i><i></i></span>
   <RouterLink to="/history" class="v16-transaction-back text-link">← 저축 기록</RouterLink>
-  <header class="v16-transaction-header"><div class="state-symbol" :class="{success:good,warning:unresolved,failed:state==='FAILED'}">{{good?'✦':unresolved?'…':state==='FAILED'?'×':state==='REVERSED'?'↩':'◌'}}</div><h1>{{good ? (showing ? '카드 획득' : openingAnimation ? '팩을 열고 있어요' : '팩 개봉') : title}}</h1>
+  <header class="v16-transaction-header"><div class="state-symbol" :class="{success:good,warning:unresolved,failed:state==='FAILED'}">{{good?'✦':unresolved?'…':state==='FAILED'?'×':state==='REVERSED'?'↩':'◌'}}</div><h1 ref="receiptTitle" tabindex="-1">{{good ? (showing ? '카드 획득' : openingAnimation ? '팩을 열고 있어요' : '팩 개봉') : title}}</h1>
   <p v-if="good && !showing" class="v16-transfer-confirmed"><UiIcon name="check"/>이체 완료</p></header><p v-if="store.recovered" class="recovery-note">전에 보낸 기록을 이어서 보고 있어요. 다시 보낸 건 아니에요.</p><p v-if="error" class="alert" role="alert">{{error}}</p>
   <template v-if="view"><p v-if="bankTest" class="bank-test-caption">금융결제원 이체 테스트 · 실제 돈은 이동하지 않아요</p><p v-if="bankTest&&view.opening.bankTest?.recipientStatus&&view.opening.bankTest.recipientStatus!=='NOT_REQUIRED'" class="bank-test-recipient">받을 계좌 확인 · {{view.opening.bankTest.recipientStatus==='CONFIRMED'?'확인됨':'확인 대기'}}</p><ol v-if="!good" class="v16-transfer-steps" aria-label="이체 및 카드 준비 진행 상태"><li v-for="step in transferSteps" :key="step.name"><span>{{step.name}}</span><strong>{{step.value}}</strong></li></ol><p v-if="confirmedAt && !good" class="small-note">입금 성공 확인: {{confirmedAt}} (한국 시간)</p><strong v-if="!good" class="transaction-amount">{{view.opening.amountKrw.toLocaleString('ko-KR')}}원 <small>이체 금액</small></strong><p v-if="unresolved" class="state-explanation">다시 보내지 말고 결과만 확인해 주세요. 입금이 확인되면 카드와 저축 기록에 반영돼요.</p><p v-else-if="state==='FAILED'" class="state-explanation">카드는 추가되지 않았고, 저축 기록에도 더하지 않았어요.</p><p v-else-if="state==='TRANSFER_SUCCEEDED'" class="state-explanation">도착은 확인됐어요. 카드 준비가 끝나면 보여드릴게요.<br>다시 보내지 않아도 돼요.</p><p v-else-if="state==='REVERSED'" class="state-explanation">저축 기록 합계에서 빠지고, 받은 카드가 있다면 컬렉션에서도 제외돼요.<br>보낸 기록은 그대로 남아요.</p>
   <div v-if="good && view.grant" class="reveal-stage"><PackUnwrap :opening="view.opening" :card="view.grant.card" :phase="showing?'revealed':openingAnimation?'opening':revealing?'waiting':'closed'" @open="reveal"/><template v-if="showing"><h2>{{view.grant.card.name}}</h2><p v-if="view.grant.collectorPoints" class="badge">+{{view.grant.collectorPoints}} 포인트</p><p v-if="view.grant.card.virtualOnly" class="small-note">가상 수집 카드 · 실물 상품은 지급되지 않아요.</p><span class="badge">{{view.grant.card.rarity}} · 내 컬렉션에 보관 중</span></template></div>
   <ActionGroup class="transaction-links">
-    <template #primary>
+    <template v-if="!awaitingReveal" #primary>
       <RouterLink v-if="good && showing" to="/collection" class="primary">내 컬렉션으로 →</RouterLink>
-      <button v-else-if="good && view.grant" class="primary" :disabled="revealing" @click="reveal">{{revealing?'카드를 열고 있어요…':'내 카드 열어보기'}}</button>
+
       <RouterLink v-else-if="state==='FAILED'" to="/oripa" class="primary">다른 팩 보기 →</RouterLink>
       <RouterLink v-else-if="state==='REVERSED'" to="/history" class="primary">내 저축 기록 보기 →</RouterLink>
-      <button v-else class="primary" :disabled="loading" @click="check">{{loading?'결과 확인 중…':'결과 다시 확인하기'}}</button>
+      <button v-else-if="!good" class="primary" :disabled="loading" @click="check">{{loading?'결과 확인 중…':'결과 다시 확인하기'}}</button>
     </template>
     <template #secondary>
       <button v-if="simulationControlsEnabled&&bankTest&&unresolved&&view?.opening.bankTest?.canStop" class="secondary" :disabled="stopping" @click="stopTest">{{stopping?'중단하는 중…':'이체 테스트 중단'}}</button>

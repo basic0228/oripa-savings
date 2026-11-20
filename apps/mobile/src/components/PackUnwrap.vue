@@ -11,7 +11,8 @@ defineEmits<{open:[]}>()
   <div v-if="phase==='closed'" class="unwrap-magic" aria-hidden="true"><span class="magic-aura"></span><span class="magic-ring"></span><span class="magic-floor"></span><span class="magic-sparks"><i v-for="n in 8" :key="n" :style="{'--i':n}">✦</i></span></div>
   <span class="unwrap-orbit" aria-hidden="true"></span>
   <div v-if="phase!=='closed'" class="unwrap-card" :aria-hidden="phase!=='revealed'"><GeoCard :card="card"/></div>
-  <button v-if="phase!=='revealed'" class="sealed-pack" :disabled="phase!=='closed'" aria-label="내 카드 열어보기" @click="$emit('open')">
+  <p v-if="phase==='closed'" class="v16-unwrap-amount"><span>이체 금액</span> {{opening.amountKrw.toLocaleString('ko-KR')}}원</p>
+  <button v-if="phase!=='revealed'" type="button" class="sealed-pack" :disabled="phase!=='closed'" aria-label="내 카드 열어보기" @click="$emit('open')">
    <span class="unwrap-packet" aria-hidden="true">
     <span v-for="part in ['top','body']" :key="part" class="unwrap-part" :class="'unwrap-part--'+part">
      <OriginalPackCover v-if="opening.originalSeriesId" :series-id="opening.originalSeriesId" :image-url="opening.originalPackImageUrl" :name="opening.packName" variant="sealed"/>
@@ -19,7 +20,7 @@ defineEmits<{open:[]}>()
      <GeoCard v-else pack/>
     </span>
    </span>
-   <span class="unwrap-invitation">{{phase==='closed'?opening.amountKrw.toLocaleString('ko-KR')+'원':'열리는 중…'}} <span aria-hidden="true">↗</span></span>
+   <span class="unwrap-invitation" aria-hidden="true">{{phase==='closed'?'내 카드 열어보기':'열리는 중…'}} <span>↗</span></span>
   </button>
  </div>
 </template>

@@ -221,8 +221,12 @@
 .v16-transaction-paper .transaction-amount small{font-family:inherit}
 .v16-transaction-paper .state-explanation{margin:0}
 .v16-transaction-paper .reveal-stage{margin:0;padding:0;min-width:0}
-.v16-transaction-paper .pack-unwrap[data-phase=closed] .unwrap-invitation{min-height:36px;padding:4px 12px;background:#ffe6a0;color:#253b54;border:1px solid #e2ca83;font-family:TikkeulJua,sans-serif;font-size:18px}
-.v16-transaction-paper .pack-unwrap[data-phase=closed] .unwrap-invitation > span{display:none}
+.v16-transaction-paper .v16-unwrap-amount{display:flex;align-items:center;gap:6px;margin:0 0 4px;padding:3px 10px;background:#ffe6a0;color:#253b54;border:1px solid #e2ca83;border-radius:20px;font-family:TikkeulJua,sans-serif;font-size:18px;line-height:1.4}
+.v16-transaction-paper .v16-unwrap-amount span{font-family:inherit;font-size:13px}
+.v16-transaction-paper .sealed-pack .unwrap-invitation{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;padding:7px 12px;border:1px solid #355675;border-radius:12px;background:#355675;color:white;font-size:16px;font-weight:600;line-height:1.3;letter-spacing:0}
+.v16-transaction-paper .sealed-pack .unwrap-invitation > span{margin:0;color:inherit}
+.v16-transaction-paper .sealed-pack:not(:disabled):hover .unwrap-invitation{background:#293f5a}
+.v16-transaction-header h1:focus-visible{outline:2px solid #466488;outline-offset:3px}
 .v16-transaction-paper .transaction-links{margin:2px 0 0;width:100%}
 .v16-transaction-paper details.v16-transaction-detail-panel{border:1px solid #cad9e7;border-radius:11px;background:#fbf8ed;color:#2d465e;padding:0 10px;text-align:left}
 .v16-transaction-detail-panel summary{min-height:44px;align-content:center;cursor:pointer;font-weight:700;font-size:13px}

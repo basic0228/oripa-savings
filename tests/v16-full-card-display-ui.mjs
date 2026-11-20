@@ -65,7 +65,7 @@ try {
       p.endsWith('/upgrade-preview')?upgradePreview():
       p==='/packs'?{items:pack?[pack]:[]}:
       p==='/packs/'+packId?pack:
-      (p==='/openings/'+oid||p==='/openings/'+oid+'/revealed'||p==='/me/qa-transfer/opening')?{opening:{id:oid,request:{packId},amountKrw:1000,status:openingState,packName:'봄불 원정대'},transfer:{id:oid,status:transferState},grant:transferState==='SUCCEEDED'?{id:oid,openingId:oid,card:cards[0],status:'ACTIVE',grantedAt:'2026-11-20T01:20:00Z',collectorPoints:2}:undefined}:null
+      (p==='/openings/'+oid||p==='/openings/'+oid+'/revealed'||p==='/me/qa-transfer/opening')?{opening:{id:oid,request:{packId},amountKrw:1000,originalSeriesId:'springfire',originalPackImageUrl:pack.imageUrl,status:openingState,packName:'봄불 원정대'},transfer:{id:oid,status:transferState},grant:transferState==='SUCCEEDED'?{id:oid,openingId:oid,card:cards[0],status:'ACTIVE',grantedAt:'2026-11-20T01:20:00Z',collectorPoints:2}:undefined}:null
     return r.fulfill({json:{meta:{mode:'MOCK',realMoneyMoved:false,memberId:member.id,requestId:crypto.randomUUID()},data:value}})
  })
  await page.goto(root+'/#/catalog?tab=cards')
@@ -125,8 +125,31 @@ try {
  await page.goto(root+'/#/transaction/'+oid)
  await page.locator('[data-transaction-stage=sealed]').waitFor()
  assert.equal(await page.locator('details.v16-transaction-detail-panel').getAttribute('open'),null)
- await page.locator('.transaction-links button.primary').click()
+ await page.setViewportSize({width:390,height:900})
+ const openCardButton=page.getByRole('button',{name:'내 카드 열어보기',exact:true})
+ assert.equal(await openCardButton.count(),1)
+ assert.equal((await page.locator('.v16-unwrap-amount').innerText()).replace(/\s+/g,' '),'이체 금액 1,000원')
+ assert.equal(await page.locator('.v16-unwrap-amount').evaluate(el=>el.closest('button')===null),true)
+ assert.equal((await openCardButton.locator('.unwrap-invitation').innerText()).replace(/\s+/g,' '),'내 카드 열어보기 ↗')
+ await page.screenshot({path:dir+'/sealed-single-action-390.png'})
+ await openCardButton.locator('.unwrap-packet').click({force:true})
  await page.locator('[data-transaction-stage=receipt]').waitFor()
+ for(const entry of ['keyboard','caption']){
+  openingState='GRANTED'
+  await page.goto(root+'/?single-open='+entry+'#/transaction/'+oid)
+  await openCardButton.waitFor()
+  assert.equal(await openCardButton.count(),1)
+  if(entry==='keyboard'){
+   await page.locator('.v16-transaction-back').focus()
+   await page.keyboard.press('Tab')
+   assert.equal(await openCardButton.evaluate(el=>document.activeElement===el),true)
+   await page.keyboard.press('Enter')
+  }else{
+   await openCardButton.locator('.unwrap-invitation').click()
+  }
+  await page.locator('[data-transaction-stage=receipt]').waitFor()
+  if(entry==='keyboard')await page.waitForFunction(()=>document.activeElement?.textContent==='카드 획득')
+ }
  await page.getByText('+2 포인트',{exact:false}).waitFor()
  await check('.springfire-card',320,'post-upgrade-receipt')
  assert.equal(upgradeLevel,0)
@@ -274,6 +297,6 @@ try {
  await page.getByRole('button',{name:'비밀번호 숨기기',exact:true}).click()
  assert.equal(await password.getAttribute('type'),'password')
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[])
- assert.deepEqual(permittedFixtureWrites.map(p=>p.split('/').at(-1)),['upgrade','undo','revealed','collector-profile','collector-profile','opening','unlink','unlink'])
+ assert.deepEqual(permittedFixtureWrites.map(p=>p.split('/').at(-1)),['upgrade','undo','revealed','revealed','revealed','collector-profile','collector-profile','opening','unlink','unlink'])
  console.log('22 route/category/state smoke rows, plus selected dialogs and safe financial gates. Catalogue, pack candidates, binder, receipt: full 63:88 card with frame/name/code at 1280, 390 and 320; empty preview and password toggle; only explicitly isolated fixture mutations')
 } finally {await browser.close()}
