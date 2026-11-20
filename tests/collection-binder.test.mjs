@@ -18,10 +18,14 @@ test('binder filters owned and approved missing data without inventing external 
  assert.equal(page.filter(i=>i.kind==='missing').length,0)
 })
 test('binder pages bounded slots without repeating or dropping actual items',()=>{
- const c=Array.from({length:31},(_,i)=>card('C'+i))
- const items=createBinderPockets([],c,c,'전체')
- const pages=[1,2,3].flatMap(p=>binderPage(items,p))
- assert.equal(binderPage(items,1).length,binderPageSize)
- assert.equal(binderPage(items,3).length,9)
- assert.deepEqual(pages.filter(x=>x.kind!=='empty').map(x=>x.key),items.map(x=>x.key))
+ assert.equal(binderPageSize,9)
+ for(const count of [0,1,9,10,18,19,31]){
+  const c=Array.from({length:count},(_,i)=>card('C'+i))
+  const items=createBinderPockets([],c,c,'전체')
+  const pages=Array.from({length:Math.max(1,Math.ceil(count/9))},(_,i)=>binderPage(items,i+1))
+  assert.ok(pages.every(page=>page.length===9))
+  assert.deepEqual(pages.flat().filter(x=>x.kind!=='empty').map(x=>x.key),items.map(x=>x.key))
+  if(count>=10)assert.equal(pages[1][0].key,items[9].key)
+  if(count===18)assert.ok(pages[1].every(x=>x.kind!=='empty'))
+ }
 })

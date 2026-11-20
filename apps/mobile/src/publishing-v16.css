@@ -267,7 +267,7 @@
 
 .v16-my-signout{margin-top:22px;padding-top:8px;border-top:1px solid #ccd9e4}.v16-my-signout button{color:#42586e}
 
-/* SC-10 uses a three-column binder page with identical occupied and blank pockets. */
+/* SC-10 uses a 3 x 3 binder page with identical occupied and blank pockets. */
 .collection-book.binder-page .v16-pocket-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 3px;min-width:0}
 .collection-book.binder-page::after{background:var(--binding-loop) left 16% / 18px 16px no-repeat,var(--binding-loop) left 39% / 18px 16px no-repeat,var(--binding-loop) left 62% / 18px 16px no-repeat,var(--binding-loop) left 85% / 18px 16px no-repeat}
 .collection-book .v16-pocket{min-width:0;display:grid;align-content:stretch;padding:4px;border:1px solid #c1d6e8;border-radius:9px;background:#faf5e8;box-shadow:0 2px 0 #d6e4ed}
@@ -292,7 +292,7 @@
 .v16-card-management .upgrade-actions{display:flex;flex-wrap:wrap;gap:6px}
 .v16-card-management .upgrade-actions button{min-height:44px}
 @media(min-width:760px){
- .collection-book.binder-page .v16-pocket-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+ .collection-book.binder-page .v16-pocket-grid{max-width:490px;margin-inline:auto;gap:12px}
  .collection-book .v16-pocket{padding:6px}
  .v16-pocket-caption{font-size:13px}
 }
