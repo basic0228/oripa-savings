@@ -5,7 +5,7 @@ import type { Card } from '../../../../packages/contracts/index.js'
 defineProps<{ card?: Card; color?: string; pack?: boolean; compact?: boolean; effectLevel?:number }>()
 </script>
 <template>
-  <div v-if="card?.originalArt && card.rendererVersion===1" class="original-reward" :class="{compact}" :data-original-card-code="card.originalArt.id"><SpringfireCard :card="card.originalArt" /></div>
+  <div v-if="card?.originalArt && card.rendererVersion===1" class="original-reward" :class="{compact,'effect-monster':effectLevel===1,'effect-master':effectLevel===2}" :data-original-card-code="card.originalArt.id"><SpringfireCard :card="card.originalArt" /><span v-if="effectLevel" class="effect-badge">{{effectLevel===1?'몬스터볼 효과':'마스터볼 효과'}}</span></div>
   <div v-else-if="card?.sourceCardId" class="catalog-reward" :class="{compact,'effect-monster':effectLevel===1,'effect-master':effectLevel===2}" :data-source-card-id="card.sourceCardId"><CatalogArt :image-url="card.imageUrl??undefined" :name="card.name" /><span v-if="effectLevel" class="effect-badge">{{effectLevel===1?'몬스터볼 효과':'마스터볼 효과'}}</span></div>
   <div v-else class="geo-card" :class="[{ compact, 'pack-art': pack }, card?.shape ?? 'orbit']" :style="{ '--art-color': color ?? card?.color ?? '#c8d6f3' }" role="img" :aria-label="pack ? '직접 만든 체험용 저축팩' : `${card?.name ?? '기하학'} 오리파가 직접 만든 카드`">
     <div class="art-top"><span>오리파 · 직접 만든 카드</span><span>{{ pack ? '01' : card?.rarity }}</span></div>

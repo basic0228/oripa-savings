@@ -21,7 +21,7 @@ const bankTest=computed(()=>view.value?.opening.executionMode==='KFTC_SANDBOX'),
 const bankLeg=(status:string)=>({NEW:'대기',STARTED:'결과 확인 중',UNKNOWN:'결과 확인 중',SUCCEEDED:'성공',FAILED:'실패'}[status]??'확인 중')
 const titles: Record<string,string> = { CREATED:'보낼 준비를 하고 있어요', REQUESTED:'체험 송금을 접수했어요', PROCESSING:'잘 도착했는지 확인하고 있어요', UNKNOWN:'도착했는지 확인하고 있어요', FAILED:'이번에는 보내지 못했어요', TRANSFER_SUCCEEDED:'도착했어요. 카드를 담고 있어요', GRANTED:'이번 기록이 카드로 남았어요', REVEALED:'내 컬렉션에 담긴 한 조각', REVERSED:'이 기록은 되돌려졌어요' }
 const title=computed(()=>bankTest.value&&view.value?.opening.bankTest?.stopped?'이체 테스트를 중단했어요':bankTest.value&&state.value==='REQUESTED'?'은행 이체 테스트를 접수했어요':view.value?.transfer.status==='DEBIT_ONLY'?'보낸 쪽만 확인됐어요':titles[state.value??''] ?? '이어서 결과를 확인해요')
-async function stopTest(){if(stopping.value||!bankTest.value||!unresolved.value||!view.value?.opening.bankTest?.canStop)return;stopping.value=true;try{const id=String(route.params.id),result=await stopSandboxBank(id);if(String(route.params.id)===id)view.value=result;await store.refresh()}catch(e){error.value=userMessage(e)}finally{stopping.value=false}}
+async function stopTest(){if(!simulationControlsEnabled||stopping.value||!bankTest.value||!unresolved.value||!view.value?.opening.bankTest?.canStop)return;stopping.value=true;try{const id=String(route.params.id),result=await stopSandboxBank(id);if(String(route.params.id)===id)view.value=result;await store.refresh()}catch(e){error.value=userMessage(e)}finally{stopping.value=false}}
 async function check() {
   if(loading.value)return;loading.value=true;error.value=''
   try { const id=String(route.params.id),run=revealRun; const result=await api.getOpening(id); if(String(route.params.id)!==id||run!==revealRun)return;view.value=result.data;if(!revealing.value)showing.value ||= result.data.opening.status==='REVEALED';await store.refresh();if(['CREATED','REQUESTED','PROCESSING','TRANSFER_SUCCEEDED'].includes(result.data.opening.status)||(result.data.opening.executionMode==='KFTC_SANDBOX'&&result.data.opening.status==='UNKNOWN'))timer=setTimeout(check,2000) }
@@ -69,7 +69,7 @@ onBeforeUnmount(()=>{disposed=true;clearTimeout(timer);cancelReveal()})
       <button v-else class="primary" :disabled="loading" @click="check">{{loading?'결과 확인 중…':'결과 다시 확인하기'}}</button>
     </template>
     <template #secondary>
-      <button v-if="bankTest&&unresolved&&view?.opening.bankTest?.canStop" class="secondary" :disabled="stopping" @click="stopTest">{{stopping?'중단하는 중…':'이체 테스트 중단'}}</button>
+      <button v-if="simulationControlsEnabled&&bankTest&&unresolved&&view?.opening.bankTest?.canStop" class="secondary" :disabled="stopping" @click="stopTest">{{stopping?'중단하는 중…':'이체 테스트 중단'}}</button>
       <RouterLink v-if="good" :to="showing?'/oripa':'/collection'" class="secondary">{{showing?'다른 팩 보기':'내 컬렉션 보기'}}</RouterLink>
       <RouterLink v-if="state==='REVERSED'" to="/oripa" class="secondary">다른 팩 보기</RouterLink>
       <RouterLink v-else to="/history" class="secondary">내 저축 기록 보기</RouterLink>

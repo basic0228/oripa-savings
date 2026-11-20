@@ -6,6 +6,7 @@ import { useAuth } from './stores/auth.js'
 import { userMessage } from './api/ux-copy.js'
 import { authPath, loginLocation, publicBrowsePath } from './api/navigation.js'
 import UiIcon from './components/UiIcon.vue'
+import { simulationControlsEnabled } from './api/mode.js'
 import TermsFooter from './components/TermsFooter.vue'
 const route = useRoute(), router = useRouter(), store = useDemo(), auth = useAuth()
 const startupError = ref(''), startupLoading = ref(true), logoutBusy = ref(false)
@@ -32,15 +33,15 @@ async function logout() {
 </script>
 <template>
   <div class="app-shell">
-    <header class="topbar"><RouterLink to="/" class="wordmark">oripa<span>◒</span></RouterLink><span class="edition">저축에 발견을 더하다</span><div v-if="serverMode && auth.member" class="member-tools"><RouterLink to="/my">{{auth.member.nickname}}</RouterLink><button @click="logout" :disabled="logoutBusy">로그아웃</button></div><RouterLink v-else-if="serverMode" :to="loginLocation(publicBrowsePath(route.path) ? route.path : '/my')" class="text-link">로그인</RouterLink><RouterLink v-else to="/my" class="avatar" aria-label="마이">나</RouterLink></header>
-    <div class="mock-banner" role="note"><span class="status-dot"></span>체험용 서비스 · 실제 돈이 이동하지 않습니다</div>
+    <header class="topbar"><RouterLink to="/" class="wordmark v16-wordmark"><img src="/assets/brand/moa.webp" alt="" width="34" height="34" />티끌 모아 도감</RouterLink><span class="edition">저축에 발견을 더하다</span><div v-if="serverMode && auth.member" class="member-tools"><RouterLink to="/my">{{auth.member.nickname}}</RouterLink><button @click="logout" :disabled="logoutBusy">로그아웃</button></div><RouterLink v-else-if="serverMode" :to="loginLocation(publicBrowsePath(route.path) ? route.path : '/my')" class="text-link">로그인</RouterLink><RouterLink v-else to="/my" class="avatar" aria-label="마이">나</RouterLink></header>
+    <div v-if="simulationControlsEnabled" class="mock-banner" role="note"><span class="status-dot"></span>체험용 서비스 · 실제 돈이 이동하지 않습니다</div>
     <div v-if="startupError" class="alert" role="alert">{{startupError}}</div>
     <main v-if="startupLoading || (serverMode && !auth.ready)" role="status">화면을 준비하고 있어요.</main>
     <main v-else><RouterView :key="serverMode ? auth.member?.id ?? 'anonymous' : 'browser-demo'" /></main>
     <TermsFooter :with-navigation="!transaction && !authPath(route.path)" />
     <nav v-if="!transaction && !authPath(route.path)" class="bottom-nav" aria-label="주 메뉴">
       <RouterLink to="/" :class="{selected:route.path==='/'}"><UiIcon name="home"/>홈</RouterLink><RouterLink to="/oripa" :class="{selected:route.path==='/oripa'||route.path.startsWith('/packs')}"><UiIcon name="pack"/>오리파</RouterLink>
-      <!-- <RouterLink to="/catalog" :class="{selected:route.path.startsWith('/catalog')}"><UiIcon name="catalog"/>카드 도감</RouterLink> -->
+      <RouterLink to="/catalog" :class="{selected:route.path.startsWith('/catalog')}"><UiIcon name="catalog"/>카드 도감</RouterLink>
       <RouterLink to="/my" :class="{selected:['/my','/history','/collection','/accounts','/accounts/linked','/account/security'].includes(route.path)}"><UiIcon name="history"/>내 기록</RouterLink>
     </nav>
   </div>

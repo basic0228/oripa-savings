@@ -1,0 +1,7 @@
+@font-face{font-family:TikkeulJua;src:url('/assets/fonts/jua.woff2') format('woff2');font-display:swap}
+:root{--ui-paper:#faf4e9;--ui-surface:#fcf8ef;--ui-ink:#22364f;--ui-muted:#4c5c70;--ui-brand:#395c82;--ui-soft:#deebf6;--ui-border:#a9c7df;--paper-yellow:#ffdc82;--paper-edge:#d4c5b1;--paper-shadow:0 2px 1px #93816c1a,0 5px 9px #9e89652b,inset 0 1px 0 #fffdf5;background:var(--ui-paper);color:var(--ui-ink)}
+.v16-wordmark{display:inline-flex;align-items:center;gap:8px;font-family:TikkeulJua,'Malgun Gothic',sans-serif;color:var(--ui-ink);white-space:nowrap}
+.v16-wordmark img{display:block;object-fit:contain}
+.topbar{background:linear-gradient(#fffaf0d9,#fffaf0d9),url('/assets/brand/paper.webp');border-color:var(--paper-edge)}
+.original-search{padding-block:20px;border-block-end:1px solid var(--ui-border)}
+.original-search>h2{font-family:TikkeulJua,'Malgun Gothic',sans-serif;font-weight:400}

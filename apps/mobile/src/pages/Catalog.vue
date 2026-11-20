@@ -3,6 +3,8 @@ import {computed,onMounted,ref,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {catalogPage,catalogPack,catalogFilters} from '../api/catalog.js'
 import CatalogArt from '../components/CatalogArt.vue'
+import SpringfireCard from '../components/SpringfireCard.vue'
+import {originalSeries} from '../data/original-series.js'
 import PackArtwork from '../components/PackArtwork.vue'
 import OriginalSeriesShelf from '../components/OriginalSeriesShelf.vue'
 import type {CatalogCard,CatalogPack} from '../../../../packages/contracts/catalog.js'
@@ -11,6 +13,13 @@ const rows=ref<(CatalogCard|CatalogPack)[]>([]),total=ref(0),cursor=ref<string>(
 const filters=ref({rarities:[] as string[],languages:[] as string[]})
 const packId=computed(()=>typeof route.params.id==='string'?route.params.id:undefined)
 const effectiveKind=computed(()=>packId.value?'cards':kind.value)
+const originalResults=computed(()=>{
+  if(packId.value||kind.value!=='cards'||language.value) return []
+  const query=q.value.trim().normalize('NFKC').toLocaleLowerCase('ko-KR')
+  return originalSeries.flatMap(series=>series.cards.map(card=>({series,card}))).filter(({series,card})=>
+    (!rarity.value||card.rarity===rarity.value)&&(!query||[card.name,card.id,series.name].some(value=>value.normalize('NFKC').toLocaleLowerCase('ko-KR').includes(query))))
+    .slice(0,query?24:6)
+})
 let generation=0,screenGeneration=0
 async function load(more=false){
  const current=++generation;loading.value=true;error.value='';if(!more){rows.value=[];cursor.value=undefined}
@@ -33,7 +42,13 @@ function setKind(next:'cards'|'packs'){return router.replace({path:'/catalog',qu
  <form class="catalog-controls" @submit.prevent="load()"><label>{{effectiveKind==='packs'?'팩 이름':'카드 이름·번호'}}<input v-model="q" maxlength="80" :placeholder="effectiveKind==='packs'?'궁금한 팩 이름을 입력해 주세요':'카드 이름이나 번호를 입력해 주세요'" /></label><label v-if="effectiveKind==='cards'">희귀도<select v-model="rarity" aria-label="희귀도"><option value="">전체</option><option v-for="r in filters.rarities" :key="r">{{r}}</option></select></label><label v-if="effectiveKind==='cards'">언어<select v-model="language" aria-label="언어"><option value="">전체</option><option v-for="l in filters.languages" :key="l">{{l}}</option></select></label><button type="submit" :disabled="loading">찾아보기</button></form>
  <p role="status" aria-live="polite" class="muted">{{loading?'도감을 펼치고 있어요.':`${total.toLocaleString('ko-KR')}개 중 ${rows.length}개`}}</p>
  <div v-if="error" role="alert" class="alert">{{error}} <button @click="load()">다시 확인하기</button></div>
- <div v-else-if="!loading&&!rows.length" class="empty">찾는 카드를 만나지 못했어요. 다른 이름이나 조건으로 찾아보세요.</div>
+ <div v-else-if="!loading&&!rows.length&&!originalResults.length" class="empty">찾는 카드를 만나지 못했어요. 다른 이름이나 조건으로 찾아보세요.</div>
+ <section v-if="originalResults.length" class="original-search" aria-labelledby="original-search-title">
+  <h2 id="original-search-title">티끌 모아 도감 오리지널 카드</h2>
+  <div class="catalog-grid"><div v-for="{series,card} in originalResults" :key="card.id" class="catalog-item">
+   <SpringfireCard :card="card"/><p>{{series.name}} · {{card.id}} · {{card.rarity}}</p>
+  </div></div>
+ </section>
  <div class="catalog-grid" :class="{'catalog-grid--packs':effectiveKind==='packs'}">
   <article v-for="row in rows" :key="row.id" class="catalog-item">
    <RouterLink v-if="kind==='packs'&&!packId" :to="`/catalog/packs/${row.id}`"><div class="pack-stage"><PackArtwork :image-url="row.imageUrl" :name="row.name" variant="list"/></div><h2>{{row.name}}</h2><p>{{product(row).seriesName}}</p><p v-if="product(row).amountKrw">{{product(row).amountKrw?.toLocaleString('ko-KR')}}원 모의저축</p><small>구성 카드 {{product(row).cardCount}}장 보기 →</small></RouterLink>
