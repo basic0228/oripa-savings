@@ -13,7 +13,7 @@ const destination = computed(() => safeContextReturnTo(route.query.returnTo))
 const cancel = computed(() => cancelLocation(route.query.returnTo))
 const email = ref(''), password = ref(''), nickname = ref(''), busy = ref(false), error = ref('')
 const showPassword=ref(false), collectorParticipation=ref(false)
-watch(registering, () => { showPassword.value=false; password.value = ''; error.value = '' })
+watch(registering, () => { showPassword.value=false; collectorParticipation.value=false; password.value = ''; error.value = '' })
 async function submit() {
   if (busy.value) return
   error.value = ''
