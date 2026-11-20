@@ -27,6 +27,7 @@ try {
       permittedFixtureWrites.push(p)
     }
     const value=p==='/auth/session'?{member:sessionMember,mailCapabilities:{delivery:'DISABLED',passwordReset:true,emailVerification:true}}:
+      p==='/me/bank-links'?{available:false,queriesAvailable:false,provider:'DISABLED',environment:'DISABLED',transferSupported:false,accounts:[]}:
       p==='/catalog/filters'?{rarities:['N','R'],languages:['ko']}:
       p==='/catalog/cards'?{items:[],total:0}:
       p==='/catalog/preview-pool'?{ids:[]}:
@@ -96,8 +97,41 @@ try {
  await check('.springfire-card',320,'post-upgrade-receipt')
  await page.getByText('+2 포인트',{exact:false}).waitFor()
  assert.equal(upgradeLevel,0)
+ const memberRoutes=[
+  ['SC-01','/','.first-pack-preview'],['SC-02','/oripa','.pack-grid'],
+  ['SC-03','/packs/'+packId,'.candidate-grid'],['SC-04','/accounts','.bank-unavailable'],
+  ['SC-08','/my','.my-summary'],['SC-09','/history','.history-controls'],
+  ['SC-10','/collection','.collection-grid'],['SC-11','/accounts/linked','.bank-unavailable'],
+  ['SC-18','/account/security','.account-security'],['SC-19','/catalog','.catalog-controls'],
+  ['SC-20','/catalog/packs/'+packId,'.catalog-controls'],['SC-21','/catalog/series/springfire','.springfire-checklist'],
+  ['SC-22','/catalog/series/moonharbor','.springfire-checklist'],['SC-23','/catalog/series/snowfort','.springfire-checklist'],
+  ['SC-24','/packs/'+packId+'/source/'+packId,'.candidate-grid'],
+  ['SC-25','/accounts/linked','.bank-unavailable'],['SC-26','/accounts/linked?configure=savings','#savings-availability-title'],
+ ]
+ async function routeMatrix(routes){
+  for(const [id,path,selector] of routes){
+   await page.goto(root+'/#'+path)
+   await page.locator(selector).first().waitFor({timeout:12000}).catch(e=>{throw Error(id+' '+path+' '+selector,{cause:e})})
+   assert.equal(await page.locator('.mock-banner,.test-controls').count(),0,id)
+  }
+ }
+ await page.setViewportSize({width:390,height:900})
+ await routeMatrix(memberRoutes)
+ await page.goto(root+'/#/packs/'+packId)
+ await page.locator('.probability-summary__toggle').click({timeout:7000})
+ await page.locator('.probability-summary[open]').waitFor({timeout:7000})
+ await page.goto(root+'/#/collection')
+ await page.locator('.card-open').first().click()
+ await page.locator('.collection-card-dialog[open]').waitFor({timeout:7000})
+ await page.keyboard.press('Escape')
+ await page.locator('.collection-card-dialog[open]').waitFor({state:'detached',timeout:7000})
+ await page.locator('.terms-footer__link').click()
+ await page.locator('#oripa-terms-dialog[open]').waitFor({timeout:7000})
+ await page.keyboard.press('Escape')
+ await page.locator('#oripa-terms-dialog[open]').waitFor({state:'detached',timeout:7000})
  sessionMember=null
  await page.goto(root+'/?auth-fixture=anonymous#/login')
+ await routeMatrix([['SC-14','/register','.auth-panel'],['SC-15','/verify-email','.email-actions'],['SC-16','/forgot-password','.email-actions'],['SC-17','/reset-password','.email-actions'],['SC-13','/login','.auth-panel']])
  const password=page.locator('input[autocomplete="current-password"]')
  await password.waitFor()
  await page.getByRole('button',{name:'비밀번호 보기',exact:true}).click()
@@ -106,5 +140,5 @@ try {
  assert.equal(await password.getAttribute('type'),'password')
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[])
  assert.deepEqual(permittedFixtureWrites.map(p=>p.split('/').at(-1)),['upgrade','undo','revealed'])
- console.log('Catalogue, pack candidates, binder, receipt: full 63:88 card with frame/name/code at 1280, 390 and 320; empty preview and password toggle; only three explicitly isolated fixture mutations')
+ console.log('22 route/category/state smoke rows, plus selected dialogs and safe financial gates. Catalogue, pack candidates, binder, receipt: full 63:88 card with frame/name/code at 1280, 390 and 320; empty preview and password toggle; only three explicitly isolated fixture mutations')
 } finally {await browser.close()}

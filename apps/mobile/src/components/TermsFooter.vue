@@ -10,7 +10,7 @@ watch(() => route.fullPath, () => { open.value = false })
 
 <template>
   <footer class="terms-footer" :class="{'terms-footer--with-navigation':withNavigation}">
-    <div><strong>ORIPA</strong><p>모의 저축과 디지털 카드 수집</p></div>
+    <div><strong>티끌 모아 도감</strong><p>모의 저축과 디지털 카드 수집</p></div>
     <button type="button" class="terms-footer__link" aria-haspopup="dialog" aria-controls="oripa-terms-dialog" :aria-expanded="open" @click="open = true">이용약관</button>
   </footer>
   <ModalDialog id="oripa-terms-dialog" v-model:open="open" title="이용약관 · 세부 기준" labelled-by="oripa-terms-title" class="terms-dialog">
