@@ -14,12 +14,34 @@ let animationTimer: ReturnType<typeof setTimeout> | undefined,finishAnimation:((
 const openingAnimation=ref(false)
 function cancelReveal(){revealRun++;clearTimeout(animationTimer);finishAnimation?.();finishAnimation=undefined;openingAnimation.value=false;revealing.value=false}
 const state=computed(()=>view.value?.opening.status)
-const good=computed(()=>['GRANTED','REVEALED'].includes(state.value??''))
+const good=computed(()=>['GRANTED','REVEALED'].includes(state.value??'')&&view.value?.transfer.status==='SUCCEEDED'&&view.value.grant?.status==='ACTIVE')
 const awaitingReveal=computed(()=>good.value&&!!view.value?.grant&&!showing.value)
 const unresolved=computed(()=>state.value==='UNKNOWN')
 const bankTest=computed(()=>view.value?.opening.executionMode==='KFTC_SANDBOX'),stopping=ref(false)
 const bankLeg=(status:string)=>({NEW:'대기',STARTED:'결과 확인 중',UNKNOWN:'결과 확인 중',SUCCEEDED:'성공',FAILED:'실패'}[status]??'확인 중')
 const titles: Record<string,string> = { CREATED:'보낼 준비를 하고 있어요', REQUESTED:'체험 송금을 접수했어요', PROCESSING:'잘 도착했는지 확인하고 있어요', UNKNOWN:'도착했는지 확인하고 있어요', FAILED:'이번에는 보내지 못했어요', TRANSFER_SUCCEEDED:'도착했어요. 카드를 담고 있어요', GRANTED:'이번 기록이 카드로 남았어요', REVEALED:'내 컬렉션에 담긴 한 조각', REVERSED:'이 기록은 되돌려졌어요' }
+const transferSteps=computed(()=>{
+ const record=view.value
+ if(!record)return []
+ const status=record.transfer.status,opening=record.opening
+ const test=opening.bankTest
+ const label=(type:'withdrawal'|'deposit')=>{
+  if(test)return bankLeg(type==='withdrawal'?test.withdrawalStatus:test.depositStatus)
+  if(status==='REVERSED'||opening.status==='REVERSED')return '반환됨'
+  if(status==='SUCCEEDED'||(status==='DEBIT_ONLY'&&type==='withdrawal'))return '확인 완료'
+  if(status==='FAILED')return type==='withdrawal'?'확인되지 않음':'미완료'
+  if(status==='DEBIT_ONLY'||opening.status==='UNKNOWN')return '확인 중'
+  return '처리 대기'
+ }
+ const card=record.grant?.status==='ACTIVE'?'준비 완료':record.grant?.status==='REVOKED'?'보관 제외':status==='SUCCEEDED'?'준비 중':'입금 확인 대기'
+ return [{name:'출금 확인',value:label('withdrawal')},{name:'입금 확인',value:label('deposit')},{name:'카드 준비',value:card}]
+})
+const confirmedAt=computed(()=>{
+ const raw=view.value?.opening.transferSucceededAt
+ if(!raw)return null
+ const date=new Date(raw)
+ return Number.isNaN(date.valueOf())?null:new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(date)
+})
 const title=computed(()=>bankTest.value&&view.value?.opening.bankTest?.stopped?'이체 테스트를 중단했어요':bankTest.value&&state.value==='REQUESTED'?'은행 이체 테스트를 접수했어요':view.value?.transfer.status==='DEBIT_ONLY'?'보낸 쪽만 확인됐어요':titles[state.value??''] ?? '이어서 결과를 확인해요')
 async function stopTest(){if(!simulationControlsEnabled||stopping.value||!bankTest.value||!unresolved.value||!view.value?.opening.bankTest?.canStop)return;stopping.value=true;try{const id=String(route.params.id),result=await stopSandboxBank(id);if(String(route.params.id)===id)view.value=result;await store.refresh()}catch(e){error.value=userMessage(e)}finally{stopping.value=false}}
 async function check() {
@@ -57,7 +79,7 @@ onBeforeUnmount(()=>{disposed=true;clearTimeout(timer);cancelReveal()})
 </script>
 <template>
   <section class="transaction-page" :class="{'transaction-page--unopened':awaitingReveal}" aria-live="polite"><div class="state-symbol" :class="{success:good,warning:unresolved,failed:state==='FAILED'}">{{good?'✦':unresolved?'…':state==='FAILED'?'×':state==='REVERSED'?'↩':'◌'}}</div><h1>{{title}}</h1><p v-if="store.recovered" class="recovery-note">전에 보낸 기록을 이어서 보고 있어요. 다시 보낸 건 아니에요.</p><p v-if="error" class="alert" role="alert">{{error}}</p>
-  <template v-if="view"><p v-if="bankTest" class="bank-test-caption">금융결제원 이체 테스트 · 실제 돈은 이동하지 않아요</p><p v-if="bankTest&&view.opening.bankTest?.recipientStatus&&view.opening.bankTest.recipientStatus!=='NOT_REQUIRED'" class="bank-test-recipient">받을 계좌 확인 · {{view.opening.bankTest.recipientStatus==='CONFIRMED'?'확인됨':'확인 대기'}}</p><div v-if="bankTest&&view.opening.bankTest" class="bank-test-progress" aria-label="은행 이체 테스트 진행"><span>출금 테스트 <strong>{{bankLeg(view.opening.bankTest.withdrawalStatus)}}</strong></span><span>입금 테스트 <strong>{{bankLeg(view.opening.bankTest.depositStatus)}}</strong></span></div><strong class="transaction-amount">{{view.opening.amountKrw.toLocaleString('ko-KR')}}원 <small>체험 금액</small></strong><p v-if="unresolved" class="state-explanation">처리 결과를 확인하고 있어요. 다시 보내지 않아도 돼요.<br>도착이 확인되기 전에는 카드와 모의 저축액에 반영하지 않아요. 결과만 다시 확인해 주세요.</p><p v-else-if="state==='FAILED'" class="state-explanation">카드는 추가되지 않았고, 모의 저축액에도 더하지 않았어요.</p><p v-else-if="state==='TRANSFER_SUCCEEDED'" class="state-explanation">도착은 확인됐어요. 카드 준비가 끝나면 보여드릴게요.<br>다시 보내지 않아도 돼요.</p><p v-else-if="state==='REVERSED'" class="state-explanation">모의 저축액에서 빠지고, 받은 카드가 있다면 컬렉션에서도 제외돼요.<br>보낸 기록은 그대로 남아요.</p>
+  <template v-if="view"><p v-if="bankTest" class="bank-test-caption">금융결제원 이체 테스트 · 실제 돈은 이동하지 않아요</p><p v-if="bankTest&&view.opening.bankTest?.recipientStatus&&view.opening.bankTest.recipientStatus!=='NOT_REQUIRED'" class="bank-test-recipient">받을 계좌 확인 · {{view.opening.bankTest.recipientStatus==='CONFIRMED'?'확인됨':'확인 대기'}}</p><ol class="v16-transfer-steps" aria-label="이체 및 카드 준비 진행 상태"><li v-for="step in transferSteps" :key="step.name"><span>{{step.name}}</span><strong>{{step.value}}</strong></li></ol><p v-if="confirmedAt" class="small-note">입금 성공 확인: {{confirmedAt}} (한국 시간)</p><strong class="transaction-amount">{{view.opening.amountKrw.toLocaleString('ko-KR')}}원 <small>체험 금액</small></strong><p v-if="unresolved" class="state-explanation">처리 결과를 확인하고 있어요. 다시 보내지 않아도 돼요.<br>도착이 확인되기 전에는 카드와 모의 저축액에 반영하지 않아요. 결과만 다시 확인해 주세요.</p><p v-else-if="state==='FAILED'" class="state-explanation">카드는 추가되지 않았고, 모의 저축액에도 더하지 않았어요.</p><p v-else-if="state==='TRANSFER_SUCCEEDED'" class="state-explanation">도착은 확인됐어요. 카드 준비가 끝나면 보여드릴게요.<br>다시 보내지 않아도 돼요.</p><p v-else-if="state==='REVERSED'" class="state-explanation">모의 저축액에서 빠지고, 받은 카드가 있다면 컬렉션에서도 제외돼요.<br>보낸 기록은 그대로 남아요.</p>
   <div v-if="good && view.grant" class="reveal-stage"><PackUnwrap :opening="view.opening" :card="view.grant.card" :phase="showing?'revealed':openingAnimation?'opening':revealing?'waiting':'closed'" @open="reveal"/><template v-if="showing"><h2>{{view.grant.card.name}}</h2><p v-if="view.grant.collectorPoints" class="badge">+{{view.grant.collectorPoints}} 포인트</p><p v-if="view.grant.card.virtualOnly" class="small-note">가상 수집 카드 · 실물 상품은 지급되지 않아요.</p><span class="badge">{{view.grant.card.rarity}} · 내 컬렉션에 보관 중</span></template></div>
   <div class="transaction-details"><div><span>보낸 계좌</span><strong>{{view.opening.sourceSnapshot}}</strong></div><div><span>받을 계좌</span><strong>{{view.opening.targetSnapshot}}</strong></div><div><span>보낸 결과</span><code :data-opening-status="state" :data-transfer-status="view.transfer.status">{{statusText(view.transfer.status==='DEBIT_ONLY' ? view.transfer.status : state)}}</code></div><div v-if="view.grant"><span>내 카드</span><code :data-grant-status="view.grant.status">{{statusText(view.grant.status)}}</code></div></div>
   <ActionGroup class="transaction-links">

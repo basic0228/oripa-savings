@@ -28,8 +28,12 @@ const filter=computed({get:()=>[1000,5000,10000].includes(Number(route.query.amo
 const rarity = ref('전체'), historyStatus = ref('전체'), collectionSeries=ref('전체'),selectedCardId=ref(''),cardDialogOpen=ref(false)
 const seriesKey=(card:Card)=>card.originalArt?.id.split('-')[0]??(card.sourceCardId?'catalog':'demo')
 const seriesLabel=(key:string)=>originalSeries.find(s=>s.code===key)?.name??(key==='catalog'?'도감 카드':'직접 만든 카드')
-const collectionSeriesOptions=computed(()=>[...new Set(store.collection.map(c=>seriesKey(c.card)))])
+const collectionSeriesOptions=computed(()=>[...new Set([...originalSeries.map(s=>s.code),...store.collection.map(c=>seriesKey(c.card))])])
 const seriesCollection=computed(()=>store.collection.filter(c=>collectionSeries.value==='전체'||seriesKey(c.card)===collectionSeries.value))
+const catalogSeries=computed(()=>originalSeries.find(s=>s.code===collectionSeries.value))
+const ownedSeriesIds=computed(()=>new Set(seriesCollection.value.flatMap(c=>c.card.originalArt && c.count>0 ? [c.card.originalArt.id] : [])))
+const seriesOwnedCount=computed(()=>catalogSeries.value?.cards.filter(c=>ownedSeriesIds.value.has(c.id)).length??0)
+const missingSeriesCards=computed(()=>catalogSeries.value?.cards.filter(c=>!ownedSeriesIds.value.has(c.id) && (rarity.value==='전체'||c.rarity===rarity.value))??[])
 const selectedCard=computed(()=>store.collection.find(c=>c.card.id===selectedCardId.value))
 const selectedCardHistory=computed(()=>store.history.filter(v=>v.grant?.card.id===selectedCard.value?.card.id))
 function openCard(entry:CollectionEntry){selectedCardId.value=entry.card.id;cardDialogOpen.value=true}
@@ -88,9 +92,20 @@ onMounted(() => store.refresh().catch(e => store.error = userMessage(e)))
   <template v-else-if="route.path === '/collection'">
     <section class="intro"><h1>내가 발견한 조각들.</h1><p>{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장 · 내 컬렉션</p><p v-if="store.collection.some(c=>c.card.virtualOnly)" class="small-note">가상으로 모은 카드 기록이에요. 실물 상품은 지급되지 않아요.</p></section>
     <div class="collection-filters"><label>시리즈<select v-model="collectionSeries" aria-label="컬렉션 시리즈"><option>전체</option><option v-for="key in collectionSeriesOptions" :key="key" :value="key">{{seriesLabel(key)}}</option></select></label><RouterLink to="/history" class="text-link">전체 저축 기록 보기 →</RouterLink></div>
-    <div class="chips" aria-label="카드 등급 선택"><button v-for="r in ['전체',...new Set(seriesCollection.map(c=>c.card.rarity))]" :key="r" :class="{active:rarity===r}" :aria-pressed="rarity===r" @click="rarity=r">{{r}}</button></div>
+    <div class="chips" aria-label="카드 등급 선택"><button v-for="r in ['전체',...new Set(catalogSeries?.cards.map(c=>c.rarity)??seriesCollection.map(c=>c.card.rarity))]" :key="r" :class="{active:rarity===r}" :aria-pressed="rarity===r" @click="rarity=r">{{r}}</button></div>
     <div v-if="!visibleCollection.length" class="empty">여기는 아직 비어 있어요. 다른 등급을 고르거나 팩을 둘러보세요.<br><RouterLink to="/oripa">다음 조각 만나러 가기 →</RouterLink></div>
     <div v-else class="collection-grid"><article v-for="c in collectionPageItems" :key="c.card.id"><button class="card-open" @click="openCard(c)" :aria-label="c.card.name+' 카드 상세 보기'"><GeoCard :card="c.card" :effect-level="c.upgrade?.level" /><span class="card-open__hint">카드 자세히 보기 ↗</span></button><h3>{{c.card.name}} <small>×{{c.count}}</small></h3><p>{{seriesLabel(seriesKey(c.card))}} · {{c.card.rarity}}</p><CollectionUpgrade v-if="serverMode&&c.upgrade?.supported" :entry="c" /></article></div>
+    <section v-if="catalogSeries" class="v16-series-progress" aria-labelledby="series-progress-title">
+      <h2 id="series-progress-title">{{catalogSeries.name}} 수집 현황</h2>
+      <p>전체 {{catalogSeries.cards.length}}종 중 {{seriesOwnedCount}}종 수집</p>
+      <progress :value="seriesOwnedCount" :max="catalogSeries.cards.length" :aria-label="catalogSeries.name+' 수집 진행률'"/>
+      <details v-if="missingSeriesCards.length">
+        <summary>아직 모으지 못한 카드 {{missingSeriesCards.length}}종</summary>
+        <ul class="v16-binder-pockets"><li v-for="card in missingSeriesCards" :key="card.id">
+          <span aria-hidden="true" class="v16-empty-pocket">?</span><strong>{{card.name}}</strong><small>{{card.id}} · {{card.rarity}}</small><small>미획득</small>
+        </li></ul>
+      </details>
+    </section>
     <nav v-if="collectionPageCount>1" class="v16-pagination" aria-label="도감 페이지"><button class="secondary" :disabled="collectionPage<=1" @click="collectionPage--">이전</button><span role="status">{{collectionPage}} / {{collectionPageCount}}</span><button class="secondary" :disabled="collectionPage>=collectionPageCount" @click="collectionPage++">다음</button></nav>
     <ModalDialog v-if="selectedCard" v-model:open="cardDialogOpen" :title="selectedCard.card.name" labelled-by="collection-card-title" class="collection-card-dialog"><div class="collection-card-detail"><GeoCard :card="selectedCard.card" :effect-level="selectedCard.upgrade?.level"/></div><dl class="card-metadata"><div><dt>시리즈</dt><dd>{{seriesLabel(seriesKey(selectedCard.card))}}</dd></div><div v-if="selectedCard.card.originalArt?.id||selectedCard.card.cardNumber"><dt>카드 번호</dt><dd>{{selectedCard.card.originalArt?.id??selectedCard.card.cardNumber}}</dd></div><div><dt>보유</dt><dd>{{selectedCard.count}}장 · {{selectedCard.card.rarity}}</dd></div></dl><p v-if="selectedCard.card.originalArt?.quote" class="card-quote">{{selectedCard.card.originalArt.quote}}</p><p v-if="selectedCard.card.originalArt?.story">{{selectedCard.card.originalArt.story}}</p><section class="card-records"><h3>이 카드의 획득 기록</h3><p v-if="!selectedCardHistory.length" class="muted">개별 기록은 전체 저축 기록에서 확인해 주세요.</p><RouterLink v-for="record in selectedCardHistory" :key="record.opening.id" :to="`/transaction/${record.opening.id}`" @click="cardDialogOpen=false">{{new Date(record.opening.createdAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}} · {{record.opening.packName}} →</RouterLink></section><template #actions><RouterLink to="/history" class="secondary" @click="cardDialogOpen=false">전체 저축 기록 보기 →</RouterLink></template></ModalDialog>
   </template>

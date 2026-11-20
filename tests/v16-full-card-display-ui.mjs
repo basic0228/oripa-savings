@@ -6,17 +6,26 @@ await fs.mkdir(dir,{recursive:true})
 const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true})
 try {
  const page=await browser.newPage({viewport:{width:1280,height:900}})
- const errors=[], writes=[]
+ const errors=[], writes=[], permittedFixtureWrites=[]
  const member={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',email:'qa@example.invalid',nickname:'화면 검수'}
  const packId='aaaaaaaa-bbbb-4bbb-8bbb-aaaaaaaaaaaa'
+ const upgradeId='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
+ const upgradePreview=()=>({supported:true,level:upgradeLevel,recordedLevel:upgradeLevel,suspended:false,totalAcquired:4,activeQuantity:4,usedQuantity:upgradeLevel?3:0,availableQuantity:upgradeLevel?1:4,nextCost:upgradeLevel?5:3,canUpgrade:!upgradeLevel,...(upgradeLevel?{latestActionId:upgradeId}:{})})
  const oid='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
- let cards=[],pack,sessionMember=member
+ let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0
  page.on('pageerror',error=>errors.push(error.message))
  await page.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(7)
     if(u.origin!==root)return r.abort()
     if(!u.pathname.startsWith('/api/'))return req.method()==='GET'?r.continue():r.abort()
-    if(req.method()!=='GET'){writes.push(p);return r.abort()}
+    if(req.method()!=='GET'){
+      const cardPath='/me/collection/cards/'+cards[0]?.id
+      if(p==='/openings/'+oid+'/revealed')openingState='REVEALED'
+      else if(p===cardPath+'/upgrade')upgradeLevel=1
+      else if(p===cardPath+'/upgrades/'+upgradeId+'/undo')upgradeLevel=0
+      else {writes.push(p);return r.abort()}
+      permittedFixtureWrites.push(p)
+    }
     const value=p==='/auth/session'?{member:sessionMember,mailCapabilities:{delivery:'DISABLED',passwordReset:true,emailVerification:true}}:
       p==='/catalog/filters'?{rarities:['N','R'],languages:['ko']}:
       p==='/catalog/cards'?{items:[],total:0}:
@@ -24,10 +33,11 @@ try {
       p==='/me/savings-preparation'?{accounts:[]}:
       p==='/me/accounts'?[]:
       p==='/me/transfers'?{items:[],mockTotalKrw:0,mockMonthTotalKrw:0}:
-      p==='/me/collection'?{items:cards.length?[{card:cards[0],count:2}]:[]}:
+      p==='/me/collection'?{items:cards.length?[{card:cards[0],count:upgradePreview().availableQuantity,upgrade:upgradePreview()}]:[]}:
+      p.endsWith('/upgrade-preview')?upgradePreview():
       p==='/packs'?{items:pack?[pack]:[]}:
       p==='/packs/'+packId?pack:
-      p==='/openings/'+oid?{opening:{id:oid,request:{packId},amountKrw:1000,status:'REVEALED',packName:'봄불 원정대'},transfer:{id:oid,status:'SUCCEEDED'},grant:{id:oid,openingId:oid,card:cards[0],status:'ACTIVE',grantedAt:'2026-11-20T01:20:00Z',collectorPoints:2}}:null
+      (p==='/openings/'+oid||p==='/openings/'+oid+'/revealed')?{opening:{id:oid,request:{packId},amountKrw:1000,status:openingState,packName:'봄불 원정대'},transfer:{id:oid,status:transferState},grant:transferState==='SUCCEEDED'?{id:oid,openingId:oid,card:cards[0],status:'ACTIVE',grantedAt:'2026-11-20T01:20:00Z',collectorPoints:2}:undefined}:null
     return r.fulfill({json:{meta:{mode:'MOCK',realMoneyMoved:false,memberId:member.id,requestId:crypto.randomUUID()},data:value}})
  })
  await page.goto(root+'/#/catalog')
@@ -65,6 +75,27 @@ try {
    await page.goto(root+'/#/transaction/'+oid)
    await check('.springfire-card',width,'receipt')
  }
+ await page.goto(root+'/#/collection')
+ await page.getByLabel('컬렉션 시리즈').selectOption('SF01')
+ assert.equal(await page.locator('.v16-series-progress progress').getAttribute('value'),'1')
+ assert.equal(await page.locator('.v16-empty-pocket').count(),49)
+ await page.getByRole('button',{name:'중복 강화 확인',exact:true}).click()
+ await page.getByRole('button',{name:'재료 사용 확정',exact:true}).click()
+ await page.getByRole('button',{name:'마지막 강화 되돌리기',exact:true}).click()
+ await page.getByRole('button',{name:'되돌리기 확정',exact:true}).click()
+ await page.getByRole('button',{name:'중복 강화 확인',exact:true}).waitFor()
+ openingState='UNKNOWN';transferState='DEBIT_ONLY'
+ await page.goto(root+'/#/transaction/'+oid)
+ await page.locator('.v16-transfer-steps').getByText('확인 완료').waitFor()
+ assert.equal(await page.locator('.v16-transfer-steps').getByText('카드 준비').count(),1)
+ assert.equal(await page.locator('.springfire-card').count(),0)
+ openingState='GRANTED';transferState='SUCCEEDED'
+ await page.goto(root+'/#/collection')
+ await page.goto(root+'/#/transaction/'+oid)
+ await page.locator('.transaction-links button.primary').click()
+ await check('.springfire-card',320,'post-upgrade-receipt')
+ await page.getByText('+2 포인트',{exact:false}).waitFor()
+ assert.equal(upgradeLevel,0)
  sessionMember=null
  await page.goto(root+'/?auth-fixture=anonymous#/login')
  const password=page.locator('input[autocomplete="current-password"]')
@@ -74,5 +105,6 @@ try {
  await page.getByRole('button',{name:'비밀번호 숨기기',exact:true}).click()
  assert.equal(await password.getAttribute('type'),'password')
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[])
- console.log('Catalogue, pack candidates, binder, receipt: full 63:88 card with frame/name/code at 1280, 390 and 320; empty preview and password toggle; no API writes')
+ assert.deepEqual(permittedFixtureWrites.map(p=>p.split('/').at(-1)),['upgrade','undo','revealed'])
+ console.log('Catalogue, pack candidates, binder, receipt: full 63:88 card with frame/name/code at 1280, 390 and 320; empty preview and password toggle; only three explicitly isolated fixture mutations')
 } finally {await browser.close()}

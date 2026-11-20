@@ -28,3 +28,12 @@
 .v16-month-controls,.v16-pagination{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .v16-month-controls button,.v16-pagination button{width:auto;margin:0;min-height:44px}
 .v16-pagination{justify-content:center;margin-block:20px}
+.v16-series-progress{margin:24px 0;padding:18px;border:1px solid var(--paper-edge);border-radius:12px;background:var(--ui-surface)}
+.v16-series-progress progress{width:min(100%,24rem);height:12px;accent-color:var(--ui-brand)}
+.v16-series-progress summary{cursor:pointer;min-height:44px;margin-top:12px;padding-block:10px}
+.v16-binder-pockets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));gap:10px;padding:0;list-style:none}
+.v16-binder-pockets li{display:grid;gap:4px;min-width:0;padding:8px;border:1px dashed var(--ui-border);border-radius:8px;text-align:center}
+.v16-empty-pocket{display:grid;place-items:center;aspect-ratio:63/88;background:var(--ui-soft);color:var(--ui-muted);border-radius:5px}
+.v16-transfer-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0;padding:0;list-style:none}
+.v16-transfer-steps li{display:grid;gap:5px;padding:9px 7px;border:1px solid var(--paper-edge);border-radius:8px;background:var(--ui-surface);font-size:13px;text-align:center}
+.v16-transfer-steps li>strong{color:var(--ui-brand)}
