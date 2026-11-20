@@ -3,6 +3,7 @@ import { ApiError } from '../api/mock.js'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { currentMemberId } from '../api/http.js'
+import { ServerSavingsApi } from '../api/server.js'
 import type { Scenario, Pack, DailyRewardQuota }  from '../../../../packages/contracts/index.js'
 import { api, serverMode, useDemo } from '../stores/demo.js'
 import GeoCard from '../components/GeoCard.vue'
@@ -19,10 +20,22 @@ import {packCardsByRarity,cardProbability} from '../api/card-order.js'
 import UiIcon from '../components/UiIcon.vue'
 const bankMode=ref(false),bankPanel=ref<InstanceType<typeof SandboxBankPanel>>()
 function accountSettings(){confirm.value=false;void router.push({path:'/accounts/linked',query:{configure:'savings',returnTo:route.path==='/accounts'?'/oripa':route.path}})}
-async function openPack(){if(!simulationControlsEnabled)return;if(bankMode.value){await bankPanel.value?.openConfirm();return}if(personal.value&&(!source.value||!target.value)){accountSettings();return}await openConfirm()}
+async function openPack(){if(!openingAvailable.value)return;if(bankMode.value){await bankPanel.value?.openConfirm();return}if(personal.value&&(!source.value||!target.value)){accountSettings();return}await openConfirm()}
 const route = useRoute(), router = useRouter(), store = useDemo(), auth = useAuth()
 const personal = computed(() => !serverMode || !!auth.member)
 const packs = computed(() => store.packs), accounts = computed(() => store.accounts)
+const qaIds=ref<string[]>([])
+const knownQaIds=computed(()=>new Set(qaIds.value))
+const qaSources=computed(()=>accounts.value.filter(a=>knownQaIds.value.has(a.id)&&a.role==='SOURCE'))
+const qaTargets=computed(()=>accounts.value.filter(a=>knownQaIds.value.has(a.id)&&a.role==='TARGET'&&a.depositCapability==='ELIGIBLE'))
+const qaAvailable=computed(()=>qaSources.value.length>0&&qaTargets.value.length>0)
+const openingAvailable=computed(()=>qaAvailable.value||simulationControlsEnabled)
+async function loadQaAvailability(){
+ if(!(api instanceof ServerSavingsApi)||!currentMemberId())return
+ const owner=currentMemberId()
+ try{const {data}=await api.qaAccounts();if(!disposed&&owner===currentMemberId())qaIds.value=data.available?data.accountIds:[]}
+ catch{if(!disposed&&owner===currentMemberId())qaIds.value=[]}
+}
 const detail=ref<Pack>(), detailLoading=ref(true), detailReady=ref(false), candidateLimit=ref(12)
 let detailRun=0,previewRun=0,disposed=false
 let previewFlight:{key:string;promise:Promise<void|false>}|undefined
@@ -44,7 +57,7 @@ const cardChance=(id:string)=>{const value=cardProbability(pack.value,id);return
 const money = (n: number) => `${n.toLocaleString('ko-KR')}원`
 const payload = () => ({ packId: pack.value.id, packVersionId: pack.value.versionId, sourceAccountId: sourceId.value, targetAccountId: targetId.value, ...(pack.value.catalogPackId?{catalogPackId:pack.value.catalogPackId}:{}),...(pack.value.probabilityVersionId?{probabilityVersionId:pack.value.probabilityVersionId}:{}) })
 async function preview() {
-  if(!simulationControlsEnabled) return false
+  if(!openingAvailable.value || (qaAvailable.value&&(!qaSources.value.some(a=>a.id===sourceId.value)||!qaTargets.value.some(a=>a.id===targetId.value)))) return false
   if(!personal.value || !store.preparationReady || !detailReady.value || !pack.value || !source.value || !target.value) return
   const input=payload(),key=JSON.stringify(input)
   if(previewFlight?.key===key)return previewFlight.promise
@@ -69,8 +82,14 @@ watch(()=>accounts.value,()=>{
 watch([sourceId,targetId,detailReady,()=>pack.value?.versionId,()=>pack.value?.probabilityVersionId,()=>pack.value?.catalogPackId,()=>store.preparationReady],()=>{
   previewRun++;previewFlight=undefined;eligible.value=false;reason.value='';dailyRewardQuota.value=undefined;confirm.value=false;void preview()
 },{flush:'sync'})
+watch([qaSources,qaTargets],([sources,targets])=>{
+ if(!sources.length||!targets.length)return
+ if(!sources.some(a=>a.id===sourceId.value))sourceId.value=sources[0].id
+ if(!targets.some(a=>a.id===targetId.value))targetId.value=targets[0].id
+})
 watch(confirm,open=>{if(!open)slider.value=0})
 onMounted(async () => {
+  void loadQaAvailability()
   if(serverMode&&(accountsOnly.value||route.query.settings==='accounts')){accountSettings();return}
   try {
     if(route.params.id)await Promise.all([loadDetail(),personal.value?store.prepare():Promise.resolve()])
@@ -89,14 +108,14 @@ async function reloadSandboxPack(){
 }
 watch(()=>[route.params.id,route.params.catalogPackId],()=>void loadDetail())
 async function chooseSource(event:Event){const id=(event.target as HTMLSelectElement).value;if(pack.value&&id)await router.replace({path:'/packs/'+pack.value.id+'/source/'+id,query:route.query})}
-async function openConfirm() { if (!simulationControlsEnabled) return; if (!personal.value) { await router.push(loginLocation(route.path)); return }; if(!detailReady.value||detailLoading.value||!store.preparationReady||store.pending)return;const key=JSON.stringify(payload()),detailVersion=detailRun;const result=await preview();if(result===false||detailVersion!==detailRun||disposed||!store.preparationReady||store.pending||key!==JSON.stringify(payload()))return;confirm.value=true;slider.value=0 }
+async function openConfirm() { if (!openingAvailable.value) return; if (!personal.value) { await router.push(loginLocation(route.path)); return }; if(!detailReady.value||detailLoading.value||!store.preparationReady||store.pending)return;const key=JSON.stringify(payload()),detailVersion=detailRun;const result=await preview();if(result===false||detailVersion!==detailRun||disposed||!store.preparationReady||store.pending||key!==JSON.stringify(payload()))return;confirm.value=true;slider.value=0 }
 function closeConfirm() { if(!store.busy&&!submitting.value) {confirm.value=false;slider.value=0} }
 async function completeSlider() {
-  if (!simulationControlsEnabled || !personal.value || slider.value < 100 || submitting.value || store.busy || !eligible.value || store.pending || !store.preparationReady || !detailReady.value || detailLoading.value) {slider.value=0;return}
+  if (!openingAvailable.value || !personal.value || slider.value < 100 || submitting.value || store.busy || !eligible.value || store.pending || !store.preparationReady || !detailReady.value || detailLoading.value) {slider.value=0;return}
   submitting.value=true
   const owner=currentMemberId(),run=detailRun,input=payload(),routeId=route.params.id
   const current=()=>!disposed&&owner===currentMemberId()&&run===detailRun&&routeId===route.params.id&&input.packId===pack.value?.id&&input.packVersionId===pack.value?.versionId&&input.probabilityVersionId===pack.value?.probabilityVersionId
-  try { if(simulationControlsEnabled)await api.setScenario(scenario.value); const v=await store.submit(input); if(v&&current()) await router.replace(`/transaction/${v.opening.id}`) }
+  try { if(!qaAvailable.value&&simulationControlsEnabled)await api.setScenario(scenario.value); const v=await store.submit(input,qaAvailable.value); if(v&&current()) await router.replace(`/transaction/${v.opening.id}`) }
   catch(e) {
     if(!current())return
     slider.value=0
@@ -127,15 +146,19 @@ onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefi
           <ul class="detail-facts" aria-label="팩 구성"><li>구성 카드 <strong>{{pack.cards.length}}종</strong></li><li>한 번에 <strong>1장</strong></li></ul>
           <div class="detail-amount"><small>{{simulationControlsEnabled?'이 팩의 모의저축 금액':'저축 기준 금액'}}</small><strong>{{money(pack.amountKrw)}}</strong></div>
           <p class="small-note">도착 확인 후 카드 한 장이 내 컬렉션에 담겨요.<br>같은 카드가 다시 나올 수 있어요.</p>
-          <p v-if="!simulationControlsEnabled" class="small-note" role="status">저축 이체와 팩 개봉은 아직 이용할 수 없어요. 이 팩의 구성 카드는 아래에서 볼 수 있어요.</p>
-          <button v-if="!simulationControlsEnabled&&serverMode&&personal" type="button" class="text-link account-settings-link" @click="accountSettings">저축 계좌 확인</button>
-          <button v-if="simulationControlsEnabled" class="primary pack-open-button" @click="openPack" :disabled="detailLoading||!detailReady||(personal&&(!store.preparationReady||!!store.pending))">{{personal?'팩 개봉하기':'로그인하고 팩 개봉하기'}} <span aria-hidden="true">↗</span></button><RouterLink v-if="store.pending" :to="`/transaction/${store.pending.opening.id}`" class="text-link">이전 결과 이어보기 →</RouterLink>
+          <p v-if="!openingAvailable" class="small-note" role="status">저축 이체와 팩 개봉은 아직 이용할 수 없어요. 이 팩의 구성 카드는 아래에서 볼 수 있어요.</p>
+          <button v-if="!openingAvailable&&serverMode&&personal" type="button" class="text-link account-settings-link" @click="accountSettings">저축 계좌 확인</button>
+          <div v-if="qaAvailable" class="v16-qa-accounts">
+            <label>출금 계좌<select v-model="sourceId"><option v-for="a in qaSources" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select></label>
+            <label>저축 계좌<select v-model="targetId"><option v-for="a in qaTargets" :key="a.id" :value="a.id" :disabled="a.id===sourceId">{{a.label}} · {{a.mask}}</option></select></label>
+          </div>
+          <button v-if="openingAvailable" class="primary pack-open-button" @click="openPack" :disabled="detailLoading||!detailReady||(personal&&(!store.preparationReady||!!store.pending))">{{personal?'팩 개봉하기':'로그인하고 팩 개봉하기'}} <span aria-hidden="true">↗</span></button><RouterLink v-if="store.pending" :to="`/transaction/${store.pending.opening.id}`" class="text-link">이전 결과 이어보기 →</RouterLink>
         </div>
       </div>
     </template>
     <section v-if="!accountsOnly && (pack.sourcePacks?.length??0)>1" class="reward-source-picker"><label>어떤 팩을 열어볼까요?<select :value="pack.catalogPackId" @change="chooseSource" :disabled="detailLoading||!detailReady||store.busy||!!store.pending" aria-label="가상 수집 팩 선택"><option v-for="p in pack.sourcePacks" :key="p.id" :value="p.id">{{p.name}}</option></select></label><p>가상 카드 기록이 컬렉션에 담겨요. 실물 상품은 지급되지 않아요.</p></section>
     <p v-if="error" class="alert" role="alert">{{error}}</p><p v-if="detailLoading" role="status">팩 속 카드를 불러오고 있어요.</p>
-    <SandboxBankPanel ref="bankPanel" @settings="accountSettings" @stale="reloadSandboxPack" v-if="simulationControlsEnabled&&serverMode&&personal&&!accountsOnly&&detailReady" :pack="pack" :pending="!!store.pending" :preparing="!store.preparationReady" @mode="bankMode=$event" @created="id=>router.replace('/transaction/'+id)"/>
+    <SandboxBankPanel ref="bankPanel" @settings="accountSettings" @stale="reloadSandboxPack" v-if="simulationControlsEnabled&&!qaAvailable&&serverMode&&personal&&!accountsOnly&&detailReady" :pack="pack" :pending="!!store.pending" :preparing="!store.preparationReady" @mode="bankMode=$event" @created="id=>router.replace('/transaction/'+id)"/>
     <div v-if="simulationControlsEnabled&&personal&&!store.preparationReady" class="preparation-status" :role="store.preparationError?'alert':'status'"><p>{{store.preparationError||'계좌와 진행 중인 기록을 확인하고 있어요.'}}</p><button v-if="store.preparationError" class="secondary" :disabled="store.preparationLoading" @click="store.prepare().catch(()=>{})">계좌 다시 불러오기</button></div>
     <section v-if="simulationControlsEnabled && accountsOnly && !bankMode && personal && source && target" class="account-section">
       <div class="section-head"><h2>보내고 받을 체험 계좌</h2></div>
@@ -154,15 +177,15 @@ onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefi
       <button v-if="candidateLimit<candidateCards.length" class="secondary candidate-more" @click="candidateLimit+=24">카드 더 보기 <span>{{candidateCards.length-Math.min(candidateLimit,candidateCards.length)}}장 남음</span><UiIcon name="plus"/></button>
       <p v-if="pack.catalogPackId" class="small-note">이 가상 수집 확률은 실제 상품의 봉입 확률과 달라요.</p>
     </section>
-    <ModalDialog v-if="simulationControlsEnabled && !bankMode && personal && source && target" v-model:open="confirm" :title="pack.catalogPackName??pack.name" labelled-by="confirm-title" :locked="store.busy||submitting" class="confirm-sheet">
+    <ModalDialog v-if="openingAvailable && !bankMode && personal && source && target" v-model:open="confirm" :title="pack.catalogPackName??pack.name" labelled-by="confirm-title" :locked="store.busy||submitting" class="confirm-sheet">
       <p class="muted">체험으로 보낼 금액</p><strong class="confirm-amount">{{money(pack.amountKrw)}}</strong>
       <dl class="confirm-accounts"><div><dt>보낼 계좌</dt><dd><strong>{{source.label}}</strong><span>{{source.mask}}</span></dd></div><div><dt>받을 계좌</dt><dd><strong>{{target.label}}</strong><span>{{target.mask}}</span></dd></div></dl>
-      <button class="text-link account-settings-link" :disabled="store.busy||submitting" @click="accountSettings">계좌 설정 변경 →</button><p class="mock-notice">모의 송금 · 실제 돈이 이동하지 않습니다</p><p class="small-note">도착이 확인되면 카드 한 장이 저장돼요.</p>
+      <button class="text-link account-settings-link" :disabled="store.busy||submitting" @click="accountSettings">계좌 설정 변경 →</button><p v-if="!qaAvailable" class="mock-notice">모의 송금 · 실제 돈이 이동하지 않습니다</p><p class="small-note">도착이 확인되면 카드 한 장이 저장돼요.</p>
       <details class="confirm-probability"><summary>확정 전 가상 확률 확인</summary><ProbabilitySummary :pack="pack" /><ul><li v-for="w in pack.weights" :key="w.cardId">{{pack.cards.find(c=>c.id===w.cardId)?.name}} · {{cardChance(w.cardId)}}</li></ul></details>
       <p v-if="dailyRewardQuota" class="small-note reward-quota">카드 보상은 회원당 하루 {{dailyRewardQuota.limit}}회 · 오늘 {{dailyRewardQuota.remaining}}회 남았어요.<br>저축 시작일 기준 · 한국 시간 자정에 새로 시작해요.</p>
       <p v-if="reason" class="alert">{{reason}}</p><p v-if="error" class="alert" role="alert">{{error}}</p>
-      <details v-if="simulationControlsEnabled" class="test-controls"><summary>체험 결과 선택</summary><label>어떤 결과를 살펴볼까요?<select v-model="scenario"><option value="SUCCESS">도착 완료</option><option value="FAILED">보내기 실패</option><option value="UNKNOWN">결과 확인 중</option><option value="DEBIT_ONLY">출금만 확인됨</option><option value="GRANT_DELAY">도착 후 카드 준비가 늦어짐</option></select></label><small>체험 결과를 고르는 메뉴예요. 실제 은행과는 연결되지 않아요.</small></details>
-      <template #actions><div class="slider-wrap" :class="{disabled:!eligible||store.busy||store.pending}"><label for="transfer-slider">{{store.busy?'보내는 중이에요…':'밀어서 체험 송금하기 →'}}</label><input id="transfer-slider" type="range" min="0" max="100" step="1" v-model.number="slider" @change="completeSlider" :disabled="!eligible||store.busy||submitting||!!store.pending" aria-label="밀어서 체험 송금하기" /></div><small class="small-note">중간에 놓으면 보내지 않아요.</small></template>
+      <details v-if="simulationControlsEnabled&&!qaAvailable" class="test-controls"><summary>체험 결과 선택</summary><label>어떤 결과를 살펴볼까요?<select v-model="scenario"><option value="SUCCESS">도착 완료</option><option value="FAILED">보내기 실패</option><option value="UNKNOWN">결과 확인 중</option><option value="DEBIT_ONLY">출금만 확인됨</option><option value="GRANT_DELAY">도착 후 카드 준비가 늦어짐</option></select></label><small>체험 결과를 고르는 메뉴예요. 실제 은행과는 연결되지 않아요.</small></details>
+      <template #actions><div class="slider-wrap" :class="{disabled:!eligible||store.busy||store.pending}"><label for="transfer-slider">{{store.busy?'보내는 중이에요…':qaAvailable?'밀어서 이체 요청하기 →':'밀어서 체험 송금하기 →'}}</label><input id="transfer-slider" type="range" min="0" max="100" step="1" v-model.number="slider" @change="completeSlider" :disabled="!eligible||store.busy||submitting||!!store.pending" :aria-label="qaAvailable?'밀어서 이체 요청하기':'밀어서 체험 송금하기'" /></div><small class="small-note">중간에 놓으면 보내지 않아요.</small></template>
     </ModalDialog>
   </div>
 </template>

@@ -68,6 +68,47 @@
     SELECT user_id,score,rank() OVER (ORDER BY score DESC) AS rank
       FROM scores ORDER BY score DESC,user_id
   </select>
+  <insert id="recordQaReceipt">
+    INSERT INTO qa_transfer_receipt(opening_id,withdrawal_confirmed_at,deposit_confirmed_at)
+    VALUES(#{id},CAST(#{receipt} AS timestamptz),CAST(#{receipt} AS timestamptz)) ON CONFLICT(opening_id) DO NOTHING
+  </insert>
+  <select id="countQaReceipt" resultType="long">SELECT count(*) FROM qa_transfer_receipt WHERE opening_id=#{id}</select>
+  <select id="qaOwnedAccounts" resultType="map">
+    SELECT a.account_id FROM qa_transfer_account q JOIN linked_account a USING(account_id)
+    WHERE a.user_id=#{user} AND a.mode='MOCK' AND a.bank_code LIKE 'MOCK%'
+  </select>
+  <select id="qaOwnedPairCount" resultType="long">
+    SELECT count(*) FROM qa_transfer_account q JOIN linked_account a USING(account_id)
+    WHERE a.user_id=#{user} AND a.mode='MOCK' AND a.bank_code LIKE 'MOCK%'
+      AND a.account_id IN (#{source},#{target})
+  </select>
+  <select id="collectorProfile" resultType="map">
+    SELECT public_nickname FROM collector_profile WHERE user_id=#{user}
+  </select>
+  <insert id="setCollectorProfile">
+    INSERT INTO collector_profile(user_id,public_nickname,nickname_key) VALUES(#{user},#{name},#{key})
+    ON CONFLICT(user_id) DO UPDATE SET public_nickname=EXCLUDED.public_nickname,nickname_key=EXCLUDED.nickname_key
+  </insert>
+  <delete id="deleteCollectorProfile">DELETE FROM collector_profile WHERE user_id=#{user}</delete>
+  <!-- Never called on deployed databases. QA points cannot enter a public user ranking. -->
+  <select id="visibleQaCollectorRanks" resultType="map">
+    WITH scores AS (
+      SELECT p.public_nickname,p.nickname_key,sum(g.collector_points) AS score
+      FROM collector_profile p JOIN app_user u USING(user_id) JOIN card_grant g USING(user_id)
+      WHERE u.status='ACTIVE' AND g.collector_points IS NOT NULL
+        AND g.granted_at &gt;= CAST(#{start} AS timestamptz) AND g.granted_at &lt; CAST(#{end} AS timestamptz)
+        AND EXISTS(SELECT 1 FROM transfer t WHERE t.opening_id=g.opening_id AND t.provider_code='MOCK')
+        AND NOT EXISTS(SELECT 1 FROM sandbox_bank_transfer sb WHERE sb.opening_id=g.opening_id)
+      GROUP BY p.public_nickname,p.nickname_key
+    ), ranked AS (
+      SELECT public_nickname,nickname_key,score,rank() OVER (ORDER BY score DESC) AS rank FROM scores
+    )
+    SELECT public_nickname,nickname_key,score,rank FROM ranked
+    <if test="key != null">
+      WHERE score &lt; #{points} OR (score = #{points} AND nickname_key &gt; #{key})
+    </if>
+    ORDER BY score DESC,nickname_key ASC LIMIT #{limit}
+  </select>
   <select id="draw" resultType="map">SELECT * FROM card_draw_result WHERE opening_id=#{id}</select>
   <select id="history" resultType="map">
     SELECT o.opening_id FROM opening o JOIN transfer t USING(opening_id) WHERE o.user_id=#{user}

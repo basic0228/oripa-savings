@@ -44,6 +44,8 @@ class OutboxWorker {
     String key=str(o,"idempotency_key");
     // Every restart/retry looks up the fixed provider key before considering submit.
     boolean bankTest=key.startsWith("mock:sandbox:");
+    if(key.startsWith("mock:qa:")&&!(provider instanceof MockFinanceProvider))
+      throw new IllegalStateException("Synthetic fixture requires the local mock provider");
     FinanceProvider.Result result=bankTest?sandbox.execute(oid):provider.lookupTransfer(key);
     if(result==null&&!bankTest){
       if(!type.equals("SUBMIT")||Set.of("UNKNOWN").contains(str(o,"status"))){retry(j,pollMs,"ACCEPTANCE_UNKNOWN");return;}
@@ -74,7 +76,9 @@ class OutboxWorker {
     if(next.equals("SUCCEEDED")&&r.receiptConfirmedAt()==null){openCase(oid,tid,"EVENT_CONFLICT","MISSING_RECEIPT_EVIDENCE");return null;}
     String os=switch(next){case "SUCCEEDED"->"TRANSFER_SUCCEEDED";case "UNKNOWN","DEBIT_ONLY"->"UNKNOWN";case "REVERSED"->"REVERSED";default->next;};
     states(oid,os,next,r.receiptConfirmedAt(),r.failureCode(),r.providerTransferRef());
-    if(next.equals("SUCCEEDED")){db.write("resolveCases",obj("id",oid));ledger.task(oid,tid,"GRANT",0);}
+    if(next.equals("SUCCEEDED")){
+      if(str(o,"idempotency_key").startsWith("mock:qa:"))db.write("recordQaReceipt",obj("id",oid,"receipt",r.receiptConfirmedAt()));
+      db.write("resolveCases",obj("id",oid));ledger.task(oid,tid,"GRANT",0);}
     if(next.equals("REVERSED")){db.write("revoke",obj("id",oid));db.write("resolveCases",obj("id",oid));}
     if(next.equals("FAILED"))db.write("resolveCases",obj("id",oid));
     if(next.equals("DEBIT_ONLY"))openCase(oid,tid,"DEBIT_ONLY","WAIT_FOR_RECEIPT_OR_RETURN");
@@ -86,6 +90,7 @@ class OutboxWorker {
     boolean ready=db.tx(()->{
       Map<String,Object> o=db.one("lockOpening",obj("id",oid)),t=db.one("lockTransfer",obj("id",oid));
       if(!"TRANSFER_SUCCEEDED".equals(o.get("status"))||!"SUCCEEDED".equals(t.get("status"))){done(j);return false;}
+      if(str(o,"idempotency_key").startsWith("mock:qa:")&&db.number("countQaReceipt",obj("id",oid))!=1)throw new IllegalStateException("Synthetic dual-leg receipt required");
       if(str(o,"idempotency_key").startsWith("mock:sandbox:")&&!sandbox.confirmed(oid))throw new IllegalStateException("Sandbox receipt required");
       if(ledger.applicationRarity!=null&&ledger.applicationRarity.opening(oid)!=null)ledger.applicationRarity.requireEnabled();
       if(db.one("draw",obj("id",oid))==null){

@@ -3,7 +3,7 @@ import { ApiError } from './mock.js'
 let memberId: string | null = null
 export function currentMemberId() { return memberId }
 export function setMemberId(id: string | null) { memberId = id }
-const privatePath = (path: string) => /^\/(me\/|openings(?:\/|$)|packs\/[^/]+\/transfer-preview|mock\/(?:scenario|openings))/.test(path)
+const privatePath = (path: string) => /^\/(me\/|collectors(?:\/|$)|openings(?:\/|$)|packs\/[^/]+\/transfer-preview|mock\/(?:scenario|openings))/.test(path)
 function expired() { if (typeof window !== 'undefined') window.dispatchEvent(new Event('oripa:auth-expired')) }
 function csrfCookie() {
   if (typeof document === 'undefined') return ''

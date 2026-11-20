@@ -84,12 +84,21 @@ class LedgerService {
   Created create(Models.Create r){
     return create(r,null);
   }
-  Created create(Models.Create r,SandboxAccounts bank){
+  Created createQa(Models.Create r){return create(r,null,true);}
+  Created create(Models.Create r,SandboxAccounts bank){return create(r,bank,false);}
+  private Created create(Models.Create r,SandboxAccounts bank,boolean isolatedQa){
     return db.tx(()->{
       Map<String,Object> u=db.one("lockUser",obj("user",user()));
       if(u==null||!"ACTIVE".equals(u.get("status")))throw fault(401,"AUTH_REQUIRED","개발용 데모 사용자를 확인해 주세요.","SIGN_IN");
+      if(isolatedQa){
+        if(r.sourceAccountId().equals(r.targetAccountId())||
+           db.number("qaOwnedPairCount",obj("user",user(),"source",r.sourceAccountId(),"target",r.targetAccountId()))!=2)
+          throw fault(422,"QA_TEST_ACCOUNTS_REQUIRED","출금과 입금 모두 본인 명의의 서로 다른 등록 계좌여야 해요.","CHANGE_ACCOUNT");
+        eligible(ownedAccount(r.sourceAccountId()),"WITHDRAWAL");eligible(ownedAccount(r.targetAccountId()),"SAVINGS");
+      }
       Map<String,Object> replay=db.one("replay",obj("user",user(),"key",r.clientRequestId()));
       if(replay!=null){
+        if(isolatedQa!=str(replay,"idempotency_key").startsWith("mock:qa:"))throw fault(409,"IDEMPOTENCY_CONFLICT","동일한 요청으로 다시 확인해 주세요.","USE_ORIGINAL_REQUEST");
         if(!Arrays.equals((byte[])replay.get("request_payload_hash"),r.hash()))throw fault(409,"IDEMPOTENCY_CONFLICT","같은 요청 번호에 다른 내용이 있습니다. 원래 요청을 확인해 주세요.","USE_ORIGINAL_REQUEST");
         return new Created(id(replay,"opening_id"),false);
       }
@@ -106,8 +115,8 @@ class LedgerService {
       pool(r.packVersionId(),catalog==null?null:id(catalog,"id")); // Revalidate this selected frozen pool before creating any transfer.
       // lockUser above serializes reservations across every pack/account for this member.
       var quota=rewardQuota.inspect(user());quota.requireAvailable();
-      UUID oid=UUID.randomUUID(),tid=UUID.randomUUID();String key=(bank==null?"mock:":"mock:sandbox:")+oid;
-      String scenario=bank==null?str(db.one("control",obj("user",user())),"fixture_event_code"):"SUCCESS";
+      UUID oid=UUID.randomUUID(),tid=UUID.randomUUID();String key=(isolatedQa?"mock:qa:":bank==null?"mock:":"mock:sandbox:")+oid;
+      String scenario=(bank==null&&!isolatedQa)?str(db.one("control",obj("user",user())),"fixture_event_code"):"SUCCESS";
       db.write("newOpening",obj("id",oid,"user",user(),"version",r.packVersionId(),"source",source.get("account_id"),"target",target.get("account_id"),
         "sourceDisplay",bank==null?str(source,"product_name")+" "+str(source,"account_mask"):bank.sourceDisplay(),"targetDisplay",bank==null?str(target,"product_name")+" "+str(target,"account_mask"):bank.targetDisplay(),
         "amount",p.get("amount_krw"),"key",r.clientRequestId(),"hash",r.hash(),"providerKey",key,"scenario",scenario,"acceptedAt",quota.acceptedAt().toString(),"catalogSnapshot",catalog==null?null:catalog.get("snapshot_id"),"catalogPack",catalog==null?null:catalog.get("id")));

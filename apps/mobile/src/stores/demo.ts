@@ -53,8 +53,8 @@ export const useDemo = defineStore('demo', () => {
       if (api instanceof ServerSavingsApi) serverTotals.value = {...api.totals}
     } catch (e) { if (current(version,id)) throw e }
   }
-  async function createOrRestore(request: CreateOpeningRequest, key: string): Promise<OpeningView> {
-    try { return (await api.createOpening(request)).data }
+  async function createOrRestore(request: CreateOpeningRequest, key: string, qa=false): Promise<OpeningView> {
+    try { return (await (qa&&api instanceof ServerSavingsApi?api.createQaOpening(request):api.createOpening(request))).data }
     catch (e) {
       if (serverMode && e instanceof ApiError) {
         if (e.status === 400 || e.status === 422 || (e.status === 409 && e.code === 'PACK_VERSION_CHANGED')) localStorage.removeItem(key)
@@ -63,15 +63,15 @@ export const useDemo = defineStore('demo', () => {
       throw e
     }
   }
-  async function submit(payload: Omit<CreateOpeningRequest,'clientRequestId'>) {
+  async function submit(payload: Omit<CreateOpeningRequest,'clientRequestId'>,qa=false) {
     if (busy.value) return
-    const version = epoch, id = owner(), key = pendingKey()
+    const version = epoch, id = owner(), key = pendingKey() + (qa?'.qa':'')
     busy.value = true; error.value = ''
     try {
       const stored = localStorage.getItem(key)
       const request: CreateOpeningRequest = stored ? JSON.parse(stored) : {...payload,clientRequestId:crypto.randomUUID()}
       localStorage.setItem(key,JSON.stringify(request))
-      const result = await createOrRestore(request,key)
+      const result = await createOrRestore(request,key,qa)
       if (!current(version,id)) return
       localStorage.removeItem(key); const preparation=prepare(true);await Promise.all([preparation,refresh()]);return result
     } catch (e) { if (current(version,id)) { error.value = userMessage(e); throw e } }

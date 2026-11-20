@@ -29,6 +29,8 @@ export class ServerSavingsApi implements SavingsApi {
   preview(input: Omit<CreateOpeningRequest, 'clientRequestId'>) {
     return this.request<Preview>(`/packs/${input.packId}/transfer-preview?sourceAccountId=${input.sourceAccountId}&targetAccountId=${input.targetAccountId}${input.catalogPackId?'&catalogPackId='+encodeURIComponent(input.catalogPackId):''}`)
   }
+  qaAccounts() {return this.request<{available:boolean;accountIds:string[]}>('/me/qa-transfer')}
+  createQaOpening(input: CreateOpeningRequest){return this.request<OpeningView>('/me/qa-transfer/opening',input)}
   createOpening(input: CreateOpeningRequest) { return this.request<OpeningView>('/openings', input) }
   getOpening(id: string) { return this.request<OpeningView>(`/openings/${id}`) }
   async getResult(id: string): Promise<Envelope<Grant | null>> {

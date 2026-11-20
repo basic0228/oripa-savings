@@ -9,10 +9,12 @@ try {
  const errors=[], writes=[], permittedFixtureWrites=[]
  const member={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',email:'qa@example.invalid',nickname:'화면 검수'}
  const packId='aaaaaaaa-bbbb-4bbb-8bbb-aaaaaaaaaaaa'
+ const qaSource={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa10',label:'일반 입출금',mask:'•••0101',role:'SOURCE',depositCapability:'ELIGIBLE'}
+ const qaTarget={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa20',label:'저축 계좌',mask:'•••0202',role:'TARGET',depositCapability:'ELIGIBLE'}
  const upgradeId='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
  const upgradePreview=()=>({supported:true,level:upgradeLevel,recordedLevel:upgradeLevel,suspended:false,totalAcquired:4,activeQuantity:4,usedQuantity:upgradeLevel?3:0,availableQuantity:upgradeLevel?1:4,nextCost:upgradeLevel?5:3,canUpgrade:!upgradeLevel,...(upgradeLevel?{latestActionId:upgradeId}:{})})
  const oid='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
- let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0
+ let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorName=null,qaAvailable=false
  page.on('pageerror',error=>errors.push(error.message))
  await page.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(7)
@@ -23,22 +25,37 @@ try {
       if(p==='/openings/'+oid+'/revealed')openingState='REVEALED'
       else if(p===cardPath+'/upgrade')upgradeLevel=1
       else if(p===cardPath+'/upgrades/'+upgradeId+'/undo')upgradeLevel=0
-      else {writes.push(p);return r.abort()}
+      else if(p==='/me/qa-transfer/opening'&&qaAvailable){
+       const input=req.postDataJSON()
+       assert.equal(input.sourceAccountId,qaSource.id)
+       assert.equal(input.targetAccountId,qaTarget.id)
+       assert.ok(input.clientRequestId)
+       openingState='GRANTED';transferState='SUCCEEDED'
+      }
+      else if(p==='/me/collector-profile'){
+        const body=req.postDataJSON()
+        assert.deepEqual(Object.keys(body).sort(),['nickname','participating'])
+        collectorName=body.participating?body.nickname:null
+      } else {writes.push(p);return r.abort()}
       permittedFixtureWrites.push(p)
     }
     const value=p==='/auth/session'?{member:sessionMember,mailCapabilities:{delivery:'DISABLED',passwordReset:true,emailVerification:true}}:
+      p==='/collectors/today'?{available:collectorAvailable,items:collectorAvailable?[{rank:1,nickname:'별자리',points:7},{rank:1,nickname:'빛나무',points:7},{rank:3,nickname:collectorName??'종이별',points:5}]:[]}:
+      p==='/me/collector-profile'?{available:collectorAvailable,participating:collectorName!==null,nickname:collectorName}:
       p==='/me/bank-links'?{available:false,queriesAvailable:false,provider:'DISABLED',environment:'DISABLED',transferSupported:false,accounts:[]}:
       p==='/catalog/filters'?{rarities:['N','R'],languages:['ko']}:
       p==='/catalog/cards'?{items:[],total:0}:
       p==='/catalog/preview-pool'?{ids:[]}:
-      p==='/me/savings-preparation'?{accounts:[]}:
-      p==='/me/accounts'?[]:
+      p==='/me/savings-preparation'?{accounts:qaAvailable?[qaSource,qaTarget]:[]}:
+      p==='/me/accounts'?qaAvailable?[qaSource,qaTarget]:[]:
+      p==='/me/qa-transfer'?{available:qaAvailable,accountIds:qaAvailable?[qaSource.id,qaTarget.id]:[]}:
+      p==='/packs/'+packId+'/transfer-preview'?{pack,allowed:true,source:qaSource,target:qaTarget}:
       p==='/me/transfers'?{items:[],mockTotalKrw:0,mockMonthTotalKrw:0}:
       p==='/me/collection'?{items:cards.length?[{card:cards[0],count:upgradePreview().availableQuantity,upgrade:upgradePreview()}]:[]}:
       p.endsWith('/upgrade-preview')?upgradePreview():
       p==='/packs'?{items:pack?[pack]:[]}:
       p==='/packs/'+packId?pack:
-      (p==='/openings/'+oid||p==='/openings/'+oid+'/revealed')?{opening:{id:oid,request:{packId},amountKrw:1000,status:openingState,packName:'봄불 원정대'},transfer:{id:oid,status:transferState},grant:transferState==='SUCCEEDED'?{id:oid,openingId:oid,card:cards[0],status:'ACTIVE',grantedAt:'2026-11-20T01:20:00Z',collectorPoints:2}:undefined}:null
+      (p==='/openings/'+oid||p==='/openings/'+oid+'/revealed'||p==='/me/qa-transfer/opening')?{opening:{id:oid,request:{packId},amountKrw:1000,status:openingState,packName:'봄불 원정대'},transfer:{id:oid,status:transferState},grant:transferState==='SUCCEEDED'?{id:oid,openingId:oid,card:cards[0],status:'ACTIVE',grantedAt:'2026-11-20T01:20:00Z',collectorPoints:2}:undefined}:null
     return r.fulfill({json:{meta:{mode:'MOCK',realMoneyMoved:false,memberId:member.id,requestId:crypto.randomUUID()},data:value}})
  })
  await page.goto(root+'/#/catalog')
@@ -94,8 +111,8 @@ try {
  await page.goto(root+'/#/collection')
  await page.goto(root+'/#/transaction/'+oid)
  await page.locator('.transaction-links button.primary').click()
- await check('.springfire-card',320,'post-upgrade-receipt')
  await page.getByText('+2 포인트',{exact:false}).waitFor()
+ await check('.springfire-card',320,'post-upgrade-receipt')
  assert.equal(upgradeLevel,0)
  const memberRoutes=[
   ['SC-01','/','.first-pack-preview'],['SC-02','/oripa','.pack-grid'],
@@ -129,8 +146,34 @@ try {
  await page.locator('#oripa-terms-dialog[open]').waitFor({timeout:7000})
  await page.keyboard.press('Escape')
  await page.locator('#oripa-terms-dialog[open]').waitFor({state:'detached',timeout:7000})
+ await page.goto(root+'/#/collectors/today')
+ await page.getByText('아직 오늘의 콜렉터를 이용할 수 없어요.',{exact:true}).waitFor({timeout:7000})
+ assert.equal(await page.locator('.collector-page table').count(),0)
+ assert.equal(await page.locator('#collector-nickname').count(),0)
+ collectorAvailable=true
+ await page.goto(root+'/?rank-fixture=available#/collectors/today')
+ await page.locator('#collector-nickname').fill('수집연습')
+ assert.equal(await page.getByRole('button',{name:'순위 공개하기'}).isDisabled(),true)
+ await page.locator('.collector-page input[type=checkbox]').check()
+ await page.getByRole('button',{name:'순위 공개하기'}).click()
+ await page.getByText('수집연습',{exact:true}).waitFor()
+ assert.deepEqual(await page.locator('.collector-page tbody tr td:first-child').allTextContents(),['1위','1위','3위'])
+ await page.getByRole('button',{name:'공개 끄기',exact:true}).click()
+ await page.getByText('순위 공개를 껐어요.',{exact:true}).waitFor()
+ assert.equal(collectorName,null)
+ qaAvailable=true
+ await page.goto(root+'/?qa-fixture=available#/packs/'+packId)
+ const packButton=page.locator('.pack-open-button')
+ await packButton.click({timeout:10000})
+ await page.locator('.confirm-sheet[open]').waitFor({timeout:10000})
+ assert.equal(await page.locator('.v16-qa-accounts select').count(),2)
+ assert.equal(await page.locator('.test-controls,.mock-banner').count(),0)
+ await page.locator('#transfer-slider').evaluate(el=>{el.value='100';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))})
+ await page.waitForURL('**/#/transaction/'+oid)
+ await page.locator('.v16-transfer-steps').getByText('준비 완료').waitFor()
  sessionMember=null
- await page.goto(root+'/?auth-fixture=anonymous#/login')
+ await page.goto(root+'/?auth-fixture=anonymous#/collectors/today')
+ await page.waitForURL(/#\/login/)
  await routeMatrix([['SC-14','/register','.auth-panel'],['SC-15','/verify-email','.email-actions'],['SC-16','/forgot-password','.email-actions'],['SC-17','/reset-password','.email-actions'],['SC-13','/login','.auth-panel']])
  const password=page.locator('input[autocomplete="current-password"]')
  await password.waitFor()
@@ -139,6 +182,6 @@ try {
  await page.getByRole('button',{name:'비밀번호 숨기기',exact:true}).click()
  assert.equal(await password.getAttribute('type'),'password')
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[])
- assert.deepEqual(permittedFixtureWrites.map(p=>p.split('/').at(-1)),['upgrade','undo','revealed'])
- console.log('22 route/category/state smoke rows, plus selected dialogs and safe financial gates. Catalogue, pack candidates, binder, receipt: full 63:88 card with frame/name/code at 1280, 390 and 320; empty preview and password toggle; only three explicitly isolated fixture mutations')
+ assert.deepEqual(permittedFixtureWrites.map(p=>p.split('/').at(-1)),['upgrade','undo','revealed','collector-profile','collector-profile','opening'])
+ console.log('22 route/category/state smoke rows, plus selected dialogs and safe financial gates. Catalogue, pack candidates, binder, receipt: full 63:88 card with frame/name/code at 1280, 390 and 320; empty preview and password toggle; only explicitly isolated fixture mutations')
 } finally {await browser.close()}

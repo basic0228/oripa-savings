@@ -3,7 +3,7 @@ import java.util.*;import java.util.concurrent.*;import java.util.function.Suppl
 import org.junit.jupiter.api.*;import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;import org.springframework.beans.factory.annotation.Autowired;import org.springframework.boot.test.context.SpringBootTest;import org.springframework.boot.test.web.client.TestRestTemplate;import org.springframework.jdbc.core.JdbcTemplate;import com.fasterxml.jackson.databind.ObjectMapper;import org.springframework.security.core.context.SecurityContextHolder;import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import static local.oripa.Api.*;import static org.junit.jupiter.api.Assertions.*;
 @EnabledIfEnvironmentVariable(named="ORIPA_TEST_DB_URL",matches="jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/oripa_mock_test")
-@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"spring.datasource.url=${ORIPA_TEST_DB_URL}","oripa.worker-enabled=false","oripa.poll-delay-ms=0"})
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"spring.datasource.url=${ORIPA_TEST_DB_URL}","oripa.worker-enabled=false","oripa.poll-delay-ms=0","oripa.collector-qa-enabled=true","oripa.owned-test-transfer-enabled=true"})
 @TestInstance(TestInstance.Lifecycle.PER_CLASS) @org.junit.jupiter.api.extension.ExtendWith(OutboxIsolation.class)
 @org.springframework.context.annotation.Import(RewardQuotaFixture.Configuration.class)
 class CollectionPolicyPostgresTest {
@@ -35,4 +35,80 @@ class CollectionPolicyPostgresTest {
   as(user,()->{UUID oid=ledger.create(new Models.Create(pack,version,source,target,UUID.randomUUID(),single,policy(single))).id();for(int i=0;i<8&&!"TRANSFER_SUCCEEDED".equals(ledger.view(oid).get("openingStatus"));i++){var job=worker.claim();if(job!=null)worker.run(job);}assertEquals("TRANSFER_SUCCEEDED",ledger.view(oid).get("openingStatus"));UUID asset=jdbc.queryForObject("select asset_id from reward_catalog_card where card_id=?",UUID.class,card);assertThrows(org.springframework.dao.DataAccessException.class,()->jdbc.update("insert into card_draw_result(draw_id,opening_id,user_id,pack_version_id,card_id,card_name_snapshot,rarity_label_snapshot,asset_id_snapshot,algorithm_version) values(?,?,?,?,?,'fixture','C',?,'secure-random-weighted-v1')",UUID.randomUUID(),oid,user,version,card,asset));assertEquals(0,jdbc.queryForObject("select count(*) from card_draw_result where opening_id=?",Integer.class,oid));var job=worker.claim();assertNotNull(job);worker.run(job);assertEquals("GRANTED",ledger.view(oid).get("openingStatus"));assertEquals(policy(single),((Map<?,?>)((Map<?,?>)ledger.view(oid).get("opening")).get("request")).get("probabilityVersionId"));return null;});
  }
  @Test void insufficientAndConcurrentDifferentRequestsCannotDoubleSpend()throws Exception{earn(4);var pool=Executors.newFixedThreadPool(2);try{var futures=new ArrayList<Future<String>>();for(int i=0;i<2;i++)futures.add(pool.submit(()->as(user,()->{try{upgrades.upgrade(card,UUID.randomUUID(),1);return "OK";}catch(Fault e){return e.code;}})));var values=new ArrayList<String>();for(var f:futures)values.add(f.get(30,TimeUnit.SECONDS));assertEquals(1,values.stream().filter("OK"::equals).count());assertEquals(1,((Number)state().get("availableQuantity")).intValue());assertEquals("INSUFFICIENT_DUPLICATES",as(user,()->assertThrows(Fault.class,()->upgrades.upgrade(card,UUID.randomUUID(),2))).code);}finally{pool.shutdownNow();}}
+
+ @Test void collectorVisibilityIsOptInAndDailyReceiptTotalsSurviveUpgradeUndoAndRetries()throws Exception{
+  final String profile="/me/collector-profile", today="/collectors/today";
+  assertEquals(401,new AuthClient(http.getRootUri(),json).get(today).status());
+  assertEquals(obj("available",true,"participating",false),client.get(profile).data().entrySet().stream().filter(e->e.getValue()!=null).collect(java.util.stream.Collectors.toMap(Map.Entry::getKey,Map.Entry::getValue)));
+  assertEquals(400,client.post(profile,obj("participating",true,"nickname","private@example.invalid")).status());
+  assertEquals(403,client.call(profile,obj("participating",true,"nickname","Fixture One"),false).status());
+
+  // Real local grants provide the duplicate cards. This uniform test pack is deliberately not
+  // eligible for points; frozen seeded scores exercise points invariance independently of draw fixture.
+  earn(4);
+  jdbc.update("WITH ids AS (SELECT grant_id,row_number() OVER (ORDER BY grant_id) AS n FROM card_grant WHERE user_id=?) UPDATE card_grant g SET collector_points=2,granted_at=(date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul') + CASE WHEN ids.n=1 THEN interval '-1 microsecond' ELSE interval '0 microseconds' END FROM ids WHERE g.grant_id=ids.grant_id",user);
+  UUID firstUser=user; AuthClient first=client;
+  assertEquals(List.of(),first.get(today).data().get("items"));
+  assertEquals(200,first.post(profile,obj("participating",true,"nickname","Fixture One")).status());
+  member(); earn(3); jdbc.update("UPDATE card_grant SET collector_points=2,granted_at=(date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul') WHERE user_id=?",user);
+  AuthClient second=client;
+  assertEquals(409,second.post(profile,obj("participating",true,"nickname","fixture one")).status());
+  assertEquals(200,second.post(profile,obj("participating",true,"nickname","Fixture Two")).status());
+  member(); earn(1); jdbc.update("UPDATE card_grant SET collector_points=5,granted_at=(date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul') WHERE user_id=?",user);
+  AuthClient third=client;
+  assertEquals(200,third.post(profile,obj("participating",true,"nickname","Fixture Three")).status());
+  var expected=List.of(obj("rank",1,"nickname","Fixture One","points",6),obj("rank",1,"nickname","Fixture Two","points",6),obj("rank",3,"nickname","Fixture Three","points",5));
+  assertEquals(expected,third.get(today).data().get("items"));
+  assertEquals(400,third.get(today+"?cursor=bad").status());
+
+  var before=jdbc.queryForList("SELECT grant_id,granted_at,collector_points FROM card_grant WHERE user_id=? ORDER BY grant_id",firstUser);
+  UUID upgradeKey=UUID.randomUUID(),undoKey=UUID.randomUUID();
+  String path="/me/collection/cards/"+card;
+  var action=first.post(path+"/upgrade",obj("clientRequestId",upgradeKey,"targetLevel",1));
+  assertEquals(200,action.status());
+  assertEquals(action.data(),first.post(path+"/upgrade",obj("clientRequestId",upgradeKey,"targetLevel",1)).data());
+  var undo=first.post(path+"/upgrades/"+action.data().get("id")+"/undo",obj("clientRequestId",undoKey));
+  assertEquals(200,undo.status());
+  assertEquals(undo.data(),first.post(path+"/upgrades/"+action.data().get("id")+"/undo",obj("clientRequestId",undoKey)).data());
+  assertEquals(before,jdbc.queryForList("SELECT grant_id,granted_at,collector_points FROM card_grant WHERE user_id=? ORDER BY grant_id",firstUser));
+  assertEquals(expected,third.get(today).data().get("items"));
+  assertEquals(200,first.post(profile,obj("participating",false)).status());
+  assertEquals(List.of(obj("rank",1,"nickname","Fixture Two","points",6),obj("rank",2,"nickname","Fixture Three","points",5)),third.get(today).data().get("items"));
+ }
+
+ @Test void twoOwnedEnrolledAccountsUseTheSuccessfulIsolatedPathOnly()throws Exception{
+  final String endpoint="/me/qa-transfer/opening";
+  UUID requestId=UUID.randomUUID();
+  var input=obj("packId",pack,"packVersionId",version,"sourceAccountId",source,"targetAccountId",target,
+      "clientRequestId",requestId,"catalogPackId",single,"probabilityVersionId",policy(single));
+  assertEquals(401,new AuthClient(http.getRootUri(),json).get("/me/qa-transfer").status());
+  assertEquals(403,client.call(endpoint,input,false).status());
+  assertEquals(422,client.post(endpoint,input).status());
+  jdbc.update("INSERT INTO qa_transfer_account(account_id) VALUES (?)",source);
+  assertEquals(422,client.post(endpoint,input).status());
+  jdbc.update("DELETE FROM qa_transfer_account WHERE account_id=?",source);
+  jdbc.update("INSERT INTO qa_transfer_account(account_id) VALUES (?)",target);
+  assertEquals(422,client.post(endpoint,input).status());
+  jdbc.update("INSERT INTO qa_transfer_account(account_id) VALUES (?)",source);
+  UUID owner=user;AuthClient first=client;
+  var same=new HashMap<>(input);same.put("targetAccountId",source);
+  assertEquals(422,first.post(endpoint,same).status());
+  member();assertEquals(422,client.post(endpoint,input).status());
+  assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM opening WHERE user_id IN (?,?)",Integer.class,owner,user));
+  as(owner,()->{ledger.scenario("RECIPIENT_REJECTED");return null;});
+  var created=first.post(endpoint,input);assertEquals(202,created.status());
+  var repeated=first.post(endpoint,input);assertEquals(200,repeated.status());
+  assertEquals(created.data().get("opening"),repeated.data().get("opening"));
+  var opening=(Map<?,?>)created.data().get("opening");
+  UUID oid=UUID.fromString(opening.get("id").toString());
+  as(owner,()->{for(int j=0;j<12&&!"GRANTED".equals(ledger.view(oid).get("openingStatus"));j++){var job=worker.claim();if(job!=null)worker.run(job);}return null;});
+  assertEquals("GRANTED",as(owner,()->ledger.view(oid)).get("openingStatus"));
+  var counts=db.one("diagnostics",obj("id",oid));
+  for(String field:List.of("openings","transfers","draws","grants","provider_submissions"))assertEquals(1L,((Number)counts.get(field)).longValue(),field);
+  assertEquals(200,first.post("/openings/"+oid+"/revealed",Map.of()).status());
+  assertEquals(200,first.post("/openings/"+oid+"/revealed",Map.of()).status());
+  assertEquals("SUCCEEDED",jdbc.queryForObject("SELECT status FROM transfer WHERE opening_id=?",String.class,oid));
+  assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM sandbox_bank_transfer WHERE opening_id=?",Integer.class,oid));
+  assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM qa_transfer_receipt WHERE opening_id=? AND withdrawal_confirmed_at IS NOT NULL AND deposit_confirmed_at IS NOT NULL",Integer.class,oid));
+ }
 }
