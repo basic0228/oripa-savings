@@ -169,9 +169,9 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
     <div class="my-links v16-my-links">
       <RouterLink to="/history"><UiIcon name="history"/>저축 기록 <b>{{dashboardState==='ready'?store.history.length+'건':'보기'}} →</b></RouterLink>
       <RouterLink to="/accounts/linked"><UiIcon name="accounts"/>계좌 연결·관리 <b>연결한 계좌 보기 →</b></RouterLink>
+      <RouterLink v-if="serverMode" to="/account/security"><UiIcon name="shield"/><span>내 계정과 이메일 관리</span><UiIcon class="my-row-chevron" name="chevron"/></RouterLink>
+      <button v-if="serverMode&&auth.member&&sessionActions" class="v16-my-signout" type="button" :disabled="sessionActions.logoutBusy.value" @click="sessionActions.logout"><UiIcon name="logout"/><span>{{sessionActions.logoutBusy.value?'로그아웃 중…':'로그아웃'}}</span><UiIcon class="my-row-chevron" name="chevron"/></button>
     </div>
-    <RouterLink v-if="serverMode" to="/account/security" class="text-link">내 계정과 이메일 확인 ↗</RouterLink>
-    <div v-if="serverMode&&auth.member&&sessionActions" class="v16-my-signout"><button type="button" class="text-link v16-text-button" :disabled="sessionActions.logoutBusy.value" @click="sessionActions.logout">로그아웃</button></div>
   </template>
   <template v-else-if="route.path === '/collection'">
     <section class="v16-menu-intro binder-page binding-top"><h1>내 도감</h1><p v-if="dashboardState==='ready'">{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장</p></section>

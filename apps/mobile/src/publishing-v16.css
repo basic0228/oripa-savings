@@ -74,7 +74,7 @@
 .app-v16-publishing .my-summary.v16-month h2{font-size:17px;margin:0;font-weight:400}
 .app-v16-publishing .my-summary.v16-month p{margin:0;font-size:13px}
 .app-v16-publishing .v16-my-links{display:grid;gap:8px;margin:14px 0 12px}
-.app-v16-publishing .v16-my-links a{display:grid;grid-template-columns:31px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:55px;margin:0;padding:8px 13px;border:1px solid var(--ui-border);border-radius:15px;background:var(--paper-grain),var(--ui-surface);box-shadow:var(--paper-shadow);font-family:var(--display-face);font-size:18px;color:var(--ui-ink)}
+.app-v16-publishing .v16-my-links :is(a,button){display:grid;grid-template-columns:31px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:55px;margin:0;padding:8px 13px;border:1px solid var(--ui-border);border-radius:15px;background:var(--paper-grain),var(--ui-surface);box-shadow:var(--paper-shadow);font-family:var(--display-face);font-size:18px;color:var(--ui-ink)}
 .app-v16-publishing .v16-my-links a b{justify-self:end;white-space:normal;text-align:right;font:11px system-ui;color:var(--ui-muted)}
 .app-v16-publishing .v16-my-links svg{width:29px;height:29px;padding:5px;background:var(--ui-soft);border-radius:10px}
 .app-v16-publishing .v16-my-links a:nth-child(2) svg{background:#ffeba5}
@@ -263,7 +263,9 @@
 }
 
 
-.v16-my-signout{margin-top:22px;padding-top:8px;border-top:1px solid #ccd9e4}.v16-my-signout button{color:#42586e}
+.app-v16-publishing .v16-my-links .v16-my-signout{text-align:left;color:#4c6174}
+.app-v16-publishing .v16-my-links .my-row-chevron{width:18px;height:18px;padding:0;background:none}
+.app-v16-publishing .v16-my-links :is(a,button):focus-visible{outline:2px solid #3c5e80;outline-offset:2px}
 
 /* SC-10 uses a 3 x 3 binder page with identical occupied and blank pockets. */
 .collection-book.binder-page .v16-pocket-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 3px;min-width:0}
