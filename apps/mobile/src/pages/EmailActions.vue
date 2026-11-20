@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PasswordVisibility from "../components/PasswordVisibility.vue"
 import {computed,ref,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {useAuth} from '../stores/auth.js'
@@ -14,7 +15,7 @@ watch(()=>[route.path,route.query.token] as const,([path,value])=>{if(path!==pre
 async function submit(){if(busy.value||done.value||!enabled.value)return;error.value='';if(kind.value==='reset'&&password.value!==again.value){error.value='비밀번호가 서로 달라요. 다시 확인해 주세요.';return}busy.value=true;try{if(kind.value==='request')await apiRequest('/auth/password-reset/request',{email:email.value});else if(kind.value==='verify')await apiRequest('/auth/email-verification/confirm',{token:token.value});else await apiRequest('/auth/password-reset/confirm',{token:token.value,newPassword:password.value});token.value='';password.value='';again.value='';done.value=true;if(kind.value==='reset'){auth.passwordResetCompleted();await router.replace('/login')}else if(kind.value==='verify')await auth.ensure(true)}catch(e){error.value=userMessage(e);password.value='';again.value=''}finally{busy.value=false}}
 </script>
 <template>
- <section class="email-actions"><h1>{{kind==='verify'?'이메일을 확인해 주세요':kind==='reset'?'새 비밀번호를 정해요':'비밀번호를 다시 찾을까요?'}}</h1>
+ <section class="email-actions"><span class="v16-auth-rings" aria-hidden="true"><i v-for="n in 2" :key="n"/></span><header class="v16-email-heading"><img class="v16-auth-moa" src="/assets/brand/moa.webp" width="68" height="68" alt=""/><h1>{{kind==='verify'?'이메일을 확인해 주세요':kind==='reset'?'새 비밀번호를 정해요':'비밀번호를 다시 찾을까요?'}}</h1></header>
  <p v-if="!enabled" role="status">이메일 기능을 준비하고 있어요. 기존 로그인과 체험은 계속 이용할 수 있어요.</p>
  <template v-else><p v-if="auth.mail.delivery==='LOCAL_STUB'" class="mail-stub-note">테스트 화면이에요. 실제 이메일은 보내지 않아요.</p>
  <p v-if="error" role="alert" class="alert">{{error}}</p>
@@ -23,7 +24,7 @@ async function submit(){if(busy.value||done.value||!enabled.value)return;error.v
  <button v-if="done&&kind==='request'" type="button" class="text-link" @click="done=false">안내 다시 요청하기</button>
  <form v-if="!done&&(kind==='request'||token)" @submit.prevent="submit">
   <label v-if="kind==='request'">이메일<input v-model="email" type="email" autocomplete="username" maxlength="254" required :disabled="busy"/></label>
-  <template v-if="kind==='reset'"><label>새 비밀번호<input v-model="password" :type="showPassword ? 'text' : 'password'" autocomplete="new-password" minlength="12" maxlength="64" required :disabled="busy"/></label><button type="button" class="password-toggle text-link" :aria-pressed="showPassword" @click="showPassword=!showPassword">{{showPassword?'새 비밀번호 숨기기':'새 비밀번호 보기'}}</button><label>새 비밀번호 확인<input v-model="again" :type="showAgain ? 'text' : 'password'" autocomplete="new-password" minlength="12" maxlength="64" required :disabled="busy"/></label><button type="button" class="password-toggle text-link" :aria-pressed="showAgain" @click="showAgain=!showAgain">{{showAgain?'확인 비밀번호 숨기기':'확인 비밀번호 보기'}}</button><small>12~64자로 입력해 주세요.</small></template>
+  <template v-if="kind==='reset'"><div class="v16-password-row"><label for="new-password">새 비밀번호</label><div class="v16-password-field"><input id="new-password" v-model="password" :type="showPassword ? 'text' : 'password'" autocomplete="new-password" minlength="12" maxlength="64" required :disabled="busy"/><PasswordVisibility :visible="showPassword" label="새 비밀번호" :disabled="busy" @toggle="showPassword=!showPassword"/></div></div><div class="v16-password-row"><label for="repeat-password">새 비밀번호 확인</label><div class="v16-password-field"><input id="repeat-password" v-model="again" :type="showAgain ? 'text' : 'password'" autocomplete="new-password" minlength="12" maxlength="64" required :disabled="busy"/><PasswordVisibility :visible="showAgain" label="확인 비밀번호" :disabled="busy" @toggle="showAgain=!showAgain"/></div></div><small>12~64자로 입력해 주세요.</small></template>
   <button class="primary" :disabled="busy">{{busy?'확인하고 있어요…':kind==='verify'?'이메일 인증 완료하기':kind==='reset'?'새 비밀번호로 바꾸기':'안내 메일 요청하기'}}</button>
  </form></template>
  <RouterLink to="/login" class="text-link">로그인으로 돌아가기</RouterLink><RouterLink v-if="kind==='reset'" to="/forgot-password" class="text-link">새 비밀번호 안내 요청</RouterLink><RouterLink v-if="kind==='verify'" to="/account/security" class="text-link">이메일 인증 안내 다시 받기</RouterLink><RouterLink to="/" class="text-link">홈으로</RouterLink>

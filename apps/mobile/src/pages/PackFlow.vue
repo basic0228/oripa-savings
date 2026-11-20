@@ -11,7 +11,7 @@ import ProbabilitySummary from '../components/ProbabilitySummary.vue'
 import PackShowcase from '../components/PackShowcase.vue'
 import { userMessage, accountMessage } from '../api/ux-copy.js'
 import { useAuth } from '../stores/auth.js'
-import {readSavingsPreferences} from '../api/savings-preferences.js'
+import {readSavingsPreferences,saveSavingsPreferences} from '../api/savings-preferences.js'
 import { loginLocation } from '../api/navigation.js'
 import ModalDialog from '../components/ModalDialog.vue'
 import {simulationControlsEnabled} from '../api/mode.js'
@@ -47,7 +47,7 @@ const source = computed(() => accounts.value.find(a=>a.id===sourceId.value)!)
 const target = computed(() => accounts.value.find(a=>a.id===targetId.value)!)
 const accountsOnly = computed(() => route.path === '/accounts')
 const submitting=ref(false)
-const confirm = ref(false), slider = ref(0), eligible = ref(false), reason = ref(''), error = ref('')
+const confirm = ref(false), eligible = ref(false), reason = ref(''), error = ref('')
 const dailyRewardQuota=ref<DailyRewardQuota>()
 const scenario = ref<Scenario>('SUCCESS')
 const candidateCards=computed(()=>pack.value?packCardsByRarity(pack.value):[])
@@ -87,7 +87,11 @@ watch([qaSources,qaTargets],([sources,targets])=>{
  if(!sources.some(a=>a.id===sourceId.value))sourceId.value=sources[0].id
  if(!targets.some(a=>a.id===targetId.value))targetId.value=targets[0].id
 })
-watch(confirm,open=>{if(!open)slider.value=0})
+watch([sourceId,targetId],([source,target])=>{
+ if(!qaAvailable.value||!qaSources.value.some(a=>a.id===source)||!qaTargets.value.some(a=>a.id===target)||source===target)return
+ const owner=currentMemberId();if(!owner)return
+ try {const saved=readSavingsPreferences(localStorage,owner);saveSavingsPreferences(localStorage,owner,{...saved,mock:{source,target}})}catch{/* store is optional */}
+})
 onMounted(async () => {
   void loadQaAvailability()
   if(serverMode&&(accountsOnly.value||route.query.settings==='accounts')){accountSettings();return}
@@ -97,7 +101,7 @@ onMounted(async () => {
   } catch (e) { if(!disposed&&!store.preparationError)error.value = userMessage(e) }
 })
 async function loadDetail(){
-  const run=++detailRun;confirm.value=false;slider.value=0;detailLoading.value=true;detailReady.value=false;eligible.value=false;candidateLimit.value=12;error.value='';
+  const run=++detailRun;confirm.value=false;detailLoading.value=true;detailReady.value=false;eligible.value=false;candidateLimit.value=12;error.value='';
   try{const id=String(route.params.id??packs.value[0]?.id??'');if(!id)return;const result=(await api.getPack(id,route.params.catalogPackId?String(route.params.catalogPackId):undefined)).data;if(disposed||run!==detailRun)return;detail.value=result;detailReady.value=true}catch(e){if(!disposed&&run===detailRun)error.value=userMessage(e)}finally{if(!disposed&&run===detailRun)detailLoading.value=false}
 }
 async function reloadSandboxPack(){
@@ -108,17 +112,16 @@ async function reloadSandboxPack(){
 }
 watch(()=>[route.params.id,route.params.catalogPackId],()=>void loadDetail())
 async function chooseSource(event:Event){const id=(event.target as HTMLSelectElement).value;if(pack.value&&id)await router.replace({path:'/packs/'+pack.value.id+'/source/'+id,query:route.query})}
-async function openConfirm() { if (!openingAvailable.value) return; if (!personal.value) { await router.push(loginLocation(route.path)); return }; if(!detailReady.value||detailLoading.value||!store.preparationReady||store.pending)return;const key=JSON.stringify(payload()),detailVersion=detailRun;const result=await preview();if(result===false||detailVersion!==detailRun||disposed||!store.preparationReady||store.pending||key!==JSON.stringify(payload()))return;confirm.value=true;slider.value=0 }
-function closeConfirm() { if(!store.busy&&!submitting.value) {confirm.value=false;slider.value=0} }
-async function completeSlider() {
-  if (!openingAvailable.value || !personal.value || slider.value < 100 || submitting.value || store.busy || !eligible.value || store.pending || !store.preparationReady || !detailReady.value || detailLoading.value) {slider.value=0;return}
+async function openConfirm() { if (!openingAvailable.value) return; if (!personal.value) { await router.push(loginLocation(route.path)); return }; if(!detailReady.value||detailLoading.value||!store.preparationReady||store.pending)return;const key=JSON.stringify(payload()),detailVersion=detailRun;const result=await preview();if(result===false||detailVersion!==detailRun||disposed||!store.preparationReady||store.pending||key!==JSON.stringify(payload()))return;confirm.value=true }
+function closeConfirm() { if(!store.busy&&!submitting.value) {confirm.value=false} }
+async function submitTransfer() {
+  if (!openingAvailable.value || !personal.value || submitting.value || store.busy || !eligible.value || store.pending || !store.preparationReady || !detailReady.value || detailLoading.value) {return}
   submitting.value=true
   const owner=currentMemberId(),run=detailRun,input=payload(),routeId=route.params.id
   const current=()=>!disposed&&owner===currentMemberId()&&run===detailRun&&routeId===route.params.id&&input.packId===pack.value?.id&&input.packVersionId===pack.value?.versionId&&input.probabilityVersionId===pack.value?.probabilityVersionId
   try { if(!qaAvailable.value&&simulationControlsEnabled)await api.setScenario(scenario.value); const v=await store.submit(input,qaAvailable.value); if(v&&current()) await router.replace(`/transaction/${v.opening.id}`) }
   catch(e) {
     if(!current())return
-    slider.value=0
     if(e instanceof ApiError && e.code==='PACK_VERSION_CHANGED'){
       confirm.value=false;eligible.value=false;previewRun++;previewFlight=undefined
       const reloadRun=detailRun+1
@@ -177,15 +180,18 @@ onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefi
       <button v-if="candidateLimit<candidateCards.length" class="secondary candidate-more" @click="candidateLimit+=24">카드 더 보기 <span>{{candidateCards.length-Math.min(candidateLimit,candidateCards.length)}}장 남음</span><UiIcon name="plus"/></button>
       <p v-if="pack.catalogPackId" class="small-note">이 가상 수집 확률은 실제 상품의 봉입 확률과 달라요.</p>
     </section>
-    <ModalDialog v-if="openingAvailable && !bankMode && personal && source && target" v-model:open="confirm" :title="pack.catalogPackName??pack.name" labelled-by="confirm-title" :locked="store.busy||submitting" class="confirm-sheet">
-      <p class="muted">체험으로 보낼 금액</p><strong class="confirm-amount">{{money(pack.amountKrw)}}</strong>
-      <dl class="confirm-accounts"><div><dt>보낼 계좌</dt><dd><strong>{{source.label}}</strong><span>{{source.mask}}</span></dd></div><div><dt>받을 계좌</dt><dd><strong>{{target.label}}</strong><span>{{target.mask}}</span></dd></div></dl>
-      <button class="text-link account-settings-link" :disabled="store.busy||submitting" @click="accountSettings">계좌 설정 변경 →</button><p v-if="!qaAvailable" class="mock-notice">모의 송금 · 실제 돈이 이동하지 않습니다</p><p class="small-note">도착이 확인되면 카드 한 장이 저장돼요.</p>
-      <details class="confirm-probability"><summary>확정 전 가상 확률 확인</summary><ProbabilitySummary :pack="pack" /><ul><li v-for="w in pack.weights" :key="w.cardId">{{pack.cards.find(c=>c.id===w.cardId)?.name}} · {{cardChance(w.cardId)}}</li></ul></details>
+    <ModalDialog v-if="openingAvailable && !bankMode && personal && source && target" v-model:open="confirm" title="이체 정보 확인" labelled-by="confirm-title" :locked="store.busy||submitting" class="confirm-sheet">
+      <div class="v16-confirm-hero"><img src="/assets/brand/moa.webp" width="48" height="48" alt=""/><div><p>{{pack.catalogPackName??pack.name}}</p><strong class="confirm-amount">{{money(pack.amountKrw)}}</strong></div></div>
+      <dl class="confirm-accounts"><div><dt><UiIcon name="accounts"/> 출금 계좌</dt><dd><strong>{{source.label}}</strong><span>{{source.mask}}</span></dd></div><div><dt><UiIcon name="accounts"/> 수취 계좌</dt><dd><strong>{{target.label}}</strong><span>{{target.mask}}</span></dd></div></dl>
+      <button class="text-link account-settings-link" :disabled="store.busy||submitting" @click="accountSettings">계좌 설정 변경</button><p v-if="!qaAvailable" class="mock-notice">모의 송금 · 실제 돈이 이동하지 않습니다</p><p class="small-note">도착이 확인되면 카드 한 장이 저장돼요.</p>
+      <details class="confirm-probability"><summary>팩 확률 보기</summary><ProbabilitySummary :pack="pack" /><ul><li v-for="w in pack.weights" :key="w.cardId">{{pack.cards.find(c=>c.id===w.cardId)?.name}} · {{cardChance(w.cardId)}}</li></ul></details>
       <p v-if="dailyRewardQuota" class="small-note reward-quota">카드 보상은 회원당 하루 {{dailyRewardQuota.limit}}회 · 오늘 {{dailyRewardQuota.remaining}}회 남았어요.<br>저축 시작일 기준 · 한국 시간 자정에 새로 시작해요.</p>
       <p v-if="reason" class="alert">{{reason}}</p><p v-if="error" class="alert" role="alert">{{error}}</p>
       <details v-if="simulationControlsEnabled&&!qaAvailable" class="test-controls"><summary>체험 결과 선택</summary><label>어떤 결과를 살펴볼까요?<select v-model="scenario"><option value="SUCCESS">도착 완료</option><option value="FAILED">보내기 실패</option><option value="UNKNOWN">결과 확인 중</option><option value="DEBIT_ONLY">출금만 확인됨</option><option value="GRANT_DELAY">도착 후 카드 준비가 늦어짐</option></select></label><small>체험 결과를 고르는 메뉴예요. 실제 은행과는 연결되지 않아요.</small></details>
-      <template #actions><div class="slider-wrap" :class="{disabled:!eligible||store.busy||store.pending}"><label for="transfer-slider">{{store.busy?'보내는 중이에요…':qaAvailable?'밀어서 이체 요청하기 →':'밀어서 체험 송금하기 →'}}</label><input id="transfer-slider" type="range" min="0" max="100" step="1" v-model.number="slider" @change="completeSlider" :disabled="!eligible||store.busy||submitting||!!store.pending" :aria-label="qaAvailable?'밀어서 이체 요청하기':'밀어서 체험 송금하기'" /></div><small class="small-note">중간에 놓으면 보내지 않아요.</small></template>
+      <template #actions>
+        <button class="primary confirm-transfer" type="button" :disabled="!eligible||store.busy||submitting||!!store.pending" @click="submitTransfer">{{submitting?'이체 요청 중…':'이체하기'}}</button>
+        <button class="secondary confirm-cancel" type="button" :disabled="store.busy||submitting" @click="closeConfirm">취소</button>
+      </template>
     </ModalDialog>
   </div>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PasswordVisibility from "../components/PasswordVisibility.vue"
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuth } from '../stores/auth.js'
@@ -25,18 +26,19 @@ async function submit() {
 </script>
 <template>
   <section v-if="serverMode" class="auth-panel">
-    <header class="auth-heading"><span class="auth-symbol" aria-hidden="true"><UiIcon name="collection"/></span><p class="eyebrow">{{registering?'나만의 작은 기록장':'다시 만난 나의 기록'}}</p><h1>{{registering ? '나만의 기록을 열어요.' : '반가워요, 이어서 모아볼까요?'}}</h1><p>{{registering?'저축한 순간과 발견한 카드를 한곳에 모아요.':'모아둔 카드와 저축 기록을 이어서 확인해요.'}}</p></header>
+    <span class="v16-auth-rings" aria-hidden="true"><i v-for="n in 4" :key="n"/></span>
+    <header class="auth-heading"><img class="v16-auth-moa" src="/assets/brand/moa.webp" width="76" height="76" alt=""/><h1>{{registering?'새 계정 만들기':'다시 만나 반가워요'}}</h1><p>{{registering?'저축한 순간과 발견한 카드를 한곳에 모아요.':'모아둔 카드와 저축 기록을 이어서 확인해요.'}}</p></header>
     <p v-if="auth.notice" class="recovery-note" role="status">{{auth.notice}}</p>
     <p v-if="error" class="alert" role="alert">{{error}}</p>
     <form @submit.prevent="submit" class="auth-form">
       <label>이메일<input v-model="email" type="email" autocomplete="username" maxlength="254" placeholder="name@example.com" required :disabled="busy" /></label>
       <label v-if="registering">닉네임<input v-model="nickname" autocomplete="nickname" minlength="2" maxlength="24" placeholder="기록에 사용할 이름" required :disabled="busy" /></label>
-      <label>비밀번호<input v-model="password" :type="showPassword ? 'text' : 'password'" :autocomplete="registering ? 'new-password' : 'current-password'" :minlength="registering ? 12 : 1" maxlength="64" :placeholder="registering?'12자 이상 입력해 주세요':'비밀번호를 입력해 주세요'" required :disabled="busy" /></label><button type="button" class="password-toggle text-link" :aria-pressed="showPassword" @click="showPassword=!showPassword">{{showPassword?'비밀번호 숨기기':'비밀번호 보기'}}</button>
+      <div class="v16-password-row"><label for="account-password">비밀번호</label><div class="v16-password-field"><input id="account-password" v-model="password" :type="showPassword ? 'text' : 'password'" :autocomplete="registering ? 'new-password' : 'current-password'" :minlength="registering ? 12 : 1" maxlength="64" :placeholder="registering?'12자 이상 입력해 주세요':'비밀번호를 입력해 주세요'" required :disabled="busy" /><PasswordVisibility :visible="showPassword" label="비밀번호" :disabled="busy" @toggle="showPassword=!showPassword"/></div></div>
       <small v-if="registering">12~64자. 한글을 넣으면 입력할 수 있는 글자 수가 더 짧아질 수 있어요.</small>
       <button class="primary" type="submit" :disabled="busy">{{busy ? '확인 중…' : registering ? '회원가입' : '로그인'}}</button>
     </form>
     <div class="auth-actions"><RouterLink :to="loginLocation(destination, registering ? '/login' : '/register')" class="auth-switch" :aria-label="registering?'이미 계정이 있나요? 로그인':'처음인가요? 회원가입'"><span>{{registering?'이미 계정이 있나요?':'처음인가요?'}}</span><strong>{{registering?'로그인':'회원가입'}} <span aria-hidden="true">↗</span></strong></RouterLink><RouterLink :to="cancel" class="auth-back" replace><span aria-hidden="true">←</span> 취소하고 둘러보기</RouterLink><RouterLink v-if="!registering && auth.mail.passwordReset" to="/forgot-password" class="text-link auth-reset">비밀번호를 잊으셨나요?</RouterLink></div>
-    <div class="auth-notice"><UiIcon name="shield"/><div><p>저축 이체는 계좌 연결과 확인이 가능해진 뒤 이용할 수 있어요.</p><p v-if="registering && auth.mail.emailVerification">가입 후 입력한 주소로 이메일 인증 링크를 보내드려요.</p><p v-if="!auth.mail.emailVerification&&!auth.mail.passwordReset">이메일 인증·비밀번호 찾기는 아직 준비 중이에요.</p></div></div>
+    <div class="auth-notice"><UiIcon name="shield"/><div><p>저축 이체는 계좌 연결과 확인이 가능해진 뒤 이용할 수 있어요.</p><p v-if="registering && auth.mail.emailVerification">가입 뒤 계정 화면에서 이메일 인증을 확인할 수 있어요.</p><p v-if="!auth.mail.emailVerification&&!auth.mail.passwordReset">이메일 인증·비밀번호 찾기는 아직 준비 중이에요.</p></div></div>
   </section>
   <section v-else class="intro"><h1>이 기기에서 가볍게 체험 중이에요</h1><p>가입하고 내 기록을 보관하려면 회원용 화면으로 이동해 주세요.</p><a href="http://127.0.0.1:5176/">회원용 화면 열기</a></section>
 </template>

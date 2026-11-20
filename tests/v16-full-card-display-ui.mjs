@@ -10,11 +10,14 @@ try {
  const member={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',email:'qa@example.invalid',nickname:'화면 검수'}
  const packId='aaaaaaaa-bbbb-4bbb-8bbb-aaaaaaaaaaaa'
  const qaSource={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa10',label:'일반 입출금',mask:'•••0101',role:'SOURCE',depositCapability:'ELIGIBLE'}
+ const qaSourceSecond={...qaSource,id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa11',label:'두 번째 입출금',mask:'•••0111'}
+ const linkedId='cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+ const linkedState=()=>({available:linkedFixture,queriesAvailable:false,provider:'TEST',environment:linkedFixture?'READ_ONLY':'DISABLED',transferSupported:false,accounts:linkedFixture?[{id:linkedId,bankCode:'000',bankName:'검증용 은행',label:'검증 계좌',mask:'•••0123',status:'ACTIVE',selected:false,depositCapability:'UNKNOWN',numberDisplayReady:true}]:[]})
  const qaTarget={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa20',label:'저축 계좌',mask:'•••0202',role:'TARGET',depositCapability:'ELIGIBLE'}
  const upgradeId='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
  const upgradePreview=()=>({supported:true,level:upgradeLevel,recordedLevel:upgradeLevel,suspended:false,totalAcquired:4,activeQuantity:4,usedQuantity:upgradeLevel?3:0,availableQuantity:upgradeLevel?1:4,nextCost:upgradeLevel?5:3,canUpgrade:!upgradeLevel,...(upgradeLevel?{latestActionId:upgradeId}:{})})
  const oid='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
- let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorName=null,qaAvailable=false
+ let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorName=null,qaAvailable=false,linkedFixture=false,unlinkFailure=true
  page.on('pageerror',error=>errors.push(error.message))
  await page.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(7)
@@ -27,10 +30,16 @@ try {
       else if(p===cardPath+'/upgrades/'+upgradeId+'/undo')upgradeLevel=0
       else if(p==='/me/qa-transfer/opening'&&qaAvailable){
        const input=req.postDataJSON()
-       assert.equal(input.sourceAccountId,qaSource.id)
+       assert.equal(input.sourceAccountId,qaSourceSecond.id)
        assert.equal(input.targetAccountId,qaTarget.id)
        assert.ok(input.clientRequestId)
        openingState='GRANTED';transferState='SUCCEEDED'
+      }
+      else if(p==='/me/bank-links/'+linkedId+'/unlink'){
+        permittedFixtureWrites.push(p)
+        if(unlinkFailure)return r.fulfill({status:502,json:{error:{code:'FIXTURE_UNLINK_FAILED',message:'연결을 해제하지 못했어요.'}}})
+        linkedFixture=false
+        return r.fulfill({json:{meta:{memberId:member.id,mode:'MOCK',realMoneyMoved:false},data:linkedState()}})
       }
       else if(p==='/me/collector-profile'){
         const body=req.postDataJSON()
@@ -42,13 +51,13 @@ try {
     const value=p==='/auth/session'?{member:sessionMember,mailCapabilities:{delivery:'DISABLED',passwordReset:true,emailVerification:true}}:
       p==='/collectors/today'?{available:collectorAvailable,items:collectorAvailable?[{rank:1,nickname:'별자리',points:7},{rank:1,nickname:'빛나무',points:7},{rank:3,nickname:collectorName??'종이별',points:5}]:[]}:
       p==='/me/collector-profile'?{available:collectorAvailable,participating:collectorName!==null,nickname:collectorName}:
-      p==='/me/bank-links'?{available:false,queriesAvailable:false,provider:'DISABLED',environment:'DISABLED',transferSupported:false,accounts:[]}:
+      p==='/me/bank-links'?linkedState():
       p==='/catalog/filters'?{rarities:['N','R'],languages:['ko']}:
       p==='/catalog/cards'?{items:[],total:0}:
       p==='/catalog/preview-pool'?{ids:[]}:
-      p==='/me/savings-preparation'?{accounts:qaAvailable?[qaSource,qaTarget]:[]}:
-      p==='/me/accounts'?qaAvailable?[qaSource,qaTarget]:[]:
-      p==='/me/qa-transfer'?{available:qaAvailable,accountIds:qaAvailable?[qaSource.id,qaTarget.id]:[]}:
+      p==='/me/savings-preparation'?{accounts:qaAvailable?[qaSource,qaSourceSecond,qaTarget]:[]}:
+      p==='/me/accounts'?qaAvailable?[qaSource,qaSourceSecond,qaTarget]:[]:
+      p==='/me/qa-transfer'?{available:qaAvailable,accountIds:qaAvailable?[qaSource.id,qaSourceSecond.id,qaTarget.id]:[]}:
       p==='/packs/'+packId+'/transfer-preview'?{pack,allowed:true,source:qaSource,target:qaTarget}:
       p==='/me/transfers'?{items:[],mockTotalKrw:0,mockMonthTotalKrw:0}:
       p==='/me/collection'?{items:cards.length?[{card:cards[0],count:upgradePreview().availableQuantity,upgrade:upgradePreview()}]:[]}:
@@ -166,11 +175,48 @@ try {
  const packButton=page.locator('.pack-open-button')
  await packButton.click({timeout:10000})
  await page.locator('.confirm-sheet[open]').waitFor({timeout:10000})
- assert.equal(await page.locator('.v16-qa-accounts select').count(),2)
- assert.equal(await page.locator('.test-controls,.mock-banner').count(),0)
- await page.locator('#transfer-slider').evaluate(el=>{el.value='100';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))})
+ await page.getByRole('button',{name:'계좌 설정 변경',exact:true}).click()
+ await page.locator('.v16-savings-settings select').first().selectOption(qaSourceSecond.id)
+ await page.getByRole('button',{name:'저장하고 팩으로 돌아가기',exact:true}).click()
+ await page.waitForURL(url=>url.hash==='#/packs/'+packId)
+ for(const width of [320,390,1280]){
+   await page.setViewportSize({width,height:900})
+   await packButton.click({timeout:10000})
+   const sheet=page.locator('.confirm-sheet[open]')
+   await sheet.getByRole('heading',{name:'이체 정보 확인',exact:true}).waitFor()
+   assert.equal(await page.locator('.v16-qa-accounts select').first().inputValue(),qaSourceSecond.id)
+   assert.equal(await page.locator('.test-controls,.mock-banner').count(),0)
+   assert.equal(await sheet.getByText(qaSourceSecond.mask,{exact:true}).count(),1)
+   assert.equal(await sheet.getByText(qaTarget.mask,{exact:true}).count(),1)
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+   await sheet.screenshot({path:dir+'/confirm-'+width+'.png'})
+   await sheet.getByRole('button',{name:'취소',exact:true}).click()
+   await sheet.waitFor({state:'detached'})
+   await page.waitForFunction(()=>document.activeElement?.classList.contains('pack-open-button'))
+ }
+ await packButton.click({timeout:10000})
+ await page.getByRole('button',{name:'이체하기',exact:true}).click()
  await page.waitForURL(url=>url.hash==='#/transaction/'+oid)
  await page.locator('.v16-transfer-steps').getByText('준비 완료').waitFor()
+ linkedFixture=true
+ await page.setViewportSize({width:320,height:900})
+ await page.goto(root+'/#/accounts/linked')
+ await page.locator('.bank-account-manage summary').first().click()
+ await page.locator('.bank-unlink').first().click()
+ const unlink=page.locator('.bank-unlink-dialog[open]')
+ await unlink.getByRole('heading').waitFor()
+ await unlink.screenshot({path:dir+'/unlink-320.png'})
+ await unlink.getByRole('button',{name:'취소',exact:true}).click()
+ await unlink.waitFor({state:'detached'})
+ await page.locator('.bank-unlink').first().click()
+ await unlink.locator('.bank-danger').click()
+ await unlink.getByRole('alert').waitFor()
+ assert.equal(await page.locator('.bank-account').count(),1)
+ assert.equal(await page.locator('.bank-account--inactive').count(),0)
+ unlinkFailure=false
+ await unlink.locator('.bank-danger').click()
+ await unlink.waitFor({state:'detached'})
+ assert.equal(await page.locator('.bank-account').count(),0)
  sessionMember=null
  await page.goto(root+'/?auth-fixture=anonymous#/collectors/today')
  await page.waitForURL(/#\/login/)
@@ -182,6 +228,6 @@ try {
  await page.getByRole('button',{name:'비밀번호 숨기기',exact:true}).click()
  assert.equal(await password.getAttribute('type'),'password')
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[])
- assert.deepEqual(permittedFixtureWrites.map(p=>p.split('/').at(-1)),['upgrade','undo','revealed','collector-profile','collector-profile','opening'])
+ assert.deepEqual(permittedFixtureWrites.map(p=>p.split('/').at(-1)),['upgrade','undo','revealed','collector-profile','collector-profile','opening','unlink','unlink'])
  console.log('22 route/category/state smoke rows, plus selected dialogs and safe financial gates. Catalogue, pack candidates, binder, receipt: full 63:88 card with frame/name/code at 1280, 390 and 320; empty preview and password toggle; only explicitly isolated fixture mutations')
 } finally {await browser.close()}

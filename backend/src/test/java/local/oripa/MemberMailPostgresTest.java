@@ -23,4 +23,35 @@ class MemberMailPostgresTest {
  @Test void concurrentResetConsumesOnceAndIncrementsCredentialVersionOnce()throws Exception{Person a=person();AuthClient requester=anon();requester.post("/auth/password-reset/request",obj("email",a.email));String bearer=token(),next=AuthClient.password();List<AuthClient> clients=new ArrayList<>();for(int i=0;i<10;i++)clients.add(anon());ExecutorService pool=Executors.newFixedThreadPool(10);try{List<Future<Integer>> results=new ArrayList<>();for(AuthClient c:clients)results.add(pool.submit(()->c.post("/auth/password-reset/confirm",obj("token",bearer,"newPassword",next)).status()));int ok=0;for(var future:results){int status=future.get(30,TimeUnit.SECONDS);if(status==200)ok++;else assertEquals(400,status);}assertEquals(1,ok);}finally{pool.shutdownNow();}assertEquals(1,((Number)db.one("memberById",obj("user",UUID.fromString(a.id))).get("credential_version")).intValue());}
  @Test void failedDeliveryRollsBackSupersessionAndResendIsRateLimited()throws Exception{Person a=person();AuthClient c=anon();c.post("/auth/password-reset/request",obj("email",a.email));String bearer=token();delivery.failNext=true;var unavailable=c.post("/auth/password-reset/request",obj("email",a.email));var absent=c.post("/auth/password-reset/request",obj("email",AuthClient.email()));assertEquals(200,unavailable.status());assertEquals(200,absent.status());assertEquals(unavailable.data(),absent.data());assertEquals(200,c.post("/auth/password-reset/confirm",obj("token",bearer,"newPassword",AuthClient.password())).status());String unknown=AuthClient.email();for(int i=0;i<3;i++)assertEquals(200,c.post("/auth/password-reset/request",obj("email",unknown)).status());assertEquals(429,c.post("/auth/password-reset/request",obj("email",unknown)).status());}
  @Test void errorCorrelationOmitsExceptionMessageQueryAndPersonalValues()throws Exception{Person a=person();var logger=(ch.qos.logback.classic.Logger)RequestObservability.log;var appender=new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();appender.start();logger.addAppender(appender);try{var reply=a.client.client.send(HttpRequest.newBuilder(URI.create(http.getRootUri()+"/api/v1/mail-test-error?token=redaction-probe&email=fixture%40example.invalid")).GET().build(),HttpResponse.BodyHandlers.ofString());assertEquals(500,reply.statusCode());String rid=reply.headers().firstValue("X-Request-Id").orElseThrow();UUID.fromString(rid);Map<?,?> body=json.readValue(reply.body(),Map.class);assertEquals(rid,((Map<?,?>)body.get("meta")).get("requestId"));String logs=appender.list.stream().map(x->x.getFormattedMessage()).reduce("",String::concat);assertTrue(logs.contains(rid));assertFalse(logs.contains("redaction-probe"));assertFalse(logs.contains("fixture@example.invalid"));assertFalse(reply.body().contains("redaction-probe"));}finally{logger.detachAppender(appender);appender.stop();}}
+
+ @Test void registeredMemberVerifiesAndResetsPasswordThroughCapturedLocalMail()throws Exception{
+  AuthClient browser=anon();
+  String email=AuthClient.email(),initial=AuthClient.password();
+  var signup=browser.register(email,initial,"Local Auth Fixture");
+  assertEquals(201,signup.status());
+  assertEquals(false,signup.data().get("verificationRequested")); // pre-existing LOCAL_STUB behavior
+  assertEquals(false,browser.get("/auth/session").data().get("authenticated"));
+  assertEquals(200,browser.login(email,initial).status());
+  assertEquals(200,browser.post("/auth/email-verification/request",Map.of()).status());
+  assertEquals(1,delivery.testMessages().size());
+  AuthClient mailLink=anon();
+  assertEquals(200,mailLink.post("/auth/email-verification/confirm",obj("token",token())).status());
+  assertEquals(false,mailLink.get("/auth/session").data().get("authenticated"));
+  assertEquals(200,browser.login(email,initial).status());
+  assertEquals(true,((Map<?,?>)browser.get("/auth/session").data().get("member")).get("emailVerified"));
+
+  AuthClient reset=anon();
+  assertEquals(200,reset.post("/auth/password-reset/request",obj("email",email)).status());
+  assertEquals(2,delivery.testMessages().size());
+  String resetToken=token(),replacement=AuthClient.password();
+  assertEquals(200,reset.post("/auth/password-reset/confirm",obj("token",resetToken,"newPassword",replacement)).status());
+  assertEquals(false,reset.get("/auth/session").data().get("authenticated"));
+  assertEquals(401,browser.get("/me/accounts").status());
+  assertEquals(401,reset.login(email,initial).status());
+  assertEquals(200,reset.login(email,replacement).status());
+  var signedIn=(Map<?,?>)reset.get("/auth/session").data().get("member");
+  assertEquals(signup.data().get("id"),signedIn.get("id"));
+  assertEquals(true,signedIn.get("emailVerified"));
+  assertEquals(400,reset.post("/auth/password-reset/confirm",obj("token",resetToken,"newPassword",AuthClient.password())).status());
+ }
 }
