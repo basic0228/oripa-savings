@@ -5,11 +5,11 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuth } from '../stores/auth.js'
 import { userMessage } from '../api/ux-copy.js'
 import { useDemo, serverMode } from '../stores/demo.js'
-import { cancelLocation, loginLocation, safeReturnTo } from '../api/navigation.js'
+import { cancelLocation, loginLocation, safeContextReturnTo } from '../api/navigation.js'
 import UiIcon from '../components/UiIcon.vue'
 const route = useRoute(), router = useRouter(), auth = useAuth(), data = useDemo()
 const registering = computed(() => route.path === '/register')
-const destination = computed(() => safeReturnTo(route.query.returnTo))
+const destination = computed(() => safeContextReturnTo(route.query.returnTo))
 const cancel = computed(() => cancelLocation(route.query.returnTo))
 const email = ref(''), password = ref(''), nickname = ref(''), busy = ref(false), error = ref('')
 const showPassword=ref(false)

@@ -63,3 +63,7 @@ export function statusText(status: string | undefined) { return labels[status ??
 export function accountMessage(reason: string | undefined) {
   return reason?.includes('동의') ? '이 체험 계좌는 사용 확인이 필요해요. 다른 계좌를 골라 주세요.' : '받을 수 있는지 확인되지 않은 체험 계좌예요. 다른 계좌를 골라 주세요.'
 }
+
+export function transferDisplayKey(transferStatus:string, openingStatus?:string){
+ return ['DEBIT_ONLY','FAILED','REVERSED'].includes(transferStatus)?transferStatus:openingStatus??transferStatus
+}

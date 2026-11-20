@@ -8,13 +8,15 @@ import PackUnwrap from '../components/PackUnwrap.vue'
 import ActionGroup from '../components/ActionGroup.vue'
 import UiIcon from '../components/UiIcon.vue'
 import {simulationControlsEnabled} from '../api/mode.js'
-import { userMessage, statusText } from '../api/ux-copy.js'
+import { userMessage, statusText, transferDisplayKey } from '../api/ux-copy.js'
+import {safeHistoryQuery} from '../api/navigation.js'
 import {stopSandboxBank} from '../api/bank-sandbox.js'
 const route=useRoute(), store=useDemo(), view=ref<OpeningView>(), loading=ref(false), error=ref(''), showing=ref(false), revealing=ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
 let animationTimer: ReturnType<typeof setTimeout> | undefined,finishAnimation:(()=>void)|undefined,revealRun=0,disposed=false
 const openingAnimation=ref(false), receiptTitle=ref<InstanceType<typeof LayoutHeading>>()
 function cancelReveal(){revealRun++;clearTimeout(animationTimer);finishAnimation?.();finishAnimation=undefined;openingAnimation.value=false;revealing.value=false}
+const historyBack=computed(()=>({path:'/history',query:safeHistoryQuery(route.query.month,route.query.status)}))
 const state=computed(()=>view.value?.opening.status)
 const good=computed(()=>['GRANTED','REVEALED'].includes(state.value??'')&&view.value?.transfer.status==='SUCCEEDED'&&view.value.grant?.status==='ACTIVE')
 const awaitingReveal=computed(()=>good.value&&!!view.value?.grant&&!showing.value)
@@ -47,9 +49,13 @@ const confirmedAt=computed(()=>{
 const title=computed(()=>bankTest.value&&view.value?.opening.bankTest?.stopped?'이체 테스트를 중단했어요':bankTest.value&&state.value==='REQUESTED'?'은행 이체 테스트를 접수했어요':view.value?.transfer.status==='DEBIT_ONLY'?'보낸 쪽만 확인됐어요':titles[state.value??''] ?? '이어서 결과를 확인해요')
 async function stopTest(){if(!simulationControlsEnabled||stopping.value||!bankTest.value||!unresolved.value||!view.value?.opening.bankTest?.canStop)return;stopping.value=true;try{const id=String(route.params.id),result=await stopSandboxBank(id);if(String(route.params.id)===id)view.value=result;await store.refresh()}catch(e){error.value=userMessage(e)}finally{stopping.value=false}}
 async function check() {
-  if(loading.value)return;loading.value=true;error.value=''
-  try { const id=String(route.params.id),run=revealRun; const result=await api.getOpening(id); if(String(route.params.id)!==id||run!==revealRun)return;view.value=result.data;if(!revealing.value)showing.value ||= result.data.opening.status==='REVEALED';await store.refresh();if(['CREATED','REQUESTED','PROCESSING','TRANSFER_SUCCEEDED'].includes(result.data.opening.status)||(result.data.opening.executionMode==='KFTC_SANDBOX'&&result.data.opening.status==='UNKNOWN'))timer=setTimeout(check,2000) }
-  catch(e){error.value=userMessage(e)}finally{loading.value=false}
+  if(loading.value)return; clearTimeout(timer);loading.value=true;error.value=''
+  const id=String(route.params.id),run=revealRun
+  if(!/^[a-zA-Z0-9-]{1,80}$/.test(id)){error.value='이 기록을 찾을 수 없어요.';loading.value=false;return}
+  const current=()=>!disposed&&String(route.params.id)===id&&run===revealRun
+  try { const result=await api.getOpening(id);if(!current())return;view.value=result.data;if(!revealing.value)showing.value ||= result.data.opening.status==='REVEALED'
+    if(['CREATED','REQUESTED','PROCESSING','TRANSFER_SUCCEEDED'].includes(result.data.opening.status)||(result.data.opening.executionMode==='KFTC_SANDBOX'&&result.data.opening.status==='UNKNOWN'))timer=setTimeout(check,2000)
+  }catch(e){if(current())error.value=userMessage(e)}finally{if(current())loading.value=false}
 }
 async function reveal() {
  if(!good.value||revealing.value||showing.value)return
@@ -67,22 +73,14 @@ async function reveal() {
  }catch(e){if(current()){error.value=userMessage(e);openingAnimation.value=false}}finally{if(current())revealing.value=false}
 }
 async function inject(code:'SUCCESS'|'FAILED'|'RETURNED') {if(!simulationControlsEnabled)return;try {await api.injectEvent(String(route.params.id),code);await check()}catch(e){error.value=userMessage(e)} }
-watch(()=>route.params.id,async()=>{
-  clearTimeout(timer);cancelReveal();view.value=undefined;showing.value=false
-  try {
-    const id=String(route.params.id)
-    const saved=(await api.listHistory()).data.find(v=>v.opening.id===id)
-    if(String(route.params.id)!==id)return
-    view.value=saved
-    if(saved?.opening.status==='REVEALED')showing.value=true
-    if(saved?.opening.status==='PROCESSING')timer=setTimeout(check,2000)
-    else void check()
-  } catch(e){error.value=userMessage(e)}
+watch(()=>route.params.id,()=>{
+  clearTimeout(timer);cancelReveal();view.value=undefined;showing.value=false;loading.value=false
+  void check()
 },{immediate:true})
 onBeforeUnmount(()=>{disposed=true;clearTimeout(timer);cancelReveal()})
 </script>
 <template>
-  <LayoutHeading ref="receiptTitle" :title="good ? (showing ? '카드 획득' : openingAnimation ? '팩을 열고 있어요' : '팩 개봉') : title" back="/history" back-label="저축 기록으로 돌아가기"/>
+  <LayoutHeading ref="receiptTitle" :title="good ? (showing ? '카드 획득' : openingAnimation ? '팩을 열고 있어요' : '팩 개봉') : title" :back="historyBack" back-label="저축 기록으로 돌아가기"/>
   <section class="transaction-page" :class="{'transaction-page--unopened':awaitingReveal}" :data-transaction-stage="good ? (showing ? 'receipt' : openingAnimation ? 'reveal' : 'sealed') : 'status'" aria-live="polite">
   <article class="v16-transaction-paper binder-page">
   <span class="v16-transaction-rings" aria-hidden="true"><i></i><i></i></span>
@@ -95,19 +93,18 @@ onBeforeUnmount(()=>{disposed=true;clearTimeout(timer);cancelReveal()})
       <RouterLink v-if="good && showing" to="/collection" class="primary">내 컬렉션으로 →</RouterLink>
 
       <RouterLink v-else-if="state==='FAILED'" to="/oripa" class="primary">다른 팩 보기 →</RouterLink>
-      <RouterLink v-else-if="state==='REVERSED'" to="/history" class="primary">내 저축 기록 보기 →</RouterLink>
+      <RouterLink v-else-if="state==='REVERSED'" :to="historyBack" class="primary">내 저축 기록 보기 →</RouterLink>
       <button v-else-if="!good" class="primary" :disabled="loading" @click="check">{{loading?'결과 확인 중…':'결과 다시 확인하기'}}</button>
     </template>
     <template #secondary>
       <button v-if="simulationControlsEnabled&&bankTest&&unresolved&&view?.opening.bankTest?.canStop" class="secondary" :disabled="stopping" @click="stopTest">{{stopping?'중단하는 중…':'이체 테스트 중단'}}</button>
       <RouterLink v-if="good" :to="showing?'/oripa':'/collection'" class="secondary">{{showing?'다른 팩 보기':'내 컬렉션 보기'}}</RouterLink>
       <RouterLink v-if="state==='REVERSED'" to="/oripa" class="secondary">다른 팩 보기</RouterLink>
-      <RouterLink v-else to="/history" class="secondary">내 저축 기록 보기</RouterLink>
     </template>
   </ActionGroup>
   <component :is="good ? 'details' : 'div'" class="v16-transaction-detail-panel">
   <summary v-if="good">이체 내역</summary>
-  <div class="transaction-details"><div><span>보낸 계좌</span><strong>{{view.opening.sourceSnapshot}}</strong></div><div><span>받을 계좌</span><strong>{{view.opening.targetSnapshot}}</strong></div><div><span>보낸 결과</span><code :data-opening-status="state" :data-transfer-status="view.transfer.status">{{statusText(view.transfer.status==='DEBIT_ONLY' ? view.transfer.status : state)}}</code></div><div v-if="view.grant"><span>내 카드</span><code :data-grant-status="view.grant.status">{{statusText(view.grant.status)}}</code></div></div>
+  <div class="transaction-details"><div><span>보낸 계좌</span><strong>{{view.opening.sourceSnapshot}}</strong></div><div><span>받을 계좌</span><strong>{{view.opening.targetSnapshot}}</strong></div><div><span>보낸 결과</span><code :data-opening-status="state" :data-transfer-status="view.transfer.status">{{statusText(transferDisplayKey(view.transfer.status,state))}}</code></div><div v-if="view.grant"><span>내 카드</span><code :data-grant-status="view.grant.status">{{statusText(view.grant.status)}}</code></div></div>
   <p v-if="good && confirmedAt" class="small-note">입금 성공 확인: {{confirmedAt}} (한국 시간)</p></component>
   <details v-if="simulationControlsEnabled && !bankTest && (unresolved||good)" class="test-controls"><summary>체험 결과 바꿔보기 · 실제 은행 미연결</summary><div class="event-buttons"><button v-if="unresolved" @click="inject('SUCCESS')">이 기록을 도착 완료로 바꾸기</button><button v-if="state==='UNKNOWN' && view.transfer.status!=='DEBIT_ONLY'" @click="inject('FAILED')">이 기록을 보내기 실패로 바꾸기</button><button v-if="good" @click="inject('RETURNED')">이 기록 되돌리기 · 카드도 제외돼요</button></div></details>
   </template><button v-else-if="error" @click="check" class="primary">결과 다시 확인하기</button></article></section>

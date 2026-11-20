@@ -20,7 +20,7 @@ import SandboxBankPanel from '../components/SandboxBankPanel.vue'
 import {packCardsByRarity,cardProbability} from '../api/card-order.js'
 import UiIcon from '../components/UiIcon.vue'
 const bankMode=ref(false),bankPanel=ref<InstanceType<typeof SandboxBankPanel>>()
-function accountSettings(){confirm.value=false;void router.push({path:'/accounts/linked',query:{configure:'savings',returnTo:route.path==='/accounts'?'/oripa':route.path}})}
+function accountSettings(){confirm.value=false;void router.push({path:'/accounts/linked',query:{configure:'savings',returnTo:route.path==='/accounts'?'/oripa':route.fullPath}})}
 async function openPack(){if(!openingAvailable.value)return;if(bankMode.value){await bankPanel.value?.openConfirm();return}if(personal.value&&(!source.value||!target.value)){accountSettings();return}await openConfirm()}
 const route = useRoute(), router = useRouter(), store = useDemo(), auth = useAuth()
 const personal = computed(() => !serverMode || !!auth.member)
@@ -124,7 +124,7 @@ async function reloadSandboxPack(){
 }
 watch(()=>[route.params.id,route.params.catalogPackId],()=>void loadDetail())
 async function chooseSource(event:Event){const id=(event.target as HTMLSelectElement).value;if(pack.value&&id)await router.replace({path:'/packs/'+pack.value.id+'/source/'+id,query:route.query})}
-async function openConfirm() { if (!openingAvailable.value) return; if (!personal.value) { await router.push(loginLocation(route.path)); return }; if(!detailReady.value||detailLoading.value||!store.preparationReady||store.pending)return;const key=JSON.stringify(payload()),detailVersion=detailRun;const result=await preview();if(result===false||detailVersion!==detailRun||disposed||!store.preparationReady||store.pending||key!==JSON.stringify(payload()))return;confirm.value=true }
+async function openConfirm() { if (!openingAvailable.value) return; if (!personal.value) { await router.push(loginLocation(route.fullPath)); return }; if(!detailReady.value||detailLoading.value||!store.preparationReady||store.pending)return;const key=JSON.stringify(payload()),detailVersion=detailRun;const result=await preview();if(result===false||detailVersion!==detailRun||disposed||!store.preparationReady||store.pending||key!==JSON.stringify(payload()))return;confirm.value=true }
 function closeConfirm() { if(!store.busy&&!submitting.value) {confirm.value=false} }
 async function submitTransfer() {
   if (!openingAvailable.value || !personal.value || submitting.value || store.busy || !eligible.value || store.pending || !store.preparationReady || !detailReady.value || detailLoading.value) {return}

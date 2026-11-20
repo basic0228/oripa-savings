@@ -10,11 +10,38 @@ export function publicBrowsePath(path: string): boolean {
 }
 export function authPath(path: string): boolean { return path === '/login' || path === '/register' || accountActionPath(path) }
 export function loginLocation(returnTo: unknown, path = '/login') {
-  return { path, query: { returnTo: safeReturnTo(returnTo) } }
+  return { path, query: { returnTo: safeContextReturnTo(returnTo) } }
 }
 export function cancelLocation(returnTo: unknown): string {
-  const path = safeReturnTo(returnTo)
-  return publicBrowsePath(path) ? path : '/'
+  const target = safeContextReturnTo(returnTo)
+  return publicBrowsePath(target.split('?')[0]) ? target : '/'
 }
 
 export function accountActionPath(path:string):boolean{return ['/forgot-password','/reset-password','/verify-email'].includes(path)}
+
+export function safeHistoryQuery(month:unknown,status:unknown){
+ return {
+  ...(typeof month==='string'&&/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month)?{month}:{}),
+  ...(typeof status==='string'&&['COMPLETE','PENDING','FAILED'].includes(status)?{status}:{})
+ }
+}
+
+/** Retain only supported internal presentation state. No arbitrary redirects or parameters. */
+export function safeContextReturnTo(value: unknown): string {
+ if(typeof value!=='string'||value.length>320)return safeReturnTo(value)
+ const at=value.indexOf('?')
+ if(at<0)return safeReturnTo(value)
+ const path=safeReturnTo(value.slice(0,at))
+ const raw=new URLSearchParams(value.slice(at+1))
+ const query=new URLSearchParams()
+ if(path.startsWith('/packs/')){
+  const amount=raw.get('amount'),from=raw.get('from'),origin=raw.get('origin'),series=raw.get('series')
+  if(amount&&['1000','5000','10000'].includes(amount))query.set('amount',amount)
+  if(from==='home')query.set('from','home')
+  if(from==='catalog'&&origin&&/^[a-zA-Z0-9-]{1,80}$/.test(origin)){query.set('from','catalog');query.set('origin',origin)}
+  if(from==='series'&&series&&['springfire','moonharbor','snowfort'].includes(series)){query.set('from','series');query.set('series',series)}
+ }else if(path==='/history'||path.startsWith('/transaction/')){
+  for(const [k,v] of Object.entries(safeHistoryQuery(raw.get('month'),raw.get('status'))))if(v)query.set(k,v)
+ }else {return safeReturnTo(value)}
+ return path+(query.size?'?'+query.toString():'')
+}

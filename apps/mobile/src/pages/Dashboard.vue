@@ -1,23 +1,25 @@
 <script setup lang="ts">
 import LayoutHeading from '../components/LayoutHeading.vue'
 import {simulationControlsEnabled} from '../api/mode.js'
-import { computed, ref, watch } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import type {Card,CollectionEntry} from '../../../../packages/contracts/index.js'
+import type {Card,CollectionEntry,OpeningView} from '../../../../packages/contracts/index.js'
 import GeoCard from '../components/GeoCard.vue'
 import CollectionUpgrade from '../components/CollectionUpgrade.vue'
 import PackShowcase from '../components/PackShowcase.vue'
 import FirstPackPreview from '../components/FirstPackPreview.vue'
-import { statusText } from '../api/ux-copy.js'
+import { statusText, transferDisplayKey } from '../api/ux-copy.js'
 import { serverMode, useDemo } from '../stores/demo.js'
 import { kstMonth, summary } from '../api/mock.js'
 import { useAuth } from '../stores/auth.js'
-import { loginLocation } from '../api/navigation.js'
+import { loginLocation, safeHistoryQuery } from '../api/navigation.js'
 import {originalSavingAmounts} from '../data/original-series.js'
 import OriginalSeriesShelf from '../components/OriginalSeriesShelf.vue'
 import ModalDialog from '../components/ModalDialog.vue'
 import UiIcon from '../components/UiIcon.vue'
 import {originalSeries} from '../data/original-series.js'
+import {layoutSessionKey} from '../layout-session.js'
+const sessionActions=inject(layoutSessionKey)
 const store = useDemo(), route = useRoute(), router=useRouter(), auth = useAuth()
 const personal = computed(() => !serverMode || !!auth.member)
 const packs = computed(() => store.packs.filter(p=>!p.originalSeriesId||p.amountKrw===originalSavingAmounts[p.originalSeriesId]).sort((a,b)=>a.amountKrw-b.amountKrw||Number(!!b.originalSeriesId)-Number(!!a.originalSeriesId)||a.name.localeCompare(b.name)))
@@ -42,6 +44,7 @@ watch(collectionSeries,()=>rarity.value='전체')
 watch(selectedCard,entry=>{if(!entry)cardDialogOpen.value=false})
 const month = ref(kstMonth(new Date().toISOString()))
 const currentMonth=kstMonth(new Date().toISOString())
+watch([()=>route.path,()=>route.query.month,()=>route.query.status],([path,m,s])=>{if(path!=='/history')return;const safe=safeHistoryQuery(m,s);if(safe.month&&safe.month<=currentMonth)month.value=safe.month;else if(m!==undefined) month.value=currentMonth; if(safe.status)historyStatus.value=safe.status;else if(s!==undefined)historyStatus.value='전체'},{immediate:true})
 function shiftMonth(offset:number){
  const [year,m]=month.value.split('-').map(Number)
  if(!year||!m)return
@@ -68,7 +71,7 @@ const allOriginalIds=computed(()=>new Set(originalSeries.flatMap(s=>s.cards.map(
 const allOriginalOwned=computed(()=>new Set(store.collection.filter(c=>c.count>0&&c.card.originalArt&&allOriginalIds.value.has(c.card.originalArt.id)).map(c=>c.card.originalArt!.id)).size)
 const visibleMonth=computed(()=>{const [y,m]=month.value.split('-');return y&&m?`${y}년 ${Number(m)}월`:'월 선택'})
 
-const statusLabel: Record<string,string> = Object.fromEntries(['CREATED','REQUESTED','PROCESSING','UNKNOWN','DEBIT_ONLY','FAILED','TRANSFER_SUCCEEDED','GRANTED','REVEALED','REVERSED'].map(key => [key,statusText(key)]))
+const rowState=(v:OpeningView)=>transferDisplayKey(v.transfer.status,v.opening.status)
 const catalogPending=ref(true),extraRows=ref(0)
 const featuredIds=computed(()=>new Set(featuredPacks.value.map(p=>p.id)))
 const pickerPacks=computed(()=>{
@@ -160,14 +163,13 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
     </section>
     <div class="my-links v16-my-links">
       <RouterLink to="/history"><UiIcon name="history"/>저축 기록 <b>{{dashboardState==='ready'?store.history.length+'건':'보기'}} →</b></RouterLink>
-      <RouterLink to="/collection"><UiIcon name="collection"/>카드 컬렉션 <b>{{dashboardState==='ready'?store.collection.reduce((n,c)=>n+c.count,0)+'장':'보기'}} →</b></RouterLink>
       <RouterLink to="/accounts/linked"><UiIcon name="accounts"/>계좌 연결·관리 <b>연결한 계좌 보기 →</b></RouterLink>
-      <RouterLink v-if="serverMode" to="/collectors/today"><UiIcon name="person"/>오늘의 콜렉터 <b>순위·공개 설정 →</b></RouterLink>
     </div>
-    <RouterLink v-if="serverMode&&(auth.mail.emailVerification||auth.mail.passwordReset)" to="/account/security" class="text-link">내 계정과 이메일 확인 ↗</RouterLink>
+    <RouterLink v-if="serverMode" to="/account/security" class="text-link">내 계정과 이메일 확인 ↗</RouterLink>
+    <div v-if="serverMode&&auth.member&&sessionActions" class="v16-my-signout"><button type="button" class="text-link v16-text-button" :disabled="sessionActions.logoutBusy.value" @click="sessionActions.logout">로그아웃</button></div>
   </template>
   <template v-else-if="route.path === '/collection'">
-    <section class="v16-notebook-title"><p v-if="dashboardState==='ready'">{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장</p></section>
+    <section class="v16-notebook-title"><h1 class="brush-mark">내 도감</h1><p v-if="dashboardState==='ready'">{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장</p></section>
     <div class="collection-filters"><label>시리즈<select v-model="collectionSeries" aria-label="컬렉션 시리즈"><option>전체</option><option v-for="key in collectionSeriesOptions" :key="key" :value="key">{{seriesLabel(key)}}</option></select></label><RouterLink to="/history" class="text-link">전체 저축 기록 보기 →</RouterLink></div>
     <div class="chips" aria-label="카드 등급 선택"><button v-for="r in ['전체',...new Set(catalogSeries?.cards.map(c=>c.rarity)??seriesCollection.map(c=>c.card.rarity))]" :key="r" :class="{active:rarity===r}" :aria-pressed="rarity===r" @click="rarity=r">{{r}}</button></div>
     <section class="collection-book binder-page" aria-label="카드 보관 바인더">
@@ -203,7 +205,7 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
     <p v-if="dashboardState==='ready'" class="result-count" role="status">조회 결과 {{history.length}}건</p>
     <div v-if="dashboardState==='error'" class="empty"><button class="text-link v16-text-button" type="button" @click="refreshDashboard">다시 시도</button></div>
     <div v-else-if="dashboardState==='ready'&&!history.length" class="empty">{{historyStatus==='전체'?'선택한 달의 저축 기록이 없어요.':'선택한 조건에 맞는 저축 기록이 없어요.'}}</div>
-    <RouterLink v-for="v in dashboardState==='ready'?history:[]" :key="v.opening.id" :to="`/transaction/${v.opening.id}`" class="history-row"><div><span class="badge" :class="v.opening.status.toLowerCase()">{{statusLabel[v.opening.status]}}</span><h3>{{v.opening.packName}}</h3><small>{{new Date(v.opening.createdAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}}</small><small>{{v.opening.targetSnapshot}}</small></div><strong>{{money(v.opening.amountKrw)}} →</strong></RouterLink>
+    <RouterLink v-for="v in dashboardState==='ready'?history:[]" :key="v.opening.id" :to="{path:`/transaction/${v.opening.id}`,query:safeHistoryQuery(month,historyStatus)}" class="history-row"><div><span class="badge" :class="rowState(v).toLowerCase()">{{statusText(rowState(v))}}</span><h3>{{v.opening.packName}}</h3><small>{{new Date(v.opening.createdAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}}</small><small>{{v.opening.targetSnapshot}}</small></div><strong>{{money(v.opening.amountKrw)}} →</strong></RouterLink>
   </template>
 </template>
 <style scoped>

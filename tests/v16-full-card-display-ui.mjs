@@ -17,13 +17,17 @@ try {
  const upgradeId='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
  const upgradePreview=()=>({supported:true,level:upgradeLevel,recordedLevel:upgradeLevel,suspended:false,totalAcquired:4,activeQuantity:4,usedQuantity:upgradeLevel?3:0,availableQuantity:upgradeLevel?1:4,nextCost:upgradeLevel?5:3,canUpgrade:!upgradeLevel,...(upgradeLevel?{latestActionId:upgradeId}:{})})
  const oid='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
- let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorRows=false,collectorName=null,qaAvailable=false,linkedFixture=false,unlinkFailure=true
+ let historyFixture=false, historyReads=0, mailAvailable=true; let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorRows=false,collectorName=null,qaAvailable=false,linkedFixture=false,unlinkFailure=true
  page.on('pageerror',error=>errors.push(error.message))
  await page.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(7)
     if(u.origin!==root)return r.abort()
     if(!u.pathname.startsWith('/api/'))return req.method()==='GET'?r.continue():r.abort()
     if(req.method()!=='GET'){
+      if(p==='/auth/logout'){
+       permittedFixtureWrites.push(p);sessionMember=null
+       return r.fulfill({json:{data:{ok:true}}})
+      }
       const cardPath='/me/collection/cards/'+cards[0]?.id
       if(p==='/openings/'+oid+'/revealed')openingState='REVEALED'
       else if(p===cardPath+'/upgrade')upgradeLevel=1
@@ -48,7 +52,8 @@ try {
       } else {writes.push(p);return r.abort()}
       permittedFixtureWrites.push(p)
     }
-    const value=p==='/auth/session'?{member:sessionMember,mailCapabilities:{delivery:'DISABLED',passwordReset:true,emailVerification:true}}:
+    if(p==='/me/transfers')historyReads++
+    const value=p==='/auth/session'?{member:sessionMember,mailCapabilities:{delivery:'DISABLED',passwordReset:mailAvailable,emailVerification:mailAvailable}}:
       p==='/collectors/today'?{available:collectorAvailable,items:collectorAvailable&&collectorRows?[{rank:1,nickname:'별자리',points:7},{rank:1,nickname:'빛나무',points:7},{rank:3,nickname:collectorName??'종이별',points:5}]:[]}:
       p==='/me/collector-profile'?{available:collectorAvailable,participating:collectorName!==null,nickname:collectorName}:
       p==='/me/bank-links'?linkedState():
@@ -60,7 +65,7 @@ try {
       p==='/me/accounts'?qaAvailable?[qaSource,qaSourceSecond,qaTarget]:[]:
       p==='/me/qa-transfer'?{available:qaAvailable,accountIds:qaAvailable?[qaSource.id,qaSourceSecond.id,qaTarget.id]:[]}:
       p==='/packs/'+packId+'/transfer-preview'?{pack,allowed:true,source:qaSource,target:qaTarget}:
-      p==='/me/transfers'?{items:[],mockTotalKrw:0,mockMonthTotalKrw:0}:
+      p==='/me/transfers'?{items:historyFixture?[{opening:{id:oid,createdAt:new Date().toISOString(),packName:'상태 검수 팩',targetSnapshot:'검수 계좌',amountKrw:1000,status:'UNKNOWN'},transfer:{status:'DEBIT_ONLY'}}]:[],mockTotalKrw:0,mockMonthTotalKrw:0}:
       p==='/me/collection'?{items:cards.length?[{card:cards[0],count:upgradePreview().availableQuantity,upgrade:upgradePreview()}]:[]}:
       p.endsWith('/upgrade-preview')?upgradePreview():
       p==='/packs'?{items:pack?[pack]:[]}:
@@ -116,7 +121,7 @@ try {
  openingState='UNKNOWN';transferState='DEBIT_ONLY'
  await page.goto(root+'/#/transaction/'+oid)
  await page.locator('.v16-transfer-steps').getByText('확인 완료').waitFor()
- await page.locator('.v16-transaction-paper h1').getByText('보낸 쪽만 확인됐어요').waitFor()
+ await page.locator('.layout-topbar h1').getByText('보낸 쪽만 확인됐어요').waitFor()
  await page.getByRole('button',{name:'결과 다시 확인하기',exact:true}).click()
  assert.equal(await page.locator('.v16-transfer-steps').getByText('카드 준비').count(),1)
  assert.equal(await page.locator('.springfire-card').count(),0)
@@ -164,7 +169,7 @@ try {
   for(const [name,route,selector] of publishingRoutes){
    await page.goto(root+'/#'+route)
    await page.locator(selector).first().waitFor({timeout:10000})
-   assert.equal(await page.locator('.bottom-nav>a').count(),3,name)
+   assert.equal(await page.locator('.bottom-nav>a').count(),4,name)
    if(name==='home'){
     await page.locator('.v16-feature-copy h3').waitFor()
     assert.equal(await page.locator('.v16-month .brush-mark,#recommend-title.brush-mark,.v16-feature-copy h3.brush-mark').count(),0)
@@ -195,6 +200,50 @@ try {
  }
  await page.setViewportSize({width:390,height:900})
  await routeMatrix(memberRoutes)
+ mailAvailable=false
+ await page.goto(root+'/?mail-fixture=disabled#/my')
+ await page.getByRole('link',{name:'내 계정과 이메일 확인 ↗',exact:true}).waitFor()
+ mailAvailable=true
+ historyFixture=true; openingState='UNKNOWN';transferState='DEBIT_ONLY'
+ const sampleMonth=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit'}).format(new Date())
+ await page.goto(root+'/?history-fixture=debit#/history?month='+sampleMonth+'&status=PENDING')
+ const historyRow=page.locator('.history-row')
+ await historyRow.locator('.badge.debit_only').waitFor()
+ assert.match(await historyRow.innerText(),/출금만 확인/)
+ const countBefore=historyReads
+ await historyRow.click()
+ await page.getByRole('heading',{name:'보낸 쪽만 확인됐어요'}).waitFor()
+ assert.equal(historyReads,countBefore)
+ assert.equal(await page.locator('.layout-back').getAttribute('href'),'#/history?month='+sampleMonth+'&status=PENDING')
+ await page.locator('.layout-back').click()
+ await page.getByRole('button',{name:'확인 중',exact:true}).waitFor()
+ assert.equal(await page.getByRole('button',{name:'확인 중',exact:true}).getAttribute('aria-pressed'),'true')
+ historyFixture=false
+ await page.setViewportSize({width:320,height:900})
+ await page.goto(root+'/#/')
+ const avatar=page.locator('.layout-topbar .member-avatar')
+ await avatar.waitFor()
+ assert.equal(await avatar.getAttribute('aria-label'),'내 기록')
+ assert.equal(await avatar.getAttribute('href'),'#/my')
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+ assert.deepEqual(await page.locator('.bottom-nav a').allTextContents(),['홈','오리파','내 도감','오늘의 콜렉터'])
+ await avatar.click()
+ await page.waitForURL(url=>url.hash==='#/my')
+ await page.locator('.v16-my-links').waitFor()
+ assert.equal(await page.locator('.v16-my-links a[href="#/collectors/today"]').count(),0)
+ assert.equal(await page.locator('.v16-my-links a[href="#/collection"]').count(),0)
+ const collectionTab=page.getByRole('navigation',{name:'주 메뉴'}).getByRole('link',{name:'내 도감'})
+ await collectionTab.click()
+ await page.waitForURL(url=>url.hash==='#/collection')
+ await page.getByRole('heading',{name:'내 도감',exact:true}).waitFor()
+ assert.equal(await collectionTab.getAttribute('aria-current'),'page')
+ const collectorTab=page.getByRole('navigation',{name:'주 메뉴'}).getByRole('link',{name:'오늘의 콜렉터'})
+ await collectorTab.click()
+ await page.waitForURL(url=>url.hash==='#/collectors/today')
+ await page.getByRole('heading',{name:'오늘의 콜렉터',exact:true}).waitFor()
+ assert.equal(await collectorTab.getAttribute('aria-current'),'page')
+ assert.equal(await page.locator('.layout-topbar').getAttribute('data-header'),'brand')
+ await page.locator('.v16-my-links').waitFor()
  await page.goto(root+'/#/packs/'+packId+'?amount=1000&from=home')
  const back=page.locator('.layout-back')
  await back.waitFor()
@@ -300,9 +349,19 @@ try {
  await unlink.locator('.bank-danger').click()
  await unlink.waitFor({state:'detached'})
  assert.equal(await page.locator('.bank-account').count(),0)
+ await page.goto(root+'/?logout-fixture=yes#/my')
+ assert.equal(await page.locator('.layout-topbar').getByRole('button',{name:'로그아웃',exact:true}).count(),0)
+ await page.locator('.v16-my-signout').getByRole('button',{name:'로그아웃',exact:true}).click()
+ await page.waitForURL(url=>url.hash==='#/')
+ await page.locator('.layout-topbar .publishing-profile[aria-label="로그인"]').waitFor()
+ assert.equal(await page.locator('.layout-topbar .member-avatar').count(),0)
  sessionMember=null
- await page.goto(root+'/?auth-fixture=anonymous#/collectors/today')
+ await page.goto(root+'/?auth-fixture=anonymous#/'); assert.equal(await page.locator('.member-avatar').count(),0); await page.getByRole('navigation',{name:'주 메뉴'}).getByRole('link',{name:'오늘의 콜렉터'}).click()
  await page.waitForURL(/#\/login/)
+ assert.equal(new URL(page.url()).hash.includes('returnTo=/collectors/today'),true)
+ await page.goto(root+'/?auth-fixture=anonymous-new#/');await page.getByRole('navigation',{name:'주 메뉴'}).getByRole('link',{name:'내 도감'}).click()
+ await page.waitForURL(/#\/login/)
+ assert.equal(new URL(page.url()).hash.includes('returnTo=/collection'),true)
  await routeMatrix([['SC-14','/register','.auth-panel'],['SC-15','/verify-email','.email-actions'],['SC-16','/forgot-password','.email-actions'],['SC-17','/reset-password','.email-actions'],['SC-13','/login','.auth-panel']])
  const password=page.locator('input[autocomplete="current-password"]')
  await password.waitFor()
@@ -311,6 +370,6 @@ try {
  await page.getByRole('button',{name:'비밀번호 숨기기',exact:true}).click()
  assert.equal(await password.getAttribute('type'),'password')
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[])
- assert.deepEqual(permittedFixtureWrites.map(p=>p.split('/').at(-1)),['upgrade','undo','revealed','revealed','revealed','collector-profile','collector-profile','opening','unlink','unlink'])
+ assert.deepEqual(permittedFixtureWrites.map(p=>p.split('/').at(-1)),['upgrade','undo','revealed','revealed','revealed','collector-profile','collector-profile','opening','unlink','unlink','logout'])
  console.log('22 route/category/state smoke rows, plus selected dialogs and safe financial gates. Catalogue, pack candidates, binder, receipt: full 63:88 card with frame/name/code at 1280, 390 and 320; empty preview and password toggle; only explicitly isolated fixture mutations')
 } finally {await browser.close()}

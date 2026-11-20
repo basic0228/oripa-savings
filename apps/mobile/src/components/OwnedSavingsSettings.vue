@@ -5,7 +5,7 @@ import {api,useDemo} from '../stores/demo.js'
 import {ServerSavingsApi} from '../api/server.js'
 import {currentMemberId} from '../api/http.js'
 import {readSavingsPreferences,saveSavingsPreferences} from '../api/savings-preferences.js'
-import {safeReturnTo} from '../api/navigation.js'
+import {safeContextReturnTo} from '../api/navigation.js'
 const route=useRoute(),router=useRouter(),store=useDemo(),owner=currentMemberId()
 const ids=ref<string[]>([]),ready=ref(false),error=ref(''),notice=ref('')
 const sourceId=ref(''),targetId=ref('')
@@ -14,7 +14,7 @@ const qaAccounts=computed(()=>store.accounts.filter(a=>ids.value.includes(a.id))
 const sources=computed(()=>qaAccounts.value.filter(a=>a.role==='SOURCE'))
 const targets=computed(()=>qaAccounts.value.filter(a=>a.role==='TARGET'&&a.depositCapability==='ELIGIBLE'))
 const allowed=computed(()=>!!owner&&sources.value.some(a=>a.id===sourceId.value)&&targets.value.some(a=>a.id===targetId.value)&&sourceId.value!==targetId.value)
-const back=computed(()=>route.query.returnTo?safeReturnTo(route.query.returnTo):null)
+const back=computed(()=>route.query.returnTo?safeContextReturnTo(route.query.returnTo):null)
 onMounted(async()=>{
  if(!owner||!(api instanceof ServerSavingsApi)){ready.value=true;return}
  try{

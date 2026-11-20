@@ -18,7 +18,7 @@ import Catalog from './pages/Catalog.vue'
 import Springfire from './pages/Springfire.vue'
 import { useAuth } from './stores/auth.js'
 import { serverMode, simulationControlsEnabled } from './api/mode.js'
-import { authPath, accountActionPath, loginLocation, publicBrowsePath, safeReturnTo } from './api/navigation.js'
+import { authPath, accountActionPath, loginLocation, publicBrowsePath, safeContextReturnTo } from './api/navigation.js'
 
 const pinia = createPinia()
 const router = createRouter({ history: createWebHashHistory(), scrollBehavior(to,from,saved){return saved??(to.path===from.path?false:{top:0})}, routes: [
@@ -38,9 +38,9 @@ const router = createRouter({ history: createWebHashHistory(), scrollBehavior(to
 router.beforeEach(async to => {
   if (!serverMode) return true
   const auth = useAuth(pinia)
-  try { await auth.ensure() } catch { auth.ready = true; return publicBrowsePath(to.path) || authPath(to.path) ? true : loginLocation(to.path) }
-  if (!auth.member && !publicBrowsePath(to.path) && !authPath(to.path)) return loginLocation(to.path)
-  if (auth.member && authPath(to.path) && !accountActionPath(to.path)) return safeReturnTo(to.query.returnTo)
+  try { await auth.ensure() } catch { auth.ready = true; return publicBrowsePath(to.path) || authPath(to.path) ? true : loginLocation(to.fullPath) }
+  if (!auth.member && !publicBrowsePath(to.path) && !authPath(to.path)) return loginLocation(to.fullPath)
+  if (auth.member && authPath(to.path) && !accountActionPath(to.path)) return safeContextReturnTo(to.query.returnTo)
   return true
 })
 createApp(App).use(pinia).use(router).mount('#app')

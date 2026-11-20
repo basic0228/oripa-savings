@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import LayoutHeading from '../components/LayoutHeading.vue'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { apiRequest } from '../api/http.js'
 import { userMessage } from '../api/ux-copy.js'
@@ -46,9 +45,8 @@ onBeforeUnmount(()=>{disposed=true;++request})
 </script>
 
 <template>
- <LayoutHeading title="오늘의 콜렉터" back="/my" back-label="내 기록으로 돌아가기"/>
  <section class="collector-page">
-  <header class="collector-panel intro"><p class="eyebrow">COLLECTOR BOARD</p><p>한국 시간으로 오늘 받은 카드의 포인트를 합산해요. 같은 점수는 공동 순위예요.</p></header>
+  <header class="collector-panel intro"><p class="eyebrow">COLLECTOR BOARD</p><h1>오늘의 콜렉터</h1><p>한국 시간으로 오늘 받은 카드의 포인트를 합산해요. 같은 점수는 공동 순위예요.</p></header>
   <section class="collector-panel" aria-labelledby="collector-board-title" :aria-busy="boardBusy||saving">
    <h2 id="collector-board-title">오늘 순위</h2>
    <p v-if="boardBusy||saving" role="status">순위를 확인하고 있어요.</p>
