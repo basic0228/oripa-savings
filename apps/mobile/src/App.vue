@@ -32,17 +32,22 @@ async function logout() {
 }
 </script>
 <template>
-  <div class="app-shell">
-    <header class="topbar"><RouterLink to="/" class="wordmark v16-wordmark"><img src="/assets/brand/moa.webp" alt="" width="34" height="34" />티끌 모아 도감</RouterLink><span class="edition">저축에 발견을 더하다</span><div v-if="serverMode && auth.member" class="member-tools"><RouterLink to="/my">{{auth.member.nickname}}</RouterLink><button @click="logout" :disabled="logoutBusy">로그아웃</button></div><RouterLink v-else-if="serverMode" :to="loginLocation(publicBrowsePath(route.path) ? route.path : '/my')" class="text-link">로그인</RouterLink><RouterLink v-else to="/my" class="avatar" aria-label="마이">나</RouterLink></header>
+  <div class="app-shell app-v16-publishing" :class="{'publishing-home':route.path!=='/oripa','publishing-auth':authPath(route.path)}">
+    <header class="topbar">
+      <RouterLink to="/" class="wordmark v16-wordmark"><img src="/assets/brand/moa.webp" alt="" width="34" height="34"/>티끌모아도감</RouterLink>
+      <div v-if="serverMode&&auth.member" class="member-tools"><RouterLink to="/catalog" class="publishing-catalog-entry">도감찾기</RouterLink><button @click="logout" :disabled="logoutBusy">로그아웃</button></div>
+      <RouterLink v-else-if="serverMode&&authPath(route.path)" :to="loginLocation('/my')" class="text-link publishing-login-link">로그인</RouterLink>
+      <RouterLink v-else :to="serverMode?loginLocation(publicBrowsePath(route.path)?route.path:'/my'):'/my'" class="publishing-profile" :aria-label="serverMode?'로그인':'내 기록'"><UiIcon name="person"/></RouterLink>
+    </header>
     <div v-if="simulationControlsEnabled" class="mock-banner" role="note"><span class="status-dot"></span>체험용 서비스 · 실제 돈이 이동하지 않습니다</div>
     <div v-if="startupError" class="alert" role="alert">{{startupError}}</div>
     <main v-if="startupLoading || (serverMode && !auth.ready)" role="status">화면을 준비하고 있어요.</main>
     <main v-else><RouterView :key="serverMode ? auth.member?.id ?? 'anonymous' : 'browser-demo'" /></main>
     <TermsFooter :with-navigation="!transaction && !authPath(route.path)" />
     <nav v-if="!transaction && !authPath(route.path)" class="bottom-nav" aria-label="주 메뉴">
-      <RouterLink to="/" :class="{selected:route.path==='/'}"><UiIcon name="home"/>홈</RouterLink><RouterLink to="/oripa" :class="{selected:route.path==='/oripa'||route.path.startsWith('/packs')}"><UiIcon name="pack"/>오리파</RouterLink>
-      <RouterLink to="/catalog" :class="{selected:route.path.startsWith('/catalog')}"><UiIcon name="catalog"/>카드 도감</RouterLink>
-      <RouterLink to="/my" :class="{selected:['/my','/history','/collection','/accounts','/accounts/linked','/account/security'].includes(route.path)}"><UiIcon name="history"/>내 기록</RouterLink>
+      <RouterLink to="/" :class="{selected:route.path==='/'}"><UiIcon name="home"/>홈</RouterLink>
+      <RouterLink to="/oripa" :class="{selected:route.path==='/oripa'||route.path.startsWith('/packs')||route.path.startsWith('/catalog')}"><UiIcon name="savings"/>오리파</RouterLink>
+      <RouterLink to="/my" :class="{selected:['/my','/history','/collection','/accounts','/accounts/linked','/account/security','/collectors/today'].includes(route.path)}"><UiIcon name="chart"/>내 기록</RouterLink>
     </nav>
   </div>
 </template>

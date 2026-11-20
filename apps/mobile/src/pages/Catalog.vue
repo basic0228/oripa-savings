@@ -12,9 +12,10 @@ const route=useRoute(),router=useRouter(),kind=computed<'cards'|'packs'>(()=>rou
 const rows=ref<(CatalogCard|CatalogPack)[]>([]),total=ref(0),cursor=ref<string>(),loading=ref(false),error=ref(''),pack=ref<CatalogPack>()
 const filters=ref({rarities:[] as string[],languages:[] as string[]})
 const packId=computed(()=>typeof route.params.id==='string'?route.params.id:undefined)
+const seriesLanding=computed(()=>!packId.value&&!['cards','packs'].includes(String(route.query.tab??'')))
 const effectiveKind=computed(()=>packId.value?'cards':kind.value)
 const originalResults=computed(()=>{
-  if(packId.value||kind.value!=='cards'||language.value) return []
+  if(seriesLanding.value||packId.value||kind.value!=='cards'||language.value) return []
   const query=q.value.trim().normalize('NFKC').toLocaleLowerCase('ko-KR')
   return originalSeries.flatMap(series=>series.cards.map(card=>({series,card}))).filter(({series,card})=>
     (!rarity.value||card.rarity===rarity.value)&&(!query||[card.name,card.id,series.name].some(value=>value.normalize('NFKC').toLocaleLowerCase('ko-KR').includes(query))))
@@ -27,18 +28,21 @@ async function load(more=false){
  const page=await catalogPage(packId.value?'cards':kind.value,params);if(current!==generation)return;rows.value=more?[...rows.value,...page.items]:page.items;total.value=page.total;cursor.value=page.nextCursor
  }catch{if(current===generation)error.value='카드 도감을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.'}finally{if(current===generation)loading.value=false}
 }
-watch([kind,packId],async()=>{const run=++screenGeneration;generation++;q.value='';rarity.value='';language.value='';pack.value=undefined;rows.value=[];total.value=0;cursor.value=undefined;if(packId.value){try{const result=await catalogPack(packId.value);if(run!==screenGeneration)return;pack.value=result}catch{}}if(run===screenGeneration)await load()},{immediate:true})
+watch([kind,packId,seriesLanding],async()=>{const run=++screenGeneration;generation++;q.value='';rarity.value='';language.value='';pack.value=undefined;rows.value=[];total.value=0;cursor.value=undefined;if(packId.value){try{const result=await catalogPack(packId.value);if(run!==screenGeneration)return;pack.value=result}catch{}}if(run===screenGeneration&&!seriesLanding.value)await load()},{immediate:true})
 onMounted(async()=>{try{filters.value=await catalogFilters()}catch{}})
 function card(row:CatalogCard|CatalogPack){return row as CatalogCard}
 function product(row:CatalogCard|CatalogPack){return row as CatalogPack}
-function setKind(next:'cards'|'packs'){return router.replace({path:'/catalog',query:next==='packs'?{tab:'packs'}:{}})}
+function setKind(next:'series'|'cards'|'packs'){return router.replace({path:'/catalog',query:next==='series'?{}:{tab:next}})}
 </script>
 <template>
- <section class="intro"><p class="eyebrow">발견하는 즐거움</p><h1>{{pack?.name??(effectiveKind==='packs'?'마음에 드는 팩을 찾아요.':'마음에 드는 카드를 찾아요.')}}</h1><p>{{packId?'이 팩의 구성 카드를 둘러봐요.':'카드와 팩을 나누어 찾아볼 수 있어요.'}} 실물 상품은 지급되지 않아요.</p></section>
+ <section class="intro v16-catalog-title"><h1>{{pack?.name??(packId?'팩 구성 카드':'공개 도감')}}</h1></section>
  <RouterLink v-if="packId" :to="{path:'/catalog',query:{tab:'packs'}}" class="text-link">← 팩 목록</RouterLink>
- <RouterLink v-if="pack?.rewardPackId" :to="`/packs/${pack.rewardPackId}`" class="primary inline catalog-saving">{{pack.amountKrw?.toLocaleString('ko-KR')}}원 모의저축으로 이 팩 열기 →</RouterLink>
- <div v-if="!packId" class="chips catalog-kind" aria-label="도감 탐색 대상"><button @click="setKind('cards')" :class="{active:kind==='cards'}" :aria-pressed="kind==='cards'">카드찾기</button><button @click="setKind('packs')" :class="{active:kind==='packs'}" :aria-pressed="kind==='packs'">팩 둘러보기</button></div>
- <OriginalSeriesShelf v-if="!packId && kind==='packs'" compact/>
+ <RouterLink v-if="pack?.rewardPackId" :to="`/packs/${pack.rewardPackId}`" class="primary inline catalog-saving">{{pack.amountKrw?.toLocaleString('ko-KR')}}원 기준 팩 살펴보기 →</RouterLink>
+ <div v-if="!packId" class="chips catalog-kind" role="group" aria-label="도감 탐색 종류">
+  <button @click="setKind('series')" :class="{active:seriesLanding}" :aria-pressed="seriesLanding">오리지널</button><button @click="setKind('cards')" :class="{active:!seriesLanding&&kind==='cards'}" :aria-pressed="!seriesLanding&&kind==='cards'">카드찾기</button><button @click="setKind('packs')" :class="{active:!seriesLanding&&kind==='packs'}" :aria-pressed="!seriesLanding&&kind==='packs'">팩 둘러보기</button>
+ </div>
+ <div v-if="seriesLanding" class="v16-catalog-landing"><OriginalSeriesShelf/></div>
+ <template v-else>
  <form class="catalog-controls" @submit.prevent="load()"><label>{{effectiveKind==='packs'?'팩 이름':'카드 이름·번호'}}<input v-model="q" maxlength="80" :placeholder="effectiveKind==='packs'?'궁금한 팩 이름을 입력해 주세요':'카드 이름이나 번호를 입력해 주세요'" /></label><label v-if="effectiveKind==='cards'">희귀도<select v-model="rarity" aria-label="희귀도"><option value="">전체</option><option v-for="r in filters.rarities" :key="r">{{r}}</option></select></label><label v-if="effectiveKind==='cards'">언어<select v-model="language" aria-label="언어"><option value="">전체</option><option v-for="l in filters.languages" :key="l">{{l}}</option></select></label><button type="submit" :disabled="loading">찾아보기</button></form>
  <p role="status" aria-live="polite" class="muted">{{loading?'도감을 펼치고 있어요.':`${total.toLocaleString('ko-KR')}개 중 ${rows.length}개`}}</p>
  <div v-if="error" role="alert" class="alert">{{error}} <button @click="load()">다시 확인하기</button></div>
@@ -57,6 +61,7 @@ function setKind(next:'cards'|'packs'){return router.replace({path:'/catalog',qu
  </div>
  <button v-if="cursor" class="catalog-more" @click="load(true)" :disabled="loading">{{loading?'불러오는 중…':'더 둘러보기'}}</button>
  <p class="catalog-source">출처: 포켓몬코리아 · 이미지는 원본 사이트에서 불러와요. 이미지는 도감·미리보기·가상 수집 기록에 표시돼요. 실물 카드나 금전적 보상은 지급되지 않아요.</p>
+ </template>
 </template>
 <style scoped>.catalog-saving{margin:16px 0}
 .springfire-catalog-link{display:block;padding:17px 20px;margin-bottom:20px;border:1px solid #c5b58a;border-radius:9px;background:#eeeddf;color:#435b3d;font-size:13px;line-height:1.8}

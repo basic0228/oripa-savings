@@ -135,31 +135,29 @@ onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefi
 <template>
   <section v-if="error && !pack"><RouterLink :to="listLocation" class="back-link">← 팩 목록</RouterLink><p class="alert" role="alert">{{error}}</p></section>
   <div v-if="pack">
-    <div class="pack-flow-header">
-      <RouterLink :to="accountsOnly ? '/my' : listLocation" class="back-link">← {{accountsOnly?'내 기록':'팩 목록'}}</RouterLink>
-      <ol v-if="simulationControlsEnabled && !accountsOnly" class="flow-steps" aria-label="모의저축 준비 순서"><li aria-current="step"><span class="flow-step-number">1</span>팩 확인</li><li><span class="flow-step-number">2</span>계좌 선택</li><li><span class="flow-step-number">3</span>최종 확인</li></ol>
-    </div>
-    <section v-if="accountsOnly" class="intro"><h1>어디에 차곡차곡 모아볼까요?</h1><p>준비된 체험 계좌만 골라 주세요. 실제 계좌번호는 입력하지 않아요.</p></section>
-    <template v-else>
-      <div class="detail-grid pack-detail-panel">
-        <div class="detail-stage" :class="{'detail-stage--moon':pack.originalSeriesId==='moonharbor','detail-stage--snow':pack.originalSeriesId==='snowfort'}" :style="!pack.catalogPackId&&!pack.originalSeriesId?{background:pack.color+'66'}:undefined"><PackShowcase :pack="pack" /></div>
-        <div class="detail-copy">
-          <span class="detail-category">{{pack.originalSeriesId?'오리파 오리지널':'도감 수집 팩'}}</span>
-          <h1>{{pack.catalogPackName??pack.name}}</h1><p>{{packDescription}}</p>
-          <ul class="detail-facts" aria-label="팩 구성"><li>구성 카드 <strong>{{pack.cards.length}}종</strong></li><li>한 번에 <strong>1장</strong></li></ul>
-          <div class="detail-amount"><small>{{simulationControlsEnabled?'이 팩의 모의저축 금액':'저축 기준 금액'}}</small><strong>{{money(pack.amountKrw)}}</strong></div>
-          <p class="small-note">도착 확인 후 카드 한 장이 내 컬렉션에 담겨요.<br>같은 카드가 다시 나올 수 있어요.</p>
-          <p v-if="!openingAvailable" class="small-note" role="status">저축 이체와 팩 개봉은 아직 이용할 수 없어요. 이 팩의 구성 카드는 아래에서 볼 수 있어요.</p>
-          <button v-if="!openingAvailable&&serverMode&&personal" type="button" class="text-link account-settings-link" @click="accountSettings">저축 계좌 확인</button>
-          <div v-if="qaAvailable" class="v16-qa-accounts">
-            <label>출금 계좌<select v-model="sourceId"><option v-for="a in qaSources" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select></label>
-            <label>저축 계좌<select v-model="targetId"><option v-for="a in qaTargets" :key="a.id" :value="a.id" :disabled="a.id===sourceId">{{a.label}} · {{a.mask}}</option></select></label>
-          </div>
-          <button v-if="openingAvailable" class="primary pack-open-button" @click="openPack" :disabled="detailLoading||!detailReady||(personal&&(!store.preparationReady||!!store.pending))">{{personal?'팩 개봉하기':'로그인하고 팩 개봉하기'}} <span aria-hidden="true">↗</span></button><RouterLink v-if="store.pending" :to="`/transaction/${store.pending.opening.id}`" class="text-link">이전 결과 이어보기 →</RouterLink>
-        </div>
+    <section v-if="accountsOnly" class="intro"><RouterLink to="/my" class="back-link">← 내 기록</RouterLink><h1>이체 계좌 선택</h1></section>
+    <section v-else class="v16-pack-detail binder-page binding-top" aria-labelledby="pack-detail-name">
+      <header class="v16-pack-detail-header"><RouterLink :to="listLocation" aria-label="팩 목록으로 돌아가기" class="back-link">←</RouterLink><strong>팩 상세</strong></header>
+      <div class="v16-pack-detail-art"><PackShowcase :pack="pack"/><img class="v16-detail-moa" src="/assets/brand/moa.webp" width="58" height="58" alt=""/></div>
+      <div class="v16-pack-detail-copy"><h1 id="pack-detail-name">{{pack.catalogPackName??pack.name}}</h1>
+       <strong class="v16-price">{{money(pack.amountKrw)}}</strong><span class="v16-detail-card-count"><UiIcon name="collection"/> 카드 {{pack.cardCount??pack.cards.length}}장</span>
       </div>
-    </template>
-    <section v-if="!accountsOnly && (pack.sourcePacks?.length??0)>1" class="reward-source-picker"><label>어떤 팩을 열어볼까요?<select :value="pack.catalogPackId" @change="chooseSource" :disabled="detailLoading||!detailReady||store.busy||!!store.pending" aria-label="가상 수집 팩 선택"><option v-for="p in pack.sourcePacks" :key="p.id" :value="p.id">{{p.name}}</option></select></label><p>가상 카드 기록이 컬렉션에 담겨요. 실물 상품은 지급되지 않아요.</p></section>
+      <section v-if="(pack.sourcePacks?.length??0)>1" class="reward-source-picker">
+       <label>도감 팩 선택<select :value="pack.catalogPackId" @change="chooseSource" :disabled="detailLoading||!detailReady||store.busy||!!store.pending" aria-label="도감 팩 선택"><option v-for="p in pack.sourcePacks" :key="p.id" :value="p.id">{{p.name}}</option></select></label>
+      </section>
+      <div class="v16-detail-account-block">
+       <h2>이체 계좌</h2>
+       <div v-if="qaAvailable" class="v16-qa-accounts"><label><span><UiIcon name="accounts"/> 출금 계좌</span><select v-model="sourceId"><option v-for="a in qaSources" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select></label><label><span><UiIcon name="savings"/> 수취 계좌</span><select v-model="targetId"><option v-for="a in qaTargets" :key="a.id" :value="a.id" :disabled="a.id===sourceId">{{a.label}} · {{a.mask}}</option></select></label></div>
+       <p v-else class="small-note" role="status">계좌 이체를 준비하고 있어요. 팩 구성은 아래에서 볼 수 있어요.</p>
+       <button v-if="!openingAvailable&&serverMode&&personal" type="button" class="text-link account-settings-link" @click="accountSettings">저축 계좌 확인</button>
+      </div>
+      <ProbabilitySummary v-if="detailReady" :pack="pack" collapsible />
+      <button v-if="openingAvailable" class="primary pack-open-button" @click="openPack" :disabled="detailLoading||!detailReady||(personal&&(!store.preparationReady||!!store.pending))">{{personal?'이체 정보 확인':'로그인하고 팩 열기'}} <span aria-hidden="true">›</span></button>
+      <button v-else class="secondary pack-opening-disabled" type="button" disabled>이체 준비 중</button>
+      <RouterLink v-if="store.pending" :to="`/transaction/${store.pending.opening.id}`" class="text-link">진행 기록 이어보기 →</RouterLink>
+      <p class="small-note v16-detail-explanation">저축 계좌에 입금이 확인되면 팩을 열 수 있어요.</p>
+      <details v-if="packDescription" class="v16-detail-about"><summary>팩 소개</summary><p>{{packDescription}}</p></details>
+    </section>
     <p v-if="error" class="alert" role="alert">{{error}}</p><p v-if="detailLoading" role="status">팩 속 카드를 불러오고 있어요.</p>
     <SandboxBankPanel ref="bankPanel" @settings="accountSettings" @stale="reloadSandboxPack" v-if="simulationControlsEnabled&&!qaAvailable&&serverMode&&personal&&!accountsOnly&&detailReady" :pack="pack" :pending="!!store.pending" :preparing="!store.preparationReady" @mode="bankMode=$event" @created="id=>router.replace('/transaction/'+id)"/>
     <div v-if="simulationControlsEnabled&&personal&&!store.preparationReady" class="preparation-status" :role="store.preparationError?'alert':'status'"><p>{{store.preparationError||'계좌와 진행 중인 기록을 확인하고 있어요.'}}</p><button v-if="store.preparationError" class="secondary" :disabled="store.preparationLoading" @click="store.prepare().catch(()=>{})">계좌 다시 불러오기</button></div>
@@ -175,7 +173,6 @@ onBeforeUnmount(()=>{disposed=true;detailRun++;previewRun++;previewFlight=undefi
     </section>
     <section v-if="!accountsOnly&&detailReady" class="candidate-section" aria-labelledby="candidate-heading">
       <header class="candidate-heading"><div><p class="eyebrow">팩 속 작은 발견</p><h2 id="candidate-heading">이 팩에서 만날 카드</h2><p>{{pack.cards.length}}종 · 높은 등급부터 보여드려요.</p></div><span class="candidate-count">{{Math.min(candidateLimit,candidateCards.length)}} / {{candidateCards.length}}</span></header>
-      <ProbabilitySummary :pack="pack" collapsible />
       <div class="collection-grid candidate-grid"><article v-for="card in candidateCards.slice(0,candidateLimit)" :key="card.id" :data-card-id="card.id" :data-rarity="card.rarity"><GeoCard :card="card" compact/><div class="candidate-card-caption"><span class="candidate-rarity">{{card.rarity}}</span><h3>{{card.name}}</h3><p>나올 확률 {{cardChance(card.id)}}</p></div></article></div>
       <button v-if="candidateLimit<candidateCards.length" class="secondary candidate-more" @click="candidateLimit+=24">카드 더 보기 <span>{{candidateCards.length-Math.min(candidateLimit,candidateCards.length)}}장 남음</span><UiIcon name="plus"/></button>
       <p v-if="pack.catalogPackId" class="small-note">이 가상 수집 확률은 실제 상품의 봉입 확률과 달라요.</p>

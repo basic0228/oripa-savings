@@ -67,7 +67,7 @@ try {
       (p==='/openings/'+oid||p==='/openings/'+oid+'/revealed'||p==='/me/qa-transfer/opening')?{opening:{id:oid,request:{packId},amountKrw:1000,status:openingState,packName:'봄불 원정대'},transfer:{id:oid,status:transferState},grant:transferState==='SUCCEEDED'?{id:oid,openingId:oid,card:cards[0],status:'ACTIVE',grantedAt:'2026-11-20T01:20:00Z',collectorPoints:2}:undefined}:null
     return r.fulfill({json:{meta:{mode:'MOCK',realMoneyMoved:false,memberId:member.id,requestId:crypto.randomUUID()},data:value}})
  })
- await page.goto(root+'/#/catalog')
+ await page.goto(root+'/#/catalog?tab=cards')
  const fixture=await page.evaluate(async()=>{const s=(await import('/src/data/original-series.ts')).originalSeries[0];return {cover:s.cover,cards:s.cards.slice(0,3)}})
  cards=fixture.cards.map((originalArt,i)=>({id:'00000000-0000-4000-8000-00000000000'+i,name:originalArt.name,rarity:originalArt.rarity,originalArt,rendererVersion:1,shape:'orbit',color:'#415342'}))
  pack={id:packId,versionId:packId,originalSeriesId:'springfire',name:'봄불 원정대',amountKrw:1000,description:'Original card catalogue',imageUrl:fixture.cover,cards,weights:cards.map(c=>({cardId:c.id,probability:1/3})),color:'#415342'}
@@ -88,7 +88,7 @@ try {
    await page.getByRole('button',{name:'다시 불러오기',exact:true}).waitFor();
    assert.equal(await page.locator('.preview-pack-button').isDisabled(),true);
    assert.equal(await page.locator('.preview-card.visible').count(),0);
-   await page.goto(root+'/#/catalog')
+   await page.goto(root+'/#/catalog?tab=cards')
    const search=page.locator('.catalog-controls input')
    await search.fill('SF01-001')
    await page.getByRole('button',{name:'찾아보기',exact:true}).click()
@@ -123,12 +123,28 @@ try {
  await page.getByText('+2 포인트',{exact:false}).waitFor()
  await check('.springfire-card',320,'post-upgrade-receipt')
  assert.equal(upgradeLevel,0)
+ const publishingRoutes=[
+  ['home','/','.v16-month.binder-page'],['packs','/oripa','.v16-pack-list .v16-pack-row'],
+  ['packdetail','/packs/'+packId,'.v16-pack-detail.binder-page'],['catalog','/catalog','.v16-catalog-landing .original-series-shelf'],
+  ['series','/catalog/series/springfire','.v16-series-intro.binder-page'],['my','/my','.v16-my-links'],
+  ['history','/history','.v16-history-filters'],['collection','/collection','.collection-book.binder-page']
+ ]
+ for(const width of [320,390,1280]){
+  await page.setViewportSize({width,height:844})
+  for(const [name,route,selector] of publishingRoutes){
+   await page.goto(root+'/#'+route)
+   await page.locator(selector).first().waitFor({timeout:10000})
+   assert.equal(await page.locator('.bottom-nav>a').count(),3,name)
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,name+' '+width)
+   if(width===390){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:dir+'/publishing-'+name+'-390.png'})}
+  }
+ }
  const memberRoutes=[
   ['SC-01','/','.first-pack-preview'],['SC-02','/oripa','.pack-grid'],
   ['SC-03','/packs/'+packId,'.candidate-grid'],['SC-04','/accounts','.bank-unavailable'],
   ['SC-08','/my','.my-summary'],['SC-09','/history','.history-controls'],
   ['SC-10','/collection','.collection-grid'],['SC-11','/accounts/linked','.bank-unavailable'],
-  ['SC-18','/account/security','.account-security'],['SC-19','/catalog','.catalog-controls'],
+  ['SC-18','/account/security','.account-security'],['SC-19','/catalog','.v16-catalog-landing'],
   ['SC-20','/catalog/packs/'+packId,'.catalog-controls'],['SC-21','/catalog/series/springfire','.springfire-checklist'],
   ['SC-22','/catalog/series/moonharbor','.springfire-checklist'],['SC-23','/catalog/series/snowfort','.springfire-checklist'],
   ['SC-24','/packs/'+packId+'/source/'+packId,'.candidate-grid'],

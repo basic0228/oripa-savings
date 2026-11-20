@@ -55,46 +55,104 @@ const visibleCollection = computed(() => seriesCollection.value.filter(c => rari
 const collectionPageCount=computed(()=>Math.max(1,Math.ceil(visibleCollection.value.length/collectionPageSize)))
 const collectionPageItems=computed(()=>visibleCollection.value.slice((collectionPage.value-1)*collectionPageSize,collectionPage.value*collectionPageSize))
 watch(collectionPageCount,value=>{collectionPage.value=Math.min(collectionPage.value,value)})
-const history = computed(() => store.history.filter(v => kstMonth(v.opening.createdAt) === month.value && (historyStatus.value === '전체' || (v.opening.status === historyStatus.value || v.transfer.status === historyStatus.value))))
+const historyFilters=[{id:'전체',name:'전체'},{id:'COMPLETE',name:'완료'},{id:'PENDING',name:'확인 중'},{id:'FAILED',name:'실패'}]
+const history = computed(() => store.history.filter(v => {
+ if(kstMonth(v.opening.createdAt)!==month.value)return false
+ if(historyStatus.value==='COMPLETE')return v.transfer.status==='SUCCEEDED'
+ if(historyStatus.value==='PENDING')return ['CREATED','REQUESTED','PROCESSING','UNKNOWN','DEBIT_ONLY'].includes(v.transfer.status)||['CREATED','REQUESTED','PROCESSING','UNKNOWN'].includes(v.opening.status)
+ if(historyStatus.value==='FAILED')return ['FAILED','REVERSED'].includes(v.transfer.status)||['FAILED','REVERSED'].includes(v.opening.status)
+ return true
+}))
+const allOriginalIds=computed(()=>new Set(originalSeries.flatMap(s=>s.cards.map(c=>c.id))))
+const allOriginalOwned=computed(()=>new Set(store.collection.filter(c=>c.count>0&&c.card.originalArt&&allOriginalIds.value.has(c.card.originalArt.id)).map(c=>c.card.originalArt!.id)).size)
+const visibleMonth=computed(()=>{const [y,m]=month.value.split('-');return y&&m?`${y}년 ${Number(m)}월`:'월 선택'})
+
 const statusLabel: Record<string,string> = Object.fromEntries(['CREATED','REQUESTED','PROCESSING','UNKNOWN','DEBIT_ONLY','FAILED','TRANSFER_SUCCEEDED','GRANTED','REVEALED','REVERSED'].map(key => [key,statusText(key)]))
-onMounted(() => store.refresh().catch(e => store.error = userMessage(e)))
+const catalogPending=ref(true),extraRows=ref(0)
+const featuredIds=computed(()=>new Set(featuredPacks.value.map(p=>p.id)))
+const pickerPacks=computed(()=>{
+ const preferred=visiblePacks.value.filter(p=>featuredIds.value.has(p.id))
+ const remaining=visiblePacks.value.filter(p=>!featuredIds.value.has(p.id))
+ return [...preferred,...remaining.slice(0,extraRows.value||(!preferred.length?12:0))]
+})
+watch(filter,()=>{extraRows.value=0})
+onMounted(()=>store.refresh().catch(e=>store.error=userMessage(e)).finally(()=>catalogPending.value=false))
+
 </script>
 <template>
   <div v-if="store.error" class="alert" role="alert">{{ store.error }}</div>
   <RouterLink v-if="personal && store.pending" :to="`/transaction/${store.pending.opening.id}`" class="pending-strip">전에 보낸 기록의 결과를 확인하고 있어요 <span>결과 이어보기 →</span></RouterLink>
   <template v-if="route.path === '/'">
-    <section class="intro"><h1>저축은 차곡차곡,<br>발견은 두근두근.</h1><p>저축을 기록하고, 마음에 드는 조각을 모아보세요.</p></section>
-    <section v-if="packs.length" class="home-grid">
-      <div class="chips home-amount-tabs" role="group" aria-label="추천 팩 저축 기준 금액"><button v-for="amount in [1000,5000,10000]" :key="amount" type="button" :disabled="!featuredPacks.some(p=>p.amountKrw===amount)" :aria-pressed="heroPack?.amountKrw===amount" @click="filter=amount">{{money(amount)}}</button></div>
-      <RouterLink :to="{path:`/packs/${heroPack.id}`,query:filter?{amount:filter,from:'home'}:{from:'home'}}" class="hero-panel home-feature" :aria-label="heroPack.name+' 팩 살펴보기'"><div class="hero-copy"><span class="pill">가볍게 시작하기</span><h2>작은 시작,<br>새로운 발견.</h2><p>{{heroPack?.catalogPackId?'도감 속 팩을 골라 가상 카드 수집':heroPack?.originalSeriesId?'오리지널 카드 50종 중 한 장':'직접 만든 카드 중 한 조각'}}</p><span class="hero-series-name">{{heroPack.name}}</span></div><div class="hero-art"><PackShowcase :pack="heroPack" variant="hero" /></div><div class="hero-footer"><strong>{{money(heroPack.amountKrw)}} <span>저축 기준 금액</span></strong><span class="hero-action">팩 살펴보기 <span aria-hidden="true">↗</span></span></div></RouterLink>
-      <aside v-if="personal && simulationControlsEnabled" class="summary-panel"><span class="eyebrow">내가 쌓은 기록</span><p>이번 달 모의 저축액</p><h2>{{ money(store.monthly) }}</h2><RouterLink to="/history" class="text-link">내 기록 이어보기 ↗</RouterLink><div class="mini-orbit">✦</div></aside><aside v-else-if="!personal" class="summary-panel guest-summary"><span class="eyebrow">나만의 작은 기록장</span><h2>작은 순간을<br>내 컬렉션으로.</h2><p class="muted">로그인하면 모은 카드와 내 기록을 볼 수 있어요.</p><RouterLink :to="loginLocation('/my')" class="text-link">로그인하고 내 공간 보기 ↗</RouterLink><div class="mini-orbit">✦</div></aside>
+    <section class="v16-month binder-page" aria-labelledby="monthly-title">
+      <span class="binder-tab" aria-hidden="true"><UiIcon name="savings"/></span>
+      <div><h1 id="monthly-title">이번 달 저축액</h1>
+        <strong v-if="personal&&simulationControlsEnabled" class="brush-mark">{{money(store.monthly)}}</strong>
+        <strong v-else class="brush-mark" aria-label="저축액 미집계">—</strong>
+        <RouterLink :to="personal?'/history':loginLocation('/history')" class="text-link">저축 기록 보기 <UiIcon name="chevron"/></RouterLink>
+      </div>
+      <img src="/assets/brand/moa.webp" width="132" height="132" alt=""/>
     </section>
-    <div v-else class="empty">지금은 팩을 준비하고 있어요. 잠시 후 다시 둘러봐 주세요.</div>
-    <section class="section-head"><div><p class="eyebrow">나에게 맞는 작은 시작</p><h2>어떤 시작이 끌리나요?</h2></div><RouterLink to="/oripa">팩 더 둘러보기 ↗</RouterLink></section>
-    <div class="amount-links"><RouterLink v-for="p in featuredPacks" :key="p.id" :to="`/packs/${p.id}`"><span class="amount-symbol" :style="{background:p.color}">◇</span><div><small>{{ p.name }}</small><strong>{{ money(p.amountKrw) }}</strong></div><span>↗</span></RouterLink></div>
-    <section class="section-head"><div><p class="eyebrow">카드가 궁금하다면</p><h2>팩 속 카드, 먼저 둘러봐요.</h2></div><RouterLink to="/catalog">카드 도감 펼치기 ↗</RouterLink></section>
+    <section class="v16-home-packs" aria-labelledby="recommend-title">
+      <div class="v16-section-head"><h2 id="recommend-title" class="brush-mark">어떤 시작이 끌리나요?</h2></div>
+      <div class="chips v16-home-amounts" role="group" aria-label="추천 팩 저축 기준 금액"><button v-for="amount in [1000,5000,10000]" :key="amount" type="button" :disabled="!featuredPacks.some(p=>p.amountKrw===amount)" :class="{active:heroPack?.amountKrw===amount}" :aria-pressed="heroPack?.amountKrw===amount" @click="filter=amount">{{money(amount)}}</button></div>
+      <RouterLink v-if="heroPack" :to="{path:`/packs/${heroPack.id}`,query:filter?{amount:filter,from:'home'}:{from:'home'}}" class="v16-feature" :aria-label="heroPack.name+' 팩 살펴보기'">
+        <span class="feature-bookmark" aria-hidden="true"><UiIcon name="pack"/></span>
+        <div class="v16-feature-art"><PackShowcase :pack="heroPack" variant="hero"/></div>
+        <div class="v16-feature-copy"><h3 class="brush-mark">{{heroPack.catalogPackName??heroPack.name}}</h3>
+          <p><strong class="v16-price">{{money(heroPack.amountKrw)}}</strong><span><UiIcon name="collection"/> 카드 {{heroPack.cardCount??heroPack.cards.length}}장</span></p>
+          <span class="v16-feature-action">팩 살펴보기 <UiIcon name="chevron"/></span>
+        </div>
+      </RouterLink>
+      <p v-else class="empty" role="status">{{catalogPending?'팩 목록을 불러오는 중이에요.':'아직 살펴볼 팩이 없어요.'}}</p>
+    </section>
+    <div class="v16-section-head v16-preview-heading"><h2>첫 팩 미리보기</h2><RouterLink to="/catalog" class="text-link">카드 도감 보기</RouterLink></div>
     <FirstPackPreview :signed-in="personal" :preparation-path="preparationPath" :accounts-unavailable="accountsUnavailable" />
   </template>
   <template v-else-if="route.path === '/oripa'">
-    <section class="intro"><h1>마음에 드는 팩을 골라요.</h1><p>표시된 금액은 체험용이에요. 실제 돈은 보내지 않아요.</p></section>
+    <section class="v16-oripa-title binder-page binding-top">
+      <RouterLink to="/" class="v16-oripa-back" aria-label="홈으로 돌아가기">←</RouterLink>
+      <h1>오리파</h1><img src="/assets/brand/moa.webp" width="50" height="50" alt=""/>
+    </section>
+    <div class="chips amount-tabs" role="group" aria-label="저축 기준 금액"><button v-for="amount in [0,1000,5000,10000]" :key="amount" :class="{active:filter===amount}" :aria-pressed="filter===amount" @click="filter=amount">{{amount?money(amount):'전체'}}</button></div>
+    <p class="v16-oripa-note"><strong>작은 저축으로 도감을 채워요</strong><img src="/assets/brand/moa.webp" width="53" height="53" alt=""/></p>
+    <p class="v16-visually-hidden result-count" role="status">{{catalogPending?'팩을 불러오는 중이에요.':visiblePacks.length+'개 팩'}}</p>
+    <div class="v16-pack-list pack-grid">
+      <RouterLink v-for="p in pickerPacks" :key="p.id" :to="{path:`/packs/${p.id}`,query:filter?{amount:filter}:undefined}" class="v16-pack-row pack-item">
+        <div class="v16-pack-row-art"><PackShowcase :pack="p" variant="list"/></div>
+        <div class="v16-pack-row-copy"><h2>{{p.catalogPackName??p.name}}</h2><p><strong class="v16-price">{{money(p.amountKrw)}}</strong><span>카드 {{p.cardCount??p.cards.length}}장</span></p>
+          <div class="v16-row-actions"><span class="v16-row-available"><UiIcon name="check"/> 둘러보기</span><span class="v16-row-action">팩 보기 <UiIcon name="chevron"/></span></div></div>
+      </RouterLink>
+    </div>
     <OriginalSeriesShelf compact/>
-    <div class="chips amount-tabs" aria-label="체험 금액 고르기"><button v-for="amount in [0,1000,5000,10000]" :key="amount" :class="{active:filter===amount}" :aria-pressed="filter===amount" @click="filter=amount">{{ amount ? money(amount) : '전체' }}</button></div>
-    <p class="result-count" role="status">{{visiblePacks.length}}개 팩 · 팩별 저축 기준 금액을 확인해 보세요.</p>
-    <div class="pack-grid quiet-pack-grid"><RouterLink v-for="p in visiblePacks" :key="p.id" :to="{path:`/packs/${p.id}`,query:filter?{amount:filter}:undefined}" class="pack-item"><div class="pack-stage" :style="!p.catalogPackId&&!p.originalSeriesId?{background:p.color+'55'}:undefined"><PackShowcase :pack="p" variant="list" /></div><p class="eyebrow">{{p.catalogPackId?'도감 수집 카드':'오리파 오리지널'}}</p><h2>{{ p.name }} <span>↗</span></h2><p>카드 {{p.cardCount??p.cards.length}}종 · 한 번에 한 장</p><strong>{{money(p.amountKrw)}} <small>저축 기준 금액</small></strong></RouterLink></div>
+    <p v-if="!catalogPending&&!visiblePacks.length" class="empty">이 금액으로 둘러볼 팩이 아직 없어요.</p>
+    <button v-if="visiblePacks.length>pickerPacks.length" class="secondary" type="button" @click="extraRows=(extraRows||(!pickerPacks.some(p=>featuredIds.has(p.id))?12:0))+12">다른 팩 더 보기</button>
   </template>
   <template v-else-if="route.path === '/my'">
-    <section class="intro"><h1>내가 모은 순간들.</h1></section>
-    <section v-if="simulationControlsEnabled" class="my-summary"><p>지금까지 쌓은 모의 저축액</p><h1>{{money(store.total)}}</h1><span>이번 달 {{money(store.monthly)}}</span><small>실제 은행 잔액과는 달라요.</small></section>
-    <RouterLink v-if="serverMode&&(auth.mail.emailVerification||auth.mail.passwordReset)" to="/account/security" class="text-link">내 계정과 이메일 확인 →</RouterLink>
-    <section v-if="!simulationControlsEnabled" class="my-summary"><p>나의 저축과 수집</p><h1>내 기록</h1><small>계좌 이체가 가능해지면 완료된 저축 금액을 여기에서 볼 수 있어요.</small></section><div class="my-links"><RouterLink v-if="serverMode" to="/collectors/today">오늘의 콜렉터 <b>오늘 순위·공개 설정 →</b></RouterLink><RouterLink to="/history"><UiIcon name="history"/>저축 기록 <b>{{store.history.length}}건 →</b></RouterLink><RouterLink to="/collection"><UiIcon name="collection"/>카드 컬렉션 <b>{{store.collection.reduce((n,c)=>n+c.count,0)}}장 →</b></RouterLink><RouterLink to="/accounts/linked"><UiIcon name="accounts"/>계좌 연결·관리 <b>연결한 계좌 보기 →</b></RouterLink></div>
-
+    <section class="v16-notebook-title"><h1 class="brush-mark">내 기록</h1></section>
+    <section class="my-summary v16-month binder-page">
+      <span class="binder-tab" aria-hidden="true"><UiIcon name="savings"/></span>
+      <div><h2>지금까지 쌓은 저축액</h2><strong v-if="simulationControlsEnabled" class="brush-mark">{{money(store.total)}}</strong><strong v-else class="brush-mark" aria-label="저축액 미집계">—</strong>
+        <p v-if="simulationControlsEnabled">이번 달 {{money(store.monthly)}}</p><p v-else>이체가 연결되면 확인할 수 있어요.</p>
+      </div><img src="/assets/brand/moa.webp" width="132" height="132" alt=""/>
+    </section>
+    <div class="my-links v16-my-links">
+      <RouterLink to="/history"><UiIcon name="history"/>저축 기록 <b>{{store.history.length}}건 →</b></RouterLink>
+      <RouterLink to="/collection"><UiIcon name="collection"/>카드 컬렉션 <b>{{store.collection.reduce((n,c)=>n+c.count,0)}}장 →</b></RouterLink>
+      <RouterLink to="/accounts/linked"><UiIcon name="accounts"/>계좌 연결·관리 <b>연결한 계좌 보기 →</b></RouterLink>
+      <RouterLink v-if="serverMode" to="/collectors/today"><UiIcon name="person"/>오늘의 콜렉터 <b>순위·공개 설정 →</b></RouterLink>
+    </div>
+    <RouterLink v-if="serverMode&&(auth.mail.emailVerification||auth.mail.passwordReset)" to="/account/security" class="text-link">내 계정과 이메일 확인 ↗</RouterLink>
   </template>
   <template v-else-if="route.path === '/collection'">
-    <section class="intro"><h1>내가 발견한 조각들.</h1><p>{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장 · 내 컬렉션</p><p v-if="store.collection.some(c=>c.card.virtualOnly)" class="small-note">가상으로 모은 카드 기록이에요. 실물 상품은 지급되지 않아요.</p></section>
+    <section class="v16-notebook-title"><h1 class="brush-mark">내 도감</h1><p>{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장 · 내 컬렉션</p></section>
     <div class="collection-filters"><label>시리즈<select v-model="collectionSeries" aria-label="컬렉션 시리즈"><option>전체</option><option v-for="key in collectionSeriesOptions" :key="key" :value="key">{{seriesLabel(key)}}</option></select></label><RouterLink to="/history" class="text-link">전체 저축 기록 보기 →</RouterLink></div>
     <div class="chips" aria-label="카드 등급 선택"><button v-for="r in ['전체',...new Set(catalogSeries?.cards.map(c=>c.rarity)??seriesCollection.map(c=>c.card.rarity))]" :key="r" :class="{active:rarity===r}" :aria-pressed="rarity===r" @click="rarity=r">{{r}}</button></div>
+    <section class="collection-book binder-page" aria-label="카드 보관 바인더">
+      <div class="v16-book-progress"><span>{{catalogSeries?.name??'오리지널 카드'}} 수집률</span><progress :value="catalogSeries?seriesOwnedCount:allOriginalOwned" :max="catalogSeries?.cards.length??allOriginalIds.size" aria-label="수집률"/><strong>{{catalogSeries?seriesOwnedCount:allOriginalOwned}} / {{catalogSeries?.cards.length??allOriginalIds.size}}종</strong></div>
     <div v-if="!visibleCollection.length" class="empty">여기는 아직 비어 있어요. 다른 등급을 고르거나 팩을 둘러보세요.<br><RouterLink to="/oripa">다음 조각 만나러 가기 →</RouterLink></div>
     <div v-else class="collection-grid"><article v-for="c in collectionPageItems" :key="c.card.id"><button class="card-open" @click="openCard(c)" :aria-label="c.card.name+' 카드 상세 보기'"><GeoCard :card="c.card" :effect-level="c.upgrade?.level" /><span class="card-open__hint">카드 자세히 보기 ↗</span></button><h3>{{c.card.name}} <small>×{{c.count}}</small></h3><p>{{seriesLabel(seriesKey(c.card))}} · {{c.card.rarity}}</p><CollectionUpgrade v-if="serverMode&&c.upgrade?.supported" :entry="c" /></article></div>
+      <div v-if="!visibleCollection.length" class="v16-empty-pages" aria-hidden="true"><span v-for="n in 9" :key="n"><UiIcon name="savings"/></span></div>
+    </section>
     <section v-if="catalogSeries" class="v16-series-progress" aria-labelledby="series-progress-title">
       <h2 id="series-progress-title">{{catalogSeries.name}} 수집 현황</h2>
       <p>전체 {{catalogSeries.cards.length}}종 중 {{seriesOwnedCount}}종 수집</p>
@@ -110,9 +168,13 @@ onMounted(() => store.refresh().catch(e => store.error = userMessage(e)))
     <ModalDialog v-if="selectedCard" v-model:open="cardDialogOpen" :title="selectedCard.card.name" labelled-by="collection-card-title" class="collection-card-dialog"><div class="collection-card-detail"><GeoCard :card="selectedCard.card" :effect-level="selectedCard.upgrade?.level"/></div><dl class="card-metadata"><div><dt>시리즈</dt><dd>{{seriesLabel(seriesKey(selectedCard.card))}}</dd></div><div v-if="selectedCard.card.originalArt?.id||selectedCard.card.cardNumber"><dt>카드 번호</dt><dd>{{selectedCard.card.originalArt?.id??selectedCard.card.cardNumber}}</dd></div><div><dt>보유</dt><dd>{{selectedCard.count}}장 · {{selectedCard.card.rarity}}</dd></div></dl><p v-if="selectedCard.card.originalArt?.quote" class="card-quote">{{selectedCard.card.originalArt.quote}}</p><p v-if="selectedCard.card.originalArt?.story">{{selectedCard.card.originalArt.story}}</p><section class="card-records"><h3>이 카드의 획득 기록</h3><p v-if="!selectedCardHistory.length" class="muted">개별 기록은 전체 저축 기록에서 확인해 주세요.</p><RouterLink v-for="record in selectedCardHistory" :key="record.opening.id" :to="`/transaction/${record.opening.id}`" @click="cardDialogOpen=false">{{new Date(record.opening.createdAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}} · {{record.opening.packName}} →</RouterLink></section><template #actions><RouterLink to="/history" class="secondary" @click="cardDialogOpen=false">전체 저축 기록 보기 →</RouterLink></template></ModalDialog>
   </template>
   <template v-else-if="route.path === '/history'">
-    <section class="intro"><h1>내 저축 이야기.</h1><p>도착이 확인된 금액만 더해요. 실패·확인 중·되돌린 금액은 빠져요.</p></section>
-    <section class="history-summary"><p>{{month}} · 도착 완료 모의저축 합계</p><strong>{{money(summary(store.history,month))}}</strong><small>선택한 월 전체의 성공 금액이에요. 아래 상태 필터와는 별도로 계산해요.</small></section>
-    <div class="history-controls"><div class="v16-month-controls" role="group" aria-label="기록 월 이동"><button class="secondary" type="button" @click="shiftMonth(-1)">이전 달</button><button class="secondary" type="button" :disabled="month>=currentMonth" @click="shiftMonth(1)">다음 달</button></div><label>월 <input type="month" v-model="month" :max="currentMonth" /></label><label>상태 <select v-model="historyStatus" aria-label="상태"><option>전체</option><option v-for="(label,key) in statusLabel" :key="key" :value="key">{{label}}</option></select></label></div>
+    <section class="v16-notebook-title"><h1 class="brush-mark">저축 기록</h1><p>저축 계좌에 입금이 확인된 금액만 합산해요. 되돌려진 이체는 합계에서 빠져요.</p></section>
+    <div class="history-controls v16-history-controls">
+      <div class="v16-month-controls" role="group" aria-label="기록 월 이동"><button class="secondary" type="button" aria-label="이전 달" @click="shiftMonth(-1)">‹</button><strong>{{visibleMonth}}</strong><button class="secondary" type="button" aria-label="다음 달" :disabled="month>=currentMonth" @click="shiftMonth(1)">›</button></div>
+      <label class="v16-month-picker"><span>월 선택</span><input type="month" v-model="month" :max="currentMonth" aria-label="월 선택"/></label>
+    </div>
+    <section class="history-summary binder-page"><p>선택한 월 합계</p><strong v-if="simulationControlsEnabled">{{money(summary(store.history,month))}}</strong><strong v-else aria-label="저축액 미집계">—</strong><small>입금 완료 기준</small></section>
+    <div class="chips v16-history-filters" role="group" aria-label="거래 결과 필터"><button v-for="f in historyFilters" :key="f.id" type="button" :class="{active:historyStatus===f.id}" :aria-pressed="historyStatus===f.id" @click="historyStatus=f.id">{{f.name}}</button></div>
     <p class="result-count" role="status">조회 결과 {{history.length}}건</p>
     <div v-if="!history.length" class="empty">선택한 달의 기록은 0건이에요. 팩을 둘러보고 다음 기록을 준비해 보세요.</div>
     <RouterLink v-for="v in history" :key="v.opening.id" :to="`/transaction/${v.opening.id}`" class="history-row"><div><span class="badge" :class="v.opening.status.toLowerCase()">{{statusLabel[v.opening.status]}}</span><h3>{{v.opening.packName}}</h3><small>{{new Date(v.opening.createdAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}}</small><small>{{v.opening.targetSnapshot}}</small></div><strong>{{money(v.opening.amountKrw)}} →</strong></RouterLink>
