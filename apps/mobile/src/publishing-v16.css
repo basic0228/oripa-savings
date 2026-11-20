@@ -263,6 +263,7 @@
 }
 
 
+.app-v16-publishing .v16-my-links > :is(a,button) > span{color:inherit;font-size:inherit}
 .app-v16-publishing .v16-my-links .v16-my-signout{text-align:left;color:#4c6174}
 .app-v16-publishing .v16-my-links .my-row-chevron{width:18px;height:18px;padding:0;background:none}
 .app-v16-publishing .v16-my-links :is(a,button):focus-visible{outline:2px solid #3c5e80;outline-offset:2px}

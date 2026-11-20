@@ -298,7 +298,7 @@ try {
  await routeMatrix(memberRoutes)
  mailAvailable=false
  await page.goto(root+'/?mail-fixture=disabled#/my')
- await page.getByRole('link',{name:'내 계정과 이메일 확인 ↗',exact:true}).waitFor()
+ await page.getByRole('link',{name:'내 계정과 이메일 관리',exact:true}).waitFor()
  mailAvailable=true
  historyFixture=true; openingState='UNKNOWN';transferState='DEBIT_ONLY'
  const sampleMonth=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit'}).format(new Date())
