@@ -42,9 +42,9 @@ onBeforeUnmount(()=>{disposed=true;generation++;clearTimeout(timer)})
   <template v-if="state!=='revealed'">
     <div class="preview-fan" aria-hidden="true"><div v-for="item in teaserCards" :key="item.id"><SpringfireCard :card="item" compact/></div></div>
     <div class="publishing-preview-cta">
-     <button class="preview-pack-button secondary" type="button" :disabled="state==='opening'||!ready||!ids.length" @click="open">{{state==='opening'?'펼치는 중…':!ready?'준비 중…':'팩 미리보기'}}</button>
-     <button v-if="error" class="text-link" type="button" @click="loadPool">다시 불러오기</button>
+     <button v-if="!error" class="preview-pack-button secondary" type="button" :disabled="state==='opening'||!ready||!ids.length" @click="open">{{state==='opening'?'펼치는 중…':!ready?'준비 중…':'팩 미리보기'}}</button>
      <small v-if="error">{{error}}</small>
+     <button v-if="error" class="text-link v16-text-button" type="button" @click="loadPool">다시 불러오기</button>
     </div>
   </template>
   <template v-else>

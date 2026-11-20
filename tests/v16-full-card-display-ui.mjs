@@ -87,7 +87,8 @@ try {
    await page.goto(root+'/#/');
    await page.locator('.first-pack-preview').waitFor();
    await page.getByRole('button',{name:'다시 불러오기',exact:true}).waitFor();
-   assert.equal(await page.locator('.preview-pack-button').isDisabled(),true);
+   assert.equal(await page.locator('.preview-pack-button').count(),0)
+   await page.locator('.publishing-preview-cta small').getByText('아직 미리 볼 수 있는 카드가 없어요.',{exact:true}).waitFor();
    assert.equal(await page.locator('.preview-card.visible').count(),0);
    await page.goto(root+'/#/catalog?tab=cards')
    const search=page.locator('.catalog-controls input')
@@ -141,6 +142,12 @@ try {
    await page.goto(root+'/#'+route)
    await page.locator(selector).first().waitFor({timeout:10000})
    assert.equal(await page.locator('.bottom-nav>a').count(),3,name)
+   if(name==='home'){
+    await page.locator('.v16-feature-copy h3').waitFor()
+    assert.equal(await page.locator('.v16-month .brush-mark,#recommend-title.brush-mark,.v16-feature-copy h3.brush-mark').count(),0)
+    assert.equal(await page.locator('.v16-home-amounts [aria-pressed=true]').count(),1)
+    assert.equal(await page.locator('.v16-feature-copy .v16-price').count(),1)
+   }
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,name+' '+width)
    if(width===390){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:dir+'/publishing-'+name+'-390.png'})}
   }

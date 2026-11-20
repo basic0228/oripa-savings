@@ -66,7 +66,7 @@ onBeforeUnmount(()=>{disposed=true;++request})
    <p v-if="profileBusy" role="status">공개 설정을 확인하고 있어요.</p>
    <p v-else-if="profile&&!profile.available">아직 순위 공개를 사용할 수 없어요.</p>
    <form v-else-if="profile?.available" @submit.prevent="save(true)">
-    <p>{{profile.participating?'순위 공개 중':'순위 비공개'}}</p>
+    <p class="collector-profile-state">{{profile.participating?'순위 공개 중':'순위 비공개'}}</p>
     <label for="collector-nickname">공개 닉네임</label>
     <input id="collector-nickname" v-model="nickname" type="text" maxlength="16" autocomplete="off" :disabled="saving" aria-describedby="collector-public-fields collector-nickname-help">
     <p id="collector-nickname-help" class="small-note">2~16자. 연락처나 이메일 대신 한글 또는 영문이 포함된 별명을 넣어 주세요.</p>
@@ -84,5 +84,5 @@ onBeforeUnmount(()=>{disposed=true;++request})
 .collector-page{display:grid;gap:16px;width:min(100%,650px);margin:0 auto;padding-block:16px 32px}
 .collector-panel{min-width:0;padding:clamp(14px,4vw,24px);border:1px solid var(--ui-border);border-radius:16px;background:var(--ui-surface);overflow-wrap:anywhere}
 .collector-panel h1,.collector-panel h2{margin-block:0 8px}.collector-panel table{width:100%;table-layout:fixed;border-collapse:collapse}.collector-panel th,.collector-panel td{text-align:left;padding:10px 5px;border-bottom:1px solid var(--ui-border)}.collector-panel th:nth-child(2){width:46%}
-.collector-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.collector-panel input[type=text]{display:block;width:min(100%,320px);min-height:44px}.collector-actions button{width:auto;margin:0}
+.collector-profile-state{display:table;margin:10px 0;padding:3px 9px;border-radius:13px;background:#e9eff6;color:#334e69;font-size:13px;font-weight:650}.collector-panel label{color:#293e54}.collector-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.collector-panel input[type=text]{display:block;width:min(100%,320px);min-height:44px}.collector-actions button{width:auto;margin:0}
 </style>

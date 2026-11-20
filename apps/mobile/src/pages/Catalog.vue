@@ -15,6 +15,8 @@ const filters=ref({rarities:[] as string[],languages:[] as string[]})
 const packId=computed(()=>typeof route.params.id==='string'?route.params.id:undefined)
 const seriesLanding=computed(()=>!packId.value&&!['cards','packs'].includes(String(route.query.tab??'')))
 const effectiveKind=computed(()=>packId.value?'cards':kind.value)
+const hasSearchFilters=computed(()=>!!(q.value.trim()||rarity.value||language.value))
+function resetSearch(){q.value='';rarity.value='';language.value='';void load()}
 const originalResults=computed(()=>{
   if(seriesLanding.value||packId.value||kind.value!=='cards'||language.value) return []
   const query=q.value.trim().normalize('NFKC').toLocaleLowerCase('ko-KR')
@@ -66,9 +68,12 @@ function setKind(next:'series'|'cards'|'packs'){return router.replace({path:'/ca
  <section v-else :class="{'v16-catalog-pack-cards binder-page':packId}">
  <h2 v-if="packId">이 팩의 구성 카드</h2>
  <form class="catalog-controls" @submit.prevent="load()"><label>{{effectiveKind==='packs'?'팩 이름':'카드 이름·번호'}}<input v-model="q" maxlength="80" :placeholder="effectiveKind==='packs'?'궁금한 팩 이름을 입력해 주세요':'카드 이름이나 번호를 입력해 주세요'" /></label><label v-if="effectiveKind==='cards'">희귀도<select v-model="rarity" aria-label="희귀도"><option value="">전체</option><option v-for="r in filters.rarities" :key="r">{{r}}</option></select></label><label v-if="effectiveKind==='cards'">언어<select v-model="language" aria-label="언어"><option value="">전체</option><option v-for="l in filters.languages" :key="l">{{l}}</option></select></label><button type="submit" :disabled="loading">찾아보기</button></form>
- <p role="status" aria-live="polite" class="muted">{{loading?'도감을 펼치고 있어요.':`${total.toLocaleString('ko-KR')}개 중 ${rows.length}개`}}</p>
- <div v-if="error" role="alert" class="alert">{{error}} <button @click="load()">다시 확인하기</button></div>
- <div v-else-if="!loading&&!rows.length&&!originalResults.length" class="empty">찾는 카드를 만나지 못했어요. 다른 이름이나 조건으로 찾아보세요.</div>
+ <p v-if="!error" role="status" aria-live="polite" class="muted catalog-result-count">{{loading?'도감을 펼치고 있어요.':rows.length?`${total.toLocaleString('ko-KR')}개 중 ${rows.length}개`:originalResults.length?`오리지널 카드 ${originalResults.length}장`:''}}</p>
+ <div v-if="error" role="alert" class="alert">{{error}} <button @click="load()">다시 시도</button></div>
+ <div v-else-if="!loading&&!rows.length&&!originalResults.length" class="empty">
+  <p>{{hasSearchFilters?'선택한 조건에 맞는 결과가 없어요.':effectiveKind==='packs'?'아직 공개된 팩이 없어요.':'표시할 카드가 없어요.'}}</p>
+  <button v-if="hasSearchFilters" type="button" class="text-link v16-text-button" @click="resetSearch">필터 초기화</button>
+ </div>
  <section v-if="originalResults.length" class="original-search" aria-labelledby="original-search-title">
   <h2 id="original-search-title">티끌 모아 도감 오리지널 카드</h2>
   <div class="catalog-grid"><div v-for="{series,card} in originalResults" :key="card.id" class="catalog-item">

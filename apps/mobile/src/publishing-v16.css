@@ -261,3 +261,19 @@
  .v16-catalog-pack-hero{grid-template-columns:minmax(62px,91px) minmax(0,1fr)}
  .v16-transaction-paper .transaction-details{padding-inline:8px}
 }
+
+/* Quiet visual hierarchy: yellow remains a selected/price cue. */
+.app-v16-publishing .v16-month .v16-savings-value,
+.app-v16-publishing .history-summary .v16-savings-value{display:block;margin:4px 0 8px;font-family:inherit;font-size:clamp(15px,3.8vw,19px);line-height:1.4;font-weight:650;letter-spacing:-.025em;color:#304966;overflow-wrap:anywhere;word-break:keep-all}
+.app-v16-publishing .v16-savings-value[data-kind=amount]{font-family:var(--display-face);font-size:clamp(27px,8vw,47px);font-weight:400;line-height:1.15}
+.app-v16-publishing .v16-savings-value:is([data-kind=guest],[data-kind=loading],[data-kind=unavailable]){font-weight:550;color:#465d74}
+.app-v16-publishing .v16-savings-value[data-kind=error]{font-size:14px;color:#703c35}
+.v16-text-button{background:transparent;border:0;padding:0;min-height:44px;color:#29496b;text-align:left}
+.empty>:is(.text-link,.v16-text-button){display:inline-flex;align-items:center;min-height:44px;margin-top:2px}
+.catalog-result-count:empty{display:none}
+.v16-feature-copy h3 + p{margin-top:7px}
+@media(max-width:360px){
+ .v16-month{grid-template-columns:minmax(0,1fr) minmax(60px,28%);padding-inline:15px}
+ .v16-month img{max-width:82px}
+ .v16-preview-heading{flex-wrap:wrap;row-gap:5px}
+}
