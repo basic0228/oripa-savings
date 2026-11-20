@@ -298,7 +298,9 @@ try {
  await routeMatrix(memberRoutes)
  mailAvailable=false
  await page.goto(root+'/?mail-fixture=disabled#/my')
- await page.getByRole('link',{name:'내 계정과 이메일 관리',exact:true}).waitFor()
+ await page.getByRole('link',{name:'내 계정과 이메일 관리',exact:true}).click()
+ await page.waitForURL(url=>url.hash==='#/account/security')
+ await page.locator('.account-security').waitFor()
  mailAvailable=true
  historyFixture=true; openingState='UNKNOWN';transferState='DEBIT_ONLY'
  const sampleMonth=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit'}).format(new Date())
@@ -454,7 +456,7 @@ try {
  assert.equal(await page.locator('.bank-account').count(),0)
  await page.goto(root+'/?logout-fixture=yes#/my')
  assert.equal(await page.locator('.layout-topbar').getByRole('button',{name:'로그아웃',exact:true}).count(),0)
- await page.locator('.v16-my-signout').getByRole('button',{name:'로그아웃',exact:true}).click()
+ await page.locator('.v16-my-links').getByRole('button',{name:'로그아웃',exact:true}).click()
  await page.waitForURL(url=>url.hash==='#/')
  const guestLogin=page.locator('.layout-topbar').getByRole('link',{name:'로그인',exact:true})
  for(const path of ['/', '/oripa', '/packs/'+packId+'?amount=1000&from=home']){
