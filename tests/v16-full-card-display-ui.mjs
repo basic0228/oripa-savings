@@ -209,6 +209,18 @@ try {
  await page.getByText('+2 포인트',{exact:false}).waitFor()
  await check('.springfire-card',320,'post-upgrade-receipt')
  assert.equal(upgradeLevel,0)
+ const layoutRects=new Map()
+ async function measureLayout(name,route,width){
+  const header=page.locator('.layout-topbar'),main=page.locator('.layout-main');
+  const rect=loc=>loc.evaluate(el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})
+  assert.equal(await header.count(),1,name);assert.equal(await page.getByRole('heading',{level:1}).count(),1,name)
+  const hr=await rect(header),mr=await rect(main);assert.equal(hr[3],64,name);assert.equal(hr[0],mr[0],name);assert.equal(hr[2],mr[2],name)
+  if(['/','/oripa','/my','/collection','/catalog'].includes(route)){
+   const g=[hr,await rect(header.locator('.v16-wordmark')),await rect(header.locator('.member-avatar'))]
+   assert.equal(g[2][2],44);assert.equal(g[2][3],44)
+   if(layoutRects.has(width))assert.deepEqual(g,layoutRects.get(width),name);else layoutRects.set(width,g)
+  }
+ }
  const publishingRoutes=[
   ['home','/','.v16-month.binder-page'],['packs','/oripa','.v16-pack-list .v16-pack-row'],
   ['packdetail','/packs/'+packId,'.v16-pack-detail.binder-page'],['catalog','/catalog','.v16-catalog-landing .original-series-shelf'],
@@ -221,6 +233,7 @@ try {
    await page.goto(root+'/#'+route)
    await page.locator(selector).first().waitFor({timeout:10000})
    assert.equal(await page.locator('.bottom-nav>a').count(),4,name)
+   await measureLayout(name,route,width)
    if(name==='home'){
     await page.locator('.v16-feature-copy h3').waitFor()
     assert.equal(await page.locator('.v16-month .brush-mark,#recommend-title.brush-mark,.v16-feature-copy h3.brush-mark').count(),0)
@@ -412,7 +425,18 @@ try {
  await page.goto(root+'/?auth-fixture=anonymous-new#/');await page.getByRole('navigation',{name:'주 메뉴'}).getByRole('link',{name:'내 도감'}).click()
  await page.waitForURL(/#\/login/)
  assert.equal(new URL(page.url()).hash.includes('returnTo=/collection'),true)
+ for(const path of ['/register','/forgot-password','/reset-password','/verify-email']){
+  await page.goto(root+'/#'+path);await page.getByRole('heading',{level:1}).waitFor();assert.equal(await page.locator('.layout-tabs').count(),0,path)
+ }
  await routeMatrix([['SC-14','/register','.auth-panel'],['SC-15','/verify-email','.email-actions'],['SC-16','/forgot-password','.email-actions'],['SC-17','/reset-password','.email-actions'],['SC-13','/login','.auth-panel']])
+ assert.deepEqual(await page.locator('.layout-tabs a').allTextContents(),['홈','오리파','내 도감','오늘의 콜렉터'])
+ const email=page.locator('.auth-panel input[type=email]');await email.fill('layout@example.invalid')
+ await page.locator('.layout-tabs').getByRole('link',{name:'내 도감',exact:true}).click()
+ await page.waitForURL(u=>u.hash.includes('returnTo=/collection'))
+ assert.equal(await email.inputValue(),'layout@example.invalid')
+ await page.locator('.layout-tabs').getByRole('link',{name:'오늘의 콜렉터',exact:true}).click()
+ await page.waitForURL(u=>u.hash.includes('returnTo=/collectors/today'))
+ assert.equal(await email.inputValue(),'layout@example.invalid')
  const password=page.locator('input[autocomplete="current-password"]')
  await password.waitFor()
  await page.getByRole('button',{name:'비밀번호 보기',exact:true}).click()

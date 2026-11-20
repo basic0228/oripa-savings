@@ -157,9 +157,9 @@ details.candidate-section{border-block:1px solid var(--ui-border);margin-top:32p
 .my-links>a{font-size:16px;gap:16px}
 .ui-icon{width:24px;height:24px;display:block;flex-shrink:0}
 .with-navigation{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
-.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 32px));margin:0;padding:8px;border-radius:24px;gap:0;justify-content:space-around;background:#fffef9f5;border-color:var(--ui-border)}
-.bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;font-size:12px;line-height:1.4;color:var(--ui-muted)}
-.bottom-nav a.selected{color:var(--ui-brand)}
+
+
+
 .auth-panel>.text-link{display:flex;min-height:44px;align-items:center;font-size:14px;margin-top:8px}
 .auth-panel>.cancel-auth{margin-top:8px}
 .auth-form small,.auth-notice{font-size:14px;color:var(--ui-muted)}
