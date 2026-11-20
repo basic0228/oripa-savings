@@ -169,7 +169,7 @@ try {
  assert.equal(await page.locator('.v16-qa-accounts select').count(),2)
  assert.equal(await page.locator('.test-controls,.mock-banner').count(),0)
  await page.locator('#transfer-slider').evaluate(el=>{el.value='100';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))})
- await page.waitForURL('**/#/transaction/'+oid)
+ await page.waitForURL(url=>url.hash==='#/transaction/'+oid)
  await page.locator('.v16-transfer-steps').getByText('준비 완료').waitFor()
  sessionMember=null
  await page.goto(root+'/?auth-fixture=anonymous#/collectors/today')
