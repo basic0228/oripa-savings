@@ -19,7 +19,7 @@ defineEmits<{open:[]}>()
      <GeoCard v-else pack/>
     </span>
    </span>
-   <span class="unwrap-invitation">{{phase==='closed'?'내 조각 만나보기':'열리는 중…'}} <span aria-hidden="true">↗</span></span>
+   <span class="unwrap-invitation">{{phase==='closed'?opening.amountKrw.toLocaleString('ko-KR')+'원':'열리는 중…'}} <span aria-hidden="true">↗</span></span>
   </button>
  </div>
 </template>

@@ -32,11 +32,10 @@ const router = createRouter({ history: createWebHashHistory(), scrollBehavior(to
   { path: '/catalog/series/snowfort', component: Springfire,props:{seriesId:'snowfort'} },
   { path: '/', component: Dashboard }, { path: '/oripa', component: Dashboard },
   { path: '/my', component: Dashboard }, { path: '/collection', component: Dashboard },
-  { path: '/history', component: Dashboard }, { path: '/accounts', component: PackFlow },
+  { path: '/history', component: Dashboard }, { path: '/accounts', component: simulationControlsEnabled ? PackFlow : BankAccounts },
   { path: '/packs/:id', component: PackFlow }, { path: '/packs/:id/source/:catalogPackId', component: PackFlow }, { path: '/transaction/:id', component: Transaction }
 ] })
 router.beforeEach(async to => {
-  if (to.path === '/accounts' && !simulationControlsEnabled) return {path:'/accounts/linked',query:to.query}
   if (!serverMode) return true
   const auth = useAuth(pinia)
   try { await auth.ensure() } catch { auth.ready = true; return publicBrowsePath(to.path) || authPath(to.path) ? true : loginLocation(to.path) }

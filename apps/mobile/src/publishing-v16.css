@@ -200,3 +200,64 @@
 .confirm-sheet .confirm-accounts dd{min-width:0;overflow-wrap:anywhere}
 .confirm-sheet .ui-dialog__actions{gap:6px;padding:8px 14px max(8px,env(safe-area-inset-bottom))}
 .confirm-sheet .ui-dialog__actions button{min-height:44px;padding-block:5px}
+
+
+/* Member design states: approved data and actions, not demo fixtures. */
+.transaction-page .v16-transaction-paper{position:relative;display:grid;gap:12px;width:min(100%,540px);margin:12px auto 26px;padding:clamp(12px,4vw,24px);text-align:center;color:#283e56;min-width:0}
+.v16-transaction-rings,.v16-account-rings{pointer-events:none;position:absolute;inset:-9px 32px auto;display:flex;justify-content:space-between}
+.v16-transaction-rings i,.v16-account-rings i{display:block;width:9px;height:21px;border:1px solid #8196aa;border-radius:8px;background:linear-gradient(90deg,#8ea1b2,#f1f5f8,#8699ad);box-shadow:0 1px 2px #60728566}
+.v16-transaction-paper .v16-transaction-back{justify-self:start;font-size:13px}
+.v16-transaction-header{display:grid;justify-items:center;gap:5px}
+.v16-transaction-header .state-symbol{margin:0}
+.v16-transaction-header h1{margin:0;font-family:TikkeulJua,sans-serif;font-size:clamp(24px,6vw,34px);line-height:1.2;font-weight:400;letter-spacing:0;word-break:keep-all}
+.transaction-page[data-transaction-stage]:not([data-transaction-stage=status]) .state-symbol{display:none}
+.v16-transfer-confirmed{display:inline-flex;gap:5px;align-items:center;color:#365340;background:#eaf1d9;border-radius:12px;padding:4px 10px;font-size:14px}
+.v16-transfer-confirmed svg{width:15px;height:15px}
+.v16-transaction-paper .v16-transfer-steps{display:grid;grid-template-columns:1fr;gap:0;margin:0;padding:3px 12px;list-style:none;border:1px solid #c7d8e8;border-radius:13px;background:#fcf9ee;text-align:left}
+.v16-transaction-paper .v16-transfer-steps li{display:flex;justify-content:space-between;gap:10px;align-items:center;background:transparent;border:0;border-radius:0;padding:8px 0;min-height:42px}
+.v16-transaction-paper .v16-transfer-steps li+li{border-top:1px solid #d5e3ef}
+.v16-transaction-paper .v16-transfer-steps strong{text-align:right}
+.v16-transaction-paper .transaction-amount{margin:0;display:flex;align-items:baseline;justify-content:center;gap:8px;color:#293e54;font-family:TikkeulJua,sans-serif;font-weight:400}
+.v16-transaction-paper .transaction-amount small{font-family:inherit}
+.v16-transaction-paper .state-explanation{margin:0}
+.v16-transaction-paper .reveal-stage{margin:0;padding:0;min-width:0}
+.v16-transaction-paper .pack-unwrap[data-phase=closed] .unwrap-invitation{min-height:36px;padding:4px 12px;background:#ffe6a0;color:#253b54;border:1px solid #e2ca83;font-family:TikkeulJua,sans-serif;font-size:18px}
+.v16-transaction-paper .pack-unwrap[data-phase=closed] .unwrap-invitation > span{display:none}
+.v16-transaction-paper .transaction-links{margin:2px 0 0;width:100%}
+.v16-transaction-paper details.v16-transaction-detail-panel{border:1px solid #cad9e7;border-radius:11px;background:#fbf8ed;color:#2d465e;padding:0 10px;text-align:left}
+.v16-transaction-detail-panel summary{min-height:44px;align-content:center;cursor:pointer;font-weight:700;font-size:13px}
+.v16-transaction-detail-panel .transaction-details{margin:0;text-align:left}
+.v16-catalog-pack,.v16-catalog-pack-cards{margin:12px 0 18px;padding:clamp(13px,4vw,25px)}
+.v16-catalog-pack-hero{display:grid;grid-template-columns:minmax(75px,120px) minmax(0,1fr);align-items:center;gap:clamp(10px,4vw,24px);margin-top:12px}
+.v16-catalog-pack-hero > div{min-width:0}
+.v16-catalog-pack-hero h1,.v16-catalog-pack-cards h2{margin:3px 0;font-family:TikkeulJua,sans-serif;font-size:clamp(21px,5vw,32px);font-weight:400;letter-spacing:0;overflow-wrap:anywhere}
+.v16-catalog-pack-hero p{margin:3px 0;overflow-wrap:anywhere}
+.v16-catalog-pack-hero .v16-catalog-count{color:#2f4d68;font-weight:700}
+.v16-catalog-pack-hero .catalog-saving{white-space:normal;min-height:44px;margin:7px 0 0;background:#ffe6a0;color:#283e56;border:1px solid #e4c880;align-content:center}
+.v16-catalog-pack-cards .catalog-controls{margin-top:12px;margin-bottom:10px}
+.v16-catalog-pack-cards .catalog-grid{margin-top:12px}
+.v16-account-shell .bank-heading{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;padding:clamp(13px,4vw,24px);gap:10px;margin:17px 0 12px}
+.v16-account-shell .bank-heading h1,.v16-security-heading h1{font-family:TikkeulJua,sans-serif;font-weight:400;letter-spacing:0;color:#253c55;font-size:clamp(23px,5vw,34px);margin:0 0 6px;overflow-wrap:anywhere}
+.v16-account-shell .bank-heading p:last-child{margin:0;font-size:13px}
+.v16-account-shell .bank-heading .bank-add{grid-column:1/-1;justify-self:start;margin:0;min-height:44px;background:#ffe6a0;color:#263c55;border-color:#ddc57e}
+.v16-account-moa{align-self:center;width:clamp(44px,13vw,72px);height:auto;object-fit:contain}
+.v16-account-shell .bank-list,.v16-account-shell .bank-inquiry{border-color:#bfd3e6}
+.v16-account-shell .bank-account__actions :is(button,summary),.v16-account-shell .bank-query-tabs button{min-height:44px}
+.v16-account-shell .bank-query-tabs button{padding-inline:clamp(4px,2vw,12px);overflow-wrap:anywhere}
+.v16-account-shell .v16-savings-settings select{width:100%;min-height:44px}
+.v16-account-shell .bank-empty{border-color:#bed1e4;background:#faf5e8;color:#293e54}
+.bank-unlink-dialog::backdrop{background:#213a58a8}
+.bank-unlink-dialog .ui-dialog__header{position:relative;display:block;padding:12px 50px;min-height:48px;text-align:center}
+.bank-unlink-dialog .ui-dialog__close{position:absolute;inset:2px 5px auto auto}
+.bank-unlink-dialog .ui-dialog__header h2{font-family:TikkeulJua,sans-serif;font-weight:400;font-size:clamp(19px,5vw,23px)}
+.bank-unlink-dialog .ui-dialog__body{padding:12px 16px}
+.bank-unlink-dialog .ui-dialog__actions{padding:10px 16px max(10px,env(safe-area-inset-bottom))}
+.bank-unlink-dialog .bank-dialog-actions button{min-height:44px}
+.v16-security-paper{position:relative;margin-top:28px}
+.v16-security-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
+.v16-security-email{display:grid;gap:6px;min-width:0;padding:12px;border:1px solid #c4d7ea;border-radius:12px;background:#f7f5e9;overflow-wrap:anywhere}
+.v16-security-email .badge{justify-self:start}
+@media(max-width:360px){
+ .v16-catalog-pack-hero{grid-template-columns:minmax(62px,91px) minmax(0,1fr)}
+ .v16-transaction-paper .transaction-details{padding-inline:8px}
+}

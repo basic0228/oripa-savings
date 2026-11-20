@@ -54,6 +54,7 @@ try {
       p==='/me/bank-links'?linkedState():
       p==='/catalog/filters'?{rarities:['N','R'],languages:['ko']}:
       p==='/catalog/cards'?{items:[],total:0}:
+      p==='/catalog/packs/'+packId?{id:packId,sourceRecordId:321,name:pack.name,seriesName:'검수용 원본 시리즈',boxName:'검수용 팩',cardCount:3,imageUrl:pack.imageUrl,amountKrw:1000,rewardPackId:packId,previewOnly:true}:
       p==='/catalog/preview-pool'?{ids:[]}:
       p==='/me/savings-preparation'?{accounts:qaAvailable?[qaSource,qaSourceSecond,qaTarget]:[]}:
       p==='/me/accounts'?qaAvailable?[qaSource,qaSourceSecond,qaTarget]:[]:
@@ -114,12 +115,17 @@ try {
  openingState='UNKNOWN';transferState='DEBIT_ONLY'
  await page.goto(root+'/#/transaction/'+oid)
  await page.locator('.v16-transfer-steps').getByText('확인 완료').waitFor()
+ await page.locator('.v16-transaction-paper h1').getByText('보낸 쪽만 확인됐어요').waitFor()
+ await page.getByRole('button',{name:'결과 다시 확인하기',exact:true}).click()
  assert.equal(await page.locator('.v16-transfer-steps').getByText('카드 준비').count(),1)
  assert.equal(await page.locator('.springfire-card').count(),0)
  openingState='GRANTED';transferState='SUCCEEDED'
  await page.goto(root+'/#/collection')
  await page.goto(root+'/#/transaction/'+oid)
+ await page.locator('[data-transaction-stage=sealed]').waitFor()
+ assert.equal(await page.locator('details.v16-transaction-detail-panel').getAttribute('open'),null)
  await page.locator('.transaction-links button.primary').click()
+ await page.locator('[data-transaction-stage=receipt]').waitFor()
  await page.getByText('+2 포인트',{exact:false}).waitFor()
  await check('.springfire-card',320,'post-upgrade-receipt')
  assert.equal(upgradeLevel,0)
@@ -159,6 +165,16 @@ try {
  }
  await page.setViewportSize({width:390,height:900})
  await routeMatrix(memberRoutes)
+ for(const width of [320,390,1280]){
+  await page.setViewportSize({width,height:900})
+  await page.goto(root+'/?v16=catalog-pack-'+width+'#/catalog/packs/'+packId)
+  await page.locator('.v16-catalog-pack .catalog-saving').waitFor()
+  assert.equal(await page.locator('.v16-catalog-pack .catalog-saving').getAttribute('href'),'#/packs/'+packId+'/source/'+packId)
+  assert.equal(await page.locator('.v16-catalog-pack-cards h2').innerText(),'이 팩의 구성 카드')
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+  await page.screenshot({path:dir+'/catalog-pack-'+width+'.png'})
+ }
+ await page.setViewportSize({width:390,height:900})
  await page.goto(root+'/#/packs/'+packId)
  await page.locator('.probability-summary__toggle').click({timeout:7000})
  await page.locator('.probability-summary[open]').waitFor({timeout:7000})
@@ -220,7 +236,7 @@ try {
  await packButton.click({timeout:10000})
  await page.getByRole('button',{name:'이체하기',exact:true}).click()
  await page.waitForURL(url=>url.hash==='#/transaction/'+oid)
- await page.locator('.v16-transfer-steps').getByText('준비 완료').waitFor()
+ await page.locator('.v16-transfer-confirmed').getByText('이체 완료').waitFor()
  linkedFixture=true
  await page.setViewportSize({width:320,height:900})
  await page.goto(root+'/#/accounts/linked')

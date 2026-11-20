@@ -5,6 +5,7 @@ import type { OpeningView } from '../../../../packages/contracts/index.js'
 import { api, useDemo } from '../stores/demo.js'
 import PackUnwrap from '../components/PackUnwrap.vue'
 import ActionGroup from '../components/ActionGroup.vue'
+import UiIcon from '../components/UiIcon.vue'
 import {simulationControlsEnabled} from '../api/mode.js'
 import { userMessage, statusText } from '../api/ux-copy.js'
 import {stopSandboxBank} from '../api/bank-sandbox.js'
@@ -19,7 +20,7 @@ const awaitingReveal=computed(()=>good.value&&!!view.value?.grant&&!showing.valu
 const unresolved=computed(()=>state.value==='UNKNOWN')
 const bankTest=computed(()=>view.value?.opening.executionMode==='KFTC_SANDBOX'),stopping=ref(false)
 const bankLeg=(status:string)=>({NEW:'대기',STARTED:'결과 확인 중',UNKNOWN:'결과 확인 중',SUCCEEDED:'성공',FAILED:'실패'}[status]??'확인 중')
-const titles: Record<string,string> = { CREATED:'보낼 준비를 하고 있어요', REQUESTED:'체험 송금을 접수했어요', PROCESSING:'잘 도착했는지 확인하고 있어요', UNKNOWN:'도착했는지 확인하고 있어요', FAILED:'이번에는 보내지 못했어요', TRANSFER_SUCCEEDED:'도착했어요. 카드를 담고 있어요', GRANTED:'이번 기록이 카드로 남았어요', REVEALED:'내 컬렉션에 담긴 한 조각', REVERSED:'이 기록은 되돌려졌어요' }
+const titles: Record<string,string> = { CREATED:'보낼 준비를 하고 있어요', REQUESTED:'이체 요청을 접수했어요', PROCESSING:'잘 도착했는지 확인하고 있어요', UNKNOWN:'도착했는지 확인하고 있어요', FAILED:'이번에는 보내지 못했어요', TRANSFER_SUCCEEDED:'도착했어요. 카드를 담고 있어요', GRANTED:'이번 기록이 카드로 남았어요', REVEALED:'내 컬렉션에 담긴 한 조각', REVERSED:'이 기록은 되돌려졌어요' }
 const transferSteps=computed(()=>{
  const record=view.value
  if(!record)return []
@@ -78,10 +79,14 @@ watch(()=>route.params.id,async()=>{
 onBeforeUnmount(()=>{disposed=true;clearTimeout(timer);cancelReveal()})
 </script>
 <template>
-  <section class="transaction-page" :class="{'transaction-page--unopened':awaitingReveal}" aria-live="polite"><div class="state-symbol" :class="{success:good,warning:unresolved,failed:state==='FAILED'}">{{good?'✦':unresolved?'…':state==='FAILED'?'×':state==='REVERSED'?'↩':'◌'}}</div><h1>{{title}}</h1><p v-if="store.recovered" class="recovery-note">전에 보낸 기록을 이어서 보고 있어요. 다시 보낸 건 아니에요.</p><p v-if="error" class="alert" role="alert">{{error}}</p>
-  <template v-if="view"><p v-if="bankTest" class="bank-test-caption">금융결제원 이체 테스트 · 실제 돈은 이동하지 않아요</p><p v-if="bankTest&&view.opening.bankTest?.recipientStatus&&view.opening.bankTest.recipientStatus!=='NOT_REQUIRED'" class="bank-test-recipient">받을 계좌 확인 · {{view.opening.bankTest.recipientStatus==='CONFIRMED'?'확인됨':'확인 대기'}}</p><ol class="v16-transfer-steps" aria-label="이체 및 카드 준비 진행 상태"><li v-for="step in transferSteps" :key="step.name"><span>{{step.name}}</span><strong>{{step.value}}</strong></li></ol><p v-if="confirmedAt" class="small-note">입금 성공 확인: {{confirmedAt}} (한국 시간)</p><strong class="transaction-amount">{{view.opening.amountKrw.toLocaleString('ko-KR')}}원 <small>체험 금액</small></strong><p v-if="unresolved" class="state-explanation">처리 결과를 확인하고 있어요. 다시 보내지 않아도 돼요.<br>도착이 확인되기 전에는 카드와 모의 저축액에 반영하지 않아요. 결과만 다시 확인해 주세요.</p><p v-else-if="state==='FAILED'" class="state-explanation">카드는 추가되지 않았고, 모의 저축액에도 더하지 않았어요.</p><p v-else-if="state==='TRANSFER_SUCCEEDED'" class="state-explanation">도착은 확인됐어요. 카드 준비가 끝나면 보여드릴게요.<br>다시 보내지 않아도 돼요.</p><p v-else-if="state==='REVERSED'" class="state-explanation">모의 저축액에서 빠지고, 받은 카드가 있다면 컬렉션에서도 제외돼요.<br>보낸 기록은 그대로 남아요.</p>
+  <section class="transaction-page" :class="{'transaction-page--unopened':awaitingReveal}" :data-transaction-stage="good ? (showing ? 'receipt' : openingAnimation ? 'reveal' : 'sealed') : 'status'" aria-live="polite">
+  <article class="v16-transaction-paper binder-page">
+  <span class="v16-transaction-rings" aria-hidden="true"><i></i><i></i></span>
+  <RouterLink to="/history" class="v16-transaction-back text-link">← 저축 기록</RouterLink>
+  <header class="v16-transaction-header"><div class="state-symbol" :class="{success:good,warning:unresolved,failed:state==='FAILED'}">{{good?'✦':unresolved?'…':state==='FAILED'?'×':state==='REVERSED'?'↩':'◌'}}</div><h1>{{good ? (showing ? '카드 획득' : openingAnimation ? '팩을 열고 있어요' : '팩 개봉') : title}}</h1>
+  <p v-if="good && !showing" class="v16-transfer-confirmed"><UiIcon name="check"/>이체 완료</p></header><p v-if="store.recovered" class="recovery-note">전에 보낸 기록을 이어서 보고 있어요. 다시 보낸 건 아니에요.</p><p v-if="error" class="alert" role="alert">{{error}}</p>
+  <template v-if="view"><p v-if="bankTest" class="bank-test-caption">금융결제원 이체 테스트 · 실제 돈은 이동하지 않아요</p><p v-if="bankTest&&view.opening.bankTest?.recipientStatus&&view.opening.bankTest.recipientStatus!=='NOT_REQUIRED'" class="bank-test-recipient">받을 계좌 확인 · {{view.opening.bankTest.recipientStatus==='CONFIRMED'?'확인됨':'확인 대기'}}</p><ol v-if="!good" class="v16-transfer-steps" aria-label="이체 및 카드 준비 진행 상태"><li v-for="step in transferSteps" :key="step.name"><span>{{step.name}}</span><strong>{{step.value}}</strong></li></ol><p v-if="confirmedAt && !good" class="small-note">입금 성공 확인: {{confirmedAt}} (한국 시간)</p><strong v-if="!good" class="transaction-amount">{{view.opening.amountKrw.toLocaleString('ko-KR')}}원 <small>이체 금액</small></strong><p v-if="unresolved" class="state-explanation">처리 결과를 확인하고 있어요. 다시 보내지 않아도 돼요.<br>도착이 확인되기 전에는 카드와 저축 기록에 반영하지 않아요. 결과만 다시 확인해 주세요.</p><p v-else-if="state==='FAILED'" class="state-explanation">카드는 추가되지 않았고, 저축 기록에도 더하지 않았어요.</p><p v-else-if="state==='TRANSFER_SUCCEEDED'" class="state-explanation">도착은 확인됐어요. 카드 준비가 끝나면 보여드릴게요.<br>다시 보내지 않아도 돼요.</p><p v-else-if="state==='REVERSED'" class="state-explanation">저축 기록 합계에서 빠지고, 받은 카드가 있다면 컬렉션에서도 제외돼요.<br>보낸 기록은 그대로 남아요.</p>
   <div v-if="good && view.grant" class="reveal-stage"><PackUnwrap :opening="view.opening" :card="view.grant.card" :phase="showing?'revealed':openingAnimation?'opening':revealing?'waiting':'closed'" @open="reveal"/><template v-if="showing"><h2>{{view.grant.card.name}}</h2><p v-if="view.grant.collectorPoints" class="badge">+{{view.grant.collectorPoints}} 포인트</p><p v-if="view.grant.card.virtualOnly" class="small-note">가상 수집 카드 · 실물 상품은 지급되지 않아요.</p><span class="badge">{{view.grant.card.rarity}} · 내 컬렉션에 보관 중</span></template></div>
-  <div class="transaction-details"><div><span>보낸 계좌</span><strong>{{view.opening.sourceSnapshot}}</strong></div><div><span>받을 계좌</span><strong>{{view.opening.targetSnapshot}}</strong></div><div><span>보낸 결과</span><code :data-opening-status="state" :data-transfer-status="view.transfer.status">{{statusText(view.transfer.status==='DEBIT_ONLY' ? view.transfer.status : state)}}</code></div><div v-if="view.grant"><span>내 카드</span><code :data-grant-status="view.grant.status">{{statusText(view.grant.status)}}</code></div></div>
   <ActionGroup class="transaction-links">
     <template #primary>
       <RouterLink v-if="good && showing" to="/collection" class="primary">내 컬렉션으로 →</RouterLink>
@@ -97,8 +102,12 @@ onBeforeUnmount(()=>{disposed=true;clearTimeout(timer);cancelReveal()})
       <RouterLink v-else to="/history" class="secondary">내 저축 기록 보기</RouterLink>
     </template>
   </ActionGroup>
+  <component :is="good ? 'details' : 'div'" class="v16-transaction-detail-panel">
+  <summary v-if="good">이체 내역</summary>
+  <div class="transaction-details"><div><span>보낸 계좌</span><strong>{{view.opening.sourceSnapshot}}</strong></div><div><span>받을 계좌</span><strong>{{view.opening.targetSnapshot}}</strong></div><div><span>보낸 결과</span><code :data-opening-status="state" :data-transfer-status="view.transfer.status">{{statusText(view.transfer.status==='DEBIT_ONLY' ? view.transfer.status : state)}}</code></div><div v-if="view.grant"><span>내 카드</span><code :data-grant-status="view.grant.status">{{statusText(view.grant.status)}}</code></div></div>
+  <p v-if="good && confirmedAt" class="small-note">입금 성공 확인: {{confirmedAt}} (한국 시간)</p></component>
   <details v-if="simulationControlsEnabled && !bankTest && (unresolved||good)" class="test-controls"><summary>체험 결과 바꿔보기 · 실제 은행 미연결</summary><div class="event-buttons"><button v-if="unresolved" @click="inject('SUCCESS')">이 기록을 도착 완료로 바꾸기</button><button v-if="state==='UNKNOWN' && view.transfer.status!=='DEBIT_ONLY'" @click="inject('FAILED')">이 기록을 보내기 실패로 바꾸기</button><button v-if="good" @click="inject('RETURNED')">이 기록 되돌리기 · 카드도 제외돼요</button></div></details>
-  </template><button v-else-if="error" @click="check" class="primary">결과 다시 확인하기</button></section>
+  </template><button v-else-if="error" @click="check" class="primary">결과 다시 확인하기</button></article></section>
 </template>
 
 
