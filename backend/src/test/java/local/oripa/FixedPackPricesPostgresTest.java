@@ -21,4 +21,21 @@ class FixedPackPricesPostgresTest {
  @Test void changingSourceOrUsingPausedAmountPlanCannotCreateTransfer(){var good=request(0,sources.get(0));assertEquals("PACK_UNAVAILABLE",as(()->assertThrows(Fault.class,()->ledger.create(new Models.Create(good.packId(),good.packVersionId(),source,target,UUID.randomUUID(),sources.get(1),good.probabilityVersionId())))).code);assertEquals(0,jdbc.queryForObject("select count(*) from opening where user_id=?",Integer.class,user));}
  @Test void fixedPackActuallyGrantsItsCardAndReplaysWithoutDuplicates(){for(int i=0;i<3;i++){var r=request(i,null);UUID id=as(()->ledger.create(r).id());settle(id);var v=as(()->ledger.view(id));assertEquals("GRANTED",v.get("openingStatus"));assertEquals(sources.get(i),((Map<?,?>)v.get("opening")).get("catalogPackId"));assertFalse(as(()->ledger.create(r)).fresh());assertEquals(1L,((Number)db.one("diagnostics",obj("id",id)).get("grants")).longValue());}}
  @Test void pendingLegacyTransferStillGrantsAndReplaysAfterItsPlanIsPaused(){var old=jdbc.queryForMap("select pv.* from pack p join pack_active_version a using(pack_id) join pack_version pv on pv.pack_version_id=a.pack_version_id where p.pack_code='DEMO-1000'");UUID pid=(UUID)old.get("pack_id"),vid=(UUID)old.get("pack_version_id");jdbc.update("update pack set status='LIVE' where pack_id=?",pid);UUID policy=jdbc.queryForObject("select policy_id from collection_probability_policy where pack_version_id=? and catalog_pack_id=?",UUID.class,vid,sources.get(0));var r=new Models.Create(pid,vid,source,target,UUID.randomUUID(),sources.get(0),policy);UUID id;try{id=as(()->ledger.create(r).id());}finally{jdbc.update("update pack set status='PAUSED' where pack_id=?",pid);}settle(id);assertEquals("GRANTED",as(()->ledger.view(id)).get("openingStatus"));assertFalse(as(()->ledger.create(r)).fresh());assertEquals("PACK_UNAVAILABLE",as(()->assertThrows(Fault.class,()->ledger.create(new Models.Create(pid,vid,source,target,UUID.randomUUID(),sources.get(0),policy)))).code);}
+ @Test void importedAvailabilityBlocksNewEntryButRetainsPendingReplayAndOwnedCard(){
+  var enabled=request(0,null);
+  var opened=as(()->ledger.create(enabled));
+  var disabled=new LedgerService(db,ledger.upgrades,ledger.originals,ledger.rewardQuota,ledger.applicationRarity,false);
+  assertFalse(disabled.packs().stream().anyMatch(p->Objects.equals(p.get("id"),enabled.packId())));
+  assertEquals(404,assertThrows(Fault.class,()->disabled.detail(enabled.packId())).status);
+  assertEquals("PACK_UNAVAILABLE",as(()->assertThrows(Fault.class,()->disabled.preview(enabled.packId(),source,target))).code);
+  assertEquals(opened.id(),as(()->disabled.create(enabled)).id());
+  settle(opened.id());
+  assertEquals("GRANTED",as(()->disabled.view(opened.id())).get("openingStatus"));
+  assertFalse(as(()->disabled.create(enabled)).fresh());
+  var newRequest=new Models.Create(enabled.packId(),enabled.packVersionId(),source,target,UUID.randomUUID(),null,enabled.probabilityVersionId());
+  assertEquals("PACK_UNAVAILABLE",as(()->assertThrows(Fault.class,()->disabled.create(newRequest))).code);
+  assertEquals(1,as(()->disabled.collection(null,null)).size());
+  assertEquals(1,jdbc.queryForObject("select count(*) from opening where user_id=?",Integer.class,user));
+ }
+
 }

@@ -8,14 +8,17 @@ import org.springframework.stereotype.Component;
 /** LOCAL is unchanged. RAILWAY_MOCK is an explicit HTTPS, same-origin, Mock-only deployment. */
 @Component
 final class RuntimePolicy {
-  final boolean publicMode, secureCookies, catalogPublished;
+  final boolean publicMode, secureCookies, catalogPublished, importedPacksEnabled;
   final String origin, publicHost;
   final List<String> publicOrigins;
   RuntimePolicy(Environment e){
     String mode=e.getProperty("oripa.runtime","LOCAL");
     if(!mode.equals("LOCAL")&&!mode.equals("RAILWAY_MOCK"))throw new IllegalStateException("Unsupported ORIPA runtime");
     catalogPublished=e.getProperty("oripa.catalog-published",Boolean.class,false);
-    publicMode=mode.equals("RAILWAY_MOCK");origin=e.getProperty("oripa.allowed-origin","http://127.0.0.1:5176");
+    publicMode=mode.equals("RAILWAY_MOCK");
+    // Imported packs are temporarily hidden in production; keep existing local fixtures usable.
+    importedPacksEnabled=e.getProperty("oripa.imported-packs-enabled",Boolean.class,!publicMode);
+    origin=e.getProperty("oripa.allowed-origin","http://127.0.0.1:5176");
     secureCookies=e.getProperty("oripa.cookie-secure",Boolean.class,false);
     if(publicMode){
       URI uri;try{uri=URI.create(origin);}catch(Exception ignored){throw new IllegalStateException("Explicit HTTPS Railway origin required");}

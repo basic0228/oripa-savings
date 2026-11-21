@@ -9,11 +9,16 @@ import static local.oripa.Api.*;
 
 @Service
 class LedgerService {
-  final ApplicationRarityPolicyService applicationRarity;final Db db;final CollectionUpgradeService upgrades;final OriginalRewards originals;final DailyRewardQuota rewardQuota;
+  final ApplicationRarityPolicyService applicationRarity;final Db db;final CollectionUpgradeService upgrades;final OriginalRewards originals;final DailyRewardQuota rewardQuota;final boolean importedPacksEnabled;
   LedgerService(Db db,CollectionUpgradeService upgrades,OriginalRewards originals,DailyRewardQuota rewardQuota){this(db,upgrades,originals,rewardQuota,null);}
-  @org.springframework.beans.factory.annotation.Autowired LedgerService(Db db,CollectionUpgradeService upgrades,OriginalRewards originals,DailyRewardQuota rewardQuota,ApplicationRarityPolicyService applicationRarity){this.db=db;this.upgrades=upgrades;this.originals=originals;this.rewardQuota=rewardQuota;this.applicationRarity=applicationRarity;}
+  LedgerService(Db db,CollectionUpgradeService upgrades,OriginalRewards originals,DailyRewardQuota rewardQuota,ApplicationRarityPolicyService applicationRarity){this(db,upgrades,originals,rewardQuota,applicationRarity,true);}
+  @org.springframework.beans.factory.annotation.Autowired LedgerService(Db db,CollectionUpgradeService upgrades,OriginalRewards originals,DailyRewardQuota rewardQuota,ApplicationRarityPolicyService applicationRarity,RuntimePolicy policy){this(db,upgrades,originals,rewardQuota,applicationRarity,policy.importedPacksEnabled);}
+  LedgerService(Db db,CollectionUpgradeService upgrades,OriginalRewards originals,DailyRewardQuota rewardQuota,ApplicationRarityPolicyService applicationRarity,boolean importedPacksEnabled){this.db=db;this.upgrades=upgrades;this.originals=originals;this.rewardQuota=rewardQuota;this.applicationRarity=applicationRarity;this.importedPacksEnabled=importedPacksEnabled;}
   Map<String,Object> params(Object... values){return obj(values);}
-  List<Map<String,Object>> packs(){return db.list("packs",Map.of()).stream().map(p->p.get("fixed_catalog_pack_id")==null?packView(p):fixedSummary(p)).toList();}
+  // Check provenance, not names or amounts. Guard only new entries, never stored activity.
+  boolean importedVersion(Map<String,Object> pack){return pack.get("fixed_catalog_pack_id")!=null||db.one("rewardVersion",obj("version",id(pack,"pack_version_id")))!=null;}
+  List<Map<String,Object>> offeredPacks(){var rows=db.list("packs",Map.of());return importedPacksEnabled?rows:rows.stream().filter(p->!importedVersion(p)).toList();}
+  List<Map<String,Object>> packs(){return offeredPacks().stream().map(p->p.get("fixed_catalog_pack_id")==null?packView(p):fixedSummary(p)).toList();}
   Map<String,Object> fixedSummary(Map<String,Object> p){var result=obj("id",p.get("pack_id"),"versionId",p.get("pack_version_id"),"name",p.get("fixed_name"),"description",p.get("description"),"amountKrw",p.get("amount_krw"),"color",p.get("color"),"cards",List.of(),"cardCount",p.get("fixed_card_count"),"catalogPackId",p.get("fixed_catalog_pack_id"),"catalogPackName",p.get("fixed_name"),"imageUrl",CatalogController.imageUrl(p.get("fixed_image")),"probabilityPolicy",p.get("fixed_policy_mode"),"probabilityVersionId",p.get("fixed_policy_id"),"virtualOnly",true);if(applicationRarity!=null){var bound=applicationRarity.available(id(p,"pack_version_id"),id(p,"fixed_catalog_pack_id"));if(bound!=null){applicationRarity.decorate(result,bound);result.put("cardCount",InactiveRarityPolicy.parse(str(bound,"canonical_snapshot")).path("candidates").size());}}return result;}
   List<Map<String,Object>> sourcePacks(UUID version){var rows=db.list("sourcePacks",obj("version",version));var bound=applicationRarity==null?null:applicationRarity.available(version,null);return bound==null?rows:rows.stream().filter(p->Objects.equals(p.get("id"),bound.get("catalog_pack_id"))).toList();}
   Map<String,Object> sourcePack(UUID version,UUID requested){
@@ -55,7 +60,7 @@ class LedgerService {
     db.one("lockPackForOpening",obj("pack",pack));
     Map<String,Object> p=db.one("pack",obj("pack",pack,"version",version));
     if(p==null||p.get("active_version_id")!=null&&!version.equals(p.get("active_version_id")))throw fault(409,"PACK_VERSION_CHANGED","팩 버전이 변경되었습니다. 다시 확인해 주세요.","REFRESH_PREVIEW");
-    if(!"LIVE".equals(p.get("pack_status"))||p.get("published_at")==null||Models.instant(p.get("starts_at")).isAfter(Instant.now())||
+    if(!"LIVE".equals(p.get("pack_status"))||(!importedPacksEnabled&&importedVersion(p))||p.get("published_at")==null||Models.instant(p.get("starts_at")).isAfter(Instant.now())||
         p.get("ends_at")!=null&&!Models.instant(p.get("ends_at")).isAfter(Instant.now())||
         db.number("invalidAssets",obj("version",version))>0||db.list("pool",poolParams(version,Optional.ofNullable(sourcePack(version,null)).map(s->id(s,"id")).orElse(null))).isEmpty())
       throw fault(422,"PACK_UNAVAILABLE","사용할 수 없는 모의 팩입니다.","BACK_TO_PACK");
@@ -70,7 +75,7 @@ class LedgerService {
   Map<String,Object> preview(UUID pack,UUID source,UUID target){return preview(pack,source,target,null);}
   Map<String,Object> preview(UUID pack,UUID source,UUID target,UUID catalogPack){
     return db.tx(()->{
-      Map<String,Object> p=db.list("packs",Map.of()).stream().filter(x->pack.equals(x.get("pack_id"))).findFirst().orElseThrow(()->fault(422,"PACK_UNAVAILABLE","팩을 찾을 수 없습니다.","BACK_TO_PACK"));
+      Map<String,Object> p=offeredPacks().stream().filter(x->pack.equals(x.get("pack_id"))).findFirst().orElseThrow(()->fault(422,"PACK_UNAVAILABLE","팩을 찾을 수 없습니다.","BACK_TO_PACK"));
       validPack(pack,id(p,"pack_version_id"));Map<String,Object> s=ownedAccount(source),t=ownedAccount(target);
       boolean allowed=true;String reason=null,reasonCode=null;
       try{eligible(s,"WITHDRAWAL");eligible(t,"SAVINGS");}catch(Fault f){allowed=false;reason=f.getMessage();reasonCode=f.code;}
@@ -155,7 +160,7 @@ class LedgerService {
   String uiScenario(String s){return switch(s){case "INSUFFICIENT_FUNDS","RECIPIENT_REJECTED"->"FAILED";case "GRANT_WRITE_FAILURE"->"GRANT_DELAY";case "TIMEOUT_THEN_SUCCESS","UNKNOWN"->"UNKNOWN";default->s;};}
   Map<String,Object> detail(UUID pack){return detail(pack,null);}
   Map<String,Object> detail(UUID pack,UUID catalogPack){
-    Map<String,Object> raw=db.list("packs",Map.of()).stream().filter(x->pack.equals(x.get("pack_id"))).findFirst().orElseThrow(()->fault(404,"RESOURCE_NOT_FOUND","모의 팩을 찾을 수 없습니다.","BACK_TO_LIST"));
+    Map<String,Object> raw=offeredPacks().stream().filter(x->pack.equals(x.get("pack_id"))).findFirst().orElseThrow(()->fault(404,"RESOURCE_NOT_FOUND","모의 팩을 찾을 수 없습니다.","BACK_TO_LIST"));
     Map<String,Object> p=packView(raw,catalogPack);
     if(!Boolean.TRUE.equals(p.get("applicationPoolBound"))){List<Map<String,Object>> pool=pool((UUID)p.get("versionId"),(UUID)p.get("catalogPackId"));p.put("weights",CollectionProbability.probabilities(pool));}p.put("rightsStatus",p.get("catalogPackId")==null?"APPROVED_OWN_ORIGINAL_DEMO":"PENDING_EXTERNAL_VIRTUAL_REFERENCE");return p;
   }
