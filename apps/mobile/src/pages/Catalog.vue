@@ -63,7 +63,9 @@ function setKind(next:'series'|'cards'|'packs'){return router.replace({path:'/ca
  </section>
  <section v-else class="intro v16-catalog-title"><h1>공개 도감</h1></section>
  <div v-if="!packId" class="chips catalog-kind" role="group" aria-label="도감 탐색 종류">
-  <button @click="setKind('series')" :class="{active:seriesLanding}" :aria-pressed="seriesLanding">오리지널</button><button @click="setKind('cards')" :class="{active:!seriesLanding&&kind==='cards'}" :aria-pressed="!seriesLanding&&kind==='cards'">카드찾기</button><button @click="setKind('packs')" :class="{active:!seriesLanding&&kind==='packs'}" :aria-pressed="!seriesLanding&&kind==='packs'">팩 둘러보기</button>
+  <button type="button" @click="setKind('series')" :class="{active:seriesLanding}" :aria-pressed="seriesLanding">오리지널</button>
+  <button type="button" @click="setKind('packs')" :class="{active:!seriesLanding&&kind==='packs'}" :aria-pressed="!seriesLanding&&kind==='packs'">팩 둘러보기</button>
+  <button type="button" @click="setKind('cards')" :class="{active:!seriesLanding&&kind==='cards'}" :aria-pressed="!seriesLanding&&kind==='cards'">카드찾기</button>
  </div>
  <div v-if="seriesLanding" class="v16-catalog-landing"><OriginalSeriesShelf/></div>
  <section v-else :class="{'v16-catalog-pack-cards binder-page':packId}">

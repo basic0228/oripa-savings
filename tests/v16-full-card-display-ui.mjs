@@ -60,7 +60,7 @@ try {
       p==='/me/collector-profile'?{available:collectorAvailable,participating:collectorName!==null,nickname:collectorName}:
       p==='/me/bank-links'?linkedState():
       p==='/catalog/filters'?{rarities:['N','R'],languages:['ko']}:
-      p==='/catalog/cards'?{items:[],total:0}:
+      (p==='/catalog/cards'||p==='/catalog/packs')?{items:[],total:0}:
       p==='/catalog/packs/'+packId?{id:packId,sourceRecordId:321,name:pack.name,seriesName:'검수용 원본 시리즈',boxName:'검수용 팩',cardCount:3,imageUrl:pack.imageUrl,amountKrw:1000,rewardPackId:packId,previewOnly:true}:
       p==='/catalog/preview-pool'?{ids:[]}:
       p==='/me/savings-preparation'?{accounts:qaAvailable?[qaSource,qaSourceSecond,qaTarget]:[]}:
@@ -98,6 +98,22 @@ try {
    assert.equal(await page.locator('.preview-pack-button').count(),0)
    await page.locator('.publishing-preview-cta small').getByText('아직 미리 볼 수 있는 카드가 없어요.',{exact:true}).waitFor();
    assert.equal(await page.locator('.preview-card.visible').count(),0);
+
+   await page.goto(root+'/#/catalog')
+   const catalogTabs=page.getByRole('group',{name:'도감 탐색 종류'})
+   assert.deepEqual(await catalogTabs.getByRole('button').allTextContents(),['오리지널','팩 둘러보기','카드찾기'])
+   assert.equal(await catalogTabs.getByRole('button',{name:'오리지널',exact:true}).getAttribute('aria-pressed'),'true')
+   await page.locator('.v16-catalog-landing .original-series-shelf').waitFor()
+   assert.equal(await page.locator('.v16-catalog-landing .original-series-shelf a').count(),3)
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+   await catalogTabs.getByRole('button',{name:'오리지널',exact:true}).focus()
+   await page.keyboard.press('Tab')
+   assert.equal(await page.evaluate(()=>document.activeElement?.textContent),'팩 둘러보기')
+   await page.keyboard.press('Enter')
+   await page.waitForURL(url=>url.hash==='#/catalog?tab=packs')
+   await page.getByText('아직 공개된 팩이 없어요.',{exact:true}).waitFor()
+   await page.reload()
+   assert.equal(await catalogTabs.getByRole('button',{name:'팩 둘러보기',exact:true}).getAttribute('aria-pressed'),'true')
    await page.goto(root+'/#/catalog?tab=cards')
    const search=page.locator('.catalog-controls input')
    await search.fill('SF01-001')
