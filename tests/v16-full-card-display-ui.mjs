@@ -17,13 +17,14 @@ try {
  const upgradeId='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
  const upgradePreview=()=>({supported:true,level:upgradeLevel,recordedLevel:upgradeLevel,suspended:false,totalAcquired:4,activeQuantity:4,usedQuantity:upgradeLevel?3:0,availableQuantity:upgradeLevel?1:4,nextCost:upgradeLevel?5:3,canUpgrade:!upgradeLevel,...(upgradeLevel?{latestActionId:upgradeId}:{})})
  const oid='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
- let historyFixture=false, historyReads=0, mailAvailable=true; let collectionMode='one', biggerCollection=[]; let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorError=false,collectorRows=false,collectorProfileReads=0,collectorName=null,qaAvailable=false,linkedFixture=false,unlinkFailure=true
+ let historyFixture=false, historyReads=0, mailAvailable=true; let collectionMode='one', biggerCollection=[]; let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorError=false,collectorRows=false,collectorProfileReads=0,collectorName=null,qaAvailable=false,qaProfileFailed=false,linkedFixture=false,unlinkFailure=true
  page.on('pageerror',error=>errors.push(error.message))
  await page.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(7)
     if(u.origin!==root)return r.abort()
     if(!u.pathname.startsWith('/api/'))return req.method()==='GET'?r.continue():r.abort()
     if(p==='/me/collector-profile'&&req.method()==='GET')collectorProfileReads++
+    if(p==='/me/qa-transfer'&&qaProfileFailed)return r.fulfill({status:503,json:{error:{code:'FIXTURE_QA_UNAVAILABLE'}}})
     if(p==='/collectors/today'&&collectorError)return r.fulfill({status:503,json:{error:{code:'FIXTURE_RANK_UNAVAILABLE'}}})
     if(req.method()!=='GET'){
       if(p==='/auth/logout'){
@@ -462,6 +463,31 @@ try {
    await page.screenshot({path:dir+'/my-'+route.replaceAll('/','-').slice(1)+'-'+width+'.png'})
   }
  }
+ for(const width of [320,390,1280]){
+   await page.setViewportSize({width,height:900})
+   await page.goto(root+'/#/accounts/linked')
+   const link=page.locator('.bank-savings-entry')
+   await link.click()
+   await page.waitForURL(u=>u.hash==='#/accounts/linked?configure=savings')
+   const panel=page.locator('.v16-savings-settings')
+   await panel.locator('.savings-role-status').waitFor()
+   assert.deepEqual(await panel.locator('dt').allTextContents(),['출금 계좌','입금 계좌'])
+   assert.deepEqual(await panel.locator('dd').allTextContents(),['선택된 계좌 없음','선택된 계좌 없음'])
+   assert.match(await panel.innerText(),/아직 실제 계좌를 연결할 수 없어요/)
+   assert.equal(await panel.locator('form,select,button').count(),0)
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+   await panel.getByRole('link',{name:'계좌 연결·관리로 돌아가기'}).click()
+   await page.waitForURL(u=>u.hash==='#/accounts/linked')
+ }
+ qaProfileFailed=true
+ await page.locator('.bank-savings-entry').click()
+ const savingsPanel=page.locator('.v16-savings-settings')
+ await savingsPanel.getByRole('alert').waitFor()
+ assert.deepEqual(await savingsPanel.locator('dd').allTextContents(),['확인할 수 없음','확인할 수 없음'])
+ qaProfileFailed=false
+ await savingsPanel.getByRole('button',{name:'계좌 정보 다시 확인'}).click()
+ await savingsPanel.getByText('선택된 계좌 없음',{exact:true}).first().waitFor()
+ assert.equal(await savingsPanel.getByRole('alert').count(),0)
  qaAvailable=true
  await page.goto(root+'/?qa-fixture=available#/packs/'+packId)
  const packButton=page.locator('.pack-open-button')
