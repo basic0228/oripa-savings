@@ -16,7 +16,9 @@ class ImportedPackAvailabilityTest {
       .withProperty("oripa.allowed-origin","https://fixture.up.railway.app")
       .withProperty("oripa.cookie-secure","true").withProperty("server.servlet.session.cookie.secure","true");
     assertFalse(new RuntimePolicy(env).importedPacksEnabled);
-    assertTrue(new RuntimePolicy(env.withProperty("oripa.imported-packs-enabled","true")).importedPacksEnabled);
+    assertFalse(new RuntimePolicy(env).importedCardsEnabled);
+    assertFalse(new RuntimePolicy(env.withProperty("oripa.imported-packs-enabled","true")).importedPacksEnabled);
+    assertTrue(new RuntimePolicy(env.withProperty("oripa.imported-cards-enabled","true")).importedPacksEnabled);
     assertTrue(new RuntimePolicy(new MockEnvironment()).importedPacksEnabled);
   }
   @Test void disablingPacksDoesNotDisableStandaloneCatalogAndCardPreview(){
@@ -39,4 +41,23 @@ class ImportedPackAvailabilityTest {
     verify(sql,never()).selectOne(eq("Catalog.pack"),any());
     verify(sql,never()).selectList(eq("Catalog.packs"),any());
   }
+  @Test void disablingImportedCardsAlsoHidesPackAndAllStandaloneDiscoveryWithoutTouchingRows(){
+    var snapshot=UUID.randomUUID();var imported=UUID.randomUUID();
+    var sql=mock(SqlSessionTemplate.class);
+    when(sql.selectOne("Catalog.snapshot")).thenReturn(obj("snapshot_id",snapshot));
+    var env=new MockEnvironment().withProperty("oripa.imported-cards-enabled","false");
+    var catalog=new CatalogController(sql,new ObjectMapper(),new RuntimePolicy(env),true);
+    var list=(Map<?,?>)catalog.cards(24,null,"fixture",null,null,null).get("data");
+    assertEquals(0,list.get("total"));assertEquals(List.of(),list.get("items"));
+    assertEquals(404,assertThrows(Api.Fault.class,()->catalog.card(imported)).status);
+    assertEquals(404,assertThrows(Api.Fault.class,()->catalog.cards(24,null,null,null,null,imported)).status);
+    assertEquals(0,((Map<?,?>)catalog.packs(24,null,null).get("data")).get("total"));
+    assertEquals(404,assertThrows(Api.Fault.class,()->catalog.pack(imported)).status);
+    assertEquals(List.of(),((Map<?,?>)catalog.filters().get("data")).get("rarities"));
+    var preview=(Map<?,?>)catalog.pool().get("data");
+    assertEquals(List.of(),preview.get("ids"));assertEquals(true,preview.get("originalsOnly"));assertEquals(false,preview.get("saved"));
+    verify(sql,never()).selectOne(anyString(),any());
+    verify(sql,never()).selectList(anyString(),any());
+  }
+
 }

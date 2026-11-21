@@ -22,6 +22,7 @@ try {
  const qaKst=new Date(Date.now()+9*3600000)
  const previousSummaryMonth=new Date(Date.UTC(qaKst.getUTCFullYear(),qaKst.getUTCMonth()-1,1)).toISOString().slice(0,7)
  page.on('pageerror',error=>errors.push(error.message))
+ let previewOriginalOnly=false, importedCardDetailReads=0
  await page.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(7)
     if(u.origin!==root)return r.abort()
@@ -64,6 +65,7 @@ try {
       permittedFixtureWrites.push(p)
     }
     if(p==='/me/transfers')historyReads++
+    if(p.startsWith('/catalog/cards/'))importedCardDetailReads++
     const value=p==='/auth/session'?{member:sessionMember,mailCapabilities:{delivery:'DISABLED',passwordReset:mailAvailable,emailVerification:mailAvailable}}:
       p==='/collectors/today'?{available:collectorAvailable,items:collectorAvailable&&collectorRows?[{rank:1,nickname:'별자리',points:7},{rank:1,nickname:'빛나무',points:7},{rank:3,nickname:collectorName??'종이별',points:5},...Array.from({length:4},(_,i)=>({rank:i+4,nickname:'Scroll fixture '+i,points:4-i}))]:[]}:
       p==='/me/collector-profile'?{available:collectorAvailable,participating:collectorName!==null,nickname:collectorName}:
@@ -71,7 +73,7 @@ try {
       p==='/catalog/filters'?{rarities:['N','R'],languages:['ko']}:
       (p==='/catalog/cards'||p==='/catalog/packs')?{items:[],total:0}:
       p==='/catalog/packs/'+packId?{id:packId,sourceRecordId:321,name:pack.name,seriesName:'검수용 원본 시리즈',boxName:'검수용 팩',cardCount:3,imageUrl:pack.imageUrl,amountKrw:1000,rewardPackId:packId,previewOnly:true}:
-      p==='/catalog/preview-pool'?{ids:[]}:
+      p==='/catalog/preview-pool'?{ids:[],originalsOnly:previewOriginalOnly}:
       p==='/me/savings-preparation'?{accounts:qaAvailable?[qaSource,qaSourceSecond,qaTarget]:[]}:
       p==='/me/accounts'?qaAvailable?[qaSource,qaSourceSecond,qaTarget]:[]:
       p==='/me/qa-transfer'?{available:qaAvailable,accountIds:qaAvailable?[qaSource.id,qaSourceSecond.id,qaTarget.id]:[]}:
@@ -107,6 +109,18 @@ try {
    assert.equal(await page.locator('.preview-pack-button').count(),0)
    await page.locator('.publishing-preview-cta small').getByText('아직 미리 볼 수 있는 카드가 없어요.',{exact:true}).waitFor();
    assert.equal(await page.locator('.preview-card.visible').count(),0);
+   previewOriginalOnly=true
+   const beforePreview=importedCardDetailReads
+   await page.goto(root+'/#/')
+   await page.reload() // Refetch the pool after switching the fixture capability.
+   await page.getByRole('button',{name:'팩 미리보기',exact:true}).click()
+   await check('[data-preview-source="original"] .springfire-card',width)
+   await page.getByRole('button',{name:'다시 미리보기',exact:true}).click()
+   await page.getByRole('button',{name:'팩 미리보기',exact:true}).click()
+   await check('[data-preview-source="original"] .springfire-card',width)
+   assert.equal(importedCardDetailReads,beforePreview)
+   previewOriginalOnly=false
+
 
    await page.goto(root+'/#/catalog')
    const catalogTabs=page.getByRole('group',{name:'도감 탐색 종류'})
