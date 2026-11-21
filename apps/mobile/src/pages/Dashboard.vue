@@ -210,17 +210,41 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
     <CollectionUpgrade v-if="serverMode&&selectedCard?.upgrade?.supported" :key="selectedCard.card.id" ref="upgradeControl" :entry="selectedCard"/>
   </template>
   <template v-else-if="route.path === '/history'">
-    <section class="v16-notebook-title"><p>저축 계좌에 입금이 확인된 금액만 합산해요. 되돌려진 이체는 합계에서 빠져요.</p></section>
-    <div class="history-controls v16-history-controls">
-      <div class="v16-month-controls" role="group" aria-label="기록 월 이동"><button class="secondary" type="button" aria-label="이전 달" @click="shiftMonth(-1)">‹</button><strong>{{visibleMonth}}</strong><button class="secondary" type="button" aria-label="다음 달" :disabled="month>=currentMonth" @click="shiftMonth(1)">›</button></div>
-      <label class="v16-month-picker"><span>월 선택</span><input type="month" v-model="month" :max="currentMonth" aria-label="월 선택"/></label>
+    <div class="record-detail-shell">
+      <section class="history-summary binder-page record-overview" aria-labelledby="record-month-summary">
+        <div>
+          <p class="eyebrow">월별 저축</p>
+          <h2 id="record-month-summary">선택한 월 합계</h2>
+          <p class="v16-savings-value" :data-kind="periodSavings.kind" role="status">{{periodSavings.text}}</p>
+          <small v-if="periodSavings.kind==='amount'">입금 완료 기준</small>
+          <p class="record-summary-note">저축 계좌에 입금이 확인된 금액만 합산해요. 되돌려진 이체는 합계에서 빠져요.</p>
+        </div>
+        <span class="record-detail-icon" aria-hidden="true"><UiIcon name="savings"/></span>
+        <div class="history-controls v16-history-controls">
+          <div class="v16-month-controls" role="group" aria-label="기록 월 이동"><button class="secondary" type="button" aria-label="이전 달" @click="shiftMonth(-1)">‹</button><strong>{{visibleMonth}}</strong><button class="secondary" type="button" aria-label="다음 달" :disabled="month>=currentMonth" @click="shiftMonth(1)">›</button></div>
+          <label class="v16-month-picker"><span>월 선택</span><input type="month" v-model="month" :max="currentMonth" aria-label="월 선택"/></label>
+        </div>
+      </section>
+      <section class="record-activity" aria-labelledby="record-activity-title" :aria-busy="dashboardState==='loading'">
+        <div class="record-activity-heading"><h2 id="record-activity-title">거래 내역</h2><p v-if="dashboardState==='ready'" class="result-count" role="status">조회 결과 {{history.length}}건</p></div>
+        <div class="chips v16-history-filters" role="group" aria-label="거래 결과 필터"><button v-for="f in historyFilters" :key="f.id" type="button" :class="{active:historyStatus===f.id}" :aria-pressed="historyStatus===f.id" @click="historyStatus=f.id">{{f.name}}</button></div>
+        <p v-if="dashboardState==='loading'" class="record-list-state" role="status">저축 기록을 불러오는 중이에요.</p>
+        <div v-else-if="dashboardState==='error'" class="record-list-state"><p>저축 기록을 불러오지 못했어요.</p><button class="secondary" type="button" @click="refreshDashboard">다시 시도</button></div>
+        <div v-else-if="!history.length" class="record-list-state">
+          <UiIcon name="history" aria-hidden="true"/>
+          <p>{{historyStatus==='전체'?'선택한 달의 저축 기록이 없어요.':'선택한 조건에 맞는 저축 기록이 없어요.'}}</p>
+          <button v-if="historyStatus!=='전체'" class="secondary" type="button" @click="historyStatus='전체'">전체 내역 보기</button>
+        </div>
+        <ul v-else class="record-timeline">
+          <li v-for="v in history" :key="v.opening.id">
+            <RouterLink :to="{path:`/transaction/${v.opening.id}`,query:safeHistoryQuery(month,historyStatus)}" class="history-row">
+              <div class="record-entry-name"><span class="badge" :class="rowState(v).toLowerCase()">{{statusText(rowState(v))}}</span><h3>{{v.opening.packName}}</h3><small>{{new Date(v.opening.createdAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}}</small><small>{{v.opening.targetSnapshot}}</small></div>
+              <span class="record-entry-total"><strong>{{money(v.opening.amountKrw)}}</strong><UiIcon name="chevron" aria-hidden="true"/></span>
+            </RouterLink>
+          </li>
+        </ul>
+      </section>
     </div>
-    <section class="history-summary binder-page"><p>선택한 월 합계</p><p class="v16-savings-value" :data-kind="periodSavings.kind" role="status">{{periodSavings.text}}</p><small v-if="periodSavings.kind==='amount'">입금 완료 기준</small></section>
-    <div class="chips v16-history-filters" role="group" aria-label="거래 결과 필터"><button v-for="f in historyFilters" :key="f.id" type="button" :class="{active:historyStatus===f.id}" :aria-pressed="historyStatus===f.id" @click="historyStatus=f.id">{{f.name}}</button></div>
-    <p v-if="dashboardState==='ready'" class="result-count" role="status">조회 결과 {{history.length}}건</p>
-    <div v-if="dashboardState==='error'" class="empty"><button class="text-link v16-text-button" type="button" @click="refreshDashboard">다시 시도</button></div>
-    <div v-else-if="dashboardState==='ready'&&!history.length" class="empty">{{historyStatus==='전체'?'선택한 달의 저축 기록이 없어요.':'선택한 조건에 맞는 저축 기록이 없어요.'}}</div>
-    <RouterLink v-for="v in dashboardState==='ready'?history:[]" :key="v.opening.id" :to="{path:`/transaction/${v.opening.id}`,query:safeHistoryQuery(month,historyStatus)}" class="history-row"><div><span class="badge" :class="rowState(v).toLowerCase()">{{statusText(rowState(v))}}</span><h3>{{v.opening.packName}}</h3><small>{{new Date(v.opening.createdAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}}</small><small>{{v.opening.targetSnapshot}}</small></div><strong>{{money(v.opening.amountKrw)}} →</strong></RouterLink>
   </template>
 </template>
 <style scoped>
@@ -232,4 +256,16 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
 
 <style scoped>
 .home-grid>.home-feature{background:linear-gradient(118deg,#f0f2e9 0%,#f8f5ed 61%,#e9edef 100%);border-color:#dce3d6;box-shadow:none;color:#293431}.home-feature .hero-copy h2{color:#293431}.home-feature .hero-copy>p,.hero-series-name{color:#71806b}.home-feature .pill{background:#f8faf0b3;border-color:#dce3d6;color:#64795a}.home-feature .hero-art::before,.home-feature .hero-art::after{display:none}.home-feature .hero-footer{border-color:#dce3d6}.home-feature .hero-footer>strong,.hero-action{color:#425c47}.home-feature .hero-footer strong>span{color:#71806b}.hero-action>span{background:#425c47}.home-grid>.summary-panel{background:linear-gradient(135deg,#edf1e5,#f7f6ed);border-color:#dce3d6}.home-grid>.summary-panel .mini-orbit{color:#d6dfc6}.pack-stage{background:linear-gradient(135deg,#f0f2e9,#f8f5ed 67%,#edf0ef)!important}.original-series-section--compact{background:#f0f2e9;border-color:#dce3d6}
+</style>
+<style scoped>
+.record-detail-shell{width:min(100%,760px);margin-inline:auto;display:grid;gap:clamp(14px,3vw,25px);color:var(--ui-ink)}
+.record-overview.history-summary{margin:0;padding:clamp(15px,3.2vw,28px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;border-color:var(--ui-border);background:var(--paper-grain),var(--ui-surface);text-align:start}
+.record-overview h2,.record-activity-heading h2{margin:0;font-size:clamp(16px,3.8vw,21px);line-height:1.35}
+.record-summary-note{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--ui-muted);word-break:keep-all}
+.record-detail-icon{display:grid;place-items:center;width:clamp(36px,9vw,55px);aspect-ratio:1;border-radius:14px;background:#f2e7c8;color:#746030}
+.record-overview .v16-history-controls{grid-column:1/-1;margin:0;padding-top:12px;border-top:1px solid var(--ui-border)}
+.record-activity{min-width:0}.record-activity-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px}.record-activity-heading .result-count{margin:0}
+.record-activity .v16-history-filters{margin:0 0 12px}.record-timeline{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.record-timeline .history-row{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}.record-entry-name{min-width:0;overflow-wrap:anywhere}.record-entry-total{display:flex;align-items:center;gap:5px;white-space:nowrap}.record-entry-total strong{font-size:clamp(12px,3.5vw,16px)}
+.record-list-state{display:grid;justify-items:center;gap:8px;padding:clamp(14px,4vw,26px);background:var(--ui-surface);border:1px dashed var(--ui-border);border-radius:14px;text-align:center;color:var(--ui-muted)}.record-list-state>p{margin:0}.record-list-state>.secondary{width:auto;min-height:44px;margin:0}
 </style>

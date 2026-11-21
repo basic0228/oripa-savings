@@ -85,7 +85,7 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
  <section class="bank-accounts v16-account-shell" :data-account-screen="route.query.configure==='savings' ? 'settings' : route.path==='/accounts' ? 'connect' : 'manage'">
   <header class="bank-heading binder-page">
    <span class="v16-account-rings" aria-hidden="true"><i></i><i></i></span>
-   <div><p class="eyebrow">나의 계좌</p><p>{{state?.accounts.length?'연결한 계좌를 한눈에 확인하고 관리해요.':'내 계좌를 연결하고, 필요한 정보를 확인해요.'}}</p></div>
+   <div><p class="eyebrow">나의 계좌</p><h2>연결한 계좌</h2><p>{{state?.accounts.length?'조회할 계좌를 고르거나 연결 상태를 관리해요.':'계좌 연결 상태와 이용 가능한 기능을 확인해요.'}}</p></div>
    <img class="v16-account-moa" src="/assets/brand/moa.webp" width="72" height="72" alt=""/>
    <button v-if="state?.available&&state.accounts.length" class="primary bank-add" @click="connect" :disabled="busy||loading" :aria-busy="connecting"><UiIcon name="plus"/>{{connecting?'인증 화면 여는 중…':'계좌 추가하기'}}</button>
   </header>
@@ -95,8 +95,8 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
   <OwnedSavingsSettings v-if="!simulationControlsEnabled&&route.query.configure==='savings'" />
   <SavingsAccountSettings v-if="simulationControlsEnabled && state" :state="state" :busy="busy"/>
   <div v-if="loading" role="status" class="bank-loading"><span>연결한 계좌를 확인하고 있어요.</span><div aria-hidden="true" class="bank-skeleton-grid"><div v-for="n in 2" :key="n"><i></i><i></i><i></i></div></div></div>
-  <div v-else-if="loadError" class="bank-empty"><h2>연결 계좌를 불러오지 못했어요.</h2><p role="alert">{{loadError}}</p><button class="secondary" @click="retryLoad">다시 시도</button></div>
-  <div v-else-if="state&&!state.available" class="bank-empty bank-unavailable"><span class="bank-empty-icon" aria-hidden="true"><UiIcon name="accounts"/></span><h2>실제 계좌 연결을 준비하고 있어요.</h2><p>계좌 연결이 가능해지면 여기에서 안내할게요.</p></div>
+  <div v-else-if="loadError" class="bank-empty bank-state-panel" aria-labelledby="bank-load-error"><span class="bank-empty-icon" aria-hidden="true"><UiIcon name="accounts"/></span><h2 id="bank-load-error">연결 계좌를 불러오지 못했어요.</h2><p role="alert">{{loadError}}</p><button class="secondary" @click="retryLoad">다시 시도</button></div>
+  <div v-else-if="state&&!state.available" class="bank-empty bank-unavailable bank-state-panel" aria-labelledby="bank-unavailable-title"><span class="bank-empty-icon" aria-hidden="true"><UiIcon name="accounts"/></span><h2 id="bank-unavailable-title">실제 계좌 연결을 준비하고 있어요.</h2><p>계좌 연결이 가능해지면 여기에서 안내할게요.</p></div>
   <template v-else-if="state">
    <section v-if="!state.accounts.length" class="bank-empty bank-register" aria-labelledby="bank-register-title">
     <div class="bank-welcome-art" aria-hidden="true"><span class="bank-welcome-orbit"></span><span class="bank-welcome-card"><UiIcon name="accounts"/><i></i><i></i></span><span class="bank-welcome-check"><UiIcon name="check"/></span></div>
@@ -148,7 +148,7 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
       <div v-if="state.transferConsentEnabled&&(!selected.transferAgreed||(registration&&!registration.transferAgreed))" class="bank-consent-guide"><div><strong>출금 동의가 필요해요.</strong><p>금융결제원에서 같은 계좌를 선택하고 출금에 동의해 주세요. 인증 갱신만으로는 동의가 추가되지 않아요.</p></div><button class="secondary" :disabled="busy" @click="connect">출금 동의하기 ↗</button></div>
       <p v-if="!registration" class="bank-query-placeholder">등록·동의 확인을 누르면 최신 정보가 표시돼요.</p>
      </div>
-     <p v-if="queryError" role="alert" class="alert">{{queryError}}</p><p v-if="queryBusy" role="status" class="bank-inquiry__note">선택한 계좌 정보를 확인하고 있어요.</p><p class="bank-inquiry__note bank-query-footnote">조회 정보는 모의저축 합계나 카드 보상에 포함되지 않아요.</p>
+     <p v-if="queryError" role="alert" class="alert">{{queryError}}</p><p v-if="queryBusy" role="status" class="bank-inquiry__note">선택한 계좌 정보를 확인하고 있어요.</p><p class="bank-inquiry__note bank-query-footnote">조회한 정보는 앱의 저축 기록이나 카드 보상에 반영되지 않아요.</p>
     </section>
     <section v-else class="bank-inquiry bank-inquiry-empty binder-page"><UiIcon name="accounts"/><h2>{{!selected?'계좌를 선택해 주세요.':'계좌 정보를 준비하고 있어요.'}}</h2><p>{{!selected?'내 계좌에서 조회할 계좌를 고르면 잔액과 거래내역을 확인할 수 있어요.':'번호 표시와 조회 설정을 확인한 뒤 이용할 수 있어요.'}}</p></section>
     </div>
@@ -319,4 +319,12 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
 @media(max-width:600px){.bank-heading{position:static;flex-direction:column;align-items:stretch;gap:18px;margin-bottom:18px}.bank-heading:has(.bank-add) h1{padding-right:0;font-size:29px;letter-spacing:-1.2px}.bank-heading h1{font-size:29px}.bank-heading .bank-add{position:static;inset:auto;align-self:flex-start;min-width:0;min-height:44px;margin:0;padding:10px 16px;font-size:13px;border-radius:10px}.bank-heading p:last-child{font-size:13px}.bank-context{flex-direction:row;align-items:center;gap:8px;padding-bottom:18px;margin-bottom:22px}.bank-readonly{font-size:11px;line-height:1.8}.bank-readonly .ui-icon{display:none}.bank-list-head{flex-direction:row;align-items:center;gap:10px;margin-bottom:14px}.bank-list-head>div:first-child{flex:1;flex-basis:auto}.bank-list-title{font-size:18px}.bank-tools summary{font-size:12px}.bank-account-grid{grid-template-columns:minmax(0,1fr);gap:12px}.bank-account{padding:18px;border-radius:14px}.bank-account h3{font-size:16px}.bank-account__head{flex-wrap:nowrap}.bank-account__head p{font-size:12px}.bank-badge{font-size:10px;margin-left:0}.bank-mask{font-size:21px;margin-top:12px}.bank-account__actions{margin-top:12px;gap:16px}.bank-account__actions>.secondary{font-size:12px;min-height:44px}.bank-inquiry{padding:22px;border-radius:18px}.bank-inquiry h2{font-size:23px}.bank-query-tabs{margin-top:22px}.bank-query-tabs button{font-size:12px;padding:10px 6px}.bank-query-panel{padding-top:22px}.bank-query-heading{align-items:flex-start;gap:12px}.bank-query-heading h3{font-size:16px}.bank-query-heading p{font-size:12px}.bank-query-heading>.secondary{min-width:0;min-height:44px;font-size:12px;padding:10px 12px}.bank-balance{grid-template-columns:minmax(0,1fr);padding:20px}.bank-balance>div+div{padding-top:16px;border-top:1px solid #e1e6d9}.bank-inquiry__form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.bank-inquiry__form label:has(input[type=date]){grid-column:1/-1}.bank-inquiry__form input,.bank-inquiry__form select{padding:10px 8px}.bank-inquiry__form .primary{font-size:12px}.bank-registration-info{padding:16px;gap:20px 12px}.bank-registration-info dd{font-size:13px}.bank-query-empty{min-height:130px}.bank-transactions li{gap:10px}.bank-transactions strong{font-size:13px}.bank-transactions small{font-size:11px}.bank-list-hint,.bank-query-footnote{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.bank-account{transition:none}}
 .bank-heading .bank-add{color:#fff}.bank-list-head:has(.bank-renew-button){flex-direction:row;align-items:center}.bank-list-head:has(.bank-renew-button)>div:first-child{flex:1;flex-basis:auto}
+</style>
+<style scoped>
+.bank-heading h2{margin:0 0 4px;font-size:clamp(17px,4.5vw,24px);line-height:1.35;color:var(--ui-ink)}
+.bank-heading .v16-account-moa{flex:none}
+.bank-state-panel{width:min(100%,660px);margin-inline:auto;background:var(--paper-grain),var(--ui-surface);border-color:var(--ui-border);padding:clamp(14px,4vw,28px);text-align:center}
+.bank-state-panel h2,.bank-state-panel p{overflow-wrap:anywhere;word-break:keep-all}
+.bank-state-panel .secondary{width:auto;max-width:100%;min-height:44px;margin-inline:auto}
+@media(max-width:390px){.bank-heading .v16-account-moa{width:46px;height:46px}.bank-heading h2{word-break:keep-all}}
 </style>

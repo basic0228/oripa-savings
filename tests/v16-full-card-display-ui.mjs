@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
-const root='http://127.0.0.1:5196', dir='test-results/v16-portraits'
+const root=process.env.ORIPA_UI_BASE_URL??'http://127.0.0.1:5196', dir='test-results/v16-portraits'
 await fs.mkdir(dir,{recursive:true})
 const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true})
 try {
@@ -17,12 +17,13 @@ try {
  const upgradeId='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
  const upgradePreview=()=>({supported:true,level:upgradeLevel,recordedLevel:upgradeLevel,suspended:false,totalAcquired:4,activeQuantity:4,usedQuantity:upgradeLevel?3:0,availableQuantity:upgradeLevel?1:4,nextCost:upgradeLevel?5:3,canUpgrade:!upgradeLevel,...(upgradeLevel?{latestActionId:upgradeId}:{})})
  const oid='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
- let historyFixture=false, historyReads=0, mailAvailable=true; let collectionMode='one', biggerCollection=[]; let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorError=false,collectorRows=false,collectorName=null,qaAvailable=false,linkedFixture=false,unlinkFailure=true
+ let historyFixture=false, historyReads=0, mailAvailable=true; let collectionMode='one', biggerCollection=[]; let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorError=false,collectorRows=false,collectorProfileReads=0,collectorName=null,qaAvailable=false,linkedFixture=false,unlinkFailure=true
  page.on('pageerror',error=>errors.push(error.message))
  await page.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(7)
     if(u.origin!==root)return r.abort()
     if(!u.pathname.startsWith('/api/'))return req.method()==='GET'?r.continue():r.abort()
+    if(p==='/me/collector-profile'&&req.method()==='GET')collectorProfileReads++
     if(p==='/collectors/today'&&collectorError)return r.fulfill({status:503,json:{error:{code:'FIXTURE_RANK_UNAVAILABLE'}}})
     if(req.method()!=='GET'){
       if(p==='/auth/logout'){
@@ -55,7 +56,7 @@ try {
     }
     if(p==='/me/transfers')historyReads++
     const value=p==='/auth/session'?{member:sessionMember,mailCapabilities:{delivery:'DISABLED',passwordReset:mailAvailable,emailVerification:mailAvailable}}:
-      p==='/collectors/today'?{available:collectorAvailable,items:collectorAvailable&&collectorRows?[{rank:1,nickname:'별자리',points:7},{rank:1,nickname:'빛나무',points:7},{rank:3,nickname:collectorName??'종이별',points:5}]:[]}:
+      p==='/collectors/today'?{available:collectorAvailable,items:collectorAvailable&&collectorRows?[{rank:1,nickname:'별자리',points:7},{rank:1,nickname:'빛나무',points:7},{rank:3,nickname:collectorName??'종이별',points:5},...Array.from({length:4},(_,i)=>({rank:i+4,nickname:'Scroll fixture '+i,points:4-i}))]:[]}:
       p==='/me/collector-profile'?{available:collectorAvailable,participating:collectorName!==null,nickname:collectorName}:
       p==='/me/bank-links'?linkedState():
       p==='/catalog/filters'?{rarities:['N','R'],languages:['ko']}:
@@ -394,19 +395,57 @@ try {
  await page.locator('.collector-panel').first().getByRole('button').click()
  await page.locator('.collector-empty').waitFor()
 
- await page.locator('#collector-nickname').fill('수집연습')
- assert.equal(await page.getByRole('button',{name:'순위 공개하기'}).isDisabled(),true)
- await page.locator('.collector-page input[type=checkbox]').check()
- await page.getByRole('button',{name:'순위 공개하기'}).click()
- await page.getByText('순위 공개 설정을 저장했어요.',{exact:true}).waitFor()
- await page.getByText('오늘은 아직 순위가 없어요.',{exact:true}).waitFor()
+ assert.equal(collectorProfileReads,0)
+ assert.equal(await page.locator('.collector-page #collector-nickname').count(),0)
+ await page.goto(root+'/#/account/security')
+ await page.locator('.account-collector-settings summary').waitFor()
+ assert.equal(await page.locator('#collector-nickname').count(),0)
+ await page.locator('.account-collector-settings summary').click()
+ await page.locator('#collector-nickname').fill('FixtureOwner')
+ const settings=page.locator('.account-collector-settings')
+ assert.equal(await settings.locator('button.primary').isDisabled(),true)
+ await settings.locator('input[type=checkbox]').check()
+ await settings.locator('button.primary').click()
+ await settings.locator('.collector-profile-state').waitFor()
+ await page.waitForFunction(()=>document.querySelectorAll('.account-collector-settings .collector-actions button').length===2)
+ assert.equal(collectorName,'FixtureOwner')
  collectorRows=true
- await page.getByRole('button',{name:'첫 페이지 / 새로고침',exact:true}).click()
- await page.getByText('수집연습',{exact:true}).waitFor()
- assert.deepEqual(await page.locator('.collector-page tbody tr td:first-child').allTextContents(),['1위','1위','3위'])
- await page.getByRole('button',{name:'공개 끄기',exact:true}).click()
- await page.getByText('순위 공개를 껐어요.',{exact:true}).waitFor()
+ await page.goto(root+'/#/collectors/today')
+ await page.getByText('FixtureOwner',{exact:true}).waitFor()
+ assert.equal(await page.locator('.collector-page #collector-nickname').count(),0)
+ assert.equal(await page.locator('.collector-promotion .original-series-link').count(),3)
+ assert.equal(await page.locator('.collector-page tbody tr').count(),7)
+ for(const width of [320,390,1280]){
+   await page.setViewportSize({width,height:900})
+   const scroller=page.locator('.collector-table-window.is-scrollable')
+   const markers=await scroller.evaluate(el=>{
+    const rows=[...el.querySelectorAll('tbody tr')],bounds=el.getBoundingClientRect()
+    el.scrollTop=0
+    return {fifth:rows[4].getBoundingClientRect().bottom-bounds.bottom,sixth:rows[5].getBoundingClientRect().top-bounds.bottom,overflow:el.scrollHeight>el.clientHeight}
+   })
+   assert.ok(markers.fifth<=1&&markers.sixth>=-1&&markers.overflow,JSON.stringify({width,...markers}))
+   await scroller.focus()
+   await page.keyboard.press('End')
+   await page.waitForFunction(()=>document.querySelector('.collector-table-window').scrollTop>0)
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ }
+ await page.goto(root+'/#/account/security')
+ await page.locator('.account-collector-settings summary').click()
+ await page.locator('.account-collector-settings .collector-actions button[type=button]').click()
+ await page.waitForFunction(()=>document.querySelector('.account-collector-settings input[type=checkbox]'))
  assert.equal(collectorName,null)
+ for(const width of [320,390,1280]){
+  await page.setViewportSize({width,height:900})
+  for(const [route,selector] of [['/history','.record-overview'],['/accounts/linked','.bank-state-panel'],['/account/security','.v16-security-heading']]){
+   await page.goto(root+'/#'+route)
+   await page.locator(selector).waitFor()
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),route+' overflow at '+width)
+   if(route==='/history')assert.equal(await page.locator('input[type=month]').count(),1)
+   if(route==='/accounts/linked')assert.equal(await page.locator('.bank-register button,.bank-add').count(),0)
+   if(route==='/account/security')assert.equal(await page.locator('.v16-security-email strong').textContent(),member.email)
+   await page.screenshot({path:dir+'/my-'+route.replaceAll('/','-').slice(1)+'-'+width+'.png'})
+  }
+ }
  qaAvailable=true
  await page.goto(root+'/?qa-fixture=available#/packs/'+packId)
  const packButton=page.locator('.pack-open-button')
