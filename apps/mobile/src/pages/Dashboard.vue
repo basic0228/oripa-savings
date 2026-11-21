@@ -10,7 +10,8 @@ import { binderPage,binderPageSize,createBinderPockets } from '../data/collectio
 import PackShowcase from '../components/PackShowcase.vue'
 import FirstPackPreview from '../components/FirstPackPreview.vue'
 import { statusText, transferDisplayKey } from '../api/ux-copy.js'
-import { serverMode, useDemo } from '../stores/demo.js'
+import { api, serverMode, useDemo } from '../stores/demo.js'
+import { ServerSavingsApi } from '../api/server.js'
 import { kstMonth, summary } from '../api/mock.js'
 import { useAuth } from '../stores/auth.js'
 import { loginLocation, safeHistoryQuery } from '../api/navigation.js'
@@ -65,13 +66,14 @@ const collectionPageCount=computed(()=>Math.max(1,Math.ceil(binderItems.value.le
 const collectionPageItems=computed(()=>binderPage(binderItems.value,Math.min(collectionPage.value,collectionPageCount.value)))
 watch(collectionPageCount,value=>{collectionPage.value=Math.min(collectionPage.value,value)})
 const historyFilters=[{id:'전체',name:'전체'},{id:'COMPLETE',name:'완료'},{id:'PENDING',name:'확인 중'},{id:'FAILED',name:'실패'}]
+const historyTimestamp=(v:OpeningView)=>v.transfer.status==='SUCCEEDED'&&v.opening.transferSucceededAt?v.opening.transferSucceededAt:v.opening.createdAt
 const history = computed(() => store.history.filter(v => {
- if(kstMonth(v.opening.createdAt)!==month.value)return false
+ if(kstMonth(historyTimestamp(v))!==month.value)return false
  if(historyStatus.value==='COMPLETE')return v.transfer.status==='SUCCEEDED'
  if(historyStatus.value==='PENDING')return ['CREATED','REQUESTED','PROCESSING','UNKNOWN','DEBIT_ONLY'].includes(v.transfer.status)||['CREATED','REQUESTED','PROCESSING','UNKNOWN'].includes(v.opening.status)
  if(historyStatus.value==='FAILED')return ['FAILED','REVERSED'].includes(v.transfer.status)||['FAILED','REVERSED'].includes(v.opening.status)
  return true
-}))
+}).sort((a,b)=>Date.parse(historyTimestamp(b))-Date.parse(historyTimestamp(a))))
 const allOriginalIds=computed(()=>new Set(originalSeries.flatMap(s=>s.cards.map(c=>c.id))))
 const allOriginalOwned=computed(()=>new Set(store.collection.filter(c=>c.count>0&&c.card.originalArt&&allOriginalIds.value.has(c.card.originalArt.id)).map(c=>c.card.originalArt!.id)).size)
 const visibleMonth=computed(()=>{const [y,m]=month.value.split('-');return y&&m?`${y}년 ${Number(m)}월`:'월 선택'})
@@ -94,12 +96,37 @@ async function refreshDashboard(){
  finally{if(run===dashboardRun)catalogPending.value=false}
 }
 watch(()=>auth.member?.id,()=>void refreshDashboard(),{immediate:true})
+const savingsRequest=ref<'loading'|'ready'|'unavailable'|'error'>('loading')
+const savingsTotals=ref<{month:string;totalKrw:number;monthlyKrw:number}>()
+let savingsRun=0
+async function loadSavingsSummary(){
+ const run=++savingsRun,id=auth.member?.id,path=route.path
+ savingsTotals.value=undefined
+ if(!id||!(api instanceof ServerSavingsApi)||!['/','/my','/history'].includes(path))return
+ const requested=path==='/history'?month.value:currentMonth
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(requested)){savingsRequest.value='unavailable';return}
+ savingsRequest.value='loading'
+ try{
+  const {data}=await api.confirmedSavingsSummary(requested)
+  if(run!==savingsRun||id!==auth.member?.id)return
+  if(data.month!==requested){savingsRequest.value='error';return}
+  if(data.state==='UNAVAILABLE'){savingsRequest.value='unavailable';return}
+  if(data.state!=='READY'||!Number.isSafeInteger(data.totalKrw)||!Number.isSafeInteger(data.monthlyKrw)||data.monthlyKrw<0||data.monthlyKrw>data.totalKrw){savingsRequest.value='error';return}
+  savingsTotals.value=data;savingsRequest.value='ready'
+ }catch{if(run===savingsRun&&id===auth.member?.id)savingsRequest.value='error'}
+}
+watch([()=>auth.member?.id,()=>route.path,month],()=>void loadSavingsSummary(),{immediate:true})
+const retryDashboard=()=>{void refreshDashboard();void loadSavingsSummary()}
+const displayedMonthly=computed(()=>serverMode?savingsTotals.value?.monthlyKrw??0:store.monthly)
 function savingsStatus(period?:string){
  if(!personal.value)return {kind:'guest',text:'로그인 후 확인'}
+ if(serverMode&&savingsRequest.value==='loading')return {kind:'loading',text:'저축 기록 확인 중'}
+ if(serverMode&&savingsRequest.value==='error')return {kind:'error',text:'저축 기록을 불러오지 못했어요'}
+ if(serverMode&&savingsTotals.value&&(!period||period===savingsTotals.value.month))return {kind:'amount',text:money(period?savingsTotals.value.monthlyKrw:savingsTotals.value.totalKrw)}
  if(dashboardState.value==='loading')return {kind:'loading',text:'저축 기록 확인 중'}
  if(dashboardState.value==='error')return {kind:'error',text:'저축 기록을 불러오지 못했어요'}
- if(simulationControlsEnabled)return {kind:'amount',text:money(period?summary(store.history,period):store.total)}
- const complete=store.history.some(v=>v.transfer.status==='SUCCEEDED'&&(!period||!v.opening.transferSucceededAt||kstMonth(v.opening.transferSucceededAt)===period))
+ if(!serverMode&&simulationControlsEnabled)return {kind:'amount',text:money(period?summary(store.history,period):store.total)}
+ const complete=store.history.some(v=>v.transfer.status==='SUCCEEDED'&&(!period||!!v.opening.transferSucceededAt&&kstMonth(v.opening.transferSucceededAt)===period))
  return complete?{kind:'unavailable',text:'저축액 집계 준비 중'}:{kind:'empty',text:'입금이 확인된 기록 없음'}
 }
 const homeSavings=computed(()=>savingsStatus(currentMonth))
@@ -118,7 +145,7 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
       <span class="binder-tab" aria-hidden="true"><UiIcon name="savings"/></span>
       <div><h1 id="monthly-title">이번 달 저축액</h1>
         <p class="v16-savings-value" :data-kind="homeSavings.kind" role="status">{{homeSavings.text}}</p>
-        <button v-if="homeSavings.kind==='error'" type="button" class="text-link v16-text-button" @click="refreshDashboard">다시 시도</button>
+        <button v-if="homeSavings.kind==='error'" type="button" class="text-link v16-text-button" @click="retryDashboard">다시 시도</button>
         <RouterLink v-else :to="personal?'/history':loginLocation('/history')" class="text-link">저축 기록 보기 <UiIcon name="chevron"/></RouterLink>
       </div>
       <img src="/assets/brand/moa.webp" width="132" height="132" alt=""/>
@@ -162,7 +189,7 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
     <section class="my-summary v16-month binder-page">
       <span class="binder-tab" aria-hidden="true"><UiIcon name="savings"/></span>
       <div><h2>지금까지 쌓은 저축액</h2><p class="v16-savings-value" :data-kind="overallSavings.kind" role="status">{{overallSavings.text}}</p>
-        <p v-if="overallSavings.kind==='amount'">이번 달 {{money(store.monthly)}}</p>
+        <p v-if="overallSavings.kind==='amount'">이번 달 {{money(displayedMonthly)}}</p>
         <button v-if="overallSavings.kind==='error'" type="button" class="text-link v16-text-button" @click="refreshDashboard">다시 시도</button>
       </div><img src="/assets/brand/moa.webp" width="132" height="132" alt=""/>
     </section>
@@ -238,7 +265,7 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
         <ul v-else class="record-timeline">
           <li v-for="v in history" :key="v.opening.id">
             <RouterLink :to="{path:`/transaction/${v.opening.id}`,query:safeHistoryQuery(month,historyStatus)}" class="history-row">
-              <div class="record-entry-name"><span class="badge" :class="rowState(v).toLowerCase()">{{statusText(rowState(v))}}</span><h3>{{v.opening.packName}}</h3><small>{{new Date(v.opening.createdAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}}</small><small>{{v.opening.targetSnapshot}}</small></div>
+              <div class="record-entry-name"><span class="badge" :class="rowState(v).toLowerCase()">{{statusText(rowState(v))}}</span><h3>{{v.opening.packName}}</h3><small>{{new Date(historyTimestamp(v)).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}}</small><small>{{v.opening.targetSnapshot}}</small></div>
               <span class="record-entry-total"><strong>{{money(v.opening.amountKrw)}}</strong><UiIcon name="chevron" aria-hidden="true"/></span>
             </RouterLink>
           </li>

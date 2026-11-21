@@ -37,6 +37,9 @@ export class ServerSavingsApi implements SavingsApi {
     const result = await this.request<Grant | { openingStatus: string }>(`/openings/${id}/result`)
     return { ...result, data: 'openingStatus' in result.data ? null : result.data }
   }
+  confirmedSavingsSummary(month:string) {
+    return this.request<{state:'UNAVAILABLE';month:string}|{state:'READY';month:string;totalKrw:number;monthlyKrw:number}>('/me/savings-summary?month='+encodeURIComponent(month))
+  }
   listHistory() { return this.all<OpeningView>('/me/transfers') }
   listCollection() { return this.all<CollectionEntry>('/me/collection') }
   reveal(id: string) { return this.request<OpeningView>(`/openings/${id}/revealed`, {}) }

@@ -69,6 +69,10 @@ class PublicSecurityPostgresTest {
     mvc.perform(publicGet(board).session(session)).andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store"))
       .andExpect(jsonPath("$.data.available").value(true)).andExpect(jsonPath("$.data.items").isEmpty())
       .andExpect(jsonPath("$.data.nickname").doesNotExist());
+    mvc.perform(publicGet("/api/v1/me/savings-summary")).andExpect(status().isUnauthorized());
+    mvc.perform(publicGet("/api/v1/me/savings-summary").session(session)).andExpect(status().isOk())
+      .andExpect(jsonPath("$.data.state").value("UNAVAILABLE"))
+      .andExpect(jsonPath("$.data.totalKrw").doesNotExist()).andExpect(jsonPath("$.data.monthlyKrw").doesNotExist());
     mvc.perform(publicGet("/api/v1/me/qa-transfer").session(session)).andExpect(status().isOk())
       .andExpect(jsonPath("$.data.available").value(false)).andExpect(jsonPath("$.data.accountIds").isEmpty());
     mvc.perform(publicPost(profile).session(session).cookie(csrf).header("X-ORIPA-CSRF",csrf.getValue())

@@ -35,6 +35,14 @@ class Controller {
   @GetMapping("/openings/{id}") Map<String,Object> opening(@PathVariable UUID id){return ok(ledger.view(id));}
   @GetMapping("/openings/{id}/result") ResponseEntity<?> result(@PathVariable UUID id){Map<String,Object> v=ledger.view(id);Object grant=v.get("grant");return ResponseEntity.status(grant==null?202:200).body(ok(grant==null?obj("openingId",id,"openingStatus",v.get("openingStatus"),"nextAction",v.get("nextAction")):grant));}
   @PostMapping("/openings/{id}/revealed") Map<String,Object> revealed(@PathVariable UUID id,@RequestBody Map<String,Object> body){empty(body);return ok(ledger.reveal(id));}
+  @GetMapping("/me/savings-summary") Map<String,Object> savingsSummary(@RequestParam(required=false)String month){
+    UUID owner=user();
+    String selected=month==null?java.time.YearMonth.now(java.time.ZoneId.of("Asia/Seoul")).toString():month;
+    String[] bounds=Models.monthBounds(selected);
+    if(policy.publicMode)return ok(obj("state","UNAVAILABLE","month",selected));
+    var totals=ledger.db.one("totals",obj("user",owner,"start",bounds[0],"end",bounds[1]));
+    return ok(obj("state","READY","month",selected,"totalKrw",totals.get("total"),"monthlyKrw",totals.get("monthly")));
+  }
   @GetMapping("/me/transfers") Map<String,Object> transfers(@RequestParam(required=false)String month,@RequestParam(required=false)String status,@RequestParam(required=false)String cursor,@RequestParam(defaultValue="20")int limit){return ok(ledger.history(month,status,cursor,limit));}
   @GetMapping("/me/collection") Map<String,Object> collection(@RequestParam(required=false)UUID packId,@RequestParam(required=false)String rarity,@RequestParam(required=false)String cursor,@RequestParam(defaultValue="20")int limit){
     bounds(limit);UUID after=cursor==null?null:cursorId(cursor);

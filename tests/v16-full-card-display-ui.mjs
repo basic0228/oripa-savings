@@ -18,6 +18,9 @@ try {
  const upgradePreview=()=>({supported:true,level:upgradeLevel,recordedLevel:upgradeLevel,suspended:false,totalAcquired:4,activeQuantity:4,usedQuantity:upgradeLevel?3:0,availableQuantity:upgradeLevel?1:4,nextCost:upgradeLevel?5:3,canUpgrade:!upgradeLevel,...(upgradeLevel?{latestActionId:upgradeId}:{})})
  const oid='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
  let historyFixture=false, historyReads=0, mailAvailable=true; let collectionMode='one', biggerCollection=[]; let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorError=false,collectorRows=false,collectorProfileReads=0,collectorName=null,qaAvailable=false,qaProfileFailed=false,linkedFixture=false,unlinkFailure=true
+ let canonicalSummaryReady=false,canonicalSummaryReads=[]
+ const qaKst=new Date(Date.now()+9*3600000)
+ const previousSummaryMonth=new Date(Date.UTC(qaKst.getUTCFullYear(),qaKst.getUTCMonth()-1,1)).toISOString().slice(0,7)
  page.on('pageerror',error=>errors.push(error.message))
  await page.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(7)
@@ -25,6 +28,11 @@ try {
     if(!u.pathname.startsWith('/api/'))return req.method()==='GET'?r.continue():r.abort()
     if(p==='/me/collector-profile'&&req.method()==='GET')collectorProfileReads++
     if(p==='/me/qa-transfer'&&qaProfileFailed)return r.fulfill({status:503,json:{error:{code:'FIXTURE_QA_UNAVAILABLE'}}})
+    if(p==='/me/savings-summary'){
+      const month=u.searchParams.get('month');canonicalSummaryReads.push(month);
+      const data=canonicalSummaryReady?{state:'READY',month,totalKrw:3000,monthlyKrw:month===previousSummaryMonth?1000:2000}:{state:'UNAVAILABLE',month}
+      return r.fulfill({json:{meta:{mode:'MOCK',realMoneyMoved:false,memberId:member.id},data}})
+    }
     if(p==='/collectors/today'&&collectorError)return r.fulfill({status:503,json:{error:{code:'FIXTURE_RANK_UNAVAILABLE'}}})
     if(req.method()!=='GET'){
       if(p==='/auth/logout'){
@@ -488,6 +496,18 @@ try {
  await savingsPanel.getByRole('button',{name:'계좌 정보 다시 확인'}).click()
  await savingsPanel.getByText('선택된 계좌 없음',{exact:true}).first().waitFor()
  assert.equal(await savingsPanel.getByRole('alert').count(),0)
+ canonicalSummaryReady=true
+ await page.goto(root+'/?canonical-ready=1#/')
+ await page.locator('.v16-month').getByText('2,000원',{exact:true}).waitFor()
+ await page.goto(root+'/?canonical-ready=2#/history?month='+previousSummaryMonth)
+ await page.locator('.record-overview').getByText('1,000원',{exact:true}).waitFor()
+ assert.equal(canonicalSummaryReads.at(-1),previousSummaryMonth)
+ await page.goto(root+'/?canonical-ready=3#/my')
+ await page.getByText('3,000원',{exact:true}).first().waitFor()
+ canonicalSummaryReady=false
+ await page.goto(root+'/?canonical-unavailable=1#/')
+ await page.locator('.v16-month [data-kind=empty],.v16-month [data-kind=unavailable]').waitFor()
+ assert.equal(await page.locator('.v16-month [data-kind=amount]').count(),0)
  qaAvailable=true
  await page.goto(root+'/?qa-fixture=available#/packs/'+packId)
  const packButton=page.locator('.pack-open-button')
