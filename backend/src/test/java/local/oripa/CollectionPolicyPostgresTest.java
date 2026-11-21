@@ -104,6 +104,26 @@ class CollectionPolicyPostgresTest {
   assertEquals(List.of(obj("rank",1,"nickname","Fixture Two","points",6),obj("rank",2,"nickname","Fixture Three","points",5)),third.get(today).data().get("items"));
  }
 
+ @Test void preRegisteredSyntheticRolesUseExistingOwnerOnlyReadPaths()throws Exception{
+  UUID expectedSource=source,expectedTarget=target;
+  AuthClient original=client;
+  jdbc.update("INSERT INTO qa_transfer_account(account_id) VALUES (?),(?)",expectedSource,expectedTarget);
+  assertEquals(401,new AuthClient(http.getRootUri(),json).get("/me/savings-preparation").status());
+  var preparation=original.get("/me/savings-preparation");
+  assertEquals(200,preparation.status());
+  var rows=(List<Map<String,Object>>)preparation.data().get("accounts");
+  var qa=original.get("/me/qa-transfer");
+  assertEquals(true,qa.data().get("available"));
+  assertEquals(Set.of(expectedSource.toString(),expectedTarget.toString()),new HashSet<>((List<String>)qa.data().get("accountIds")));
+  assertTrue(rows.stream().anyMatch(row->expectedSource.toString().equals(row.get("id"))&&"SOURCE".equals(row.get("role"))));
+  assertTrue(rows.stream().anyMatch(row->expectedTarget.toString().equals(row.get("id"))&&"TARGET".equals(row.get("role"))&&"ELIGIBLE".equals(row.get("depositCapability"))));
+  member();
+  var stranger=client.get("/me/savings-preparation");
+  assertFalse(stranger.data().toString().contains(expectedSource.toString()));
+  assertFalse(stranger.data().toString().contains(expectedTarget.toString()));
+  assertEquals(List.of(),client.get("/me/qa-transfer").data().get("accountIds"));
+ }
+
  @Test void twoOwnedEnrolledAccountsUseTheSuccessfulIsolatedPathOnly()throws Exception{
   final String endpoint="/me/qa-transfer/opening";
   UUID requestId=UUID.randomUUID();
