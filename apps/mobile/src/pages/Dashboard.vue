@@ -215,7 +215,6 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
       <article v-for="pocket in collectionPageItems" :key="pocket.key" class="v16-pocket" :data-pocket="pocket.kind" :data-pocket-key="pocket.key">
         <button v-if="pocket.kind==='owned'" type="button" class="card-open v16-pocket-button" @click="openCard(pocket.entry)" :aria-label="pocket.entry.card.name+' 카드 상세 보기'">
           <span class="v16-pocket-face"><GeoCard :card="pocket.entry.card" :effect-level="pocket.entry.upgrade?.level" /></span>
-          <span class="v16-pocket-caption"><strong>{{pocket.entry.card.name}} <small>×{{pocket.entry.count}}</small></strong><small>{{pocket.entry.card.rarity}}</small></span>
         </button>
         <div v-else class="v16-pocket-blank" :aria-hidden="pocket.kind==='empty'?'true':undefined">
           <span class="v16-pocket-face"><UiIcon name="savings" aria-hidden="true"/></span>

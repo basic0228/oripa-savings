@@ -272,16 +272,13 @@
 .collection-book.binder-page .v16-pocket-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 3px;min-width:0}
 .collection-book.binder-page::after{background:var(--binding-loop) left 16% / 18px 16px no-repeat,var(--binding-loop) left 39% / 18px 16px no-repeat,var(--binding-loop) left 62% / 18px 16px no-repeat,var(--binding-loop) left 85% / 18px 16px no-repeat}
 .collection-book .v16-pocket{min-width:0;display:grid;align-content:stretch;padding:4px;border:1px solid #c1d6e8;border-radius:9px;background:#faf5e8;box-shadow:0 2px 0 #d6e4ed}
-.collection-book .v16-pocket-button,.collection-book .v16-pocket-blank{display:grid;grid-template-rows:auto minmax(38px,auto);gap:3px;align-content:start;align-items:start;min-width:0;width:100%;padding:0;margin:0;text-align:center;border:0;border-radius:6px;background:transparent;color:var(--ui-ink)}
+.collection-book .v16-pocket-button,.collection-book .v16-pocket-blank{display:grid;align-content:start;align-items:start;min-width:0;width:100%;padding:0;margin:0;text-align:center;border:0;border-radius:6px;background:transparent;color:var(--ui-ink)}
 .collection-book .v16-pocket-button:focus-visible{outline:2px solid #3c5e80;outline-offset:2px}
 .v16-pocket-face{display:grid;place-items:center;width:100%;min-width:0;aspect-ratio:63/88}
 .v16-pocket-button .v16-pocket-face :is(.springfire-card,.geo-card,.catalog-reward){width:100%;max-width:100%;min-width:0;height:auto;aspect-ratio:63/88;margin:0}
 .v16-pocket-button .v16-pocket-face :is(img,svg){max-width:100%}
 .v16-pocket-blank .v16-pocket-face{outline:1px dashed #c5bca7;outline-offset:-3px;border-radius:6px;background:#f2eddf;color:#809eb5}
 .v16-pocket-blank svg{width:20px;height:20px}
-.v16-pocket-caption{display:grid;padding:0 1px;color:#354e66;min-width:0;line-height:1.2;font-size:11px;overflow-wrap:anywhere}
-.v16-pocket-caption strong{font-size:inherit;font-weight:700}
-.v16-pocket-caption small{font-size:10px}
 .collection-book .v16-book-progress{margin-bottom:7px;gap:6px}
 .collection-book .v16-book-progress span{min-width:0;white-space:normal}
 .collection-book .v16-book-progress progress{width:100%;min-width:24px}
@@ -295,12 +292,10 @@
 @media(min-width:760px){
  .collection-book.binder-page .v16-pocket-grid{max-width:490px;margin-inline:auto;gap:12px}
  .collection-book .v16-pocket{padding:6px}
- .v16-pocket-caption{font-size:13px}
 }
 @media(max-width:360px){
  .collection-book.binder-page{padding-right:7px;padding-left:12px}
  .collection-book.binder-page .v16-pocket-grid{gap:5px}
- .v16-pocket-caption{font-size:10px}
 }
 
 @media(max-width:360px){
