@@ -40,7 +40,7 @@ provide(layoutSessionKey,{logout,logoutBusy})
 <template>
  <AppLayout :chrome="chrome" :loading="initializing">
   <template #tools>
-   <RouterLink v-if="chrome.heading==='brand'&&chrome.profile!=='none'&&serverMode&&auth.member" to="/catalog" class="publishing-catalog-entry" aria-label="도감찾기"><UiIcon name="collection" aria-hidden="true"/><span>도감찾기</span></RouterLink>
+   <RouterLink v-if="chrome.heading==='brand'&&chrome.profile!=='none'&&serverMode" to="/catalog" class="publishing-catalog-entry" aria-label="도감찾기"><UiIcon name="collection" aria-hidden="true"/><span>도감찾기</span></RouterLink>
   </template>
   <template #profile>
    <template v-if="showHeaderProfile">

@@ -22,7 +22,7 @@ try {
  const qaKst=new Date(Date.now()+9*3600000)
  const previousSummaryMonth=new Date(Date.UTC(qaKst.getUTCFullYear(),qaKst.getUTCMonth()-1,1)).toISOString().slice(0,7)
  page.on('pageerror',error=>errors.push(error.message))
- let previewOriginalOnly=false, importedCardDetailReads=0
+ let previewOriginalOnly=false, importedCardDetailReads=0, importedPackFixture=false
  await page.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(7)
     if(u.origin!==root)return r.abort()
@@ -71,7 +71,7 @@ try {
       p==='/me/collector-profile'?{available:collectorAvailable,participating:collectorName!==null,nickname:collectorName}:
       p==='/me/bank-links'?linkedState():
       p==='/catalog/filters'?{rarities:['N','R'],languages:['ko']}:
-      (p==='/catalog/cards'||p==='/catalog/packs')?{items:[],total:0}:
+      (p==='/catalog/cards'||p==='/catalog/packs')?(p==='/catalog/packs'&&importedPackFixture?{items:[{id:packId,name:'검수용 공개 팩',cardCount:3,imageUrl:pack.imageUrl}],total:1}:{items:[],total:0}):
       p==='/catalog/packs/'+packId?{id:packId,sourceRecordId:321,name:pack.name,seriesName:'검수용 원본 시리즈',boxName:'검수용 팩',cardCount:3,imageUrl:pack.imageUrl,amountKrw:1000,rewardPackId:packId,previewOnly:true}:
       p==='/catalog/preview-pool'?{ids:[],originalsOnly:previewOriginalOnly}:
       p==='/me/savings-preparation'?{accounts:qaAvailable?[qaSource,qaSourceSecond,qaTarget]:[]}:
@@ -101,6 +101,36 @@ try {
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth ? [...document.querySelectorAll("body *")].filter(x=>x.getBoundingClientRect().right>innerWidth+1).slice(0,15).map(x=>[x.className,x.getBoundingClientRect().right]) : []); assert.deepEqual(overflow,[],name+" "+width)
     if(name)await loc.screenshot({path:dir+'/'+name+'-'+width+'.png'})
  }
+ sessionMember=null
+ await page.setViewportSize({width:320,height:900})
+ await page.goto(root+'/#/')
+ await page.getByRole('link',{name:'도감찾기',exact:true}).click()
+ await page.waitForURL(url=>url.hash==='#/catalog')
+ await page.locator('.catalog-grid--packs a[href^="#/catalog/series/"]').first().waitFor()
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ importedPackFixture=true
+ await page.reload()
+ const importedLink=page.locator('.catalog-grid--packs a[href^="#/catalog/packs/"]')
+ await importedLink.waitFor()
+ await page.getByRole('button',{name:'오리지널 팩',exact:true}).click()
+ await page.waitForURL(url=>url.hash==='#/catalog?tab=packs&scope=original')
+ await importedLink.waitFor({state:'detached'})
+ await page.getByRole('button',{name:'전체 팩',exact:true}).click()
+ await page.locator('.catalog-controls input').fill('검수용')
+ await page.getByRole('button',{name:'찾아보기',exact:true}).click()
+ await importedLink.click()
+ await page.waitForURL(url=>url.hash.startsWith('#/catalog/packs/'))
+ await page.getByRole('link',{name:'공개 팩 목록으로 돌아가기',exact:true}).click()
+ await page.waitForURL(url=>new URLSearchParams(url.hash.split('?')[1]).get('q')==='검수용')
+ assert.equal(await page.locator('.catalog-controls input').inputValue(),'검수용')
+ importedPackFixture=false
+ await page.getByRole('button',{name:'카드찾기',exact:true}).click()
+ await page.waitForURL(url=>url.hash==='#/catalog?tab=cards')
+ assert.equal(await page.getByRole('heading',{name:'공개 도감',exact:true}).count(),1)
+ await page.goto(root+'/#/collection')
+ await page.waitForURL(url=>url.hash.startsWith('#/login'))
+ sessionMember=member
+ await page.reload()
  for(const width of [1280,390,320]) {
    await page.setViewportSize({width,height:900})
    await page.goto(root+'/#/');
@@ -124,19 +154,25 @@ try {
 
    await page.goto(root+'/#/catalog')
    const catalogTabs=page.getByRole('group',{name:'도감 탐색 종류'})
-   assert.deepEqual(await catalogTabs.getByRole('button').allTextContents(),['오리지널','팩 둘러보기','카드찾기'])
-   assert.equal(await catalogTabs.getByRole('button',{name:'오리지널',exact:true}).getAttribute('aria-pressed'),'true')
-   await page.locator('.v16-catalog-landing .original-series-shelf').waitFor()
-   assert.equal(await page.locator('.v16-catalog-landing .original-series-shelf a').count(),3)
-   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
-   await catalogTabs.getByRole('button',{name:'오리지널',exact:true}).focus()
-   await page.keyboard.press('Tab')
-   assert.equal(await page.evaluate(()=>document.activeElement?.textContent),'팩 둘러보기')
-   await page.keyboard.press('Enter')
-   await page.waitForURL(url=>url.hash==='#/catalog?tab=packs')
-   await page.getByText('아직 공개된 팩이 없어요.',{exact:true}).waitFor()
-   await page.reload()
+   assert.deepEqual(await catalogTabs.getByRole('button').allTextContents(),['팩 둘러보기','카드찾기'])
    assert.equal(await catalogTabs.getByRole('button',{name:'팩 둘러보기',exact:true}).getAttribute('aria-pressed'),'true')
+   const scopes=page.getByRole('group',{name:'팩 종류'})
+   const originalLink=page.locator('.catalog-grid--packs a[href^="#/catalog/series/"]')
+   await originalLink.first().waitFor()
+   assert.equal(await originalLink.count(),1)
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+   await scopes.getByRole('button',{name:'오리지널 팩',exact:true}).click()
+   await page.waitForURL(url=>url.hash==='#/catalog?tab=packs&scope=original')
+   await originalLink.first().click()
+   await page.waitForURL(url=>url.hash.startsWith('#/catalog/series/springfire'))
+   await page.getByRole('link',{name:'팩 목록으로 돌아가기',exact:true}).click()
+   await page.waitForURL(url=>url.hash==='#/catalog?tab=packs&scope=original')
+   await page.goto(root+'/#/catalog?tab=original')
+   assert.equal(await scopes.getByRole('button',{name:'오리지널 팩',exact:true}).getAttribute('aria-pressed'),'true')
+   await page.goto(root+'/#/catalog?tab=books')
+   assert.equal(await scopes.getByRole('button',{name:'오리지널 팩',exact:true}).getAttribute('aria-pressed'),'true')
+   await catalogTabs.getByRole('button',{name:'카드찾기',exact:true}).click()
+   await page.waitForURL(url=>url.hash==='#/catalog?tab=cards')
    await page.goto(root+'/#/catalog?tab=cards')
    const search=page.locator('.catalog-controls input')
    await search.fill('SF01-001')
@@ -276,7 +312,7 @@ try {
  }
  const publishingRoutes=[
   ['home','/','.v16-month.binder-page'],['packs','/oripa','.v16-pack-list .v16-pack-row'],
-  ['packdetail','/packs/'+packId,'.v16-pack-detail.binder-page'],['catalog','/catalog','.v16-catalog-landing .original-series-shelf'],
+  ['packdetail','/packs/'+packId,'.v16-pack-detail.binder-page'],['catalog','/catalog','.catalog-grid--packs'],
   ['series','/catalog/series/springfire','.v16-series-intro.binder-page'],['my','/my','.v16-my-links'],
   ['rank','/collectors/today','.collector-page .v16-menu-intro'],['history','/history','.v16-history-filters'],['collection','/collection','.collection-book.binder-page']
  ]
@@ -322,7 +358,7 @@ try {
   ['SC-03','/packs/'+packId,'.candidate-grid'],['SC-04','/accounts','.bank-unavailable'],
   ['SC-08','/my','.my-summary'],['SC-09','/history','.history-controls'],
   ['SC-10','/collection','.collection-grid'],['SC-11','/accounts/linked','.bank-unavailable'],
-  ['SC-18','/account/security','.account-security'],['SC-19','/catalog','.v16-catalog-landing'],
+  ['SC-18','/account/security','.account-security'],['SC-19','/catalog','.catalog-grid--packs'],
   ['SC-20','/catalog/packs/'+packId,'.catalog-controls'],['SC-21','/catalog/series/springfire','.springfire-checklist'],
   ['SC-22','/catalog/series/moonharbor','.springfire-checklist'],['SC-23','/catalog/series/snowfort','.springfire-checklist'],
   ['SC-24','/packs/'+packId+'/source/'+packId,'.candidate-grid'],

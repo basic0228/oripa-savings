@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import {useRoute} from 'vue-router'
 import LayoutHeading from '../components/LayoutHeading.vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import SpringfireCard from '../components/SpringfireCard.vue'
 import OriginalPackCover from '../components/OriginalPackCover.vue'
 import {originalSeries,originalSavingAmounts} from '../data/original-series.js'
 import {serverMode,useDemo} from '../stores/demo.js'
-const store=useDemo(),rewardError=ref('')
+const store=useDemo(),route=useRoute(),rewardError=ref('')
+const catalogContext=computed(()=>({...(route.query.scope==='original'?{scope:'original'}:{}),...(typeof route.query.q==='string'?{q:route.query.q.slice(0,80)}:{})}))
 const props=withDefaults(defineProps<{seriesId?:string}>(),{seriesId:'springfire'})
 const series=computed(()=>originalSeries.find(item=>item.id===props.seriesId)??originalSeries[0]!)
 const sceneSources:Record<string,readonly string[]>={
@@ -33,9 +35,9 @@ async function openPreview(){
 async function closePreview(){selected.value=undefined;await nextTick();openButton.value?.focus()}
 </script>
 <template>
-  <LayoutHeading :title="series.name" back="/oripa" back-label="팩 목록으로 돌아가기"/>
+  <LayoutHeading :title="series.name" :back="route.query.from==='catalog'?{path:'/catalog',query:{tab:'packs',...catalogContext}}:'/oripa'" back-label="팩 목록으로 돌아가기"/>
   <div class="springfire-series" :class="'springfire-series--'+series.theme">
-    <nav class="series-navigation v16-series-navigation" aria-label="오리지널 시리즈 선택"><RouterLink v-for="item in originalSeries" :key="item.id" :to="`/catalog/series/${item.id}`" :aria-current="item.id===series.id?'page':undefined">{{item.name}}</RouterLink></nav>
+    <nav class="series-navigation v16-series-navigation" aria-label="오리지널 시리즈 선택"><RouterLink v-for="item in originalSeries" :key="item.id" :to="{path:`/catalog/series/${item.id}`,query:route.query.from==='catalog'?{from:'catalog',...(route.query.scope==='original'?{scope:'original'}:{}),...(typeof route.query.q==='string'?{q:route.query.q.slice(0,80)}:{})}:{}}" :aria-current="item.id===series.id?'page':undefined">{{item.name}}</RouterLink></nav>
     <section class="springfire-intro v16-series-intro binder-page binding-top">
       <img class="v16-series-scene" :src="scenes[activeScene]" :alt="series.name+' 풍경'" width="960" height="640"/>
       <p>{{series.headline.join(' ')}}</p><p>팩 속 카드 {{cards.length}}장</p>
