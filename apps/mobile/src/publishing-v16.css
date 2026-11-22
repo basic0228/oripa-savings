@@ -336,7 +336,7 @@
 .v16-menu-intro h1{font:400 clamp(27px,7vw,42px)/1.12 var(--display-face);color:var(--ui-ink);margin:0}
 .v16-menu-intro p{max-width:40ch;margin:5px 0 0;color:var(--ui-muted);font-size:13px;line-height:1.55;text-wrap:pretty}
 /* Rarity filters sit above the binder’s attached series index. */
-.v16-shelf-refine{display:grid;min-width:0;gap:8px;margin-block:0 10px;padding:9px clamp(9px,3vw,15px);border:1px solid var(--ui-border);border-radius:14px;background:#fcf8ee}
+.v16-shelf-refine{display:grid;min-width:0;margin-block:0 2px;padding:0 8px}
 .v16-binder-index + .collection-book.binder-page{margin-top:0}
 
 .app-v16-publishing :is(.springfire-series--moon,.springfire-series--snow) .v16-series-actions a.primary{background:#36536f;color:#fff;border-color:#36536f}
