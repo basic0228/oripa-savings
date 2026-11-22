@@ -8,6 +8,7 @@ import GeoCard from '../components/GeoCard.vue'
 import CollectionUpgrade from '../components/CollectionUpgrade.vue'
 import { binderPage,binderPageSize,createBinderPockets } from '../data/collection-binder.js'
 import PackShowcase from '../components/PackShowcase.vue'
+import PackListRow from '../components/PackListRow.vue'
 import FirstPackPreview from '../components/FirstPackPreview.vue'
 import { statusText, transferDisplayKey } from '../api/ux-copy.js'
 import { api, serverMode, useDemo } from '../stores/demo.js'
@@ -174,11 +175,10 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
     <p class="v16-oripa-note"><strong>작은 저축으로 도감을 채워요</strong><img src="/assets/brand/moa.webp" width="53" height="53" alt=""/></p>
     <p class="v16-visually-hidden result-count" role="status">{{catalogPending?'팩을 불러오는 중이에요.':visiblePacks.length+'개 팩'}}</p>
     <div class="v16-pack-list pack-grid">
-      <RouterLink v-for="p in pickerPacks" :key="p.id" :to="{path:`/packs/${p.id}`,query:filter?{amount:filter}:undefined}" class="v16-pack-row pack-item">
-        <div class="v16-pack-row-art" aria-hidden="true"><PackShowcase :pack="p" variant="list"/></div>
-        <div class="v16-pack-row-copy"><h2>{{p.catalogPackName??p.name}}</h2><p><strong class="v16-price">{{money(p.amountKrw)}}</strong><span>카드 {{p.cardCount??p.cards.length}}장</span></p>
-          <div class="v16-row-actions"><span class="v16-row-available"><UiIcon name="check"/> 둘러보기</span><span class="v16-row-action">팩 보기 <UiIcon name="chevron"/></span></div></div>
-      </RouterLink>
+      <PackListRow v-for="p in pickerPacks" :key="p.id" :to="{path:`/packs/${p.id}`,query:filter?{amount:filter}:undefined}" :name="p.catalogPackName??p.name" :price="money(p.amountKrw)" :card-count="p.cardCount??p.cards.length">
+        <template #artwork><PackShowcase :pack="p" variant="list"/></template>
+        <template #status><span class="v16-row-available"><UiIcon name="check" aria-hidden="true"/> 둘러보기</span></template>
+      </PackListRow>
     </div>
     <OriginalSeriesShelf compact/>
     <p v-if="!catalogPending&&!visiblePacks.length" class="empty">이 금액으로 둘러볼 팩이 아직 없어요.</p>

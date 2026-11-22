@@ -7,6 +7,8 @@ import CatalogArt from '../components/CatalogArt.vue'
 import SpringfireCard from '../components/SpringfireCard.vue'
 import {originalSeries} from '../data/original-series.js'
 import PackArtwork from '../components/PackArtwork.vue'
+import PackListRow from '../components/PackListRow.vue'
+import PackShowcase from '../components/PackShowcase.vue'
 import {api} from '../stores/demo.js'
 import {originalSavingAmounts} from '../data/original-series.js'
 import type {Pack} from '../../../../packages/contracts/index.js'
@@ -119,13 +121,17 @@ function setKind(next:'cards'|'packs'){if(kind.value===next)return;return router
   </div></div>
   <button v-if="moreOriginals" class="catalog-more" type="button" @click="loadMoreOriginals">오리지널 카드 더 보기</button>
  </section>
- <div class="catalog-grid" :class="{'catalog-grid--packs':effectiveKind==='packs'}">
-  <article v-if="isPackList" v-for="item in originalPackResults" :key="item.id" class="catalog-item">
-   <RouterLink :to="{path:'/catalog/series/'+item.originalSeriesId,query:{from:'catalog',...packContext}}"><div class="pack-stage" aria-hidden="true"><PackArtwork :image-url="item.imageUrl" :name="item.name" variant="list"/></div><h2>{{item.name}}</h2><p>{{item.amountKrw.toLocaleString('ko-KR')}}원 저축 기준</p><small>오리지널 팩 보기 →</small></RouterLink>
-  </article>
+ <div v-if="isPackList" class="v16-pack-list pack-grid catalog-pack-rows">
+  <PackListRow v-for="item in originalPackResults" :key="item.id" :to="{path:'/catalog/series/'+item.originalSeriesId,query:{from:'catalog',...packContext}}" :name="item.name" :price="item.amountKrw.toLocaleString('ko-KR')+'원'" price-note="저축 기준" :card-count="item.cardCount??item.cards.length">
+   <template #artwork><PackShowcase :pack="item" variant="list"/></template>
+  </PackListRow>
+  <PackListRow v-for="row in displayedRows" :key="row.id" :to="{path:`/catalog/packs/${row.id}`,query:packContext}" :name="row.name" :price="product(row).amountKrw?product(row).amountKrw?.toLocaleString('ko-KR')+'원':undefined" price-note="저축 기준" :card-count="product(row).cardCount">
+   <template #artwork><PackArtwork :image-url="row.imageUrl" :name="row.name" variant="list"/></template>
+  </PackListRow>
+ </div>
+ <div v-else class="catalog-grid">
   <article v-for="row in displayedRows" :key="row.id" class="catalog-item">
-   <RouterLink v-if="kind==='packs'&&!packId" :to="{path:`/catalog/packs/${row.id}`,query:packContext}"><div class="pack-stage" aria-hidden="true"><PackArtwork :image-url="row.imageUrl" :name="row.name" variant="list"/></div><h2>{{row.name}}</h2><p>{{product(row).seriesName}}</p><p v-if="product(row).amountKrw">{{product(row).amountKrw?.toLocaleString('ko-KR')}}원 저축 기준</p><small>구성 카드 {{product(row).cardCount}}장 보기 →</small></RouterLink>
-   <template v-else><CatalogArt :image-url="row.imageUrl" :name="row.name"/><h2>{{row.name}}</h2><p>{{card(row).cardNumber}}</p><small>{{card(row).rarity}} · {{card(row).language||'언어 미분류'}}</small></template>
+   <CatalogArt :image-url="row.imageUrl" :name="row.name"/><h2>{{row.name}}</h2><p>{{card(row).cardNumber}}</p><small>{{card(row).rarity}} · {{card(row).language||'언어 미분류'}}</small>
   </article>
  </div>
  <button v-if="cursor" class="catalog-more" @click="load(true)" :disabled="loading">{{loading?'불러오는 중…':'더 둘러보기'}}</button>
@@ -135,15 +141,6 @@ function setKind(next:'cards'|'packs'){if(kind.value===next)return;return router
 <style scoped>.catalog-saving{margin:16px 0}
 .springfire-catalog-link{display:block;padding:17px 20px;margin-bottom:20px;border:1px solid #c5b58a;border-radius:9px;background:#eeeddf;color:#435b3d;font-size:13px;line-height:1.8}
 .catalog-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:22px 0}.catalog-controls label{display:grid;gap:7px;font-size:14px;min-width:0}.catalog-controls input,.catalog-controls select{padding:12px;border:1px solid #d4ddcf;border-radius:7px;max-width:100%;background:#fff}.catalog-controls button,.catalog-more{background:#345140;color:#fff;border-radius:8px;padding:13px 18px;cursor:pointer}.catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px;margin:24px 0}.catalog-item{min-width:0}.catalog-item h2{font-size:16px;margin:12px 0 6px;overflow-wrap:anywhere}.catalog-item p,.catalog-item small{font-size:13px;color:#6a7868;overflow-wrap:anywhere}.catalog-source{font-size:13px;line-height:1.8;color:#74806d;margin:32px 0 60px}.catalog-more{display:block;margin:28px auto}@media(max-width:700px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.catalog-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.catalog-controls label:first-child,.catalog-controls button{grid-column:1/-1}.catalog-controls label{width:auto;min-width:0}.catalog-controls input,.catalog-controls select{width:100%;min-width:0;box-sizing:border-box;min-height:48px;font-size:16px}.catalog-controls button{font-size:14px;min-height:48px}.catalog-item h2{font-size:16px}}
-.catalog-grid--packs{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:16px 0 22px}
-.catalog-grid--packs .catalog-item{grid-column:span 2;display:grid}
-.catalog-grid--packs .catalog-item>a{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;height:100%;min-width:0;padding:10px 10px 13px;border:1px solid var(--ui-border);border-radius:14px;background:var(--ui-surface);color:var(--ui-ink);text-align:center}
-.catalog-grid--packs .catalog-item>a:focus-visible{outline:2px solid var(--ui-ink);outline-offset:2px}
-.catalog-grid--packs .pack-stage{height:clamp(138px,22vw,186px);min-height:0;margin:0 0 7px;background:transparent}
-.catalog-grid--packs .pack-stage :deep(.pack-artwork){--pack-height:clamp(105px,16vw,154px);height:100%}
-.catalog-grid--packs .catalog-item h2{font-size:clamp(14px,2vw,20px);line-height:1.35;margin:0 0 4px;word-break:keep-all}
-.catalog-grid--packs .catalog-item p{margin:0 0 4px;font-size:12px;color:var(--ui-muted)}
-.catalog-grid--packs .catalog-item small{margin-top:auto;padding-top:6px;color:var(--ui-ink);font-size:11px;font-weight:650}
-@media(min-width:701px){.catalog-grid--packs .catalog-item:last-child:nth-child(3n+1){grid-column:3/span 2}.catalog-grid--packs .catalog-item:nth-last-child(2):nth-child(3n+1){grid-column:2/span 2}}
-@media(max-width:700px){.catalog-grid--packs{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.catalog-grid--packs .catalog-item:last-child:nth-child(odd){grid-column:2/span 2}.catalog-grid--packs .catalog-item>a{padding:7px 6px 10px}.catalog-grid--packs .pack-stage{height:clamp(118px,35vw,154px)}.catalog-grid--packs .pack-stage :deep(.pack-artwork){--pack-height:clamp(91px,28vw,121px)}}
+.catalog-pack-rows :deep(.v16-pack-row-art>.pack-artwork){height:clamp(105px,29vw,160px);--pack-height:clamp(75px,23vw,128px)}
+.catalog-pack-rows :deep(.v16-pack-row-art>.pack-artwork::before),.catalog-pack-rows :deep(.v16-pack-row-art>.pack-artwork::after){display:none}
 </style>

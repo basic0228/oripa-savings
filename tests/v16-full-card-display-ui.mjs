@@ -106,11 +106,11 @@ try {
  await page.goto(root+'/#/')
  await page.getByRole('link',{name:'도감찾기',exact:true}).click()
  await page.waitForURL(url=>url.hash==='#/catalog')
- await page.locator('.catalog-grid--packs a[href^="#/catalog/series/"]').first().waitFor()
+ await page.locator('.catalog-pack-rows a[href^="#/catalog/series/"]').first().waitFor()
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  importedPackFixture=true
  await page.reload()
- const importedLink=page.locator('.catalog-grid--packs a[href^="#/catalog/packs/"]')
+ const importedLink=page.locator('.catalog-pack-rows a[href^="#/catalog/packs/"]')
  await importedLink.waitFor()
  assert.equal(await page.getByRole('group',{name:'팩 종류'}).count(),0)
  for(const legacy of ['?tab=packs&scope=original','?tab=original','?tab=books']){
@@ -132,7 +132,7 @@ try {
  await page.waitForURL(url=>url.hash.startsWith('#/login'))
  sessionMember=member
  await page.reload()
- for(const width of [1280,390,320]) {
+ for(const width of [1280,435,390,320]) {
    await page.setViewportSize({width,height:900})
    await page.goto(root+'/#/');
    await page.locator('.first-pack-preview').waitFor();
@@ -165,13 +165,31 @@ try {
    const catalogTabs=page.getByRole('group',{name:'도감 탐색 종류'})
    assert.deepEqual(await catalogTabs.getByRole('button').allTextContents(),['팩 둘러보기','카드찾기'])
    assert.equal(await catalogTabs.getByRole('button',{name:'팩 둘러보기',exact:true}).getAttribute('aria-pressed'),'true')
-   const originalLink=page.locator('.catalog-grid--packs a[href^="#/catalog/series/"]')
+   const originalLink=page.locator('.catalog-pack-rows a[href^="#/catalog/series/"]')
    await originalLink.first().waitFor()
-   const stageCentered=await originalLink.first().evaluate(link=>{const stage=link.querySelector('.pack-stage');const l=link.getBoundingClientRect(),s=stage.getBoundingClientRect();return Math.abs((l.left+l.right-s.left-s.right)/2)<1})
-   assert.ok(stageCentered,'pack artwork stage should align with its catalog cell')
    assert.equal(await originalLink.count(),1)
-   const cellOffset=await originalLink.first().evaluate(link=>{const cell=link.closest('.catalog-item').getBoundingClientRect(), gallery=link.closest('.catalog-grid--packs').getBoundingClientRect();return Math.abs((cell.left+cell.right-gallery.left-gallery.right)/2)})
-   assert.ok(cellOffset<1,'an orphan pack tile should center without changing its width')
+   const catalogGeometry=await originalLink.first().evaluate(row=>{
+    const box=row.getBoundingClientRect(), art=row.querySelector('.v16-pack-row-art').getBoundingClientRect(), copy=row.querySelector('.v16-pack-row-copy').getBoundingClientRect(), list=row.closest('.v16-pack-list').getBoundingClientRect()
+    return {width:box.width,listWidth:list.width,artX:art.left-box.left,copyX:copy.left-box.left,artEndsBeforeCopy:art.right<copy.left}
+   })
+   assert.ok(catalogGeometry.artEndsBeforeCopy)
+   await originalLink.first().scrollIntoViewIfNeeded()
+   await originalLink.first().locator('.pack-artwork img').waitFor()
+   const artworkOffset=await originalLink.first().evaluate(async row=>{const img=row.querySelector('.pack-artwork img');await img?.decode().catch(()=>{});const box=row.getBoundingClientRect(),pic=img?.getBoundingClientRect();return pic?(pic.top+pic.bottom-box.top-box.bottom)/2:null})
+   assert.ok(artworkOffset!==null&&Math.abs(artworkOffset)<=3,JSON.stringify(artworkOffset))
+   if(width<700)assert.ok(Math.abs(catalogGeometry.listWidth-catalogGeometry.width)<1)
+   await page.goto(root+'/#/oripa')
+   const oripaRow=page.locator('.v16-pack-list .v16-pack-row').first()
+   await oripaRow.waitFor()
+   const oripaGeometry=await oripaRow.evaluate(row=>{
+    const box=row.getBoundingClientRect(), art=row.querySelector('.v16-pack-row-art').getBoundingClientRect(), copy=row.querySelector('.v16-pack-row-copy').getBoundingClientRect()
+    return {artX:art.left-box.left,copyX:copy.left-box.left}
+   })
+   assert.ok(Math.abs(oripaGeometry.artX-catalogGeometry.artX)<1)
+   assert.ok(Math.abs(oripaGeometry.copyX-catalogGeometry.copyX)<1)
+   await page.goto(root+'/#/catalog')
+   await originalLink.first().waitFor()
+   if(width===435)await page.screenshot({path:dir+'/catalog-oripa-rows-435.png'})
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
    await originalLink.first().click()
    await page.waitForURL(url=>url.hash.startsWith('#/catalog/series/springfire'))
@@ -371,7 +389,7 @@ try {
  }
  const publishingRoutes=[
   ['home','/','.v16-month.binder-page'],['packs','/oripa','.v16-pack-list .v16-pack-row'],
-  ['packdetail','/packs/'+packId,'.v16-pack-detail.binder-page'],['catalog','/catalog','.catalog-grid--packs'],
+  ['packdetail','/packs/'+packId,'.v16-pack-detail.binder-page'],['catalog','/catalog','.catalog-pack-rows'],
   ['series','/catalog/series/springfire','.v16-series-intro.binder-page'],['my','/my','.v16-my-links'],
   ['rank','/collectors/today','.collector-page .v16-menu-intro'],['history','/history','.v16-history-filters'],['collection','/collection','.collection-book.binder-page']
  ]
@@ -417,7 +435,7 @@ try {
   ['SC-03','/packs/'+packId,'.candidate-grid'],['SC-04','/accounts','.bank-unavailable'],
   ['SC-08','/my','.my-summary'],['SC-09','/history','.history-controls'],
   ['SC-10','/collection','.collection-grid'],['SC-11','/accounts/linked','.bank-unavailable'],
-  ['SC-18','/account/security','.account-security'],['SC-19','/catalog','.catalog-grid--packs'],
+  ['SC-18','/account/security','.account-security'],['SC-19','/catalog','.catalog-pack-rows'],
   ['SC-20','/catalog/packs/'+packId,'.catalog-controls'],['SC-21','/catalog/series/springfire','.springfire-checklist'],
   ['SC-22','/catalog/series/moonharbor','.springfire-checklist'],['SC-23','/catalog/series/snowfort','.springfire-checklist'],
   ['SC-24','/packs/'+packId+'/source/'+packId,'.candidate-grid'],
