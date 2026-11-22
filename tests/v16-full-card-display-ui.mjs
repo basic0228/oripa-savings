@@ -351,7 +351,7 @@ try {
   const image=ownedPocket.locator('.springfire-card');const [face,card]=await Promise.all([frame.boundingBox(),image.boundingBox()])
   assert.ok(face&&card&&Math.abs(card.width/card.height-63/88)<.025&&Math.abs(face.width-card.width)<2)
   if(width===320){
-   for(const selector of ['.v16-binder-index','.v16-shelf-rarities']){
+   for(const selector of ['.v16-binder-index']){
     const rail=page.locator(selector)
     const scroller=rail.locator('.binder-index-viewport')
     const first=rail.locator('.binder-index-tab').first()
@@ -501,7 +501,14 @@ try {
     assert.equal(await rows.nth(2).getAttribute('href'),'#/account/security')
    }
    if(name==='collection'){
-    const controls=page.locator('.v16-shelf-refine')
+    const controls=page.locator('.binder-rarity-options')
+    const rarityControl=page.getByRole('button',{name:'레어도',exact:true})
+    assert.equal(await rarityControl.getAttribute('aria-expanded'),'false')
+    assert.equal(await controls.isVisible(),false)
+    const right=await rarityControl.evaluate(el=>{const x=el.getBoundingClientRect(),p=el.parentElement.querySelector('.v16-book-progress').getBoundingClientRect();return x.left>=p.right&&x.height>=44})
+    assert.ok(right)
+    await rarityControl.press('Enter')
+    assert.equal(await controls.isVisible(),true)
     const index=page.getByRole('group',{name:'도감 시리즈'})
     const indexGeometry=await index.evaluate(el=>{const edge=el.nextElementSibling.getBoundingClientRect();return {top:edge.top,bottom:el.getBoundingClientRect().bottom,taps:[...el.querySelectorAll('[data-series]')].map(b=>b.getBoundingClientRect().height)}})
     assert.equal(indexGeometry.top,indexGeometry.bottom)
@@ -510,6 +517,9 @@ try {
     assert.equal(await controls.getByRole('combobox').count(),0)
     assert.equal(await page.getByRole('link',{name:/전체 저축 기록 보기/}).count(),0)
     assert.ok(await controls.getByRole('button',{pressed:true}).count()===1)
+    await controls.getByRole('button',{pressed:true}).press('Escape')
+    await page.waitForFunction(()=>document.activeElement.classList.contains('binder-rarity-trigger'))
+    assert.equal(await controls.isVisible(),false)
    }
 
    if(name==='collection'){

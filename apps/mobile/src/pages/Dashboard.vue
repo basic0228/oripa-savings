@@ -39,6 +39,13 @@ const accountsUnavailable = computed(() => personal.value && (!store.accounts.so
 const preparationPath = computed(() => !accountsUnavailable.value && packs.value[0] ? `/packs/${packs.value[0].id}` : '/oripa')
 const money = (n: number) => `${n.toLocaleString('ko-KR')}원`
 const filter=computed({get:()=>[1000,5000,10000].includes(Number(route.query.amount))?Number(route.query.amount):0,set:amount=>{void router.replace({query:{...route.query,amount:amount?String(amount):undefined}})}})
+const rarityOpen=ref(false),rarityButton=ref<HTMLButtonElement>()
+function closeRarity(restoreFocus=false){
+ if(!rarityOpen.value)return
+ rarityOpen.value=false
+ if(restoreFocus)rarityButton.value?.focus()
+}
+function selectRarity(key:string){rarity.value=key;closeRarity(true)}
 const rarity = ref('전체'), historyStatus = ref('전체'), collectionSeries=ref('전체'),selectedCardId=ref(''),cardDialogOpen=ref(false)
 const seriesKey=(card:Card)=>card.originalArt?.id.split('-')[0]??(card.sourceCardId?'catalog':'demo')
 const seriesLabel=(key:string)=>originalSeries.find(s=>s.code===key)?.name??(key==='catalog'?'도감 카드':'직접 만든 카드')
@@ -53,7 +60,8 @@ const upgradeControl=ref<InstanceType<typeof CollectionUpgrade>>()
 async function openUpgrade(undo:boolean){cardDialogOpen.value=false;await nextTick();await upgradeControl.value?.open(undo)}
 const selectedCardHistory=computed(()=>store.history.filter(v=>v.grant?.card.id===selectedCard.value?.card.id))
 function openCard(entry:CollectionEntry){selectedCardId.value=entry.card.id;cardDialogOpen.value=true}
-watch(collectionSeries,()=>rarity.value='전체')
+watch(collectionSeries,()=>{rarity.value='전체';closeRarity()})
+watch(()=>route.path,()=>closeRarity())
 watch(selectedCard,entry=>{if(!entry)cardDialogOpen.value=false})
 const month = ref(kstMonth(new Date().toISOString()))
 const currentMonth=kstMonth(new Date().toISOString())
@@ -232,12 +240,20 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
   </template>
   <template v-else-if="route.path === '/collection'">
     <section class="v16-menu-intro binder-page binding-top"><h1>내 도감</h1><p v-if="dashboardState==='ready'">{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장</p></section>
-    <div class="v16-shelf-refine">
-      <BinderFilterRail v-model="rarity" :choices="rarityChoices" variant="rarity" label="카드 등급 선택" item-label="등급"/>
-    </div>
     <BinderFilterRail v-model="collectionSeries" :choices="binderIndexChoices" variant="series" label="도감 시리즈" item-label="시리즈"/>
     <section id="owned-card-binder" class="collection-book binder-page" aria-label="카드 보관 바인더">
-      <div v-if="dashboardState==='ready'" class="v16-book-progress"><span>{{catalogSeries?.name??'오리지널 카드'}} 수집률</span><progress :value="catalogSeries?seriesOwnedCount:allOriginalOwned" :max="catalogSeries?.cards.length??allOriginalIds.size" aria-label="수집률"/><strong>{{catalogSeries?seriesOwnedCount:allOriginalOwned}} / {{catalogSeries?.cards.length??allOriginalIds.size}}종</strong></div>
+      <div v-if="dashboardState==='ready'" class="binder-progress-tools" @keydown.esc.stop="closeRarity(true)">
+        <div class="binder-progress-row">
+          <div class="v16-book-progress"><span>{{catalogSeries?.name??'오리지널 카드'}} 수집률</span><progress :value="catalogSeries?seriesOwnedCount:allOriginalOwned" :max="catalogSeries?.cards.length??allOriginalIds.size" aria-label="수집률"/><strong>{{catalogSeries?seriesOwnedCount:allOriginalOwned}} / {{catalogSeries?.cards.length??allOriginalIds.size}}종</strong></div>
+          <button ref="rarityButton" type="button" class="binder-rarity-trigger" :aria-expanded="rarityOpen" aria-controls="binder-rarity-options" :aria-label="rarity==='전체'?'레어도':'레어도, '+rarity+' 적용 중'" :class="{'has-rarity':rarity!=='전체'}" @click="rarityOpen=!rarityOpen">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M2.5 4.5h11m-9 3.5h7m-5 3.5h3"/></svg>
+            <span>레어도</span><i v-if="rarity!=='전체'" aria-hidden="true"/>
+          </button>
+        </div>
+        <div v-show="rarityOpen" id="binder-rarity-options" class="binder-rarity-options" role="group" aria-label="카드 등급 선택">
+          <button v-for="choice in rarityChoices" :key="choice.key" type="button" :aria-pressed="rarity===choice.key" @click="selectRarity(choice.key)">{{choice.label}}</button>
+        </div>
+      </div>
     <p v-if="dashboardState==='loading'" class="empty" role="status">내 도감을 펼치고 있어요.</p>
     <div v-else-if="dashboardState==='error'" class="empty"><p>내 도감을 불러오지 못했어요.</p><button class="text-link v16-text-button" type="button" @click="refreshDashboard">다시 시도</button></div>
     <div v-else-if="!visibleCollection.length" class="empty"><p>{{collectionEmpty}}</p><button v-if="store.collection.length" class="text-link v16-text-button" type="button" @click="clearCollectionFilters">필터 초기화</button><RouterLink v-else to="/oripa" class="text-link">팩 둘러보기 →</RouterLink></div>
@@ -330,4 +346,17 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
 .record-timeline .history-row{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content);align-items:center;gap:8px}.record-entry-name{min-width:0;overflow-wrap:anywhere}.record-entry-total{display:flex;align-items:center;min-inline-size:0;justify-content:flex-end;gap:5px;text-align:end}.record-entry-total strong{min-inline-size:0;font-size:clamp(12px,3.5vw,16px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.record-entry-total .ui-icon{flex:none}
 @media(max-width:430px){.record-timeline .history-row{grid-template-columns:minmax(0,1fr) minmax(0,40%)}}
 .record-list-state{display:grid;justify-items:center;gap:8px;padding:clamp(14px,4vw,26px);background:var(--ui-surface);border:1px dashed var(--ui-border);border-radius:14px;text-align:center;color:var(--ui-muted)}.record-list-state>p{margin:0}.record-list-state>.secondary{width:auto;min-height:44px;margin:0}
+</style>
+<style scoped>
+.binder-progress-tools{min-width:0;margin-bottom:7px}
+.binder-progress-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.collection-book .binder-progress-row .v16-book-progress{margin:0;min-width:0;grid-template-columns:minmax(0,auto) minmax(24px,1fr) auto}
+.binder-rarity-trigger{display:inline-flex;align-items:center;justify-content:center;gap:3px;position:relative;isolation:isolate;min-height:44px;min-width:54px;border:0;padding:0 7px;margin:0;background:transparent;color:var(--ui-ink);font:inherit;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
+.binder-rarity-trigger::before{content:'';position:absolute;inset:8px 0;border:1px solid #e0d7bb;border-radius:999px;background:#f5f0e2;z-index:-1}
+.binder-rarity-trigger:is([aria-expanded=true],.has-rarity)::before{background:#f9e5ac;border-color:#d7b76c}
+.binder-rarity-trigger svg{flex:none;color:#36536f}.binder-rarity-trigger i{inline-size:4px;block-size:4px;background:#746030;border-radius:50%}
+.binder-rarity-options{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;padding:4px 6px;margin:4px 0 0;border:1px solid var(--ui-border);border-radius:10px;background:var(--ui-surface)}
+.binder-rarity-options button{min-height:44px;min-width:44px;max-width:100%;margin:0;padding:3px 8px;border:0;border-radius:8px;background:transparent;color:var(--ui-ink);font-size:12px;overflow-wrap:anywhere;cursor:pointer}
+.binder-rarity-options button[aria-pressed=true]{background:#f9e5ac;font-weight:700}
+.binder-rarity-trigger:focus-visible,.binder-rarity-options button:focus-visible{outline:2px solid var(--ui-brand);outline-offset:-2px}
 </style>
