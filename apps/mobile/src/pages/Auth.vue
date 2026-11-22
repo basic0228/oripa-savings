@@ -39,7 +39,7 @@ async function submit() {
 <template>
   <section v-if="serverMode" class="auth-panel">
     <span class="v16-auth-rings" aria-hidden="true"><i v-for="n in 4" :key="n"/></span>
-    <header class="auth-heading"><img class="v16-auth-moa" src="/assets/brand/moa.webp" width="76" height="76" alt=""/><h1>{{registering?'새 계정 만들기':'다시 만나 반가워요'}}</h1><p :class="{'auth-login-lead':!registering}">{{registering?'저축한 순간과 발견한 카드를 한곳에 모아요.':loginPurpose}}</p></header>
+    <header class="auth-heading"><img class="v16-auth-moa" src="/assets/brand/moa.webp" width="76" height="76" alt=""/><h1>{{registering?'새 계정 만들기':'다시 만나 반가워요'}}</h1><p :class="{'auth-login-lead':!registering}">{{registering?'계정을 만들어 저축한 순간을 한곳에 모아요.':loginPurpose}}</p></header>
     <p v-if="!registering && auth.notice" class="recovery-note" role="status">{{auth.notice}}</p>
     <p v-if="error" class="alert" role="alert">{{error}}</p>
     <form @submit.prevent="submit" class="auth-form">
