@@ -24,11 +24,13 @@ try {
  const previousSummaryMonth=new Date(Date.UTC(qaKst.getUTCFullYear(),qaKst.getUTCMonth()-1,1)).toISOString().slice(0,7)
  page.on('pageerror',error=>errors.push(error.message))
  let previewOriginalOnly=false, importedCardDetailReads=0, importedPackFixture=false
+ const homeBudget=[]
  let homeCoverFixtures=[]
  await page.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(7)
     if(u.origin!==root)return r.abort()
     if(!u.pathname.startsWith('/api/'))return req.method()==='GET'?r.continue():r.abort()
+    if(req.method()==='GET')homeBudget.push(u.pathname+u.search)
     if(p==='/me/collector-profile'&&req.method()==='GET')collectorProfileReads++
     if(p==='/me/qa-transfer'&&qaProfileFailed)return r.fulfill({status:503,json:{error:{code:'FIXTURE_QA_UNAVAILABLE'}}})
     if(p==='/me/savings-summary'){
@@ -170,16 +172,20 @@ try {
    await page.setViewportSize({width,height:900})
    await page.goto(root+'/#/');
    await page.locator('.first-pack-preview').waitFor();
+   await page.getByRole('button',{name:'팩 미리보기',exact:true}).click();
    await page.getByRole('button',{name:'다시 불러오기',exact:true}).waitFor();
    assert.equal(await page.locator('.preview-pack-button').count(),0)
    await page.locator('.publishing-preview-cta small').getByText('아직 미리 볼 수 있는 카드가 없어요.',{exact:true}).waitFor();
    assert.equal(await page.locator('.preview-card.visible').count(),0);
    previewOriginalOnly=true
    const beforePreview=importedCardDetailReads
-   await page.goto(root+'/#/')
-   await page.reload() // Refetch the pool after switching the fixture capability.
+   const nextHomeBudget=homeBudget.length
+   await page.goto(root+'/?home-budget=yes#/')
+   await page.locator('.v16-feature-copy h3').waitFor()
    const homeOpen=page.getByRole('button',{name:'팩 미리보기',exact:true})
    const homeReplay=page.getByRole('button',{name:'다시 미리보기',exact:true})
+   assert.equal(homeBudget.slice(nextHomeBudget).filter(path=>path.startsWith('/api/v1/packs?summary=true')).length,1)
+   assert.ok(!homeBudget.slice(nextHomeBudget).some(path=>/^\/api\/v1\/(catalog\/preview-pool|me\/(transfers|collection))/.test(path)))
    await homeOpen.focus()
    await page.keyboard.press('Enter')
    await check('[data-preview-source="original"] .springfire-card',width)
@@ -192,6 +198,7 @@ try {
    await check('[data-preview-source="original"] .springfire-card',width)
    assert.ok(await keepFocus.evaluate(el=>document.activeElement===el))
    assert.equal(importedCardDetailReads,beforePreview)
+   assert.equal(homeBudget.slice(nextHomeBudget).filter(path=>path.startsWith('/api/v1/catalog/preview-pool')).length,1)
    previewOriginalOnly=false
 
 

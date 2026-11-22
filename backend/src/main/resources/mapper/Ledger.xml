@@ -117,6 +117,12 @@
     <if test="status != null">AND (o.status=#{status} OR t.status=#{status})</if>
     ORDER BY o.created_at DESC,o.opening_id DESC LIMIT #{limit}
   </select>
+  <select id="confirmedHistoryPresence" resultType="long">
+    SELECT CASE WHEN EXISTS(SELECT 1 FROM opening o JOIN transfer t USING(opening_id)
+      WHERE o.user_id=#{user} AND t.status='SUCCEEDED'
+        AND o.transfer_succeeded_at&gt;=CAST(#{start} AS timestamptz)
+        AND o.transfer_succeeded_at&lt;CAST(#{end} AS timestamptz)) THEN 1 ELSE 0 END
+  </select>
   <select id="totals" resultType="map">
     SELECT COALESCE(sum(o.amount_krw),0) AS total,
     COALESCE(sum(o.amount_krw) FILTER(WHERE o.transfer_succeeded_at&gt;=CAST(#{start} AS timestamptz) AND o.transfer_succeeded_at&lt;CAST(#{end} AS timestamptz)),0) AS monthly

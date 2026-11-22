@@ -3,13 +3,15 @@ import type { SpringfireCard } from '../data/springfire.js'
 import {computed,useId} from 'vue'
 import {displayImage} from '../data/image-sources.js'
 import {useImageVisibility} from '../composables/useImageVisibility.js'
-const props=defineProps<{card: SpringfireCard}>()
+const props=defineProps<{card: SpringfireCard;compact?:boolean}>()
 const {root:artwork,visible}=useImageVisibility()
 const clipId='springfire-'+useId().replaceAll(':','')
 const crop=computed(()=>props.card.viewBox?.split(' ').map(Number)??[0,0,1254,1254])
 const team=[{box:'0 370 312 280',x:0,y:370,w:312,h:280},{box:'0 0 308 360',x:0,y:0,w:308,h:360},{box:'0 665 318 260',x:0,y:665,w:318,h:260}]
 const root = '/assets/originals/springfire/'
-const asset=(path?:string)=>displayImage(path?.startsWith('/assets/originals/')?path:root+(path??''))
+// Small, same-composition source files only for the decorative three-card preview fan.
+const teaserAssets=new Set(['forest.webp','garden.webp','river.webp','characters.webp'])
+const asset=(path?:string)=>props.compact&&path&&teaserAssets.has(path)?root+'teaser/'+path:displayImage(path?.startsWith('/assets/originals/')?path:root+(path??''))
 </script>
 <template>
   <article ref="artwork" class="springfire-card" :class="['springfire-card--'+card.rarity.toLowerCase(),'springfire-card--'+(card.theme??'spring')]" :style="{'--card-ink':card.color}" :aria-label="`${card.name} · ${card.rarity} · ${card.id}`">

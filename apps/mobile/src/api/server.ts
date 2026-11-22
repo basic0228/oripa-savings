@@ -23,6 +23,7 @@ export class ServerSavingsApi implements SavingsApi {
     return { data: items, meta: page.meta }
   }
   listPacks() { return this.all<Pack>('/packs') }
+  listHomePacks() { return this.all<Pack>('/packs?summary=true') }
   getPack(id:string,catalogPackId?:string) {return this.request<Pack>(`/packs/${id}${catalogPackId?'?catalogPackId='+encodeURIComponent(catalogPackId):''}`)}
   listAccounts() { return this.request<Account[]>('/me/accounts') }
   preparation() {return this.request<{accounts:Account[];pending?:OpeningView}>('/me/savings-preparation')}
@@ -37,8 +38,8 @@ export class ServerSavingsApi implements SavingsApi {
     const result = await this.request<Grant | { openingStatus: string }>(`/openings/${id}/result`)
     return { ...result, data: 'openingStatus' in result.data ? null : result.data }
   }
-  confirmedSavingsSummary(month:string) {
-    return this.request<{state:'UNAVAILABLE';month:string}|{state:'READY';month:string;totalKrw:number;monthlyKrw:number}>('/me/savings-summary?month='+encodeURIComponent(month))
+  confirmedSavingsSummary(month:string,historyPresence=false) {
+    return this.request<{state:'UNAVAILABLE';month:string;hasConfirmedHistory?:boolean}|{state:'READY';month:string;totalKrw:number;monthlyKrw:number}>('/me/savings-summary?month='+encodeURIComponent(month)+(historyPresence?'&historyPresence=true':''))
   }
   listHistory() { return this.all<OpeningView>('/me/transfers') }
   listCollection() { return this.all<CollectionEntry>('/me/collection') }

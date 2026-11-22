@@ -18,7 +18,15 @@ class LedgerService {
   // Check provenance, not names or amounts. Guard only new entries, never stored activity.
   boolean importedVersion(Map<String,Object> pack){return pack.get("fixed_catalog_pack_id")!=null||db.one("rewardVersion",obj("version",id(pack,"pack_version_id")))!=null;}
   List<Map<String,Object>> offeredPacks(){var rows=db.list("packs",Map.of());return importedPacksEnabled?rows:rows.stream().filter(p->!importedVersion(p)).toList();}
-  List<Map<String,Object>> packs(){return offeredPacks().stream().map(p->p.get("fixed_catalog_pack_id")==null?packView(p):fixedSummary(p)).toList();}
+  List<Map<String,Object>> packs(){return packs(false);}
+  List<Map<String,Object>> packs(boolean summary){return offeredPacks().stream().map(p->{
+    var result=p.get("fixed_catalog_pack_id")==null?packView(p,null,!summary):fixedSummary(p);
+    if(!summary)return result;
+    var small=new LinkedHashMap<String,Object>();
+    for(String field:List.of("id","versionId","name","description","amountKrw","color","cards","cardCount","originalSeriesId","imageUrl","catalogPackId","catalogPackName","virtualOnly"))
+      if(result.containsKey(field))small.put(field,result.get(field));
+    return small;
+  }).toList();}
   Map<String,Object> fixedSummary(Map<String,Object> p){var result=obj("id",p.get("pack_id"),"versionId",p.get("pack_version_id"),"name",p.get("fixed_name"),"description",p.get("description"),"amountKrw",p.get("amount_krw"),"color",p.get("color"),"cards",List.of(),"cardCount",p.get("fixed_card_count"),"catalogPackId",p.get("fixed_catalog_pack_id"),"catalogPackName",p.get("fixed_name"),"imageUrl",CatalogController.imageUrl(p.get("fixed_image")),"probabilityPolicy",p.get("fixed_policy_mode"),"probabilityVersionId",p.get("fixed_policy_id"),"virtualOnly",true);if(applicationRarity!=null){var bound=applicationRarity.available(id(p,"pack_version_id"),id(p,"fixed_catalog_pack_id"));if(bound!=null){applicationRarity.decorate(result,bound);result.put("cardCount",InactiveRarityPolicy.parse(str(bound,"canonical_snapshot")).path("candidates").size());}}return result;}
   List<Map<String,Object>> sourcePacks(UUID version){var rows=db.list("sourcePacks",obj("version",version));var bound=applicationRarity==null?null:applicationRarity.available(version,null);return bound==null?rows:rows.stream().filter(p->Objects.equals(p.get("id"),bound.get("catalog_pack_id"))).toList();}
   Map<String,Object> sourcePack(UUID version,UUID requested){
@@ -29,10 +37,17 @@ class LedgerService {
   Map<String,Object> poolParams(UUID version,UUID source){return obj("version",version,"catalogPack",source);}
   List<Map<String,Object>> pool(UUID version,UUID source){if(applicationRarity!=null){var bound=applicationRarity.available(version,source);if(bound!=null)return applicationRarity.pool(bound);}var own=db.one("originalVersion",obj("version",version));if(own!=null){if(source!=null)throw OriginalRewards.unavailable();var rows=db.list("pool",poolParams(version,null));originals.validate(own,rows);return rows;}var policy=db.one("probabilityPolicy",poolParams(version,source));if(policy==null){var rv=db.one("rewardVersion",obj("version",version));if(rv!=null&&Set.of("RARITY_GROUP_V1",ApplicationRarityPolicyService.POLICY).contains(rv.get("policy")))throw fault(422,"PACK_UNAVAILABLE","구성이 확인된 팩을 다시 골라 주세요.","BACK_TO_PACK");return db.list("pool",poolParams(version,source));}if(db.number("policyUnavailable",obj("policy",policy.get("policy_id")))>0)throw fault(422,"PACK_UNAVAILABLE","이 팩의 카드 구성을 확인하고 있어요.","BACK_TO_PACK");return db.list("policyPool",obj("policy",policy.get("policy_id")));}
   Map<String,Object> packView(Map<String,Object> p){return packView(p,null);}
-  Map<String,Object> packView(Map<String,Object> p,UUID selected){
+  Map<String,Object> packView(Map<String,Object> p,UUID selected){return packView(p,selected,true);}
+  private Map<String,Object> packView(Map<String,Object> p,UUID selected,boolean detail){
     UUID version=id(p,"pack_version_id");Map<String,Object> source=sourcePack(version,selected);
     List<Map<String,Object>> cards=pool(version,source==null?null:id(source,"id"));
-    Map<String,Object> result=obj("id",p.get("pack_id"),"versionId",version,"name",p.get("title"),"description",p.get("description"),"amountKrw",p.get("amount_krw"),"color",p.get("color"),"cards",cards.stream().map(this::card).toList(),"cardCount",cards.size());
+    Map<String,Object> result=obj("id",p.get("pack_id"),"versionId",version,"name",p.get("title"),"description",p.get("description"),"amountKrw",p.get("amount_krw"),"color",p.get("color"),"cards",detail?cards.stream().map(this::card).toList():List.of(),"cardCount",cards.size());
+    if(!detail){
+      if(source!=null)result.putAll(obj("catalogPackId",source.get("id"),"catalogPackName",source.get("name"),"imageUrl",CatalogController.imageUrl(source.get("image_url")),"virtualOnly",true));
+      var own=db.one("originalVersion",obj("version",version));
+      if(own!=null)result.putAll(obj("description",str(p,"description").replace("금액에 따라 확률이 달라지지 않아요.",""),"originalSeriesId",own.get("series_id"),"imageUrl",own.get("cover_url"),"virtualOnly",true));
+      return result;
+    }
     if(source!=null){result.putAll(obj("catalogPackId",source.get("id"),"catalogPackName",source.get("name"),"imageUrl",CatalogController.imageUrl(source.get("image_url")),"probabilityPolicy","UNIFORM_CARD_WEIGHT_V1","virtualOnly",true,"sourcePacks",sourcePacks(version).stream().map(s->obj("id",s.get("id"),"name",s.get("name"))).toList()));}
     if(source!=null){var policy=db.one("probabilityPolicy",poolParams(version,id(source,"id")));if(policy!=null)result.putAll(obj("probabilityPolicy",policy.get("mode"),"probabilityVersionId",policy.get("policy_id")));}
     var own=db.one("originalVersion",obj("version",version));if(own!=null)result.put("description",str(p,"description").replace("금액에 따라 확률은 달라지지 않아요.",""));if(own!=null)result.putAll(obj("originalSeriesId",own.get("series_id"),"imageUrl",own.get("cover_url"),"probabilityPolicy",own.get("policy"),"probabilityVersionId",own.get("probability_version_id"),"virtualOnly",true));

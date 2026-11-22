@@ -3,7 +3,7 @@ import LayoutHeading from '../components/LayoutHeading.vue'
 import {simulationControlsEnabled} from '../api/mode.js'
 import { computed, inject, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import type {Card,CollectionEntry,OpeningView} from '../../../../packages/contracts/index.js'
+import type {Card,CollectionEntry,OpeningView,Pack} from '../../../../packages/contracts/index.js'
 import GeoCard from '../components/GeoCard.vue'
 import CollectionUpgrade from '../components/CollectionUpgrade.vue'
 import { binderPage,binderPageSize,createBinderPockets } from '../data/collection-binder.js'
@@ -32,7 +32,8 @@ async function confirmLogout(){
 }
 const store = useDemo(), route = useRoute(), router=useRouter(), auth = useAuth()
 const personal = computed(() => !serverMode || !!auth.member)
-const packs = computed(() => store.packs.filter(p=>!p.originalSeriesId||p.amountKrw===originalSavingAmounts[p.originalSeriesId]).sort((a,b)=>a.amountKrw-b.amountKrw||Number(!!b.originalSeriesId)-Number(!!a.originalSeriesId)||a.name.localeCompare(b.name)))
+const homePacks=ref<Pack[]>([])
+const packs = computed(() => (serverMode&&route.path==='/'?homePacks.value:store.packs).filter(p=>!p.originalSeriesId||p.amountKrw===originalSavingAmounts[p.originalSeriesId]).sort((a,b)=>a.amountKrw-b.amountKrw||Number(!!b.originalSeriesId)-Number(!!a.originalSeriesId)||a.name.localeCompare(b.name)))
 const featuredPacks=computed(()=>[1000,5000,10000].map(amount=>packs.value.find(p=>p.originalSeriesId&&p.amountKrw===amount)??packs.value.find(p=>p.amountKrw===amount)).filter((p):p is NonNullable<typeof p>=>!!p))
 const accountsUnavailable = computed(() => personal.value && (!store.accounts.some(a => a.role === 'SOURCE') || !store.accounts.some(a => a.role === 'TARGET' && a.depositCapability === 'ELIGIBLE')))
 const preparationPath = computed(() => !accountsUnavailable.value && packs.value[0] ? `/packs/${packs.value[0].id}` : '/oripa')
@@ -106,26 +107,33 @@ const dashboardState=ref<'loading'|'ready'|'error'>('loading')
 let dashboardRun=0
 async function refreshDashboard(){
  const run=++dashboardRun;dashboardState.value='loading';catalogPending.value=true
- try{await store.refresh();if(run===dashboardRun)dashboardState.value='ready'}
+ try{
+   if(route.path==='/'&&api instanceof ServerSavingsApi){
+      const {data}=await api.listHomePacks()
+      if(run===dashboardRun)homePacks.value=data
+   }else await store.refresh()
+   if(run===dashboardRun)dashboardState.value='ready'
+ }
  catch{if(run===dashboardRun)dashboardState.value='error'}
  finally{if(run===dashboardRun)catalogPending.value=false}
 }
-watch(()=>auth.member?.id,()=>void refreshDashboard(),{immediate:true})
+watch([()=>auth.member?.id,()=>route.path],()=>void refreshDashboard(),{immediate:true})
 const savingsRequest=ref<'loading'|'ready'|'unavailable'|'error'>('loading')
+const homeHasConfirmedHistory=ref<boolean>()
 const savingsTotals=ref<{month:string;totalKrw:number;monthlyKrw:number}>()
 let savingsRun=0
 async function loadSavingsSummary(){
  const run=++savingsRun,id=auth.member?.id,path=route.path
- savingsTotals.value=undefined
+ savingsTotals.value=undefined;homeHasConfirmedHistory.value=undefined
  if(!id||!(api instanceof ServerSavingsApi)||!['/','/my','/history'].includes(path))return
  const requested=path==='/history'?month.value:currentMonth
  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(requested)){savingsRequest.value='unavailable';return}
  savingsRequest.value='loading'
  try{
-  const {data}=await api.confirmedSavingsSummary(requested)
+  const {data}=await api.confirmedSavingsSummary(requested,path==='/')
   if(run!==savingsRun||id!==auth.member?.id)return
   if(data.month!==requested){savingsRequest.value='error';return}
-  if(data.state==='UNAVAILABLE'){savingsRequest.value='unavailable';return}
+  if(data.state==='UNAVAILABLE'){homeHasConfirmedHistory.value=data.hasConfirmedHistory;savingsRequest.value='unavailable';return}
   if(data.state!=='READY'||!Number.isSafeInteger(data.totalKrw)||!Number.isSafeInteger(data.monthlyKrw)||data.monthlyKrw<0||data.monthlyKrw>data.totalKrw){savingsRequest.value='error';return}
   savingsTotals.value=data;savingsRequest.value='ready'
  }catch{if(run===savingsRun&&id===auth.member?.id)savingsRequest.value='error'}
@@ -138,6 +146,8 @@ function savingsStatus(period?:string){
  if(serverMode&&savingsRequest.value==='loading')return {kind:'loading',text:'저축 기록 확인 중'}
  if(serverMode&&savingsRequest.value==='error')return {kind:'error',text:'저축 기록을 불러오지 못했어요'}
  if(serverMode&&savingsTotals.value&&(!period||period===savingsTotals.value.month))return {kind:'amount',text:money(period?savingsTotals.value.monthlyKrw:savingsTotals.value.totalKrw)}
+ if(serverMode&&route.path==='/'&&savingsRequest.value==='unavailable')
+  return homeHasConfirmedHistory.value===false?{kind:'empty',text:'입금이 확인된 기록 없음'}:{kind:'unavailable',text:'저축액 집계 준비 중'}
  if(dashboardState.value==='loading')return {kind:'loading',text:'저축 기록 확인 중'}
  if(dashboardState.value==='error')return {kind:'error',text:'저축 기록을 불러오지 못했어요'}
  if(!serverMode&&simulationControlsEnabled)return {kind:'amount',text:money(period?summary(store.history,period):store.total)}
