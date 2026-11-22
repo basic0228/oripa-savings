@@ -285,11 +285,10 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
     <div class="record-detail-shell">
       <section class="history-summary binder-page record-overview" aria-labelledby="record-month-summary">
         <div>
-          <p class="eyebrow">월별 저축</p>
-          <h2 id="record-month-summary">선택한 월 합계</h2>
+          <h2 id="record-month-summary">월별 저축액</h2>
           <p class="v16-savings-value" :data-kind="periodSavings.kind" role="status">{{periodSavings.text}}</p>
           <small v-if="periodSavings.kind==='amount'">입금 완료 기준</small>
-          <p class="record-summary-note">저축 계좌에 입금이 확인된 금액만 합산해요. 되돌려진 이체는 합계에서 빠져요.</p>
+          <p class="record-summary-note">저축 계좌에 입금이 확인된 금액만 합산해요.</p>
         </div>
         <span class="record-detail-icon" aria-hidden="true"><UiIcon name="savings"/></span>
         <div class="history-controls v16-history-controls">
