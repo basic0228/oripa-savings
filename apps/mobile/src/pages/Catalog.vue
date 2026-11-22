@@ -29,13 +29,21 @@ async function attachFilters(run:number){
  if(run===screenGeneration&&effectiveKind.value==='cards')filters.value=filtersCache
 }
 const packId=computed(()=>typeof route.params.id==='string'?route.params.id:undefined)
-const packQuery=computed(()=>typeof route.query.q==='string'?route.query.q.trim().slice(0,80):'')
+const queryValue=(value:unknown,max=80)=>typeof value==='string'&&!Array.from(value).some(ch=>{const c=ch.charCodeAt(0);return c<32||(c>=127&&c<=159)})?value.trim().slice(0,max):''
+const packQuery=computed(()=>queryValue(route.query.q))
+const cardRarity=computed(()=>kind.value==='cards'?queryValue(route.query.rarity,40):'')
+const cardLanguage=computed(()=>kind.value==='cards'?canonicalLanguage(queryValue(route.query.language,40)):'')
 const originalPacks=ref<Pack[]>([])
 const originalPackResults=computed(()=>originalPacks.value.filter(p=>!packQuery.value||p.name.normalize('NFKC').toLocaleLowerCase('ko-KR').includes(packQuery.value.normalize('NFKC').toLocaleLowerCase('ko-KR'))))
 const isPackList=computed(()=>!packId.value&&kind.value==='packs')
 const displayedRows=computed(()=>isPackList.value?rows.value.filter(r=>!originalPacks.value.some(p=>p.id===product(r).rewardPackId)):rows.value)
 const packContext=computed(()=>({...(packQuery.value?{q:packQuery.value}:{})}))
-function submitSearch(){if(!isPackList.value){void load();return}const next=q.value.trim().slice(0,80);if(next===packQuery.value){void load();return}void router.replace({path:'/catalog',query:{tab:'packs',...(next?{q:next}:{})}})}
+function submitSearch(){
+ if(packId.value){void load();return}
+ const next=queryValue(q.value),grade=kind.value==='cards'?queryValue(rarity.value,40):'',tongue=kind.value==='cards'?canonicalLanguage(queryValue(language.value,40)):''
+ if(next===packQuery.value&&grade===cardRarity.value&&tongue===cardLanguage.value){void load();return}
+ void router.replace({path:'/catalog',query:{tab:kind.value,...(next?{q:next}:{}),...(grade?{rarity:grade}:{}),...(tongue?{language:tongue}:{})}})
+}
 const effectiveKind=computed(()=>packId.value?'cards':kind.value)
 function resetSearch(){q.value='';rarity.value='';language.value='';submitSearch()}
 const originalCards=originalSeries.flatMap(series=>series.cards.map(card=>({series,card,language:'ko'})))
@@ -70,7 +78,7 @@ async function load(more=false){
  }catch{if(current===generation)error.value='카드 도감을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.'}finally{if(current===generation)loading.value=false}
 }
 async function loadScreen(){
- const run=++screenGeneration;generation++;q.value=packId.value?'':packQuery.value;rarity.value='';language.value='';originalPacks.value=[];pack.value=undefined;packError.value='';packLoading.value=!!packId.value;rows.value=[];total.value=0;cursor.value=undefined
+ const run=++screenGeneration;generation++;q.value=packId.value?'':packQuery.value;rarity.value=packId.value?'':cardRarity.value;language.value=packId.value?'':cardLanguage.value;originalPacks.value=[];pack.value=undefined;packError.value='';packLoading.value=!!packId.value;rows.value=[];total.value=0;cursor.value=undefined
  if(packId.value){
   try{const result=await catalogPack(packId.value);if(run!==screenGeneration)return;pack.value=result}
   catch{if(run===screenGeneration)packError.value='팩 정보를 불러오지 못했어요.'}
@@ -80,7 +88,7 @@ async function loadScreen(){
  await load()
  if(run===screenGeneration&&effectiveKind.value==='cards')await attachFilters(run)
 }
-watch([kind,packId,packQuery],()=>void loadScreen(),{immediate:true})
+watch([kind,packId,packQuery,cardRarity,cardLanguage],()=>void loadScreen(),{immediate:true})
 function card(row:CatalogCard|CatalogPack){return row as CatalogCard}
 function product(row:CatalogCard|CatalogPack){return row as CatalogPack}
 function setKind(next:'cards'|'packs'){if(kind.value===next)return;return router.replace({path:'/catalog',query:{tab:next}})}

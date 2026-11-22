@@ -5,6 +5,7 @@ import {useRoute,useRouter} from 'vue-router'
 import {useAuth} from '../stores/auth.js'
 import {apiRequest} from '../api/http.js'
 import {userMessage} from '../api/ux-copy.js'
+import {loginLocation} from '../api/navigation.js'
 const route=useRoute(),router=useRouter(),auth=useAuth()
 const kind=computed(()=>route.path==='/verify-email'?'verify':route.path==='/reset-password'?'reset':'request')
 const token=ref(typeof route.query.token==='string'?route.query.token:''),email=ref(''),password=ref(''),again=ref(''),busy=ref(false),error=ref(''),done=ref(false)
@@ -27,7 +28,7 @@ async function submit(){if(busy.value||done.value||!enabled.value)return;error.v
   <template v-if="kind==='reset'"><div class="v16-password-row"><label for="new-password">새 비밀번호</label><div class="v16-password-field"><input id="new-password" v-model="password" :type="showPassword ? 'text' : 'password'" autocomplete="new-password" minlength="12" maxlength="64" required :disabled="busy"/><PasswordVisibility :visible="showPassword" label="새 비밀번호" :disabled="busy" @toggle="showPassword=!showPassword"/></div></div><div class="v16-password-row"><label for="repeat-password">새 비밀번호 확인</label><div class="v16-password-field"><input id="repeat-password" v-model="again" :type="showAgain ? 'text' : 'password'" autocomplete="new-password" minlength="12" maxlength="64" required :disabled="busy"/><PasswordVisibility :visible="showAgain" label="확인 비밀번호" :disabled="busy" @toggle="showAgain=!showAgain"/></div></div><small>12~64자로 입력해 주세요.</small></template>
   <button class="primary" :disabled="busy">{{busy?'확인하고 있어요…':kind==='verify'?'이메일 인증 완료하기':kind==='reset'?'새 비밀번호로 바꾸기':'안내 메일 요청하기'}}</button>
  </form></template>
- <RouterLink to="/login" class="text-link">로그인으로 돌아가기</RouterLink><RouterLink v-if="kind==='reset'" to="/forgot-password" class="text-link">새 비밀번호 안내 요청</RouterLink><RouterLink v-if="kind==='verify'" to="/account/security" class="text-link">이메일 인증 안내 다시 받기</RouterLink><RouterLink to="/" class="text-link">홈으로</RouterLink>
+ <RouterLink :to="kind==='request'&&route.query.returnTo?loginLocation(route.query.returnTo):'/login'" class="text-link">로그인으로 돌아가기</RouterLink><RouterLink v-if="kind==='reset'" to="/forgot-password" class="text-link">새 비밀번호 안내 요청</RouterLink><RouterLink v-if="kind==='verify'" to="/account/security" class="text-link">이메일 인증 안내 다시 받기</RouterLink><RouterLink to="/" class="text-link">홈으로</RouterLink>
  </section>
 </template>
 <style scoped>.email-actions{max-width:490px;margin:40px auto;padding:28px;border-radius:20px;background:#fffdf8;border:1px solid #dce3d5}.email-actions h1{font-size:29px;line-height:1.4}.email-actions>p{font-size:13px;margin:20px 0;overflow-wrap:anywhere}.email-actions form{display:grid;gap:16px;margin:24px 0}.email-actions label{display:grid;gap:8px;font-size:13px}.email-actions input{padding:12px;border:1px solid #cbd6c6;border-radius:8px;min-width:0;width:100%}.email-actions .text-link{display:block;margin-top:20px}.mail-stub-note{color:#697b5d}.email-actions small{color:#697b5d}@media(max-width:420px){.email-actions{padding:20px}.email-actions h1{font-size:24px}}</style>
