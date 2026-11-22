@@ -175,7 +175,7 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
     <p class="v16-oripa-note"><strong>작은 저축으로 도감을 채워요</strong><img src="/assets/brand/moa.webp" width="53" height="53" alt=""/></p>
     <p class="v16-visually-hidden result-count" role="status">{{catalogPending?'팩을 불러오는 중이에요.':visiblePacks.length+'개 팩'}}</p>
     <div class="v16-pack-list pack-grid">
-      <PackListRow v-for="p in pickerPacks" :key="p.id" :to="{path:`/packs/${p.id}`,query:filter?{amount:filter}:undefined}" :name="p.catalogPackName??p.name" :price="money(p.amountKrw)" :card-count="p.cardCount??p.cards.length">
+      <PackListRow variant="oripa" v-for="p in pickerPacks" :key="p.id" :to="{path:`/packs/${p.id}`,query:filter?{amount:filter}:undefined}" :name="p.catalogPackName??p.name" :price="money(p.amountKrw)" :card-count="p.cardCount??p.cards.length">
         <template #artwork><PackShowcase :pack="p" variant="list"/></template>
         <template #status><span class="v16-row-available"><UiIcon name="check" aria-hidden="true"/> 둘러보기</span></template>
       </PackListRow>

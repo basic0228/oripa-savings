@@ -171,6 +171,12 @@ try {
    const originalLink=page.locator('.catalog-pack-rows a[href^="#/catalog/series/"]')
    await originalLink.first().waitFor()
    assert.equal(await originalLink.count(),1)
+   assert.equal(await originalLink.first().getAttribute('data-pack-list-variant'),'catalog')
+   await originalLink.first().getByText('ORIGINAL SERIES 01',{exact:true}).waitFor()
+   await originalLink.first().getByText('다시 나누는 봄',{exact:true}).waitFor()
+   await originalLink.first().getByText(/1,000원 저축 기준 · 카드 3종/).waitFor()
+   assert.equal(await originalLink.first().locator('.v16-row-action').count(),0)
+
    const catalogGeometry=await originalLink.first().evaluate(row=>{
     const box=row.getBoundingClientRect(), art=row.querySelector('.v16-pack-row-art').getBoundingClientRect(), copy=row.querySelector('.v16-pack-row-copy').getBoundingClientRect(), list=row.closest('.v16-pack-list').getBoundingClientRect()
     return {width:box.width,listWidth:list.width,artX:art.left-box.left,copyX:copy.left-box.left,artEndsBeforeCopy:art.right<copy.left}
@@ -180,16 +186,20 @@ try {
    await originalLink.first().locator('.pack-artwork img').waitFor()
    const artworkOffset=await originalLink.first().evaluate(async row=>{const img=row.querySelector('.pack-artwork img');await img?.decode().catch(()=>{});const box=row.getBoundingClientRect(),pic=img?.getBoundingClientRect();return pic?(pic.top+pic.bottom-box.top-box.bottom)/2:null})
    assert.ok(artworkOffset!==null&&Math.abs(artworkOffset)<=3,JSON.stringify(artworkOffset))
-   if(width<700)assert.ok(Math.abs(catalogGeometry.listWidth-catalogGeometry.width)<1)
+   assert.ok(Math.abs(catalogGeometry.listWidth-catalogGeometry.width)<1)
    await page.goto(root+'/#/oripa')
    const oripaRow=page.locator('.v16-pack-list .v16-pack-row').first()
+   assert.equal(await oripaRow.getAttribute('data-pack-list-variant'),'oripa')
+   await oripaRow.locator('.v16-row-action').getByText('팩 보기',{exact:true}).waitFor()
+   assert.equal(await oripaRow.locator('.pack-list-series').count(),0)
+
    await oripaRow.waitFor()
    const oripaGeometry=await oripaRow.evaluate(row=>{
     const box=row.getBoundingClientRect(), art=row.querySelector('.v16-pack-row-art').getBoundingClientRect(), copy=row.querySelector('.v16-pack-row-copy').getBoundingClientRect()
     return {artX:art.left-box.left,copyX:copy.left-box.left}
    })
-   assert.ok(Math.abs(oripaGeometry.artX-catalogGeometry.artX)<1)
-   assert.ok(Math.abs(oripaGeometry.copyX-catalogGeometry.copyX)<1)
+   assert.ok(oripaGeometry.artX>=0&&oripaGeometry.artX<oripaGeometry.copyX)
+   assert.ok(catalogGeometry.copyX<oripaGeometry.copyX, "The catalog uses the narrower cover gutter without changing the Oripa row")
    await page.goto(root+'/#/catalog')
    await originalLink.first().waitFor()
    if(width===435)await page.screenshot({path:dir+'/catalog-oripa-rows-435.png'})

@@ -8,7 +8,8 @@ import SpringfireCard from '../components/SpringfireCard.vue'
 import {originalSeries} from '../data/original-series.js'
 import PackArtwork from '../components/PackArtwork.vue'
 import PackListRow from '../components/PackListRow.vue'
-import PackShowcase from '../components/PackShowcase.vue'
+import {originalPackImage} from '../data/original-pack-covers.js'
+import {displayImage} from '../data/image-sources.js'
 import {api} from '../stores/demo.js'
 import {originalSavingAmounts} from '../data/original-series.js'
 import type {Pack} from '../../../../packages/contracts/index.js'
@@ -34,7 +35,7 @@ const packQuery=computed(()=>queryValue(route.query.q))
 const cardRarity=computed(()=>kind.value==='cards'?queryValue(route.query.rarity,40):'')
 const cardLanguage=computed(()=>kind.value==='cards'?canonicalLanguage(queryValue(route.query.language,40)):'')
 const originalPacks=ref<Pack[]>([])
-const originalPackResults=computed(()=>originalPacks.value.filter(p=>!packQuery.value||p.name.normalize('NFKC').toLocaleLowerCase('ko-KR').includes(packQuery.value.normalize('NFKC').toLocaleLowerCase('ko-KR'))))
+const originalPackResults=computed(()=>originalPacks.value.filter(p=>!packQuery.value||p.name.normalize('NFKC').toLocaleLowerCase('ko-KR').includes(packQuery.value.normalize('NFKC').toLocaleLowerCase('ko-KR'))).map(pack=>({pack,series:originalSeries.find(series=>series.id===pack.originalSeriesId)})))
 const isPackList=computed(()=>!packId.value&&kind.value==='packs')
 const displayedRows=computed(()=>isPackList.value?rows.value.filter(r=>!originalPacks.value.some(p=>p.id===product(r).rewardPackId)):rows.value)
 const packContext=computed(()=>({...(packQuery.value?{q:packQuery.value}:{})}))
@@ -130,10 +131,10 @@ function setKind(next:'cards'|'packs'){if(kind.value===next)return;return router
   <button v-if="moreOriginals" class="catalog-more" type="button" @click="loadMoreOriginals">오리지널 카드 더 보기</button>
  </section>
  <div v-if="isPackList" class="v16-pack-list pack-grid catalog-pack-rows">
-  <PackListRow v-for="item in originalPackResults" :key="item.id" :to="{path:'/catalog/series/'+item.originalSeriesId,query:{from:'catalog',...packContext}}" :name="item.name" :price="item.amountKrw.toLocaleString('ko-KR')+'원'" price-note="저축 기준" :card-count="item.cardCount??item.cards.length">
-   <template #artwork><PackShowcase :pack="item" variant="list"/></template>
+  <PackListRow v-for="{pack:item,series} in originalPackResults" :key="item.id" variant="catalog" :story-series="series" :to="{path:'/catalog/series/'+item.originalSeriesId,query:{from:'catalog',...packContext}}" :name="item.name" :price="item.amountKrw.toLocaleString('ko-KR')+'원'" price-note="저축 기준" :card-count="item.cardCount??item.cards.length">
+   <template #artwork><span class="catalog-pack-cover pack-artwork"><img :src="displayImage(originalPackImage(item.originalSeriesId,item.imageUrl))" width="36" height="68" alt="" loading="lazy" decoding="async"/></span></template>
   </PackListRow>
-  <PackListRow v-for="row in displayedRows" :key="row.id" :to="{path:`/catalog/packs/${row.id}`,query:packContext}" :name="row.name" :price="product(row).amountKrw?product(row).amountKrw?.toLocaleString('ko-KR')+'원':undefined" price-note="저축 기준" :card-count="product(row).cardCount">
+  <PackListRow v-for="row in displayedRows" :key="row.id" variant="catalog" :to="{path:`/catalog/packs/${row.id}`,query:packContext}" :name="row.name" :price="product(row).amountKrw?product(row).amountKrw?.toLocaleString('ko-KR')+'원':undefined" price-note="저축 기준" :card-count="product(row).cardCount">
    <template #artwork><PackArtwork :image-url="row.imageUrl" :name="row.name" variant="list"/></template>
   </PackListRow>
  </div>
@@ -149,7 +150,11 @@ function setKind(next:'cards'|'packs'){if(kind.value===next)return;return router
 <style scoped>.catalog-saving{margin:16px 0}
 .springfire-catalog-link{display:block;padding:17px 20px;margin-bottom:20px;border:1px solid #c5b58a;border-radius:9px;background:#eeeddf;color:#435b3d;font-size:13px;line-height:1.8}
 .catalog-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:22px 0}.catalog-controls label{display:grid;gap:7px;font-size:14px;min-width:0}.catalog-controls input,.catalog-controls select{padding:12px;border:1px solid #d4ddcf;border-radius:7px;max-width:100%;background:#fff}.catalog-controls button,.catalog-more{background:#345140;color:#fff;border-radius:8px;padding:13px 18px;cursor:pointer}.catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px;margin:24px 0}.catalog-item{min-width:0}.catalog-item h2{font-size:16px;margin:12px 0 6px;overflow-wrap:anywhere}.catalog-item p,.catalog-item small{font-size:13px;color:#6a7868;overflow-wrap:anywhere}.catalog-source{font-size:13px;line-height:1.8;color:#74806d;margin:32px 0 60px}.catalog-more{display:block;margin:28px auto}@media(max-width:700px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.catalog-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.catalog-controls label:first-child,.catalog-controls button{grid-column:1/-1}.catalog-controls label{width:auto;min-width:0}.catalog-controls input,.catalog-controls select{width:100%;min-width:0;box-sizing:border-box;min-height:48px;font-size:16px}.catalog-controls button{font-size:14px;min-height:48px}.catalog-item h2{font-size:16px}}
-.catalog-pack-rows :deep(.v16-pack-row-art>.pack-artwork){height:clamp(105px,29vw,160px);--pack-height:clamp(75px,23vw,128px)}
+.catalog-pack-rows.v16-pack-list.pack-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+.catalog-pack-rows .catalog-pack-cover.pack-artwork{display:grid;place-items:center;width:48px;height:72px}
+.catalog-pack-cover img{display:block;width:36px;height:68px;object-fit:contain}
+.catalog-pack-rows :deep(.v16-pack-row-art>.pack-artwork--list){height:72px;--pack-height:68px}
+.catalog-pack-rows :deep(.v16-pack-row-art>.pack-artwork--list .catalog-art.product){padding:0}
 .catalog-pack-rows :deep(.v16-pack-row-art>.pack-artwork::before),.catalog-pack-rows :deep(.v16-pack-row-art>.pack-artwork::after){display:none}
 /* The query fills the remaining desktop row. Keep the mobile filter order below. */
 @media(min-width:701px){
