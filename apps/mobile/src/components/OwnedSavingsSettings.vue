@@ -7,7 +7,8 @@ import {ServerSavingsApi} from '../api/server.js'
 import {currentMemberId} from '../api/http.js'
 import {readSavingsPreferences,saveSavingsPreferences} from '../api/savings-preferences.js'
 import {safeContextReturnTo} from '../api/navigation.js'
-const props=defineProps<{bankState?:BankLinkState;bankBusy?:boolean}>()
+const props=defineProps<{bankState?:BankLinkState;bankBusy?:boolean;connecting?:boolean}>()
+const emit=defineEmits<{connect:[]}>()
 const route=useRoute(),router=useRouter(),store=useDemo(),owner=currentMemberId()
 const ids=ref<string[]>([]),ready=ref(false),loadFailed=ref(false),error=ref(''),notice=ref('')
 const sourceId=ref(''),targetId=ref(''),bankSource=ref(''),bankTarget=ref('')
@@ -64,10 +65,10 @@ async function save(){
 }
 </script>
 <template>
- <section class="bank-context v16-savings-settings" aria-labelledby="savings-availability-title">
+ <section v-if="props.bankState?.available!==false||hasPair" class="bank-context v16-savings-settings" aria-labelledby="savings-availability-title">
   <div>
    <h2 id="savings-availability-title">저축 계좌 설정</h2>
-   <p v-if="(!ready&&!usingBank)||bankBusy" role="status">이용할 수 있는 계좌를 확인하고 있어요.</p>
+   <p v-if="(!ready&&!usingBank)||(bankBusy&&!connecting)" role="status">이용할 수 있는 계좌를 확인하고 있어요.</p>
    <form v-else-if="hasPair" class="v16-qa-accounts" @submit.prevent="save">
     <p>본인 명의의 서로 다른 출금 계좌와 저축 계좌를 선택해 주세요.</p>
     <p v-if="usingBank" class="savings-bank-note">선택은 이 브라우저에만 저장돼요. 계좌 조회 동의나 계좌 선택으로 이체 권한이 생기지는 않아요.</p>
@@ -75,6 +76,11 @@ async function save(){
     <label>저축 계좌<select v-model="selectedTarget" aria-label="저축 계좌"><option v-if="usingBank" disabled value="">저축 계좌 선택</option><option v-for="a in targetChoices" :key="a.id" :value="a.id" :disabled="a.id===selectedSource">{{a.label}}</option></select></label>
     <button type="submit" class="primary" :disabled="!allowed">{{back?'저장하고 팩으로 돌아가기':'설정 저장'}}</button>
    </form>
+   <div v-else-if="usingBank" class="savings-link-entry">
+    <p>본인 명의의 서로 다른 계좌 두 개를 연결한 뒤 출금 계좌와 저축 계좌를 선택할 수 있어요.</p>
+    <p>금융결제원 인증 화면에서 조회에 동의할 계좌를 선택해 주세요. 계좌를 연결해도 이체는 실행되지 않아요.</p>
+    <button class="primary" type="button" :disabled="bankBusy||connecting" :aria-busy="connecting" @click="emit('connect')">{{connecting?'인증 화면 여는 중…':'계좌 연결하기'}}</button>
+   </div>
    <template v-else>
     <dl class="savings-role-status">
      <div><dt>출금 계좌</dt><dd>{{loadFailed&&!usingBank?'확인할 수 없음':sourceChoices.length?'선택 가능한 계좌 있음':'선택된 계좌 없음'}}</dd></div>
@@ -82,8 +88,6 @@ async function save(){
     </dl>
     <p v-if="loadFailed&&!usingBank" role="alert">계좌 정보를 확인하지 못했어요. 다시 확인해 주세요.</p>
     <button v-if="loadFailed" type="button" class="secondary" @click="load">계좌 정보 다시 확인</button>
-    <p v-else-if="props.bankState?.available===false">아직 실제 계좌를 연결할 수 없어요. 이용 가능해지면 계좌 연결·관리에서 안내할게요.</p>
-    <p v-else-if="usingBank">서로 다른 활성 연결 계좌가 두 개 필요해요. 인증 만료 또는 해제 중인 계좌는 선택할 수 없어요. 연결 계좌를 추가하거나 등록 정보를 확인해 주세요.</p>
     <p v-else>저축에 사용할 출금 계좌와 입금 계좌를 아직 모두 선택할 수 없어요.</p>
    </template>
    <p v-if="notice" role="status">{{notice}}</p>
@@ -99,4 +103,5 @@ async function save(){
 .savings-role-status div{padding:10px 12px;border:1px solid var(--ui-border);border-radius:9px;background:var(--ui-surface)}
 .savings-role-status dt{font-weight:600}.savings-role-status dd{margin:4px 0 0;color:var(--ui-muted);overflow-wrap:anywhere}
 .v16-savings-settings .text-link{display:inline-flex;align-items:center;min-height:44px}
+.savings-link-entry p{margin:0 0 7px;word-break:keep-all;line-height:1.55}.savings-link-entry .primary{width:fit-content;min-height:44px;margin:8px 0}
 </style>

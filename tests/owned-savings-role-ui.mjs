@@ -16,14 +16,15 @@ try{
  for(const width of [320,409,1280]){
   const context=await browser.newContext({viewport:{width,height:900}})
   const p=await context.newPage(), writes=[]
-  let accounts=[a,c,expired,revoking],env='READ_ONLY',callbackFails=false
-  const state=()=>({available:true,queriesAvailable:false,provider:'FIXTURE',environment:env,transferSupported:false,accounts})
+  let accounts=[a,c,expired,revoking],env='READ_ONLY',callbackFails=false,available=true
+  const state=()=>({available,queriesAvailable:false,provider:'FIXTURE',environment:env,transferSupported:false,accounts})
   await p.route('**/*',r=>{
    const req=r.request(),u=new URL(req.url()); if(u.origin!==site)return r.abort()
    if(!u.pathname.startsWith('/api/v1/'))return req.method()==='GET'?r.continue():r.abort()
    const path=u.pathname.slice(7)
    if(req.method()!=='GET'){
     writes.push(path)
+    if(path==='/me/bank-links/start')return r.fulfill({json:envelope({authorizationUrl:'https://openapi.openbanking.or.kr/fixture-only'})})
     if(path!=='/me/bank-links/complete')return r.abort()
     if(callbackFails)return r.fulfill({status:409,json:{meta:envelope(null).meta,error:{code:'BANK_LINK_SESSION_EXPIRED',message:'계좌 연결 시간이 지났어요. 계좌 연결하기를 눌러 다시 인증해 주세요.'}}})
     return r.fulfill({json:envelope(state())})
@@ -55,7 +56,8 @@ try{
   assert.equal(await source.inputValue(),a.id);assert.equal(await target.inputValue(),c.id)
   accounts=[a,{...c,status:'EXPIRED'},expired,revoking]
   await p.goto(site+'/?inactive='+width+'#'+settingsPath)
-  await p.getByText(/서로 다른 활성 연결 계좌가 두 개 필요해요/).waitFor()
+  await p.getByRole('button',{name:'계좌 연결하기',exact:true}).waitFor()
+  assert.equal(await p.getByRole('button',{name:'계좌 연결하기',exact:true}).count(),1)
   assert.equal(await source.count(),0)
   accounts=[a,c]
   for(const [step,fragment,message] of [[0,'complete=fixture-ticket','본인 인증을 마치고 계좌를 연결했어요.'],[1,'link=cancelled','계좌 연결을 취소했어요.'],[2,'link=failed','계좌 연결을 완료하지 못했어요. 다시 연결해 주세요.'],[3,'complete=expired-fixture','계좌 연결 시간이 지났어요. 계좌 연결하기를 눌러 다시 인증해 주세요.']]){
@@ -71,6 +73,29 @@ try{
   await source.waitFor()
   assert.equal(await p.getByRole('link',{name:'팩 상세로 돌아가기'}).count(),0)
   assert.deepEqual(writes,['/me/bank-links/complete','/me/bank-links/complete'])
+  available=false; env='DISABLED'; accounts=[]
+  await p.goto(site+'/?disabled='+width+'#/accounts/linked?configure=savings')
+  await p.locator('.bank-unavailable').waitFor()
+  assert.equal(await p.locator('.bank-unavailable').count(),1)
+  assert.equal(await p.locator('#savings-availability-title').count(),0)
+  assert.equal(await p.getByRole('button',{name:/계좌 연결하기|계좌 추가하기/}).count(),0)
+  available=true; env='READ_ONLY'
+  await p.goto(site+'/?prospect='+width+'#/accounts/linked')
+  await p.getByRole('link',{name:'저축 계좌 설정',exact:true}).click()
+  const connect=p.getByRole('button',{name:'계좌 연결하기',exact:true})
+  assert.equal(await connect.count(),1)
+  // Block the synthetic provider URL before it can reach the network.
+  await p.route('https://openapi.openbanking.or.kr/fixture-only',r=>r.abort())
+  const redirect=p.waitForRequest('https://openapi.openbanking.or.kr/fixture-only')
+  await connect.click(); await redirect
+  await p.goto(site+'/?mycallback='+width+'#/accounts/linked?link=cancelled')
+  await p.getByText('계좌 연결을 취소했어요.',{exact:true}).waitFor()
+  assert.equal(new URL(p.url()).hash,'#/accounts/linked?configure=savings')
+  await connect.waitFor()
+  await p.goto(site+'/?backfromcallback='+width+'#/my')
+  await p.getByRole('link',{name:/계좌 연결·관리/}).click()
+  await p.waitForURL(u=>u.hash==='#/accounts/linked')
+  assert.deepEqual(writes,['/me/bank-links/complete','/me/bank-links/complete','/me/bank-links/start'])
   console.log('READ_ONLY account preference, callback cases and same pack, no finance POST',width)
   await context.close()
  }

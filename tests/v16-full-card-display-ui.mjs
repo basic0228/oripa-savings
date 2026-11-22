@@ -557,7 +557,7 @@ try {
   ['SC-20','/catalog/packs/'+packId,'.catalog-controls'],['SC-21','/catalog/series/springfire','.springfire-checklist'],
   ['SC-22','/catalog/series/moonharbor','.springfire-checklist'],['SC-23','/catalog/series/snowfort','.springfire-checklist'],
   ['SC-24','/packs/'+packId+'/source/'+packId,'.candidate-grid'],
-  ['SC-25','/accounts/linked','.bank-unavailable'],['SC-26','/accounts/linked?configure=savings','#savings-availability-title'],
+  ['SC-25','/accounts/linked','.bank-unavailable'],['SC-26','/accounts/linked?configure=savings','.bank-unavailable'],
  ]
  async function routeMatrix(routes){
   for(const [id,path,selector] of routes){
@@ -734,29 +734,15 @@ try {
  }
  for(const width of [320,390,1280]){
    await page.setViewportSize({width,height:900})
-   await page.goto(root+'/#/accounts/linked')
-   const link=page.locator('.bank-savings-entry')
-   await link.click()
-   await page.waitForURL(u=>u.hash==='#/accounts/linked?configure=savings')
-   const panel=page.locator('.v16-savings-settings')
-   await panel.locator('.savings-role-status').waitFor()
-   assert.deepEqual(await panel.locator('dt').allTextContents(),['출금 계좌','입금 계좌'])
-   assert.deepEqual(await panel.locator('dd').allTextContents(),['선택된 계좌 없음','선택된 계좌 없음'])
-   assert.match(await panel.innerText(),/아직 실제 계좌를 연결할 수 없어요/)
-   assert.equal(await panel.locator('form,select,button').count(),0)
-   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-   await panel.getByRole('link',{name:'계좌 연결·관리로 돌아가기'}).click()
-   await page.waitForURL(u=>u.hash==='#/accounts/linked')
+   for(const path of ['/accounts/linked','/accounts/linked?configure=savings']){
+    await page.goto(root+'/#'+path)
+    const unavailable=page.locator('.bank-unavailable')
+    await unavailable.waitFor()
+    assert.equal(await unavailable.count(),1)
+    assert.equal(await page.locator('.bank-savings-entry,.v16-savings-settings,.bank-register button,.bank-add').count(),0)
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+   }
  }
- qaProfileFailed=true
- await page.locator('.bank-savings-entry').click()
- const savingsPanel=page.locator('.v16-savings-settings')
- await savingsPanel.getByRole('alert').waitFor()
- assert.deepEqual(await savingsPanel.locator('dd').allTextContents(),['확인할 수 없음','확인할 수 없음'])
- qaProfileFailed=false
- await savingsPanel.getByRole('button',{name:'계좌 정보 다시 확인'}).click()
- await savingsPanel.getByText('선택된 계좌 없음',{exact:true}).first().waitFor()
- assert.equal(await savingsPanel.getByRole('alert').count(),0)
  canonicalSummaryReady=true
  await page.goto(root+'/?canonical-ready=1#/')
  await page.locator('.v16-month').getByText('2,000원',{exact:true}).waitFor()
