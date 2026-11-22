@@ -26,7 +26,7 @@
 .v16-section-head a{font-size:12px}
 .v16-home-amounts,.app-v16-publishing .amount-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 12px}
 .app-v16-publishing .amount-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
-.app-v16-publishing :is(.v16-home-amounts,.amount-tabs) button{font:inherit;font-size:clamp(15px,4.5vw,22px);line-height:1.15;min-height:40px;width:100%;padding:3px;border:1px solid var(--ui-border);border-radius:999px;background:var(--paper-grain),var(--ui-surface);color:var(--ui-ink)}
+.app-v16-publishing :is(.v16-home-amounts,.amount-tabs) button{font:inherit;font-size:clamp(15px,4.5vw,22px);line-height:1.15;min-height:44px;width:100%;padding:4px 3px;border:1px solid var(--ui-border);border-radius:999px;background:var(--paper-grain),var(--ui-surface);color:var(--ui-ink)}
 .app-v16-publishing :is(.v16-home-amounts,.amount-tabs) button.active{background:linear-gradient(116deg,#ffeab3,#ffda77);border-color:#e9c266;box-shadow:inset 0 0 0 1.5px #fff8d6,0 3px 4px #98774a29}
 .v16-feature,.app-v16-publishing .v16-pack-row{position:relative;display:grid;align-items:center;grid-template-columns:minmax(0,35%) minmax(0,1fr);gap:clamp(8px,3vw,23px);text-decoration:none;margin:0;border:1px solid var(--ui-border);border-radius:18px;box-shadow:var(--paper-shadow);padding:10px 12px;background:radial-gradient(ellipse at 0 120%,#adccdf 0 28%,transparent 29%),radial-gradient(ellipse at 106% 118%,#b9d2e0 0 27%,transparent 28%),var(--paper-grain),var(--ui-surface);color:var(--ui-ink)}
 .feature-bookmark{position:absolute;top:-3px;right:10px;display:grid;place-items:center;width:28px;height:36px;background:#ffda7a;color:#fff;border:1px solid #dea644;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
@@ -98,14 +98,14 @@
 .v16-empty-pages svg{width:25px;height:25px}
 .app-v16-publishing .v16-catalog-title{display:flex;align-items:center;margin:0 0 8px;padding:12px 18px;border:1px solid var(--ui-border);border-inline-start:7px solid var(--ui-brand);border-radius:5px 17px 17px 5px;background:var(--paper-grain),var(--ui-surface);box-shadow:var(--paper-shadow)}
 .app-v16-publishing .v16-catalog-title h1{font-family:var(--display-face);font-weight:400;font-size:clamp(26px,7vw,42px);margin:0;color:var(--ui-ink)}
-.app-v16-publishing .catalog-kind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:11px 0}
+.app-v16-publishing .catalog-kind{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:11px 0}
 .app-v16-publishing .catalog-kind button{width:100%;white-space:normal;padding:5px 2px;border-color:var(--ui-border);background:var(--paper-grain),var(--ui-surface)}
 .app-v16-publishing .catalog-kind button.active{border-color:#d9b660;background:var(--paper-yellow);color:var(--ui-ink)}
 .app-v16-publishing .v16-catalog-landing .original-series-section{padding:0;margin:0;background:transparent;border:0}
 .app-v16-publishing .v16-catalog-landing .original-series-section .section-head{display:none}
 .app-v16-publishing .v16-catalog-landing .original-series-card{margin:0 0 12px}
 .app-v16-publishing .v16-series-navigation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 14px}
-.app-v16-publishing .v16-series-navigation a{display:grid;place-items:center;min-height:42px;padding:5px 3px;border:1px solid var(--ui-border);border-radius:9px;background:var(--paper-grain),var(--ui-surface);font:14px var(--display-face);text-align:center}
+.app-v16-publishing .v16-series-navigation a{display:grid;place-items:center;min-height:44px;padding:5px 3px;border:1px solid var(--ui-border);border-radius:9px;background:var(--paper-grain),var(--ui-surface);font:14px var(--display-face);text-align:center}
 .app-v16-publishing .v16-series-navigation a[aria-current=page]{background:var(--ui-brand);color:white}
 .app-v16-publishing .v16-series-intro.binder-page{margin:0 2px 13px;padding:14px 8px 8px;max-width:none;border-color:var(--ui-border);border-radius:3px;text-align:center}
 .app-v16-publishing .v16-series-intro.binder-page:after{background:var(--binding-post) 12% 0 / 10px 21px no-repeat,var(--binding-post) 50% 0 / 10px 21px no-repeat,var(--binding-post) 88% 0 / 10px 21px no-repeat}

@@ -44,7 +44,7 @@ provide(layoutSessionKey,{logout,logoutBusy})
   </template>
   <template #profile>
    <template v-if="showHeaderProfile">
-    <RouterLink v-if="serverMode&&!auth.member" :to="loginLocation(publicBrowsePath(route.path)?route.fullPath:'/my')" class="layout-login">로그인</RouterLink>
+    <RouterLink v-if="serverMode&&!auth.member" :to="loginLocation(publicBrowsePath(route.path)?route.fullPath:'/my')" class="layout-login"><span>로그인</span></RouterLink>
     <RouterLink v-else to="/my" class="publishing-profile" :class="{'member-avatar':!!auth.member}" aria-label="내 기록"><UiIcon name="person" aria-hidden="true"/></RouterLink>
    </template>
   </template>

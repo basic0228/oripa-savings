@@ -68,7 +68,8 @@ button,.primary,.secondary{word-break:keep-all}
 .ui-dialog::backdrop{background:#1a2a22bf}
 .ui-dialog__header{display:flex;align-items:start;justify-content:space-between;gap:16px;padding:20px 24px 16px;border-bottom:1px solid var(--ui-border);flex-shrink:0}
 .ui-dialog__header h2{font-size:24px;align-self:center}
-.ui-dialog__close{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:8px;background:var(--ui-soft);color:var(--ui-brand);font-size:26px;line-height:1;padding:0}
+.ui-dialog__close{display:grid;place-items:center;box-sizing:border-box;flex:0 0 44px;width:44px;height:44px;border-radius:8px;background:var(--ui-soft);color:var(--ui-brand);line-height:1;padding:0}
+.ui-dialog__close>.ui-icon{display:block;width:20px;height:20px;margin:0}
 .ui-dialog__body{padding:24px;overflow:auto;overscroll-behavior:contain;min-height:0;font-size:15px;line-height:1.8}
 .ui-dialog__actions{padding:16px 24px;border-top:1px solid var(--ui-border);background:var(--ui-surface);flex-shrink:0}
 .ui-dialog__actions .primary,.ui-dialog__actions .secondary{margin:0;width:100%}

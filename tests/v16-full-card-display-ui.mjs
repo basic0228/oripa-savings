@@ -164,6 +164,9 @@ try {
    await page.goto(root+'/#/catalog')
    const catalogTabs=page.getByRole('group',{name:'도감 탐색 종류'})
    assert.deepEqual(await catalogTabs.getByRole('button').allTextContents(),['팩 둘러보기','카드찾기'])
+   const modeGeometry=await catalogTabs.evaluate(group=>{const b=group.getBoundingClientRect(), kids=[...group.querySelectorAll('button')].map(e=>e.getBoundingClientRect());return {columns:kids.map(x=>x.width),heights:kids.map(x=>x.height),rightGap:b.right-kids.at(-1).right}})
+   assert.ok(modeGeometry.heights.every(h=>h>=44)&&Math.abs(modeGeometry.columns[0]-modeGeometry.columns[1])<1&&Math.abs(modeGeometry.rightGap)<1)
+
    assert.equal(await catalogTabs.getByRole('button',{name:'팩 둘러보기',exact:true}).getAttribute('aria-pressed'),'true')
    const originalLink=page.locator('.catalog-pack-rows a[href^="#/catalog/series/"]')
    await originalLink.first().waitFor()

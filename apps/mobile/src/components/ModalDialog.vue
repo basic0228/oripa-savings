@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from './UiIcon.vue'
 import {nextTick,onBeforeUnmount,ref,watch} from 'vue'
 const props=withDefaults(defineProps<{open:boolean;title:string;labelledBy:string;locked?:boolean}>(),{locked:false})
 const emit=defineEmits<{'update:open':[value:boolean]}>()
@@ -22,7 +23,7 @@ onBeforeUnmount(()=>{dialog.value?.close();release()})
 </script>
 <template>
   <dialog ref="dialog" class="ui-dialog" :aria-labelledby="labelledBy" @cancel.prevent="dismiss" @close="closed" @click="backdrop" @keydown="keydown">
-    <header class="ui-dialog__header"><h2 :id="labelledBy" ref="heading" tabindex="-1">{{title}}</h2><button type="button" class="ui-dialog__close" :disabled="locked" @click="dismiss" :aria-label="title+' 닫기'">×</button></header>
+    <header class="ui-dialog__header"><h2 :id="labelledBy" ref="heading" tabindex="-1">{{title}}</h2><button type="button" class="ui-dialog__close" :disabled="locked" @click="dismiss" :aria-label="title+' 닫기'"><UiIcon name="close"/></button></header>
     <div class="ui-dialog__body"><slot /></div>
     <footer v-if="$slots.actions" class="ui-dialog__actions"><slot name="actions" /></footer>
   </dialog>
