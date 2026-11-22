@@ -399,6 +399,9 @@ try {
  for(const mode of ['zero','many','external']){
    collectionMode=mode;await page.goto(root+'/?binder='+mode+'#/collection')
    const grid=page.locator('.v16-pocket-grid');await grid.waitFor()
+   const progress=page.getByRole('progressbar',{name:'카드 수집율'})
+   assert.equal(await progress.getAttribute('max'),mode==='external'?'151':'150')
+   assert.equal(await progress.getAttribute('value'),mode==='external'?'1':mode==='many'?'15':'0')
    if(mode==='zero'){assert.equal(await grid.locator('[data-pocket=owned]').count(),0);assert.equal(await page.getByText('아직 모은 카드가 없어요.',{exact:true}).count(),1)}
    if(mode==='many'){
     assert.equal(await grid.locator('[data-pocket=owned]').count(),9)
@@ -411,13 +414,22 @@ try {
     await page.getByRole('button',{name:'이전',exact:true}).click()
     assert.deepEqual(await grid.locator('[data-pocket=owned]').evaluateAll(els=>els.map(e=>e.dataset.pocketKey)),first)
     await page.getByRole('button',{name:'다음',exact:true}).click()
+    assert.equal(await progress.getAttribute('value'),'15')
+    await page.getByRole('button',{name:'레어도',exact:true}).click()
+    await page.locator('#binder-rarity-options').getByRole('button',{name:'N',exact:true}).click()
+    assert.equal(await progress.getAttribute('value'),'15')
+    assert.equal(await progress.getAttribute('max'),'150')
     await page.locator('.v16-binder-index [data-series=SF02]').click()
+    assert.equal(await progress.getAttribute('value'),'0')
+    assert.equal(await progress.getAttribute('max'),'50')
     assert.equal(await grid.locator('[data-pocket=owned]').count(),0)
     assert.equal(await page.getByText('선택한 조건에 맞는 카드가 없어요.',{exact:true}).count(),1)
     assert.equal(await page.getByRole('button',{name:'이전',exact:true}).isDisabled(),true)
    }
    if(mode==='external'){
     await page.locator('.v16-binder-index [data-series=catalog]').click()
+    assert.equal(await progress.getAttribute('value'),'1')
+    assert.equal(await progress.getAttribute('max'),'1')
     assert.equal(await grid.locator('[data-pocket=owned]').count(),1)
     assert.equal(await grid.locator('[data-pocket=missing]').count(),0)
     assert.equal(await grid.locator('[data-pocket=empty]').count(),8)

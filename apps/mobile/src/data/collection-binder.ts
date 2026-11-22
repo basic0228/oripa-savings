@@ -28,3 +28,13 @@ export function binderPage(items: readonly BinderPocket[], page: number): Binder
  for(let index=next.length;index<binderPageSize;index++)next.push({key:'empty:'+page+':'+index,kind:'empty'})
  return next
 }
+
+/** Count types in the selected binder series, not copies, rarity-filtered rows or pages. */
+export function binderProgress(entries: readonly CollectionEntry[], catalogue: readonly KnownCard[]) {
+ const owned = new Set(entries.filter(entry=>entry.count>0).map(({card})=>
+  card.originalArt?.id ? 'original:'+card.originalArt.id :
+  card.sourceCardId ? 'source:'+card.sourceCardId : 'card:'+card.id))
+ // Keep owned legacy types in this member's binder without reviving any unavailable unowned cards.
+ const total = new Set([...catalogue.map(card=>'original:'+card.id),...owned]).size
+ return {owned:owned.size,total}
+}

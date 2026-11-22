@@ -6,7 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import type {Card,CollectionEntry,OpeningView,Pack} from '../../../../packages/contracts/index.js'
 import GeoCard from '../components/GeoCard.vue'
 import CollectionUpgrade from '../components/CollectionUpgrade.vue'
-import { binderPage,binderPageSize,createBinderPockets } from '../data/collection-binder.js'
+import { binderPage,binderPageSize,createBinderPockets,binderProgress } from '../data/collection-binder.js'
 import PackShowcase from '../components/PackShowcase.vue'
 import PackListRow from '../components/PackListRow.vue'
 import FirstPackPreview from '../components/FirstPackPreview.vue'
@@ -53,8 +53,6 @@ const collectionSeriesOptions=computed(()=>[...new Set([...originalSeries.map(s=
 const binderIndexChoices=computed(()=>[{key:'전체',label:'전체'},...collectionSeriesOptions.value.map(key=>({key,label:seriesLabel(key)}))])
 const seriesCollection=computed(()=>store.collection.filter(c=>collectionSeries.value==='전체'||seriesKey(c.card)===collectionSeries.value))
 const catalogSeries=computed(()=>originalSeries.find(s=>s.code===collectionSeries.value))
-const ownedSeriesIds=computed(()=>new Set(seriesCollection.value.flatMap(c=>c.card.originalArt && c.count>0 ? [c.card.originalArt.id] : [])))
-const seriesOwnedCount=computed(()=>catalogSeries.value?.cards.filter(c=>ownedSeriesIds.value.has(c.id)).length??0)
 const selectedCard=computed(()=>store.collection.find(c=>c.card.id===selectedCardId.value))
 const upgradeControl=ref<InstanceType<typeof CollectionUpgrade>>()
 async function openUpgrade(undo:boolean){cardDialogOpen.value=false;await nextTick();await upgradeControl.value?.open(undo)}
@@ -84,6 +82,7 @@ const visiblePacks = computed(() => packs.value.filter(p => !filter.value || p.a
 const visibleCollection = computed(() => seriesCollection.value.filter(c => rarity.value === '전체' || c.card.rarity === rarity.value))
 const knownCards=originalSeries.flatMap(s=>s.cards)
 const catalogueFilter=computed(()=>collectionSeries.value==='전체'?knownCards:catalogSeries.value?.cards??[])
+const collectionProgress=computed(()=>binderProgress(seriesCollection.value,catalogueFilter.value))
 const rarityChoices=computed(()=>['전체',...new Set([...catalogueFilter.value.map(c=>c.rarity),...seriesCollection.value.map(c=>c.card.rarity)])].map(key=>({key,label:key})))
 const binderItems=computed(()=>createBinderPockets(seriesCollection.value,knownCards,catalogueFilter.value,rarity.value))
 const collectionPageCount=computed(()=>Math.max(1,Math.ceil(binderItems.value.length/binderPageSize)))
@@ -98,8 +97,6 @@ const history = computed(() => store.history.filter(v => {
  if(historyStatus.value==='FAILED')return ['FAILED','REVERSED'].includes(v.transfer.status)||['FAILED','REVERSED'].includes(v.opening.status)
  return true
 }).sort((a,b)=>Date.parse(historyTimestamp(b))-Date.parse(historyTimestamp(a))))
-const allOriginalIds=computed(()=>new Set(originalSeries.flatMap(s=>s.cards.map(c=>c.id))))
-const allOriginalOwned=computed(()=>new Set(store.collection.filter(c=>c.count>0&&c.card.originalArt&&allOriginalIds.value.has(c.card.originalArt.id)).map(c=>c.card.originalArt!.id)).size)
 const visibleMonth=computed(()=>{const [y,m]=month.value.split('-');return y&&m?`${y}년 ${Number(m)}월`:'월 선택'})
 
 const rowState=(v:OpeningView)=>transferDisplayKey(v.transfer.status,v.opening.status)
@@ -244,7 +241,7 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
     <section id="owned-card-binder" class="collection-book binder-page" aria-label="카드 보관 바인더">
       <div v-if="dashboardState==='ready'" class="binder-progress-tools" @keydown.esc.stop="closeRarity(true)">
         <div class="binder-progress-row">
-          <div class="v16-book-progress"><span>{{catalogSeries?.name??'오리지널 카드'}} 수집률</span><progress :value="catalogSeries?seriesOwnedCount:allOriginalOwned" :max="catalogSeries?.cards.length??allOriginalIds.size" aria-label="수집률"/><strong>{{catalogSeries?seriesOwnedCount:allOriginalOwned}} / {{catalogSeries?.cards.length??allOriginalIds.size}}종</strong></div>
+          <div class="v16-book-progress"><span>카드 수집율</span><progress v-if="collectionProgress.total" :value="collectionProgress.owned" :max="collectionProgress.total" aria-label="카드 수집율"/><strong>{{collectionProgress.total?`${collectionProgress.owned} / ${collectionProgress.total}종`:'0종'}}</strong></div>
           <button ref="rarityButton" type="button" class="binder-rarity-trigger" :aria-expanded="rarityOpen" aria-controls="binder-rarity-options" :aria-label="rarity==='전체'?'레어도':'레어도, '+rarity+' 적용 중'" :class="{'has-rarity':rarity!=='전체'}" @click="rarityOpen=!rarityOpen">
             <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M2.5 4.5h11m-9 3.5h7m-5 3.5h3"/></svg>
             <span>레어도</span><i v-if="rarity!=='전체'" aria-hidden="true"/>
