@@ -26,7 +26,7 @@ try{
  await expiredEntry.p.locator('.layout-tabs').getByRole('link',{name:'홈',exact:true}).click()
  await expiredEntry.p.waitForURL(u=>u.hash==='#/')
  check('Protected redirect keeps real expiry on login, never leaks the notice onto signup')
- for(const width of [320,390,1280]){
+ for(const width of [320,409,1280]){
   const f=await fresh({signedIn:true,width})
   for(const [route,screen] of [['/forgot-password','forgot'],['/reset-password?token='+bearer,'reset'],['/verify-email?token='+bearer,'verify'],['/account/security','account']]){
    await nav(f,route)
@@ -38,10 +38,16 @@ try{
     assert.equal(await panel.evaluate(el=>getComputedStyle(el,'::before').content),'none')
     const navBox=f.p.locator('.email-action-links').getByRole('link',{name:'로그인으로 돌아가기',exact:true})
     assert.ok(await navBox.evaluate(el=>el.getBoundingClientRect().height>=44))
+    if(screen==='forgot'){
+     const navDiff=await navBox.evaluate(el=>{const a=el.getBoundingClientRect(),b=el.closest('.email-action-links').getBoundingClientRect();return Math.abs((a.left+a.right-b.left-b.right)/2)})
+     assert.ok(navDiff<1)
+     assert.equal(await panel.getByRole('link',{name:'홈으로',exact:true}).count(),0)
+     assert.equal(await f.p.locator('.layout-tabs').getByRole('link',{name:'홈',exact:true}).count(),1)
+    }
    }
-   if(width===390)await f.p.screenshot({path:'test-results/member-mail-'+screen+'-390.png'})
+   if(width===409)await f.p.screenshot({path:'test-results/member-mail-'+screen+'-409.png'})
   }
  }
- check('Forgot, reset, verification and member account layouts have no overflow at 320/390/1280px')
+ check('Forgot, reset, verification and member account layouts have no overflow at 320/409/1280px')
  report.completedAt=new Date().toISOString();report.actualExternalMailSent=0;report.databaseWrites=0;
 }catch(e){report.failure=e.message;throw e}finally{await browser.close();fs.writeFileSync('test-results/mail-ops-ui.json',JSON.stringify(report,null,2))}

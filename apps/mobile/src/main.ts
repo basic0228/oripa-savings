@@ -27,7 +27,7 @@ const router = createRouter({ history: createWebHashHistory(), scrollBehavior(to
   {path:'/forgot-password', meta:{chrome:chrome.auth},component:EmailActions},{path:'/reset-password', meta:{chrome:chrome.auth},component:EmailActions},{path:'/verify-email', meta:{chrome:chrome.auth},component:EmailActions},{path:'/account/security',component:AccountSecurity},
   {path:'/accounts/linked',component:BankAccounts},
   {path:'/collectors/today', meta:{chrome:chrome.rank},component:Collectors},
-  { path: '/login', meta:{chrome:chrome.login}, component: Auth }, { path: '/register', meta:{chrome:chrome.auth}, component: Auth },
+  { path: '/login', meta:{chrome:chrome.auth}, component: Auth }, { path: '/register', meta:{chrome:chrome.auth}, component: Auth },
   { path: '/catalog', meta:{chrome:chrome.oripa}, component: Catalog }, { path: '/catalog/packs/:id', meta:{chrome:chrome.browseDetail}, component: Catalog },
   { path: '/catalog/series/springfire', meta:{chrome:chrome.browseDetail}, component: Springfire },
   { path: '/catalog/series/moonharbor', meta:{chrome:chrome.browseDetail}, component: Springfire,props:{seriesId:'moonharbor'} },
