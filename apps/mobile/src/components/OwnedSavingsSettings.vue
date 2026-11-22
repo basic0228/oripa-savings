@@ -1,21 +1,42 @@
 <script setup lang="ts">
-import {computed,onBeforeUnmount,onMounted,ref} from 'vue'
+import {computed,onBeforeUnmount,onMounted,ref,watch} from 'vue'
+import type {BankLinkState} from '../../../../packages/contracts/bank-links.js'
 import {useRoute,useRouter} from 'vue-router'
 import {api,useDemo} from '../stores/demo.js'
 import {ServerSavingsApi} from '../api/server.js'
 import {currentMemberId} from '../api/http.js'
 import {readSavingsPreferences,saveSavingsPreferences} from '../api/savings-preferences.js'
 import {safeContextReturnTo} from '../api/navigation.js'
-const props=defineProps<{bankAvailable?:boolean}>()
+const props=defineProps<{bankState?:BankLinkState;bankBusy?:boolean}>()
 const route=useRoute(),router=useRouter(),store=useDemo(),owner=currentMemberId()
 const ids=ref<string[]>([]),ready=ref(false),loadFailed=ref(false),error=ref(''),notice=ref('')
-const sourceId=ref(''),targetId=ref('')
+const sourceId=ref(''),targetId=ref(''),bankSource=ref(''),bankTarget=ref('')
 let disposed=false
 const qaAccounts=computed(()=>store.accounts.filter(a=>ids.value.includes(a.id)))
 const sources=computed(()=>qaAccounts.value.filter(a=>a.role==='SOURCE'))
 const targets=computed(()=>qaAccounts.value.filter(a=>a.role==='TARGET'&&a.depositCapability==='ELIGIBLE'))
-const allowed=computed(()=>!!owner&&sources.value.some(a=>a.id===sourceId.value)&&targets.value.some(a=>a.id===targetId.value)&&sourceId.value!==targetId.value)
-const back=computed(()=>route.query.returnTo?safeContextReturnTo(route.query.returnTo):null)
+const usingBank=computed(()=>props.bankState?.available===true&&props.bankState.environment==='READ_ONLY')
+const linked=computed(()=>usingBank.value?(props.bankState?.accounts??[]).filter(a=>a.status==='ACTIVE'&&a.numberDisplayReady!==false&&/[•●*Xx]/.test(a.mask)):[])
+const linkedSources=computed(()=>linked.value)
+const linkedTargets=computed(()=>linked.value)
+const sourceChoices=computed(()=>usingBank.value?linkedSources.value.map(a=>({id:a.id,label:a.bankName+' · '+a.mask})):sources.value.map(a=>({id:a.id,label:a.label+' · '+a.mask})))
+const targetChoices=computed(()=>usingBank.value?linkedTargets.value.map(a=>({id:a.id,label:a.bankName+' · '+a.mask})):targets.value.map(a=>({id:a.id,label:a.label+' · '+a.mask})))
+const selectedSource=computed({get:()=>usingBank.value?bankSource.value:sourceId.value,set:id=>{if(usingBank.value)bankSource.value=id;else sourceId.value=id}})
+const selectedTarget=computed({get:()=>usingBank.value?bankTarget.value:targetId.value,set:id=>{if(usingBank.value)bankTarget.value=id;else targetId.value=id}})
+const hasPair=computed(()=>usingBank.value?new Set(linked.value.map(a=>a.id)).size>1:sourceChoices.value.length>0&&targetChoices.value.length>0)
+const allowed=computed(()=>!!owner&&owner===currentMemberId()&&!props.bankBusy&&hasPair.value&&sourceChoices.value.some(a=>a.id===selectedSource.value)&&targetChoices.value.some(a=>a.id===selectedTarget.value)&&selectedSource.value!==selectedTarget.value)
+const back=computed(()=>{const safe=safeContextReturnTo(route.query.returnTo);return safe.startsWith('/packs/')?safe:null})
+let bankPreferencesLoaded=false
+watch(linked, accounts=>{
+ if(!owner||owner!==currentMemberId()||!usingBank.value)return
+ if(!bankPreferencesLoaded&&accounts.length){
+  const prior=readSavingsPreferences(localStorage,owner).bank
+  bankSource.value=prior.source;bankTarget.value=prior.target;bankPreferencesLoaded=true
+ }
+ if(!accounts.some(a=>a.id===bankSource.value))bankSource.value=''
+ if(!accounts.some(a=>a.id===bankTarget.value)||bankTarget.value===bankSource.value)bankTarget.value=''
+},{immediate:true})
+watch(bankSource,id=>{if(usingBank.value&&id===bankTarget.value)bankTarget.value=''})
 async function load(){
  ready.value=false;loadFailed.value=false
  if(!owner||!(api instanceof ServerSavingsApi)){ready.value=true;return}
@@ -35,7 +56,8 @@ async function save(){
  if(!allowed.value||!owner||owner!==currentMemberId())return
  try{
   const saved=readSavingsPreferences(localStorage,owner)
-  saveSavingsPreferences(localStorage,owner,{...saved,mock:{source:sourceId.value,target:targetId.value}})
+  const kind=usingBank.value?'bank':'mock'
+  saveSavingsPreferences(localStorage,owner,{...saved,[kind]:{source:selectedSource.value,target:selectedTarget.value}})
   if(back.value)await router.push(back.value)
   else notice.value='저축 계좌를 저장했어요.'
  }catch{error.value='계좌 선택을 저장하지 못했어요. 다시 시도해 주세요.'}
@@ -45,21 +67,23 @@ async function save(){
  <section class="bank-context v16-savings-settings" aria-labelledby="savings-availability-title">
   <div>
    <h2 id="savings-availability-title">저축 계좌 설정</h2>
-   <p v-if="!ready" role="status">이용할 수 있는 계좌를 확인하고 있어요.</p>
-   <form v-else-if="sources.length&&targets.length" class="v16-qa-accounts" @submit.prevent="save">
+   <p v-if="(!ready&&!usingBank)||bankBusy" role="status">이용할 수 있는 계좌를 확인하고 있어요.</p>
+   <form v-else-if="hasPair" class="v16-qa-accounts" @submit.prevent="save">
     <p>본인 명의의 서로 다른 출금 계좌와 저축 계좌를 선택해 주세요.</p>
-    <label>출금 계좌<select v-model="sourceId"><option v-for="a in sources" :key="a.id" :value="a.id">{{a.label}} · {{a.mask}}</option></select></label>
-    <label>저축 계좌<select v-model="targetId"><option v-for="a in targets" :key="a.id" :value="a.id" :disabled="a.id===sourceId">{{a.label}} · {{a.mask}}</option></select></label>
+    <p v-if="usingBank" class="savings-bank-note">선택은 이 브라우저에만 저장돼요. 계좌 조회 동의나 계좌 선택으로 이체 권한이 생기지는 않아요.</p>
+    <label>출금 계좌<select v-model="selectedSource" aria-label="출금 계좌"><option v-if="usingBank" disabled value="">출금 계좌 선택</option><option v-for="a in sourceChoices" :key="a.id" :value="a.id">{{a.label}}</option></select></label>
+    <label>저축 계좌<select v-model="selectedTarget" aria-label="저축 계좌"><option v-if="usingBank" disabled value="">저축 계좌 선택</option><option v-for="a in targetChoices" :key="a.id" :value="a.id" :disabled="a.id===selectedSource">{{a.label}}</option></select></label>
     <button type="submit" class="primary" :disabled="!allowed">{{back?'저장하고 팩으로 돌아가기':'설정 저장'}}</button>
    </form>
    <template v-else>
     <dl class="savings-role-status">
-     <div><dt>출금 계좌</dt><dd>{{loadFailed?'확인할 수 없음':sources.length?'선택 가능한 계좌 있음':'선택된 계좌 없음'}}</dd></div>
-     <div><dt>입금 계좌</dt><dd>{{loadFailed?'확인할 수 없음':targets.length?'선택 가능한 계좌 있음':'선택된 계좌 없음'}}</dd></div>
+     <div><dt>출금 계좌</dt><dd>{{loadFailed&&!usingBank?'확인할 수 없음':sourceChoices.length?'선택 가능한 계좌 있음':'선택된 계좌 없음'}}</dd></div>
+     <div><dt>입금 계좌</dt><dd>{{loadFailed&&!usingBank?'확인할 수 없음':targetChoices.length?'선택 가능한 계좌 있음':'선택된 계좌 없음'}}</dd></div>
     </dl>
-    <p v-if="loadFailed" role="alert">계좌 정보를 확인하지 못했어요. 다시 확인해 주세요.</p>
+    <p v-if="loadFailed&&!usingBank" role="alert">계좌 정보를 확인하지 못했어요. 다시 확인해 주세요.</p>
     <button v-if="loadFailed" type="button" class="secondary" @click="load">계좌 정보 다시 확인</button>
-    <p v-else-if="props.bankAvailable===false">아직 실제 계좌를 연결할 수 없어요. 이용 가능해지면 계좌 연결·관리에서 안내할게요.</p>
+    <p v-else-if="props.bankState?.available===false">아직 실제 계좌를 연결할 수 없어요. 이용 가능해지면 계좌 연결·관리에서 안내할게요.</p>
+    <p v-else-if="usingBank">서로 다른 활성 연결 계좌가 두 개 필요해요. 인증 만료 또는 해제 중인 계좌는 선택할 수 없어요. 연결 계좌를 추가하거나 등록 정보를 확인해 주세요.</p>
     <p v-else>저축에 사용할 출금 계좌와 입금 계좌를 아직 모두 선택할 수 없어요.</p>
    </template>
    <p v-if="notice" role="status">{{notice}}</p>

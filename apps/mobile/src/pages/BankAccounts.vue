@@ -93,7 +93,7 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
   <p v-if="message" ref="statusElement" role="status" tabindex="-1" class="bank-status"><UiIcon name="check"/><span>{{message}}</span></p>
   <p v-if="error&&!confirm" class="alert" role="alert">{{error}}</p>
   <RouterLink v-if="route.query.configure!=='savings'" class="secondary bank-savings-entry" :to="{path:'/accounts/linked',query:{configure:'savings'}}">저축 계좌 설정</RouterLink>
-  <OwnedSavingsSettings v-if="!simulationControlsEnabled&&route.query.configure==='savings'" :bank-available="state?.available" />
+  <OwnedSavingsSettings v-if="!simulationControlsEnabled&&route.query.configure==='savings'" :bank-state="state" :bank-busy="loading||busy" />
   <SavingsAccountSettings v-if="simulationControlsEnabled && state" :state="state" :busy="busy"/>
   <div v-if="loading" role="status" class="bank-loading"><span>연결한 계좌를 확인하고 있어요.</span><div aria-hidden="true" class="bank-skeleton-grid"><div v-for="n in 2" :key="n"><i></i><i></i><i></i></div></div></div>
   <div v-else-if="loadError" class="bank-empty bank-state-panel" aria-labelledby="bank-load-error"><span class="bank-empty-icon" aria-hidden="true"><UiIcon name="accounts"/></span><h2 id="bank-load-error">연결 계좌를 불러오지 못했어요.</h2><p role="alert">{{loadError}}</p><button class="secondary" @click="retryLoad">다시 시도</button></div>
