@@ -332,18 +332,8 @@
 .v16-menu-intro{display:grid;justify-items:center;text-align:center;margin:4px 0 12px;padding:14px 17px 13px}
 .v16-menu-intro h1{font:400 clamp(27px,7vw,42px)/1.12 var(--display-face);color:var(--ui-ink);margin:0}
 .v16-menu-intro p{max-width:40ch;margin:5px 0 0;color:var(--ui-muted);font-size:13px;line-height:1.55;text-wrap:pretty}
-/* The collection controls form one compact panel above the binder. */
+/* Rarity filters sit above the binder’s attached series index. */
 .v16-shelf-refine{display:grid;min-width:0;gap:8px;margin-block:0 10px;padding:9px clamp(9px,3vw,15px);border:1px solid var(--ui-border);border-radius:14px;background:#fcf8ee}
-.app-v16-publishing .v16-shelf-refine .v16-shelf-filters{display:grid;grid-template-columns:minmax(0,144px) minmax(0,1fr);align-items:end;gap:8px;margin:0;min-width:0}
-.v16-shelf-refine .v16-shelf-filters label{display:grid;gap:3px;min-width:0;color:#415b71;font-weight:600;font-size:13px}
-.v16-shelf-select{position:relative;min-width:0}
-.app-v16-publishing .v16-shelf-select select{display:block;width:100%;min-width:0;min-height:44px;padding:0 26px 0 9px;border:1px solid #bdd1e1;border-radius:9px;background:#fffdf7;color:var(--ui-ink);appearance:none;text-overflow:ellipsis}
-.v16-shelf-select svg{position:absolute;inset-inline-end:8px;inset-block-start:14px;width:16px;height:16px;pointer-events:none;transform:rotate(90deg)}
-.v16-shelf-filters .v16-shelf-history{justify-self:end;display:inline-flex;align-items:center;gap:3px;min-height:44px;line-height:1.35;text-align:right;font-size:12px;text-underline-offset:3px}
-.app-v16-publishing .v16-shelf-refine .v16-shelf-rarities{gap:5px;margin:0;flex-wrap:wrap}
-.v16-shelf-refine .v16-shelf-rarities button{min-width:44px;min-height:44px;padding-inline:10px;background:#fffdf7;border-color:#d1dbe2}
-.v16-shelf-refine .v16-shelf-rarities button[aria-pressed=true]{border-color:#d6b95f;background:#f9df9b;color:var(--ui-ink);font-weight:700}
-.v16-shelf-refine :is(select,a,button):focus-visible{outline:2px solid #3c5e80;outline-offset:2px}
-@media(max-width:360px){.app-v16-publishing .v16-shelf-refine .v16-shelf-filters{grid-template-columns:minmax(0,122px) minmax(0,1fr)}}
+.v16-binder-index + .collection-book.binder-page{margin-top:0}
 
 .app-v16-publishing :is(.springfire-series--moon,.springfire-series--snow) .v16-series-actions a.primary{background:#36536f;color:#fff;border-color:#36536f}

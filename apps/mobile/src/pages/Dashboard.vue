@@ -20,6 +20,7 @@ import {originalSavingAmounts} from '../data/original-series.js'
 import OriginalSeriesShelf from '../components/OriginalSeriesShelf.vue'
 import ModalDialog from '../components/ModalDialog.vue'
 import UiIcon from '../components/UiIcon.vue'
+import BinderFilterRail from '../components/BinderFilterRail.vue'
 import {originalSeries} from '../data/original-series.js'
 import {layoutSessionKey} from '../layout-session.js'
 const sessionActions=inject(layoutSessionKey)
@@ -35,6 +36,7 @@ const rarity = ref('전체'), historyStatus = ref('전체'), collectionSeries=re
 const seriesKey=(card:Card)=>card.originalArt?.id.split('-')[0]??(card.sourceCardId?'catalog':'demo')
 const seriesLabel=(key:string)=>originalSeries.find(s=>s.code===key)?.name??(key==='catalog'?'도감 카드':'직접 만든 카드')
 const collectionSeriesOptions=computed(()=>[...new Set([...originalSeries.map(s=>s.code),...store.collection.map(c=>seriesKey(c.card))])])
+const binderIndexChoices=computed(()=>[{key:'전체',label:'전체'},...collectionSeriesOptions.value.map(key=>({key,label:seriesLabel(key)}))])
 const seriesCollection=computed(()=>store.collection.filter(c=>collectionSeries.value==='전체'||seriesKey(c.card)===collectionSeries.value))
 const catalogSeries=computed(()=>originalSeries.find(s=>s.code===collectionSeries.value))
 const ownedSeriesIds=computed(()=>new Set(seriesCollection.value.flatMap(c=>c.card.originalArt && c.count>0 ? [c.card.originalArt.id] : [])))
@@ -62,6 +64,7 @@ const visiblePacks = computed(() => packs.value.filter(p => !filter.value || p.a
 const visibleCollection = computed(() => seriesCollection.value.filter(c => rarity.value === '전체' || c.card.rarity === rarity.value))
 const knownCards=originalSeries.flatMap(s=>s.cards)
 const catalogueFilter=computed(()=>collectionSeries.value==='전체'?knownCards:catalogSeries.value?.cards??[])
+const rarityChoices=computed(()=>['전체',...new Set([...catalogueFilter.value.map(c=>c.rarity),...seriesCollection.value.map(c=>c.card.rarity)])].map(key=>({key,label:key})))
 const binderItems=computed(()=>createBinderPockets(seriesCollection.value,knownCards,catalogueFilter.value,rarity.value))
 const collectionPageCount=computed(()=>Math.max(1,Math.ceil(binderItems.value.length/binderPageSize)))
 const collectionPageItems=computed(()=>binderPage(binderItems.value,Math.min(collectionPage.value,collectionPageCount.value)))
@@ -203,10 +206,10 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
   <template v-else-if="route.path === '/collection'">
     <section class="v16-menu-intro binder-page binding-top"><h1>내 도감</h1><p v-if="dashboardState==='ready'">{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장</p></section>
     <div class="v16-shelf-refine">
-      <div class="collection-filters v16-shelf-filters"><label>시리즈<span class="v16-shelf-select"><select v-model="collectionSeries" aria-label="컬렉션 시리즈"><option>전체</option><option v-for="key in collectionSeriesOptions" :key="key" :value="key">{{seriesLabel(key)}}</option></select><UiIcon name="chevron"/></span></label><RouterLink to="/history" class="text-link v16-shelf-history">전체 저축 기록 보기 <span aria-hidden="true">→</span></RouterLink></div>
-      <div class="chips v16-shelf-rarities" role="group" aria-label="카드 등급 선택"><button v-for="r in ['전체',...new Set([...catalogueFilter.map(c=>c.rarity),...seriesCollection.map(c=>c.card.rarity)])]" :key="r" type="button" :class="{active:rarity===r}" :aria-pressed="rarity===r" @click="rarity=r">{{r}}</button></div>
+      <BinderFilterRail v-model="rarity" :choices="rarityChoices" variant="rarity" label="카드 등급 선택" item-label="등급"/>
     </div>
-    <section class="collection-book binder-page" aria-label="카드 보관 바인더">
+    <BinderFilterRail v-model="collectionSeries" :choices="binderIndexChoices" variant="series" label="도감 시리즈" item-label="시리즈"/>
+    <section id="owned-card-binder" class="collection-book binder-page" aria-label="카드 보관 바인더">
       <div v-if="dashboardState==='ready'" class="v16-book-progress"><span>{{catalogSeries?.name??'오리지널 카드'}} 수집률</span><progress :value="catalogSeries?seriesOwnedCount:allOriginalOwned" :max="catalogSeries?.cards.length??allOriginalIds.size" aria-label="수집률"/><strong>{{catalogSeries?seriesOwnedCount:allOriginalOwned}} / {{catalogSeries?.cards.length??allOriginalIds.size}}종</strong></div>
     <p v-if="dashboardState==='loading'" class="empty" role="status">내 도감을 펼치고 있어요.</p>
     <div v-else-if="dashboardState==='error'" class="empty"><p>내 도감을 불러오지 못했어요.</p><button class="text-link v16-text-button" type="button" @click="refreshDashboard">다시 시도</button></div>

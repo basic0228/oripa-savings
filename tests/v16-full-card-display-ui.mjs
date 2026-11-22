@@ -309,13 +309,43 @@ try {
   assert.ok(buttonBox&&faceBox&&Math.abs(buttonBox.height-faceBox.height)<2)
   const image=ownedPocket.locator('.springfire-card');const [face,card]=await Promise.all([frame.boundingBox(),image.boundingBox()])
   assert.ok(face&&card&&Math.abs(card.width/card.height-63/88)<.025&&Math.abs(face.width-card.width)<2)
+  if(width===320){
+   for(const selector of ['.v16-binder-index','.v16-shelf-rarities']){
+    const rail=page.locator(selector)
+    const scroller=rail.locator('.binder-index-viewport')
+    const first=rail.locator('.binder-index-tab').first()
+    const last=rail.locator('.binder-index-tab').last()
+    const back=rail.locator('.binder-index-arrow--back')
+    const next=rail.locator('.binder-index-arrow:not(.binder-index-arrow--back)')
+    const scroll=async()=>scroller.evaluate(el=>el.scrollLeft)
+    const fill=await rail.locator('.binder-index-tab').evaluateAll(tabs=>tabs.map((el,i)=>{
+     const text=el.textContent
+     el.textContent='폭이 긴 시리즈 또는 등급 표시 이름 '+i
+     return text
+    }))
+    await next.waitFor()
+    assert.equal(await back.isDisabled(),true)
+    assert.equal(await first.getAttribute('aria-pressed'),'true')
+    await next.press('Enter')
+    await page.waitForFunction(sel=>document.querySelector(sel+' .binder-index-viewport').scrollLeft>1,selector)
+    assert.equal(await first.getAttribute('aria-pressed'),'true')
+    assert.equal(await back.isEnabled(),true)
+    await last.focus()
+    await page.waitForFunction(sel=>document.querySelector(sel+' .binder-index-arrow:not(.binder-index-arrow--back)').disabled,selector)
+    assert.ok(await scroll()>0)
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+    await rail.locator('.binder-index-tab').evaluateAll((tabs,initial)=>tabs.forEach((el,i)=>el.textContent=initial[i]),fill)
+    await scroller.evaluate(el=>{el.scrollLeft=0})
+   }
+  }
   await page.screenshot({path:dir+'/sc10-binder-one-'+width+'.png'})
  }
- await page.getByLabel('컬렉션 시리즈').selectOption('SF01')
+ await page.locator('.v16-binder-index [data-series=SF01]').press('Enter')
+ assert.equal(await page.locator('.v16-binder-index [data-series=SF01]').getAttribute('aria-pressed'),'true')
  assert.equal(await page.locator('.v16-book-progress progress').getAttribute('value'),'1')
  assert.equal(await page.locator('[data-pocket=missing]').count(),8)
  const ownedButton=ownedPocket.getByRole('button'),md03=page.locator('.collection-card-dialog[open]')
- await ownedButton.click();await md03.waitFor();await page.keyboard.press('Escape');await md03.waitFor({state:'detached'})
+ await ownedButton.click();await md03.waitFor();assert.equal(await md03.getByRole('link',{name:/전체 저축 기록 보기/}).getAttribute('href'),'#/history');await page.keyboard.press('Escape');await md03.waitFor({state:'detached'})
  await page.waitForFunction(()=>document.activeElement?.classList.contains('v16-pocket-button'))
  await ownedButton.click();await md03.getByRole('button',{name:'중복 강화 확인',exact:true}).click()
  assert.equal(await md03.count(),0)
@@ -340,13 +370,13 @@ try {
     await page.getByRole('button',{name:'이전',exact:true}).click()
     assert.deepEqual(await grid.locator('[data-pocket=owned]').evaluateAll(els=>els.map(e=>e.dataset.pocketKey)),first)
     await page.getByRole('button',{name:'다음',exact:true}).click()
-    await page.getByLabel('컬렉션 시리즈').selectOption('SF02')
+    await page.locator('.v16-binder-index [data-series=SF02]').click()
     assert.equal(await grid.locator('[data-pocket=owned]').count(),0)
     assert.equal(await page.getByText('선택한 조건에 맞는 카드가 없어요.',{exact:true}).count(),1)
     assert.equal(await page.getByRole('button',{name:'이전',exact:true}).isDisabled(),true)
    }
    if(mode==='external'){
-    await page.getByLabel('컬렉션 시리즈').selectOption('catalog')
+    await page.locator('.v16-binder-index [data-series=catalog]').click()
     assert.equal(await grid.locator('[data-pocket=owned]').count(),1)
     assert.equal(await grid.locator('[data-pocket=missing]').count(),0)
     assert.equal(await grid.locator('[data-pocket=empty]').count(),8)
@@ -431,9 +461,13 @@ try {
    }
    if(name==='collection'){
     const controls=page.locator('.v16-shelf-refine')
-    const select=await controls.getByRole('combobox').boundingBox()
-    const action=await controls.getByRole('link').boundingBox()
-    assert.ok(select.height>=44&&action.height>=44&&select.x+select.width<action.x)
+    const index=page.getByRole('group',{name:'도감 시리즈'})
+    const indexGeometry=await index.evaluate(el=>{const edge=el.nextElementSibling.getBoundingClientRect();return {top:edge.top,bottom:el.getBoundingClientRect().bottom,taps:[...el.querySelectorAll('[data-series]')].map(b=>b.getBoundingClientRect().height)}})
+    assert.equal(indexGeometry.top,indexGeometry.bottom)
+    assert.ok(indexGeometry.taps.length>=4&&indexGeometry.taps.every(h=>h>=44))
+    assert.equal(await index.getByRole('button',{pressed:true}).count(),1)
+    assert.equal(await controls.getByRole('combobox').count(),0)
+    assert.equal(await page.getByRole('link',{name:/전체 저축 기록 보기/}).count(),0)
     assert.ok(await controls.getByRole('button',{pressed:true}).count()===1)
    }
 
