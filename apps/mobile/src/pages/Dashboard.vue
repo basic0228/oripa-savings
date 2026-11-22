@@ -24,6 +24,12 @@ import BinderFilterRail from '../components/BinderFilterRail.vue'
 import {originalSeries} from '../data/original-series.js'
 import {layoutSessionKey} from '../layout-session.js'
 const sessionActions=inject(layoutSessionKey)
+const logoutDialogOpen=ref(false)
+async function confirmLogout(){
+ if(!sessionActions||sessionActions.logoutBusy.value)return
+ await sessionActions.logout()
+ logoutDialogOpen.value=false
+}
 const store = useDemo(), route = useRoute(), router=useRouter(), auth = useAuth()
 const personal = computed(() => !serverMode || !!auth.member)
 const packs = computed(() => store.packs.filter(p=>!p.originalSeriesId||p.amountKrw===originalSavingAmounts[p.originalSeriesId]).sort((a,b)=>a.amountKrw-b.amountKrw||Number(!!b.originalSeriesId)-Number(!!a.originalSeriesId)||a.name.localeCompare(b.name)))
@@ -200,8 +206,14 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
       <RouterLink to="/history"><UiIcon name="history"/>저축 기록 <b>{{dashboardState==='ready'?store.history.length+'건':'보기'}} →</b></RouterLink>
       <RouterLink to="/accounts/linked"><UiIcon name="accounts"/>계좌 연결·관리 <b>연결한 계좌 보기 →</b></RouterLink>
       <RouterLink v-if="serverMode" to="/account/security"><UiIcon name="shield"/><span>내 계정과 이메일 관리</span><UiIcon class="my-row-chevron" name="chevron"/></RouterLink>
-      <button v-if="serverMode&&auth.member&&sessionActions" class="v16-my-signout" type="button" :disabled="sessionActions.logoutBusy.value" @click="sessionActions.logout"><UiIcon name="logout"/><span>{{sessionActions.logoutBusy.value?'로그아웃 중…':'로그아웃'}}</span><UiIcon class="my-row-chevron" name="chevron"/></button>
+      <button v-if="serverMode&&auth.member&&sessionActions" class="v16-my-signout" type="button" :disabled="sessionActions.logoutBusy.value" @click="logoutDialogOpen=true"><UiIcon name="logout"/><span>{{sessionActions.logoutBusy.value?'로그아웃 중…':'로그아웃'}}</span><UiIcon class="my-row-chevron" name="chevron"/></button>
     </div>
+    <ModalDialog v-if="serverMode&&auth.member&&sessionActions" v-model:open="logoutDialogOpen" title="로그아웃할까요?" labelled-by="logout-dialog-title" initial-focus="cancel" :locked="sessionActions.logoutBusy.value">
+      <template #actions>
+        <button type="button" class="secondary" data-dialog-cancel :disabled="sessionActions.logoutBusy.value" @click="logoutDialogOpen=false">취소</button>
+        <button type="button" class="primary" :disabled="sessionActions.logoutBusy.value" @click="confirmLogout">{{sessionActions.logoutBusy.value?'로그아웃 중…':'로그아웃'}}</button>
+      </template>
+    </ModalDialog>
   </template>
   <template v-else-if="route.path === '/collection'">
     <section class="v16-menu-intro binder-page binding-top"><h1>내 도감</h1><p v-if="dashboardState==='ready'">{{store.collection.length}}종 · {{store.collection.reduce((n,c)=>n+c.count,0)}}장</p></section>

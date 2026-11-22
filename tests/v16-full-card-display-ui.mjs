@@ -19,6 +19,7 @@ try {
  const oid='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
  let historyFixture=false, historyReads=0, mailAvailable=true; let collectionMode='one', biggerCollection=[]; let cards=[],pack,sessionMember=member,openingState='REVEALED',transferState='SUCCEEDED',upgradeLevel=0,collectorAvailable=false,collectorError=false,collectorRows=false,collectorProfileReads=0,collectorName=null,qaAvailable=false,qaProfileFailed=false,linkedFixture=false,unlinkFailure=true
  let canonicalSummaryReady=false,canonicalSummaryReads=[]
+ let finishLogoutFixture; const logoutFixtureGate=new Promise(resolve=>{finishLogoutFixture=resolve})
  const qaKst=new Date(Date.now()+9*3600000)
  const previousSummaryMonth=new Date(Date.UTC(qaKst.getUTCFullYear(),qaKst.getUTCMonth()-1,1)).toISOString().slice(0,7)
  page.on('pageerror',error=>errors.push(error.message))
@@ -37,7 +38,7 @@ try {
     if(p==='/collectors/today'&&collectorError)return r.fulfill({status:503,json:{error:{code:'FIXTURE_RANK_UNAVAILABLE'}}})
     if(req.method()!=='GET'){
       if(p==='/auth/logout'){
-       permittedFixtureWrites.push(p);sessionMember=null
+       permittedFixtureWrites.push(p);await logoutFixtureGate;sessionMember=null
        return r.fulfill({json:{data:{ok:true},meta:{mode:'MOCK',realMoneyMoved:false}}})
       }
       const cardPath='/me/collection/cards/'+cards[0]?.id
@@ -329,7 +330,7 @@ try {
     await next.press('Enter')
     await page.waitForFunction(sel=>document.querySelector(sel+' .binder-index-viewport').scrollLeft>1,selector)
     assert.equal(await first.getAttribute('aria-pressed'),'true')
-    assert.equal(await back.isEnabled(),true)
+    await page.waitForFunction(sel=>!document.querySelector(sel+' .binder-index-arrow--back').disabled,selector)
     await last.focus()
     await page.waitForFunction(sel=>document.querySelector(sel+' .binder-index-arrow:not(.binder-index-arrow--back)').disabled,selector)
     assert.ok(await scroll()>0)
@@ -743,7 +744,34 @@ try {
  assert.equal(await page.locator('.bank-account').count(),0)
  await page.goto(root+'/?logout-fixture=yes#/my')
  assert.equal(await page.locator('.layout-topbar').getByRole('button',{name:'로그아웃',exact:true}).count(),0)
- await page.locator('.v16-my-links').getByRole('button',{name:'로그아웃',exact:true}).click()
+ const launchLogout=page.locator('.v16-my-links').getByRole('button',{name:'로그아웃',exact:true})
+ const logoutModal=page.getByRole('dialog',{name:'로그아웃할까요?',exact:true})
+ const cancelLogout=logoutModal.getByRole('button',{name:'취소',exact:true})
+ const countLogout=()=>permittedFixtureWrites.filter(path=>path==='/auth/logout').length
+ for(const [width,action] of [[320,'cancel'],[1280,'escape'],[409,'backdrop']]){
+  await page.setViewportSize({width,height:850})
+  await launchLogout.click()
+  await logoutModal.waitFor()
+  await page.waitForFunction(()=>document.activeElement?.hasAttribute('data-dialog-cancel'))
+  assert.equal(countLogout(),0)
+  if(action==='cancel') await cancelLogout.click()
+  if(action==='escape') await page.keyboard.press('Escape')
+  if(action==='backdrop') await page.mouse.click(5,5)
+  await logoutModal.waitFor({state:'hidden'})
+  await page.waitForFunction(()=>document.activeElement?.classList.contains('v16-my-signout'))
+  assert.equal(countLogout(),0)
+ }
+ await launchLogout.click()
+ await logoutModal.getByRole('button',{name:'로그아웃',exact:true}).click()
+ const pendingLogout=logoutModal.getByRole('button',{name:/로그아웃 중/})
+ await pendingLogout.waitFor()
+ assert.equal(await pendingLogout.isDisabled(),true)
+ assert.equal(await cancelLogout.isDisabled(),true)
+ await page.keyboard.press('Escape')
+ assert.equal(await logoutModal.isVisible(),true)
+ await pendingLogout.evaluate(el=>el.click())
+ assert.equal(countLogout(),1)
+ finishLogoutFixture()
  await page.waitForURL(url=>url.hash==='#/')
  const guestLogin=page.locator('.layout-topbar').getByRole('link',{name:'로그인',exact:true})
  for(const path of ['/', '/oripa', '/packs/'+packId+'?amount=1000&from=home']){

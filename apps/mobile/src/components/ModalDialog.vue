@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import UiIcon from './UiIcon.vue'
 import {nextTick,onBeforeUnmount,ref,watch} from 'vue'
-const props=withDefaults(defineProps<{open:boolean;title:string;labelledBy:string;locked?:boolean}>(),{locked:false})
+const props=withDefaults(defineProps<{open:boolean;title:string;labelledBy:string;locked?:boolean;initialFocus?:'heading'|'cancel'}>(),{locked:false})
 const emit=defineEmits<{'update:open':[value:boolean]}>()
 const dialog=ref<HTMLDialogElement>(),heading=ref<HTMLElement>()
 let trigger:HTMLElement|null=null,previousOverflow:string|undefined
@@ -18,7 +18,7 @@ function keydown(event:KeyboardEvent){
   else if(event.shiftKey&&active===first){event.preventDefault();last?.focus()}
   else if(!event.shiftKey&&active===last){event.preventDefault();first.focus()}
 }
-watch(()=>props.open,async open=>{await nextTick();if(!dialog.value)return;if(open&&!dialog.value.open){trigger=document.activeElement instanceof HTMLElement?document.activeElement:null;previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.value.showModal();heading.value?.focus()}else if(!open&&dialog.value.open)dialog.value.close()},{immediate:true,flush:'post'})
+watch(()=>props.open,async open=>{await nextTick();if(!dialog.value)return;if(open&&!dialog.value.open){trigger=document.activeElement instanceof HTMLElement?document.activeElement:null;previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.value.showModal();const initial=props.initialFocus==='cancel'?dialog.value.querySelector<HTMLElement>('[data-dialog-cancel]'):null;(initial??heading.value)?.focus()}else if(!open&&dialog.value.open)dialog.value.close()},{immediate:true,flush:'post'})
 onBeforeUnmount(()=>{dialog.value?.close();release()})
 </script>
 <template>
