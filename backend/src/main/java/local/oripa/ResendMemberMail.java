@@ -78,12 +78,7 @@ final class ResendMemberMail implements AutoCloseable {
   }
 
   Result send(UUID id, MemberMailDelivery.Message message) {
-    boolean verification = message.purpose().equals("VERIFY_EMAIL");
-    String title = verification ? "이메일 인증" : "비밀번호 재설정";
-    String expiry = verification ? "24시간" : "30분";
-    String body = "티끌모아도감 " + title + " 링크예요. 아래 링크를 열고 화면의 안내를 따라 주세요.\n\n"
-        + message.link() + "\n\n이 링크는 " + expiry + " 동안 한 번만 사용할 수 있어요. "
-        + "본인이 요청한 적이 없다면 이 메일을 무시해 주세요.";
+    var content = MemberMailTemplate.render(MemberMailTemplate.Purpose.valueOf(message.purpose()), origin, message.link());
 
     boolean previousOutcomeUnknown = false;
     for (int attempt = 0; attempt < 2; attempt++) {
@@ -94,8 +89,8 @@ final class ResendMemberMail implements AutoCloseable {
             .header("Content-Type", "application/json")
             .header("Idempotency-Key", "oripa-member-mail/" + id)
             .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(Map.of(
-                "from", from, "to", List.of(message.to()), "subject", "[티끌모아도감] " + title,
-                "text", body))))
+                "from", from, "to", List.of(message.to()), "subject", content.subject(),
+                "text", content.text(), "html", content.html()))))
             .build();
         int status = http.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
         if (status >= 200 && status < 300) return Result.SENT;

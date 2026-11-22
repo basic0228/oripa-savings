@@ -6,7 +6,7 @@ export const chrome={
  home:{...brand,active:'home'}, oripa:{...brand,active:'oripa'}, collection:{...brand,active:'collection'}, rank:{...brand,active:'rank'}, my:brand,
  browseDetail:{...defaultChrome,profile:'any',active:'oripa'},
  login:{heading:'brand',tabs:true,profile:'none'},
- auth:{heading:'brand',tabs:false,profile:'none'},
+ auth:{heading:'brand',tabs:true,profile:'none'},
  transaction:{heading:'context',tabs:false,profile:'none'},
 } satisfies Record<string,ChromeConfig>
 declare module 'vue-router' { interface RouteMeta { chrome?:ChromeConfig } }

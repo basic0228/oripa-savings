@@ -734,7 +734,7 @@ try {
  await page.goto(root+'/#/login?returnTo=%2Fcollectors%2Ftoday')
  await page.getByText('오늘의 콜렉터는 로그인하면 볼 수 있어요.',{exact:true}).waitFor()
  for(const path of ['/register','/forgot-password','/reset-password','/verify-email']){
-  await page.goto(root+'/#'+path);await page.getByRole('heading',{level:1}).waitFor();assert.equal(await page.locator('.layout-tabs').count(),0,path)
+  await page.goto(root+'/#'+path);await page.getByRole('heading',{level:1}).waitFor();assert.deepEqual(await page.locator('.layout-tabs a').allTextContents(),['홈','오리파','내 도감','오늘의 콜렉터'],path)
  }
  await routeMatrix([['SC-14','/register','.auth-panel'],['SC-15','/verify-email','.email-actions'],['SC-16','/forgot-password','.email-actions'],['SC-17','/reset-password','.email-actions'],['SC-13','/login','.auth-panel']])
  assert.deepEqual(await page.locator('.layout-tabs a').allTextContents(),['홈','오리파','내 도감','오늘의 콜렉터'])

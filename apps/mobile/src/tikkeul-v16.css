@@ -69,7 +69,7 @@
 }
 /* Auth notebook panels, v1.6 PDF p24–28. */
 .app-shell :is(.auth-panel,.email-actions){position:relative;isolation:isolate;border-color:var(--paper-edge);background:linear-gradient(#fffdf3d9,#fffdf3d9),url('/assets/brand/paper.webp');box-shadow:var(--paper-shadow)}
-.app-shell :is(.auth-panel,.email-actions):before{position:absolute;inset:7px;z-index:-1;border-radius:inherit;border:1px dashed #d4c5b17d;content:'';pointer-events:none}
+.app-shell .auth-panel:before{position:absolute;inset:7px;z-index:-1;border-radius:inherit;border:1px dashed #d4c5b17d;content:'';pointer-events:none}
 .v16-auth-rings{position:absolute;inset:15% auto 13% -6px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
 .v16-auth-rings i{display:block;width:14px;height:7px;border:1px solid #7497b5;border-radius:75% 65% 45% 38%;box-shadow:inset 0 2px 1px #fff;background:#a9bdcc;transform:rotate(-5deg)}
 .v16-auth-moa{display:block;margin:0 auto 7px;object-fit:contain}

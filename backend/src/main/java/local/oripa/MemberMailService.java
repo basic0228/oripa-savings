@@ -45,13 +45,13 @@ import static local.oripa.Api.*;
    random.nextBytes(bytes);
    String bearer = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
    UUID tokenId = UUID.randomUUID();
-   Instant expires = now.plus(verification ? Duration.ofHours(24) : Duration.ofMinutes(30));
+   MemberMailTemplate.Purpose template = MemberMailTemplate.Purpose.valueOf(purpose);
+   Instant expires = now.plus(template.validity);
    if (supersedeImmediately) db.write("mailSupersede", obj("user", user, "purpose", purpose, "now", now));
    db.write("mailTokenInsert", obj("id", tokenId, "user", user, "purpose", purpose, "hash", hash(bearer),
        "emailHash", hash(email), "version", member.get("credential_version"), "now", now, "expires", expires));
-   String route = verification ? "verify-email" : "reset-password";
    return new QueuedMail(tokenId, now, new MemberMailDelivery.Message(purpose, email,
-       linkOrigin + "/#/" + route + "?token=" + bearer));
+       linkOrigin + "/#/" + template.route + "?token=" + bearer));
  }
 
  private void issueViaResend(UUID user, String purpose) {
