@@ -22,7 +22,7 @@ onBeforeUnmount(()=>{disposed=true;++request})
 
 <template>
  <section class="collector-page">
-  <header class="v16-menu-intro binder-page binding-top"><h1>오늘의 콜렉터</h1><p>한국 시간으로 오늘 받은 카드의 포인트를 합산해요. 같은 점수는 공동 순위예요.</p></header>
+  <header class="v16-menu-intro binder-page binding-top"><h1>오늘의 콜렉터</h1><p>오늘 받은 카드의 포인트를 합산해요.<br/>같은 점수는 공동 순위예요.</p></header>
   <section class="collector-panel binder-page" aria-labelledby="collector-board-title" :aria-busy="boardBusy">
    <h2 id="collector-board-title">오늘 순위</h2>
    <p v-if="boardBusy" role="status">순위를 확인하고 있어요.</p>
