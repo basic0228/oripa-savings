@@ -151,4 +151,11 @@ function setKind(next:'cards'|'packs'){if(kind.value===next)return;return router
 .catalog-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:22px 0}.catalog-controls label{display:grid;gap:7px;font-size:14px;min-width:0}.catalog-controls input,.catalog-controls select{padding:12px;border:1px solid #d4ddcf;border-radius:7px;max-width:100%;background:#fff}.catalog-controls button,.catalog-more{background:#345140;color:#fff;border-radius:8px;padding:13px 18px;cursor:pointer}.catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px;margin:24px 0}.catalog-item{min-width:0}.catalog-item h2{font-size:16px;margin:12px 0 6px;overflow-wrap:anywhere}.catalog-item p,.catalog-item small{font-size:13px;color:#6a7868;overflow-wrap:anywhere}.catalog-source{font-size:13px;line-height:1.8;color:#74806d;margin:32px 0 60px}.catalog-more{display:block;margin:28px auto}@media(max-width:700px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.catalog-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.catalog-controls label:first-child,.catalog-controls button{grid-column:1/-1}.catalog-controls label{width:auto;min-width:0}.catalog-controls input,.catalog-controls select{width:100%;min-width:0;box-sizing:border-box;min-height:48px;font-size:16px}.catalog-controls button{font-size:14px;min-height:48px}.catalog-item h2{font-size:16px}}
 .catalog-pack-rows :deep(.v16-pack-row-art>.pack-artwork){height:clamp(105px,29vw,160px);--pack-height:clamp(75px,23vw,128px)}
 .catalog-pack-rows :deep(.v16-pack-row-art>.pack-artwork::before),.catalog-pack-rows :deep(.v16-pack-row-art>.pack-artwork::after){display:none}
+/* The query fills the remaining desktop row. Keep the mobile filter order below. */
+@media(min-width:701px){
+ .catalog-controls label:first-child{flex:1 1 16rem}
+ .catalog-controls label:not(:first-child){flex:0 1 clamp(112px,16vw,128px)}
+ .catalog-controls input,.catalog-controls select{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:48px;font-size:16px}
+ .catalog-controls>button{flex:0 0 auto;min-height:48px;line-height:1.25}
+}
 </style>
