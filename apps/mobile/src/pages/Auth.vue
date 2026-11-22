@@ -10,8 +10,10 @@ import UiIcon from '../components/UiIcon.vue'
 const route = useRoute(), router = useRouter(), auth = useAuth(), data = useDemo()
 const registering = computed(() => route.path === '/register')
 const destination = computed(() => safeContextReturnTo(route.query.returnTo))
+const loginPurposePath=computed(()=>destination.value.split('?')[0])
+const contextualPurpose=computed(()=>['/collection','/collectors/today','/history'].includes(loginPurposePath.value))
 const loginPurpose=computed(()=>{
- const target=destination.value.split('?')[0]
+ const target=loginPurposePath.value
  if(target==='/collection')return '내 도감은 로그인하면 볼 수 있어요.'
  if(target==='/collectors/today')return '오늘의 콜렉터는 로그인하면 볼 수 있어요.'
  if(target==='/history')return '저축 기록은 로그인하면 볼 수 있어요.'
@@ -38,7 +40,7 @@ async function submit() {
 <template>
   <section v-if="serverMode" class="auth-panel">
     <span class="v16-auth-rings" aria-hidden="true"><i v-for="n in 4" :key="n"/></span>
-    <header class="auth-heading"><img class="v16-auth-moa" src="/assets/brand/moa.webp" width="76" height="76" alt=""/><h1>{{registering?'새 계정 만들기':'다시 만나 반가워요'}}</h1><p>{{registering?'저축한 순간과 발견한 카드를 한곳에 모아요.':loginPurpose}}</p></header>
+    <header class="auth-heading"><img class="v16-auth-moa" src="/assets/brand/moa.webp" width="76" height="76" alt=""/><h1>{{registering?'새 계정 만들기':'다시 만나 반가워요'}}</h1><p :class="{'auth-context-lead': !registering&&contextualPurpose}">{{registering?'저축한 순간과 발견한 카드를 한곳에 모아요.':loginPurpose}}</p></header>
     <p v-if="!registering && auth.notice" class="recovery-note" role="status">{{auth.notice}}</p>
     <p v-if="error" class="alert" role="alert">{{error}}</p>
     <form @submit.prevent="submit" class="auth-form">
@@ -59,6 +61,7 @@ async function submit() {
 </template>
 <style scoped>
 .auth-panel{max-width:480px;margin:44px auto 72px;padding:36px 38px 26px;background:linear-gradient(155deg,#fffef9,#fafbf6);border:1px solid #d7dfd1;border-radius:26px;box-shadow:0 18px 60px #314f3d06}.auth-heading{text-align:center;margin-bottom:30px}.auth-symbol{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 20px;border-radius:18px;background:#e6ecdf;color:#45613c;box-shadow:inset 0 0 0 1px #d5dfcb}.auth-symbol .ui-icon{width:26px;height:26px}.auth-heading .eyebrow{font-size:12px;letter-spacing:.05em;color:#64775c;margin-bottom:9px}.auth-panel h1{font-size:29px;line-height:1.45;letter-spacing:-1.1px;text-wrap:balance;margin:0}.auth-heading>p:last-child{font-size:14px;color:var(--ui-muted);line-height:1.8;margin:12px auto 0;max-width:31ch;word-break:keep-all;text-wrap:balance}.auth-panel>p{line-height:1.7}.auth-form{display:grid;gap:20px;margin:24px 0}.auth-form label{display:grid;gap:9px;font-size:14px;font-weight:600;color:var(--ui-ink)}.auth-form input{width:100%;min-height:52px;box-sizing:border-box;padding:13px 15px;border:1px solid #cbd6c6;border-radius:12px;font-size:16px;line-height:1.5;background:#fffefb;color:var(--ui-ink);transition:border-color .18s,box-shadow .18s}.auth-form input::placeholder{font-size:14px;color:#86927f}.auth-form input:focus{outline:2px solid #718762;outline-offset:2px;border-color:#718762}.auth-form small,.auth-notice{color:var(--ui-muted);font-size:12px;line-height:1.8}.auth-form small{margin-top:-10px}.auth-form button{width:100%;min-height:52px;margin:4px 0 0;border-radius:12px;font-size:15px}.auth-actions{display:grid;gap:7px}.auth-switch{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:10px;min-height:52px;padding:10px 14px;border:1px solid #dce3d5;border-radius:12px;background:#edf1e7;font-size:14px;line-height:1.7;text-decoration:none;color:var(--ui-muted)}.auth-switch strong{display:inline-flex;gap:8px;color:var(--ui-brand);font-weight:650}.auth-switch:hover{border-color:#aebda3;background:#e7eede}.auth-reset{justify-content:center}.auth-notice{display:flex;align-items:flex-start;gap:9px;border-top:1px solid #e0e5da;margin-top:18px;padding-top:18px}.auth-notice>.ui-icon{width:16px;height:16px;flex-shrink:0;margin-top:3px}.auth-notice p+p{margin-top:4px}@media(max-width:600px){.auth-panel{padding:28px 24px 22px;margin:24px auto 40px;border-radius:22px}.auth-panel h1{font-size:27px}.auth-heading{margin-bottom:26px}.auth-heading>p:last-child{font-size:13px}.auth-form{gap:18px}.auth-switch{font-size:14px}.auth-notice{font-size:12px}}@media(max-width:350px){.auth-panel{padding:24px 20px 20px}.auth-panel h1{font-size:25px}.auth-heading>p:last-child{max-width:23ch}.auth-switch{column-gap:7px}.auth-notice{font-size:12px}}
+.auth-heading>p.auth-context-lead{max-width:100%;text-wrap:wrap}
 .auth-form .signup-collector{border:1px solid #bfd0df;background:#eef4f9;border-radius:12px;padding:4px 10px 10px;min-width:0}
 .auth-form .signup-collector label{display:flex;align-items:center;gap:9px;min-height:44px}
 .auth-form .signup-collector input{width:18px;min-height:18px;height:18px;padding:0;flex:none;accent-color:#436886}
