@@ -183,6 +183,9 @@
 .app-v16-publishing :is(.v16-feature-art,.v16-pack-row-art) .pack-showcase .pack-artwork{grid-template:minmax(0,1fr)/minmax(0,1fr)}
 .app-v16-publishing :is(.v16-feature-art,.v16-pack-row-art) .pack-showcase .pack-artwork__media{box-sizing:border-box;min-height:0;grid-template:minmax(0,1fr)/minmax(0,1fr);padding-block:0;transform:translateY(-2px) rotate(-7deg)}
 .app-v16-publishing .v16-feature-art .pack-showcase .pack-artwork__media img{max-height:calc(var(--showcase-height) - 24px)}
+/* Home original packs: size by visible height; the broader Moon Harbor cover needs the full art track. */
+.app-v16-publishing .v16-feature-art .pack-showcase--hero .original-pack-cover .pack-artwork__media{padding-inline:0}
+.app-v16-publishing .v16-feature-art .pack-showcase--hero.pack-showcase--moonharbor .original-pack-cover .pack-artwork__media img{max-height:calc((var(--showcase-height) - 24px) * 1.058)}
 .app-v16-publishing .v16-pack-row-art .pack-showcase .pack-artwork__media img{max-height:calc(var(--showcase-height) - 16px)}
 @media(prefers-reduced-motion:reduce){.app-v16-publishing :is(.v16-feature-art,.v16-pack-row-art) .pack-showcase .pack-artwork__media{transform:translateY(-2px)}}
 

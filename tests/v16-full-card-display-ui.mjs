@@ -24,6 +24,7 @@ try {
  const previousSummaryMonth=new Date(Date.UTC(qaKst.getUTCFullYear(),qaKst.getUTCMonth()-1,1)).toISOString().slice(0,7)
  page.on('pageerror',error=>errors.push(error.message))
  let previewOriginalOnly=false, importedCardDetailReads=0, importedPackFixture=false
+ let homeCoverFixtures=[]
  await page.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(7)
     if(u.origin!==root)return r.abort()
@@ -82,7 +83,7 @@ try {
       p==='/me/transfers'?{items:historyFixture?[{opening:{id:oid,createdAt:new Date().toISOString(),packName:'상태 검수 팩',targetSnapshot:'검수 계좌',amountKrw:1000,status:'UNKNOWN'},transfer:{status:'DEBIT_ONLY'}}]:[],mockTotalKrw:0,mockMonthTotalKrw:0}:
       p==='/me/collection'?{items:collectionMode==='zero'?[]:collectionMode==='many'?biggerCollection:collectionMode==='external'?[{card:{id:'ext-test-card',sourceCardId:'external-source-test-card',name:'외부 검수 카드',rarity:'R',rendererVersion:1,shape:'orbit',color:'#415342'},count:2}]:cards.length?[{card:cards[0],count:upgradePreview().availableQuantity,upgrade:upgradePreview()}]:[]}:
       p.endsWith('/upgrade-preview')?upgradePreview():
-      p==='/packs'?{items:pack?[pack]:[]}:
+      p==='/packs'?{items:pack?[pack,...homeCoverFixtures]:[]}:
       p==='/packs/'+packId?pack:
       (p==='/openings/'+oid||p==='/openings/'+oid+'/revealed'||p==='/me/qa-transfer/opening')?{opening:{id:oid,request:{packId},amountKrw:1000,originalSeriesId:'springfire',originalPackImageUrl:pack.imageUrl,status:openingState,packName:'봄불 원정대'},transfer:{id:oid,status:transferState},grant:transferState==='SUCCEEDED'?{id:oid,openingId:oid,card:cards[0],status:'ACTIVE',grantedAt:'2026-11-20T01:20:00Z',collectorPoints:2}:undefined}:null
     return r.fulfill({json:{meta:{mode:'MOCK',realMoneyMoved:false,memberId:member.id,requestId:crypto.randomUUID()},data:value}})
@@ -92,6 +93,38 @@ try {
  cards=fixture.cards.map((originalArt,i)=>({id:'00000000-0000-4000-8000-00000000000'+i,name:originalArt.name,rarity:originalArt.rarity,originalArt,rendererVersion:1,shape:'orbit',color:'#415342'}))
  biggerCollection=fixture.many.map((originalArt,i)=>({card:{id:'binder-fixture-'+i,name:originalArt.name,rarity:originalArt.rarity,originalArt,rendererVersion:1,shape:'orbit',color:'#415342'},count:i+1}))
  pack={id:packId,versionId:packId,originalSeriesId:'springfire',name:'봄불 원정대',amountKrw:1000,description:'Original card catalogue',imageUrl:fixture.cover,cards,weights:cards.map(c=>({cardId:c.id,probability:1/3})),color:'#415342'}
+ const additionalCovers=await page.evaluate(async()=>{const {originalSeries}=await import('/src/data/original-series.ts');return originalSeries.slice(1).map(({id,name,cover})=>({id,name,cover}))})
+ homeCoverFixtures=additionalCovers.map((s,i)=>({...pack,id:'home-cover-fixture-'+s.id,originalSeriesId:s.id,name:s.name,imageUrl:s.cover,amountKrw:[5000,10000][i]}))
+ for(const width of [320,390,435,1280]){
+   await page.setViewportSize({width,height:900})
+   await page.goto(root+'/#/')
+   const originalHeights=[]
+   for(const [amount,name] of [['1,000원','봄불 원정대'],['5,000원','달빛나루'],['10,000원','눈꽃산성']]){
+     await page.getByRole('group',{name:'추천 팩 저축 기준 금액'}).getByRole('button',{name:amount,exact:true}).click()
+     await page.locator('.v16-feature-copy h3').getByText(name,{exact:true}).waitFor()
+     const img=page.locator('.v16-feature-art .original-pack-cover img')
+     await img.waitFor()
+     const measured=await img.evaluate(async image=>{
+       await image.decode()
+       const canvas=document.createElement('canvas')
+       canvas.width=image.naturalWidth;canvas.height=image.naturalHeight
+       const ctx=canvas.getContext('2d')
+       ctx.drawImage(image,0,0)
+       const {width:w,height:h}=canvas,{data}=ctx.getImageData(0,0,w,h)
+       let top=h,bottom=-1,left=w,right=-1
+       for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>=128){top=Math.min(top,y);bottom=Math.max(bottom,y);left=Math.min(left,x);right=Math.max(right,x)}
+       const scale=Math.min(image.clientWidth/w,image.clientHeight/h)
+       return {height:(bottom-top+1)*scale,width:(right-left+1)*scale,assetWidth:w,assetHeight:h,scale,fit:getComputedStyle(image).objectFit,
+          overflow:document.documentElement.scrollWidth>innerWidth}
+     })
+     assert.equal(measured.fit,'contain')
+     assert.ok(!measured.overflow&&measured.width>0&&measured.height>0)
+     originalHeights.push(measured.height)
+   }
+   assert.ok(Math.max(...originalHeights)/Math.min(...originalHeights)<=1.04,JSON.stringify({width,originalHeights}))
+ }
+ homeCoverFixtures=[]
+
  async function check(selector,width,name) {
     const loc=page.locator(selector).first()
     await loc.waitFor({timeout:10000}).catch(async e=>{throw Error(selector+String.fromCharCode(10)+await page.locator('body').innerText()+String.fromCharCode(10)+errors.join(' | '),{cause:e})})
