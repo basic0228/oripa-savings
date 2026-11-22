@@ -689,6 +689,29 @@ try {
  await page.goto(root+'/?canonical-ready=2#/history?month='+previousSummaryMonth)
  await page.locator('.record-overview').getByText('1,000원',{exact:true}).waitFor()
  assert.equal(canonicalSummaryReads.at(-1),previousSummaryMonth)
+ const monthPicker=page.getByLabel('기록 월 선택',{exact:true})
+ const activeMonth=await monthPicker.getAttribute('max')
+ assert.equal(await monthPicker.inputValue(),previousSummaryMonth)
+ assert.equal(await page.locator('.v16-history-controls>.v16-month-picker').count(),0)
+ const monthGroup=page.getByRole('group',{name:'기록 월 이동'})
+ for(const width of [320,409,1280]){
+  await page.setViewportSize({width,height:850})
+  const geometry=await monthPicker.evaluate(input=>{
+   const rect=input.getBoundingClientRect(),arrowA=input.parentElement.previousElementSibling.getBoundingClientRect(),arrowB=input.parentElement.nextElementSibling.getBoundingClientRect()
+   return {fits:rect.left>=arrowA.right&&rect.right<=arrowB.left,touch:rect.height>=44,noOverflow:document.documentElement.scrollWidth<=innerWidth}
+  })
+  assert.deepEqual(geometry,{fits:true,touch:true,noOverflow:true})
+ }
+ assert.equal(await monthGroup.locator('input[type=month]').count(),1)
+ await monthPicker.focus()
+ assert.equal(await monthPicker.evaluate(el=>document.activeElement===el),true)
+ await monthPicker.fill(activeMonth)
+ await page.locator('.record-overview').getByText('2,000원',{exact:true}).waitFor()
+ assert.equal(canonicalSummaryReads.at(-1),activeMonth)
+ assert.equal(await monthGroup.getByRole('button',{name:'다음 달',exact:true}).isDisabled(),true)
+ await monthGroup.getByRole('button',{name:'이전 달',exact:true}).click()
+ await page.locator('.record-overview').getByText('1,000원',{exact:true}).waitFor()
+ assert.equal(await monthPicker.inputValue(),previousSummaryMonth)
  await page.goto(root+'/?canonical-ready=3#/my')
  await page.getByText('3,000원',{exact:true}).first().waitFor()
  canonicalSummaryReady=false

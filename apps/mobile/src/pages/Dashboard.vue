@@ -57,6 +57,11 @@ watch(selectedCard,entry=>{if(!entry)cardDialogOpen.value=false})
 const month = ref(kstMonth(new Date().toISOString()))
 const currentMonth=kstMonth(new Date().toISOString())
 watch([()=>route.path,()=>route.query.month,()=>route.query.status],([path,m,s])=>{if(path!=='/history')return;const safe=safeHistoryQuery(m,s);if(safe.month&&safe.month<=currentMonth)month.value=safe.month;else if(m!==undefined) month.value=currentMonth; if(safe.status)historyStatus.value=safe.status;else if(s!==undefined)historyStatus.value='전체'},{immediate:true})
+function openMonthPicker(event:MouseEvent){
+ const input=event.currentTarget as HTMLInputElement
+ // An optional enhancement for browsers that expose native showPicker.
+ try { input.showPicker?.() } catch { /* Native input remains usable. */ }
+}
 function shiftMonth(offset:number){
  const [year,m]=month.value.split('-').map(Number)
  if(!year||!m)return
@@ -262,8 +267,7 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
         </div>
         <span class="record-detail-icon" aria-hidden="true"><UiIcon name="savings"/></span>
         <div class="history-controls v16-history-controls">
-          <div class="v16-month-controls" role="group" aria-label="기록 월 이동"><button class="secondary" type="button" aria-label="이전 달" @click="shiftMonth(-1)">‹</button><strong>{{visibleMonth}}</strong><button class="secondary" type="button" aria-label="다음 달" :disabled="month>=currentMonth" @click="shiftMonth(1)">›</button></div>
-          <label class="v16-month-picker"><span>월 선택</span><input type="month" v-model="month" :max="currentMonth" aria-label="월 선택"/></label>
+          <div class="v16-month-controls" role="group" aria-label="기록 월 이동"><button class="secondary" type="button" aria-label="이전 달" @click="shiftMonth(-1)">‹</button><label class="v16-month-picker"><strong aria-hidden="true">{{visibleMonth}}</strong><input type="month" v-model="month" :max="currentMonth" aria-label="기록 월 선택" @click="openMonthPicker"/></label><button class="secondary" type="button" aria-label="다음 달" :disabled="month>=currentMonth" @click="shiftMonth(1)">›</button></div>
         </div>
       </section>
       <section class="record-activity" aria-labelledby="record-activity-title" :aria-busy="dashboardState==='loading'">
@@ -308,9 +312,9 @@ function clearCollectionFilters(){rarity.value='전체';collectionSeries.value='
 .record-overview.history-summary .v16-month-controls{box-sizing:border-box;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;flex-wrap:initial;min-inline-size:0;max-inline-size:100%;column-gap:4px}
 .record-overview.history-summary.binder-page .v16-month-controls strong{min-inline-size:0;font-family:inherit;font-size:clamp(14px,4.3vw,21px);font-weight:650;text-align:center;white-space:normal;overflow-wrap:anywhere}
 .record-overview.history-summary .v16-month-controls button{box-sizing:border-box;min-inline-size:44px;min-block-size:44px;margin:0}
-.record-overview .v16-month-picker{box-sizing:border-box;isolation:isolate;min-inline-size:0;overflow:hidden}
+.record-overview .v16-month-picker{box-sizing:border-box;isolation:isolate;min-inline-size:0;overflow:hidden;padding-inline:2px}
 .record-overview .v16-month-picker input[type=month]{box-sizing:border-box;inline-size:100%;min-inline-size:0;max-inline-size:100%;border:0;padding:0;margin:0}
-@media(max-width:430px){.record-overview.history-summary .v16-history-controls{display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;gap:6px}.record-overview .v16-month-picker{justify-self:end;min-height:44px}}
+@media(max-width:430px){.record-overview.history-summary .v16-history-controls{display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;gap:6px}}
 .record-activity{min-width:0}.record-activity-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px}.record-activity-heading .result-count{margin:0}
 .record-activity .v16-history-filters{margin:0 0 12px}.record-timeline{display:grid;gap:8px;list-style:none;margin:0;padding:0}
 .record-timeline .history-row{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content);align-items:center;gap:8px}.record-entry-name{min-width:0;overflow-wrap:anywhere}.record-entry-total{display:flex;align-items:center;min-inline-size:0;justify-content:flex-end;gap:5px;text-align:end}.record-entry-total strong{min-inline-size:0;font-size:clamp(12px,3.5vw,16px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.record-entry-total .ui-icon{flex:none}
