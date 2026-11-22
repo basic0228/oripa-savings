@@ -54,7 +54,7 @@ try{
   await page.getByText('아직 모은 카드가 없어요.',{exact:true}).waitFor()
   await page.screenshot({path:dir+'/collection-empty-'+w+'.png'});shots.push('collection')
   await page.goto(root+'/?ui='+visit+++'#/collectors/today')
-  await page.getByText('오늘은 아직 순위가 없어요.',{exact:true}).waitFor()
+  await page.getByText('오늘은 아직 순위가 없어요',{exact:true}).waitFor()
   await page.screenshot({path:dir+'/rank-empty-'+w+'.png'});shots.push('rank')
  }
  assert.deepEqual(denied,[])

@@ -625,13 +625,25 @@ try {
  await page.locator('#oripa-terms-dialog[open]').waitFor({state:'detached',timeout:7000})
  await page.goto(root+'/#/collectors/today')
  await page.getByText('아직 오늘의 콜렉터를 이용할 수 없어요.',{exact:true}).waitFor({timeout:7000})
- assert.equal(await page.locator('.collector-page table').count(),0)
+ assert.equal(await page.locator('.collector-page table,.collector-empty-board').count(),0)
  assert.equal(await page.locator('#collector-nickname').count(),0)
  collectorAvailable=true
  await page.goto(root+'/?rank-fixture=available#/collectors/today')
- await page.getByText('오늘은 아직 순위가 없어요.',{exact:true}).waitFor()
+ await page.getByText('오늘은 아직 순위가 없어요',{exact:true}).waitFor()
  assert.equal(await page.locator('.collector-page table').count(),0)
- await page.screenshot({path:dir+'/collectors-empty-390.png'})
+ const emptyPreview=page.locator('.collector-empty-mock')
+ assert.equal(await emptyPreview.getAttribute('aria-hidden'),'true')
+ assert.equal(await emptyPreview.evaluate(el=>el.inert),true)
+ assert.equal(await emptyPreview.locator('a,button,input,[tabindex]').count(),0)
+ assert.equal(await emptyPreview.locator('.collector-empty-row').count(),4)
+ for(const width of [320,390,1280]){
+  await page.setViewportSize({width,height:900})
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
+  await page.screenshot({path:dir+'/collectors-empty-'+width+'.png'})
+ }
+ await page.setViewportSize({width:390,height:900})
+ await page.getByRole('button',{name:'첫 페이지 / 새로고침',exact:true}).click()
+ await emptyPreview.waitFor()
  collectorError=true
  await page.goto(root+'/?rank-fixture=error#/collectors/today')
  await page.locator('.collector-panel [role=alert]').waitFor()
