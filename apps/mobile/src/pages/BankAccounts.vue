@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AccountStatusPanel from '../components/AccountStatusPanel.vue'
 import LayoutHeading from '../components/LayoutHeading.vue'
 import {computed,nextTick,onBeforeUnmount,onMounted,ref,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
@@ -83,10 +84,8 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
 <template>
  <LayoutHeading :title="route.query.configure==='savings'?'저축 계좌 설정':route.path==='/accounts'?'계좌 연결 및 선택':'계좌 연결·관리'" :back="headerBack" :back-label="headerBack==='/my'?'내 기록으로 돌아가기':'선택한 팩으로 돌아가기'"/>
  <section class="bank-accounts v16-account-shell" :data-account-screen="route.query.configure==='savings' ? 'settings' : route.path==='/accounts' ? 'connect' : 'manage'">
-  <header class="bank-heading binder-page">
-   <span class="v16-account-rings" aria-hidden="true"><i></i><i></i></span>
+  <header v-if="state?.available&&state.accounts.length" class="bank-heading">
    <div><p class="eyebrow">나의 계좌</p><h2>연결한 계좌</h2><p>{{state?.accounts.length?'조회할 계좌를 고르거나 연결 상태를 관리해요.':'계좌 연결 상태와 이용 가능한 기능을 확인해요.'}}</p></div>
-   <img class="v16-account-moa" src="/assets/brand/moa.webp" width="72" height="72" alt=""/>
    <button v-if="state?.available&&state.accounts.length&&(route.query.configure!=='savings'||state.environment!=='READ_ONLY')" class="primary bank-add" @click="connect" :disabled="busy||loading" :aria-busy="connecting"><UiIcon name="plus"/>{{connecting?'인증 화면 여는 중…':'계좌 추가하기'}}</button>
   </header>
   <div v-if="state?.available" class="bank-context"><span class="bank-environment" v-if="state.environment==='SANDBOX'||state.environment==='TEST'"><i aria-hidden="true"></i>테스트 환경</span><p class="bank-readonly"><UiIcon name="shield"/><span>{{state.transferConsentEnabled?'조회·이체 테스트용 · 실제 돈은 이동하지 않아요.':'조회 전용 · 실제 이체는 지원하지 않아요.'}}</span></p></div>
@@ -96,8 +95,10 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
   <OwnedSavingsSettings v-if="!simulationControlsEnabled&&route.query.configure==='savings'&&!loadError" :bank-state="state" :bank-busy="loading||busy" :connecting="connecting" @connect="connect" />
   <SavingsAccountSettings v-if="simulationControlsEnabled && state" :state="state" :busy="busy"/>
   <div v-if="loading" role="status" class="bank-loading"><span>연결한 계좌를 확인하고 있어요.</span><div aria-hidden="true" class="bank-skeleton-grid"><div v-for="n in 2" :key="n"><i></i><i></i><i></i></div></div></div>
-  <div v-else-if="loadError" class="bank-empty bank-state-panel" aria-labelledby="bank-load-error"><span class="bank-empty-icon" aria-hidden="true"><UiIcon name="accounts"/></span><h2 id="bank-load-error">연결 계좌를 불러오지 못했어요.</h2><p role="alert">{{loadError}}</p><button class="secondary" @click="retryLoad">다시 시도</button></div>
-  <div v-else-if="state&&!state.available" class="bank-empty bank-unavailable bank-state-panel" aria-labelledby="bank-unavailable-title"><span class="bank-empty-icon" aria-hidden="true"><UiIcon name="accounts"/></span><h2 id="bank-unavailable-title">실제 계좌 연결을 준비하고 있어요.</h2><p>계좌 연결이 가능해지면 여기에서 안내할게요.</p></div>
+  <AccountStatusPanel v-else-if="loadError" heading-id="bank-load-error" title="연결 계좌를 불러오지 못했어요." :description="loadError" error>
+   <template #actions><button class="secondary" @click="retryLoad">다시 시도</button></template>
+  </AccountStatusPanel>
+  <AccountStatusPanel v-else-if="state&&!state.available" class="bank-unavailable" heading-id="bank-unavailable-title" title="실제 계좌 연결을 준비하고 있어요." description="계좌 연결이 가능해지면 여기에서 안내할게요."/>
   <template v-else-if="state">
    <section v-if="!state.accounts.length&&(route.query.configure!=='savings'||state.environment!=='READ_ONLY')" class="bank-empty bank-register" aria-labelledby="bank-register-title">
     <div class="bank-welcome-art" aria-hidden="true"><span class="bank-welcome-orbit"></span><span class="bank-welcome-card"><UiIcon name="accounts"/><i></i><i></i></span><span class="bank-welcome-check"><UiIcon name="check"/></span></div>
@@ -324,9 +325,5 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
 </style>
 <style scoped>
 .bank-heading h2{margin:0 0 4px;font-size:clamp(17px,4.5vw,24px);line-height:1.35;color:var(--ui-ink)}
-.bank-heading .v16-account-moa{flex:none}
-.bank-state-panel{width:min(100%,660px);margin-inline:auto;background:var(--paper-grain),var(--ui-surface);border-color:var(--ui-border);padding:clamp(14px,4vw,28px);text-align:center}
-.bank-state-panel h2,.bank-state-panel p{overflow-wrap:anywhere;word-break:keep-all}
-.bank-state-panel .secondary{width:auto;max-width:100%;min-height:44px;margin-inline:auto}
-@media(max-width:390px){.bank-heading .v16-account-moa{width:46px;height:46px}.bank-heading h2{word-break:keep-all}}
+@media(max-width:390px){.bank-heading h2{word-break:keep-all}}
 </style>

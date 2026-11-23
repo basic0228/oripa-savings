@@ -30,7 +30,6 @@ async function request(){
 <template>
  <LayoutHeading title="계정·이메일" back="/my" back-label="내 기록으로 돌아가기"/>
  <section class="account-security v16-security-paper binder-page" aria-labelledby="account-info-title">
-  <span class="v16-account-rings" aria-hidden="true"><i></i><i></i></span>
   <header class="v16-security-heading">
    <div><p class="eyebrow">내 정보</p><h2 id="account-info-title">내 계정과 이메일 관리</h2><p>가입한 이메일과 확인 상태를 살펴봐요.</p></div>
    <img src="/assets/brand/moa.webp" width="68" height="68" alt=""/>

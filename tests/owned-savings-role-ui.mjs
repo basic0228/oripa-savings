@@ -1,6 +1,8 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
 
+await fs.mkdir('test-results/account-detail', {recursive:true})
 const site=process.env.ORIPA_UI_BASE_URL??'http://127.0.0.1:5396'
 const browser=await chromium.launch({executablePath:process.env.ORIPA_EDGE_PATH??'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true})
 const member={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',email:'fixture@example.invalid',nickname:'계좌 검수'}
@@ -16,7 +18,7 @@ try{
  for(const width of [320,409,1280]){
   const context=await browser.newContext({viewport:{width,height:900}})
   const p=await context.newPage(), writes=[]
-  let accounts=[a,c,expired,revoking],env='READ_ONLY',callbackFails=false,available=true
+  let accounts=[a,c,expired,revoking],env='READ_ONLY',callbackFails=false,available=true,loadFails=false
   const state=()=>({available,queriesAvailable:false,provider:'FIXTURE',environment:env,transferSupported:false,accounts})
   await p.route('**/*',r=>{
    const req=r.request(),u=new URL(req.url()); if(u.origin!==site)return r.abort()
@@ -29,6 +31,7 @@ try{
     if(callbackFails)return r.fulfill({status:409,json:{meta:envelope(null).meta,error:{code:'BANK_LINK_SESSION_EXPIRED',message:'계좌 연결 시간이 지났어요. 계좌 연결하기를 눌러 다시 인증해 주세요.'}}})
     return r.fulfill({json:envelope(state())})
    }
+   if(loadFails&&path==='/me/bank-links')return r.fulfill({status:503,json:{meta:envelope(null).meta,error:{code:'SERVICE_UNAVAILABLE',message:'일시적으로 확인할 수 없어요.'}}})
    const data=path==='/auth/session'?{authenticated:true,member,mailCapabilities:{}}:
      path==='/me/bank-links'?state():path==='/me/qa-transfer'?{available:false,accountIds:[]}:
      path==='/me/savings-preparation'?{accounts:[]}:path==='/packs/'+packId?pack:
@@ -39,6 +42,9 @@ try{
   await p.getByRole('button',{name:'저축 계좌 확인',exact:true}).click()
   const source=p.getByLabel('출금 계좌',{exact:true}),target=p.getByLabel('저축 계좌',{exact:true})
   await source.waitFor();await target.waitFor()
+  assert.equal(await p.locator('.bank-heading').count(),1)
+  assert.equal(await p.locator('.bank-heading').evaluate(el=>getComputedStyle(el,'::after').content),'none')
+  await p.screenshot({path:'test-results/account-detail/connected-'+width+'.png'})
   assert.equal(await source.locator('option').count(),3)
   assert.equal(await source.getByRole('option',{name:/은행 A.*0001/}).count(),1)
   assert.equal(await target.getByRole('option',{name:/만료은행|해제은행/}).count(),0)
@@ -56,7 +62,7 @@ try{
   assert.equal(await source.inputValue(),a.id);assert.equal(await target.inputValue(),c.id)
   accounts=[a,{...c,status:'EXPIRED'},expired,revoking]
   await p.goto(site+'/?inactive='+width+'#'+settingsPath)
-  await p.getByRole('button',{name:'계좌 연결하기',exact:true}).waitFor()
+  await p.getByRole('button',{name:'계좌 연결하기',exact:true}).waitFor().catch(async error=>{await p.screenshot({path:'test-results/account-detail/debug-inactive-'+width+'.png'});throw error})
   assert.equal(await p.getByRole('button',{name:'계좌 연결하기',exact:true}).count(),1)
   assert.equal(await source.count(),0)
   accounts=[a,c]
@@ -77,6 +83,17 @@ try{
   await p.goto(site+'/?disabled='+width+'#/accounts/linked?configure=savings')
   await p.locator('.bank-unavailable').waitFor()
   assert.equal(await p.locator('.bank-unavailable').count(),1)
+  assert.equal(await p.locator('.bank-heading').count(),0)
+  assert.deepEqual(await p.locator('.layout-back').evaluate(el=>{const rect=el.getBoundingClientRect();return [rect.width,rect.height,getComputedStyle(el,'::before').width]}),[44,44,'34px'])
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width)
+  await p.screenshot({path:'test-results/account-detail/unavailable-'+width+'.png'})
+  loadFails=true
+  await p.goto(site+'/?load-error='+width+'#/accounts/linked')
+  await p.locator('.account-status-panel').getByRole('alert').waitFor()
+  assert.equal(await p.locator('.bank-heading').count(),0)
+  loadFails=false
+  await p.getByRole('button',{name:'다시 시도',exact:true}).click()
+  await p.locator('.bank-unavailable').waitFor()
   assert.equal(await p.locator('#savings-availability-title').count(),0)
   assert.equal(await p.getByRole('button',{name:/계좌 연결하기|계좌 추가하기/}).count(),0)
   available=true; env='READ_ONLY'
@@ -84,6 +101,8 @@ try{
   await p.getByRole('link',{name:'저축 계좌 설정',exact:true}).click()
   const connect=p.getByRole('button',{name:'계좌 연결하기',exact:true})
   assert.equal(await connect.count(),1)
+  assert.equal(await p.locator('.bank-heading').count(),0)
+  await p.screenshot({path:'test-results/account-detail/available-empty-'+width+'.png'})
   // Block the synthetic provider URL before it can reach the network.
   await p.route('https://openapi.openbanking.or.kr/fixture-only',r=>r.abort())
   const redirect=p.waitForRequest('https://openapi.openbanking.or.kr/fixture-only')
