@@ -51,6 +51,15 @@ class BankLinkHostsTest {
   when(gateway.transferConsentEnabled()).thenReturn(true);
   assertFalse(hosts.allows(TESTER,request("GET",NEW,null)));
  }
+ @Test void existingPublicReadOnlyGatewayKeepsItsCanonicalCallback(){
+  var env=environment();
+  var gateway=mock(BankLinkGateway.class);
+  when(gateway.environment()).thenReturn("READ_ONLY");
+  var hosts=new BankLinkHosts(new RuntimePolicy(env),gateway,env);
+  assertTrue(hosts.allows(TESTER,request("POST",NEW,NEW)));
+  assertEquals(OLD+BankLinkHosts.PATH,hosts.callback(request("POST",NEW,NEW)));
+  assertEquals(OLD+BankLinkHosts.PATH,hosts.callback(request("GET",OLD,null)));
+ }
  @Test void unconfiguredAndMalformedCallbackUrisFailClosed(){
   var env=environment();
   assertNull(new BankLinkHosts(new RuntimePolicy(env),sandbox(),env).callback(request("GET",OLD,null)));
