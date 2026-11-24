@@ -1,6 +1,7 @@
 // Synthetic browser check: all APIs and the consent page are intercepted.
 import assert from 'node:assert/strict'
 import { createReadStream } from 'node:fs'
+import {mkdir} from 'node:fs/promises'
 import http from 'node:http'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -101,7 +102,7 @@ try {
   let environment = 'SANDBOX', accounts = [], authorizationUrl = consentUrl
   const snapshot = () => ({
     available: true, provider: 'KFTC', environment, transferSupported: false,
-    transferConsentEnabled: false, queriesAvailable: true, accounts,
+    transferConsentEnabled: false, queriesAvailable: true, registrationAvailable: true, accounts,
   })
   const respond = (route, data) => route.fulfill({
     json: { meta: { memberId: member.id, mode: 'MOCK', realMoneyMoved: false }, data },
@@ -171,8 +172,31 @@ try {
   await page.reload()
   await page.locator('.bank-account').getByText('합성 조회 계좌', { exact: true }).waitFor()
   assert.equal(requests.filter(r => r.endsWith('/complete')).length, 1)
-  for (const width of [390, 320]) {
+  accounts = [account,{...account,id:'11111111-1111-4111-8111-111111111122',bankName:'다른 검수 은행',mask:'****1002',selected:false}]
+  await go()
+  await page.locator('.bank-account').nth(1).waitFor()
+  await mkdir('test-results/bank-overview',{recursive:true})
+  for (const width of [390, 320, 1280]) {
     await page.setViewportSize({ width, height: 844 })
+    const toolbar=page.locator('.bank-connection-bar')
+    assert.equal(await toolbar.getByRole('button',{name:'계좌 추가하기'}).count(),1)
+    assert.equal(await toolbar.getByRole('link',{name:'저축 계좌 설정'}).count(),1)
+    const first=page.locator('.bank-account--selected')
+    const next=page.locator('.bank-account').nth(1)
+    assert.ok((await next.getByRole('button',{name:'기본 계좌로 선택'}).boundingBox()).height>=44)
+    await page.evaluate(()=>scrollTo(0,0))
+    await page.screenshot({path:'test-results/bank-overview/accounts-'+width+'.png'})
+    await first.getByRole('button',{name:'조회하기'}).click()
+    const tabs=page.getByRole('tablist',{name:'계좌 조회 종류'})
+    const balance=tabs.getByRole('tab',{name:'잔액',exact:true})
+    await balance.focus()
+    await balance.press('ArrowRight')
+    assert.equal(await tabs.getByRole('tab',{name:'거래내역'}).getAttribute('aria-selected'),'true')
+    await tabs.getByRole('tab',{name:'거래내역'}).press('ArrowRight')
+    assert.equal(await tabs.getByRole('tab',{name:'등록·동의'}).getAttribute('aria-selected'),'true')
+    await tabs.getByRole('tab',{name:'등록·동의'}).press('Home')
+    await page.getByRole('button',{name:'잔액 확인',exact:true}).waitFor()
+    await page.screenshot({path:'test-results/bank-overview/inquiry-'+width+'.png'})
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
   }
 

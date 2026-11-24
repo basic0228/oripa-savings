@@ -42,8 +42,8 @@ try{
   await p.getByRole('button',{name:'저축 계좌 확인',exact:true}).click()
   const source=p.getByLabel('출금 계좌',{exact:true}),target=p.getByLabel('저축 계좌',{exact:true})
   await source.waitFor();await target.waitFor()
-  assert.equal(await p.locator('.bank-heading').count(),1)
-  assert.equal(await p.locator('.bank-heading').evaluate(el=>getComputedStyle(el,'::after').content),'none')
+  assert.equal(await p.locator('.bank-connection-bar').count(),1)
+  assert.equal(await p.locator('.bank-connection-bar').evaluate(el=>getComputedStyle(el,'::after').content),'none')
   await p.screenshot({path:'test-results/account-detail/connected-'+width+'.png'})
   assert.equal(await source.locator('option').count(),3)
   assert.equal(await source.getByRole('option',{name:/은행 A.*0001/}).count(),1)
@@ -101,11 +101,10 @@ try{
   await p.getByRole('link',{name:'저축 계좌 설정',exact:true}).click()
   const connect=p.getByRole('button',{name:'계좌 연결하기',exact:true})
   assert.equal(await connect.count(),1)
-  assert.equal(await p.locator('.bank-heading').count(),0)
   await p.screenshot({path:'test-results/account-detail/available-empty-'+width+'.png'})
-  // Block the synthetic provider URL before it can reach the network.
-  await p.route('https://openapi.openbanking.or.kr/fixture-only',r=>r.abort())
-  const redirect=p.waitForRequest('https://openapi.openbanking.or.kr/fixture-only')
+  // Fulfill the synthetic consent in-process; wait for navigation before the test callback.
+  await p.route('https://openapi.openbanking.or.kr/fixture-only',r=>r.fulfill({contentType:'text/html',body:'<p>Fixture only</p>'}))
+  const redirect=p.waitForURL('https://openapi.openbanking.or.kr/fixture-only')
   await connect.click(); await redirect
   await p.goto(site+'/?mycallback='+width+'#/accounts/linked?link=cancelled')
   await p.getByText('계좌 연결을 취소했어요.',{exact:true}).waitFor()
