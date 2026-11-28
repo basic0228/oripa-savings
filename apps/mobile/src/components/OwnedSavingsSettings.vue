@@ -7,7 +7,7 @@ import {ServerSavingsApi} from '../api/server.js'
 import {currentMemberId} from '../api/http.js'
 import {readSavingsPreferences,saveSavingsPreferences} from '../api/savings-preferences.js'
 import {safeContextReturnTo} from '../api/navigation.js'
-const props=defineProps<{bankState?:BankLinkState;bankBusy?:boolean;connecting?:boolean}>()
+const props=defineProps<{bankState?:BankLinkState;bankBusy?:boolean;connecting?:boolean;embedded?:boolean}>()
 const emit=defineEmits<{connect:[]}>()
 const route=useRoute(),router=useRouter(),store=useDemo(),owner=currentMemberId()
 const ids=ref<string[]>([]),ready=ref(false),loadFailed=ref(false),error=ref(''),notice=ref('')
@@ -26,7 +26,7 @@ const selectedSource=computed({get:()=>usingBank.value?bankSource.value:sourceId
 const selectedTarget=computed({get:()=>usingBank.value?bankTarget.value:targetId.value,set:id=>{if(usingBank.value)bankTarget.value=id;else targetId.value=id}})
 const hasPair=computed(()=>usingBank.value?new Set(linked.value.map(a=>a.id)).size>1:sourceChoices.value.length>0&&targetChoices.value.length>0)
 const allowed=computed(()=>!!owner&&owner===currentMemberId()&&!props.bankBusy&&hasPair.value&&sourceChoices.value.some(a=>a.id===selectedSource.value)&&targetChoices.value.some(a=>a.id===selectedTarget.value)&&selectedSource.value!==selectedTarget.value)
-const back=computed(()=>{const safe=safeContextReturnTo(route.query.returnTo);return safe.startsWith('/packs/')?safe:null})
+const back=computed(()=>{if(props.embedded)return null;const safe=safeContextReturnTo(route.query.returnTo);return safe.startsWith('/packs/')?safe:null})
 let bankPreferencesLoaded=false
 watch(linked, accounts=>{
  if(!owner||owner!==currentMemberId()||!usingBank.value)return
@@ -94,7 +94,7 @@ async function save(){
   </template>
   <p v-if="notice" role="status">{{notice}}</p>
   <p v-if="error" role="alert">{{error}}</p>
-  <footer class="savings-setup__footer">
+  <footer v-if="!embedded" class="savings-setup__footer">
    <RouterLink to="/accounts/linked" class="text-link">계좌 조회·연결 관리</RouterLink>
    <RouterLink v-if="back" :to="back" class="text-link">팩 상세로 돌아가기</RouterLink>
   </footer>

@@ -26,7 +26,7 @@ try{
   const page=await browser.newPage({viewport:{width,height:850}})
   page.setDefaultTimeout(12000)
   let consentStarts=0,completes=0,confirmed=false,selected=null
-  const mutations=[]
+  const mutations=[],inquiries=[]
   const second={...bank,id:'other-account',bankCode:'088',bankName:'신한',mask:'***2',transferAgreed:true}
   const state=()=>({available:true,queriesAvailable:true,registrationAvailable:true,transferSupported:false,transferConsentEnabled:true,sandboxTransferActionsEnabled:false,provider:'KFTC',environment:'SANDBOX',accounts:[{...bank,transferAgreed:confirmed,selected:selected===bank.id},{...second,selected:selected===second.id}]})
   await page.route('**/*',async route=>{
@@ -44,7 +44,11 @@ try{
    if(path==='/me/qa-transfer')data={available:true,accountIds:qa.map(a=>a.id)}
    if(path==='/me/bank-links')data=state()
    if(path==='/me/bank-links/selection'){assert.ok([bank.id,second.id,null].includes(request.postDataJSON().accountId));selected=request.postDataJSON().accountId;data=state()}
+   if(path.endsWith('/balance')||path.endsWith('/transactions'))inquiries.push({path,body:request.postDataJSON()})
    if(path==='/me/bank-links/'+second.id+'/balance')data={balanceKrw:42000,availableKrw:40000,productName:'테스트 통장'}
+   if(path.endsWith('/transactions'))data={items:[]}
+   if(path==='/me/bank-links/'+second.id+'/transactions')data={items:[{date:'2026-11-20',time:'09:00:00',direction:'입금',type:'이체',description:'자동 조회 내역',amountKrw:1000,balanceAfterKrw:42000}]}
+   if(path==='/me/bank-links/'+bank.id+'/balance')return route.fulfill({status:503,json:{meta,error:{code:'BANK_UNAVAILABLE',message:'잔액을 확인할 수 없어요.'}}})
    if(path==='/me/bank-links/'+bank.id+'/consent'){
     assert.equal(request.method(),'POST')
     consentStarts++
@@ -77,19 +81,53 @@ try{
   assert.equal(await selects.last().inputValue(),'target')
   assert.deepEqual(mutations,[])
   await page.getByRole('link',{name:'계좌 조회·연결 관리'}).click()
+  await page.locator('.bank-inline-savings summary').click()
+  await page.getByRole('heading',{name:'어느 계좌에 저축할까요?'}).waitFor()
+  await selects.first().waitFor()
+  assert.equal(await selects.first().inputValue(),'source')
+  await selects.last().selectOption('initial-target')
+  await page.getByRole('button',{name:'저축 계좌 저장'}).click()
+  await page.getByText('저축 계좌를 저장했어요.').waitFor()
+  assert.ok(page.url().endsWith('#/accounts/linked'))
+  assert.deepEqual(inquiries,[])
+  await page.locator('.bank-inline-savings summary').click()
   const firstCard=page.locator('.bank-account').filter({has:page.getByRole('heading',{name:'KB',exact:true})})
   const secondCard=page.locator('.bank-account').filter({has:page.getByRole('heading',{name:'신한',exact:true})})
-  await secondCard.getByRole('button',{name:'잔액·내역 보기'}).click()
+  assert.equal(await page.getByRole('button',{name:'잔액·내역 보기'}).count(),0)
+  const mask=await secondCard.locator('.bank-mask').boundingBox()
+  await page.mouse.click(mask.x+5,mask.y+5)
   const inquiry=page.locator('.bank-inquiry[aria-labelledby="bank-inquiry-title"]')
   await inquiry.getByRole('heading',{name:'신한'}).waitFor()
   assert.equal(await inquiry.evaluate(el=>el===document.activeElement),true)
-  assert.deepEqual(mutations,['/me/bank-links/selection'])
-  await inquiry.getByRole('button',{name:'잔액 확인',exact:true}).click()
+  assert.equal(await secondCard.getByRole('button',{name:'신한',exact:true}).getAttribute('aria-expanded'),'true')
+  const layout=await inquiry.evaluate(el=>({container:el.parentElement.className,id:el.parentElement.id,prior:el.parentElement.classList.contains('bank-inquiry-inline')?el.parentElement.previousElementSibling?.querySelector('h3')?.textContent:undefined}))
+  assert.deepEqual(layout,width===320?{container:'bank-inquiry-inline',id:'bank-inquiry-inline-other-account',prior:'신한'}:{container:'',id:'bank-inquiry-main',prior:undefined})
+  const accountBounds=await secondCard.boundingBox(),detailBounds=await inquiry.boundingBox()
+  assert.ok(width===320?detailBounds.y>=accountBounds.y+accountBounds.height:detailBounds.x>=accountBounds.x+accountBounds.width)
   await inquiry.getByText('42,000원',{exact:true}).waitFor()
   await inquiry.getByRole('tab',{name:'거래내역'}).click()
-  await inquiry.getByRole('button',{name:'거래내역 조회'}).waitFor()
+  await inquiry.getByText('자동 조회 내역').waitFor()
+  await inquiry.getByRole('tab',{name:'잔액'}).click()
+  await inquiry.getByText('42,000원',{exact:true}).waitFor()
+  await inquiry.getByRole('tab',{name:'거래내역'}).click()
+  await inquiry.getByText('자동 조회 내역').waitFor()
+  assert.deepEqual(inquiries.map(x=>x.path),['/me/bank-links/'+second.id+'/balance','/me/bank-links/'+second.id+'/transactions'])
+  await inquiry.getByRole('combobox',{name:'입출금 구분'}).selectOption('I')
+  await inquiry.getByRole('button',{name:'조건 적용'}).click()
+  await inquiry.getByText('자동 조회 내역').waitFor()
+  assert.equal(inquiries.at(-1).body.direction,'I')
+  if(process.env.ORIPA_CAPTURE_ACCOUNT_UI)await page.screenshot({path:'test-results/bank-management-'+width+'.png',fullPage:true,animations:'disabled'})
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
-  assert.deepEqual(mutations.splice(0),['/me/bank-links/selection','/me/bank-links/'+second.id+'/balance'])
+  assert.deepEqual(mutations.splice(0),['/me/bank-links/selection','/me/bank-links/'+second.id+'/balance','/me/bank-links/'+second.id+'/transactions','/me/bank-links/'+second.id+'/transactions'])
+  await firstCard.getByRole('button',{name:'KB',exact:true}).click()
+  await inquiry.getByRole('alert').waitFor()
+  assert.equal(await inquiry.getByText('42,000원',{exact:true}).count(),0)
+  await inquiry.getByRole('tab',{name:'잔액'}).click()
+  assert.equal(inquiries.filter(x=>x.path==='/me/bank-links/'+bank.id+'/balance').length,1)
+  await inquiry.getByRole('button',{name:'잔액 다시 확인'}).click()
+  await inquiry.getByRole('alert').waitFor()
+  assert.equal(inquiries.filter(x=>x.path==='/me/bank-links/'+bank.id+'/balance').length,2)
+  mutations.length=0
   async function startConsent(){
    await firstCard.getByText('계좌 관리',{exact:true}).click()
    await firstCard.getByRole('button',{name:/출금 동의하기/}).click()
@@ -110,7 +148,7 @@ try{
   await page.getByText('출금 동의를 완료했어요. 동의만으로 돈이 빠져나가지는 않아요.').waitFor()
   assert.equal(completes,2)
   const startPath='/me/bank-links/'+bank.id+'/consent',completePath='/me/bank-links/complete'
-  assert.deepEqual(mutations,[startPath,startPath,completePath,startPath,completePath])
+  assert.deepEqual(mutations.filter(path=>!path.endsWith('/balance')),[startPath,startPath,completePath,startPath,completePath])
   assert.equal(await page.getByRole('button',{name:/출금 동의하기/}).count(),0)
   assert.equal(await firstCard.getByText('출금 동의 완료',{exact:true}).count(),1)
   await page.close()
