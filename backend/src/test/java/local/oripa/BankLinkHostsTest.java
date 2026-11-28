@@ -49,6 +49,9 @@ class BankLinkHostsTest {
   var insecure=request("POST",NEW,NEW);insecure.setSecure(false);assertNull(hosts.callback(insecure));
   assertFalse(hosts.allows(UUID.randomUUID(),request("GET",NEW,null)));
   when(gateway.transferConsentEnabled()).thenReturn(true);
+  assertTrue(hosts.allows(TESTER,request("GET",NEW,null)));
+  assertFalse(hosts.allows(UUID.randomUUID(),request("GET",NEW,null)));
+  when(gateway.sandboxTransferActionsEnabled()).thenReturn(true);
   assertFalse(hosts.allows(TESTER,request("GET",NEW,null)));
  }
  @Test void existingPublicReadOnlyGatewayKeepsItsCanonicalCallback(){

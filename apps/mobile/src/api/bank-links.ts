@@ -7,6 +7,7 @@ export async function refreshBankLinks(){return (await apiRequest<BankLinkState>
 export async function renewBankLink(){return (await apiRequest<BankLinkState>('/me/bank-links/renew',{},{timeoutMs:25000})).data}
 export async function readBankRegistration(id:string){return (await apiRequest<BankRegistration>('/me/bank-links/'+encodeURIComponent(id)+'/registration',{},{timeoutMs:15000})).data}
 export async function startBankLink(){return (await apiRequest<{authorizationUrl:string;expiresAt:string}>('/me/bank-links/start',{})).data}
+export async function startBankConsent(id:string){return (await apiRequest<{authorizationUrl:string;expiresAt:string}>('/me/bank-links/'+encodeURIComponent(id)+'/consent',{})).data}
 export async function completeBankLink(ticket:string){return (await apiRequest<BankLinkState>('/me/bank-links/complete',{ticket},{timeoutMs:25000})).data}
 export async function selectBankAccount(accountId:string|null){return (await apiRequest<BankLinkState>('/me/bank-links/selection',{accountId})).data}
 export async function unlinkBankAccount(id:string){return (await apiRequest<BankLinkState>('/me/bank-links/'+encodeURIComponent(id)+'/unlink',{},{timeoutMs:25000})).data}

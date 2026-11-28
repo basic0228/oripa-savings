@@ -32,7 +32,7 @@ final class BankLinkHosts {
  private boolean publicTestbed(){return policy.publicMode&&"SANDBOX".equals(gateway.environment());}
  String callback(HttpServletRequest request){
   if(!publicTestbed())return policy.origin+PATH;
-  if(gateway.transferConsentEnabled()||members.isEmpty()||!request.isSecure())return null;
+  if(gateway.sandboxTransferActionsEnabled()||members.isEmpty()||!request.isSecure())return null;
   var host=request.getHeader("Host");var from=request.getHeader("Origin");
   if(!policy.allowsPublicHost(host)||("POST".equals(request.getMethod())&&from==null))return null;
   for(var origin:policy.publicOrigins){

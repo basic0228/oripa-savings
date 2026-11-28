@@ -9,6 +9,8 @@ export interface BankLinkState {
  transferSupported:false;selectedAccountId?:string;accounts:LinkedBankAccount[];
  refreshAvailable?:boolean;
  transferConsentEnabled?:boolean;
+ consentCompleted?:boolean;
+ sandboxTransferActionsEnabled?:boolean;
  renewAvailable?:boolean;registrationAvailable?:boolean;
 }
 export interface BankRegistration {accountId:string;bankName:string;mask:string;holderMasked:string;accountType:string;active:boolean;inquiryAgreed:boolean;transferAgreed:boolean;inquiryAgreedAt?:string;transferAgreedAt?:string;checkedAt:string}

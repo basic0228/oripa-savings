@@ -4,7 +4,7 @@ import LayoutHeading from '../components/LayoutHeading.vue'
 import {computed,nextTick,onBeforeUnmount,onMounted,ref,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import type {BankLinkState,LinkedBankAccount,BankBalance,BankTransactionPage,BankRegistration} from '../../../../packages/contracts/bank-links.js'
-import {bankLinks,refreshBankLinks,startBankLink,completeBankLink,selectBankAccount,unlinkBankAccount,readBankBalance,readBankTransactions,renewBankLink,readBankRegistration} from '../api/bank-links.js'
+import {bankLinks,refreshBankLinks,startBankLink,startBankConsent,completeBankLink,selectBankAccount,unlinkBankAccount,readBankBalance,readBankTransactions,renewBankLink,readBankRegistration} from '../api/bank-links.js'
 import {useAuth} from '../stores/auth.js'
 import {userMessage} from '../api/ux-copy.js'
 import ModalDialog from '../components/ModalDialog.vue'
@@ -58,7 +58,7 @@ function visibleBankState(result:BankLinkState):BankLinkState{
 }
 async function load(){const current=++run;loading.value=true;loadError.value='';try{const result=await bankLinks();if(!disposed&&current===run)state.value=visibleBankState(result)}catch(e){if(!disposed&&current===run)loadError.value=userMessage(e)}finally{if(!disposed&&current===run)loading.value=false}}
 async function retryLoad(){error.value='';await load()}
-async function connect(){if(busy.value||!state.value?.available)return;busy.value=true;connecting.value=true;error.value='';try{const result=await startBankLink(),url=new URL(result.authorizationUrl);const bank=url.protocol==='https:'&&((state.value.environment==='SANDBOX'&&url.hostname==='testapi.openbanking.or.kr')||(state.value.environment==='READ_ONLY'&&url.hostname==='openapi.openbanking.or.kr'))&&!url.username&&!url.password&&(!url.port||url.port==='443');const fixture=state.value.environment==='TEST'&&['127.0.0.1','localhost'].includes(location.hostname)&&url.origin===location.origin;if(!bank&&!fixture)throw new Error('계좌 인증 주소를 확인할 수 없어요.');if(!disposed){if(route.query.configure==='savings'&&auth.member?.id)sessionStorage.setItem('oripa.savings.return.'+auth.member.id,safeContextReturnTo(route.query.returnTo));location.assign(url.href)}}catch(e){if(!disposed)error.value=userMessage(e)}finally{if(!disposed){busy.value=false;connecting.value=false}}}
+async function connect(account?:LinkedBankAccount){if(busy.value||!state.value?.available||(account&&!state.value.transferConsentEnabled))return;busy.value=true;connecting.value=true;error.value='';try{const result=await (account?startBankConsent(account.id):startBankLink()),url=new URL(result.authorizationUrl);const bank=url.protocol==='https:'&&((state.value.environment==='SANDBOX'&&url.hostname==='testapi.openbanking.or.kr')||(state.value.environment==='READ_ONLY'&&url.hostname==='openapi.openbanking.or.kr'))&&!url.username&&!url.password&&(!url.port||url.port==='443');const fixture=state.value.environment==='TEST'&&['127.0.0.1','localhost'].includes(location.hostname)&&url.origin===location.origin;if(!bank&&!fixture)throw new Error('계좌 인증 주소를 확인할 수 없어요.');if(!disposed){if(route.query.configure==='savings'&&auth.member?.id)sessionStorage.setItem('oripa.savings.return.'+auth.member.id,safeContextReturnTo(route.query.returnTo));location.assign(url.href)}}catch(e){if(!disposed)error.value=userMessage(e)}finally{if(!disposed){busy.value=false;connecting.value=false}}}
 async function choose(id:string|null){if(busy.value)return;clearQueries();busy.value=true;error.value='';try{const result=await selectBankAccount(id);if(!disposed){state.value=visibleBankState(result);message.value=id?'기본 조회 계좌를 선택했어요.':'기본 계좌 선택을 해제했어요.'}}catch(e){if(!disposed)error.value=userMessage(e)}finally{if(!disposed)busy.value=false}}
 watch(confirm,open=>{if(!open)unlinkError.value=''})
 function askUnlink(account:LinkedBankAccount){if(busy.value)return;removing.value=account;unlinkError.value='';confirm.value=true}
@@ -81,16 +81,16 @@ async function query(kind:'balance'|'transactions'|'registration',more=false){
  }catch(e){if(!disposed&&current===queryRun){queryError.value=userMessage(e);if(kind==='registration')registration.value=undefined;else if(kind==='balance')balance.value=undefined;else if(!more)transactions.value=undefined}}
  finally{if(!disposed&&current===queryRun){busy.value=false;queryBusy.value=''}}
 }
-onMounted(async()=>{const ticket=typeof route.query.complete==='string'?route.query.complete:undefined,outcome=route.query.link;if(ticket||outcome){const key='oripa.savings.return.'+auth.member?.id,back=sessionStorage.getItem(key);sessionStorage.removeItem(key);await router.replace({path:'/accounts/linked',query:back?{configure:'savings',...(safeContextReturnTo(back).startsWith('/packs/')?{returnTo:safeContextReturnTo(back)}:{})}:{}});}if(ticket){busy.value=true;try{state.value=visibleBankState(await completeBankLink(ticket));message.value='본인 인증을 마치고 계좌를 연결했어요.'}catch(e){error.value=userMessage(e)}finally{busy.value=false;loading.value=false}}else if(outcome==='cancelled')message.value='계좌 연결을 취소했어요.';else if(outcome==='failed')error.value='계좌 연결을 완료하지 못했어요. 다시 연결해 주세요.';if(!state.value)await load()})
+onMounted(async()=>{const ticket=typeof route.query.complete==='string'?route.query.complete:undefined,outcome=route.query.link;if(ticket||outcome){const key='oripa.savings.return.'+auth.member?.id,back=sessionStorage.getItem(key);sessionStorage.removeItem(key);await router.replace({path:'/accounts/linked',query:back?{configure:'savings',...(safeContextReturnTo(back).startsWith('/packs/')?{returnTo:safeContextReturnTo(back)}:{})}:{}});}if(ticket){busy.value=true;try{state.value=visibleBankState(await completeBankLink(ticket));message.value=state.value.consentCompleted?'출금 동의를 완료했어요. 동의만으로 돈이 빠져나가지는 않아요.':'본인 인증을 마치고 계좌를 연결했어요.'}catch(e){error.value=userMessage(e)}finally{busy.value=false;loading.value=false}}else if(outcome==='cancelled')message.value='은행 인증을 취소했어요.';else if(outcome==='failed')error.value='은행 인증을 마치지 못했어요. 다시 시도해 주세요.';if(!state.value)await load()})
 onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
 </script>
 <template>
  <LayoutHeading :title="route.query.configure==='savings'?'저축 계좌 설정':route.path==='/accounts'?'계좌 연결 및 선택':'계좌 연결·관리'" :back="headerBack" :back-label="headerBack==='/my'?'내 기록으로 돌아가기':'선택한 팩으로 돌아가기'"/>
  <section class="bank-accounts v16-account-shell" :data-account-screen="route.query.configure==='savings' ? 'settings' : route.path==='/accounts' ? 'connect' : 'manage'">
-  <div v-if="state?.available" class="bank-connection-bar">
-   <div class="bank-context"><span class="bank-environment" v-if="state.environment==='SANDBOX'||state.environment==='TEST'"><i aria-hidden="true"></i>테스트 환경</span><p class="bank-readonly"><UiIcon name="shield"/><span>{{state.transferConsentEnabled?'조회·이체 테스트용 · 실제 돈은 이동하지 않아요.':'조회 전용 · 실제 이체는 지원하지 않아요.'}}</span></p></div>
+  <div v-if="state?.available&&route.query.configure!=='savings'" class="bank-connection-bar">
+   <div class="bank-context"><span class="bank-environment" v-if="state.environment==='SANDBOX'||state.environment==='TEST'"><i aria-hidden="true"></i>테스트 환경</span><p class="bank-readonly"><UiIcon name="shield"/><span>{{state.transferConsentEnabled?'잔액 조회와 출금 동의를 테스트할 수 있어요. 실제 돈은 이동하지 않아요.':'계좌 조회만 할 수 있어요. 실제 돈은 이동하지 않아요.'}}</span></p></div>
    <div v-if="route.query.configure!=='savings'||(state.accounts.length&&state.environment!=='READ_ONLY')" class="bank-connection-actions">
-    <button v-if="state.accounts.length&&(route.query.configure!=='savings'||state.environment!=='READ_ONLY')" class="primary bank-add" @click="connect" :disabled="busy||loading" :aria-busy="connecting"><UiIcon name="plus"/>{{connecting?'인증 화면 여는 중…':'계좌 추가하기'}}</button>
+    <button v-if="state.accounts.length&&(route.query.configure!=='savings'||state.environment!=='READ_ONLY')" class="primary bank-add" @click="connect()" :disabled="busy||loading" :aria-busy="connecting"><UiIcon name="plus"/>{{connecting?'인증 화면 여는 중…':'계좌 추가하기'}}</button>
     <RouterLink v-if="route.query.configure!=='savings'&&state?.available" class="secondary bank-savings-entry" :to="{path:'/accounts/linked',query:{configure:'savings'}}">저축 계좌 설정</RouterLink>
    </div>
   </div>
@@ -98,17 +98,17 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
   <p v-if="error&&!confirm" class="alert" role="alert">{{error}}</p>
   <OwnedSavingsSettings v-if="!simulationControlsEnabled&&route.query.configure==='savings'&&!loadError" :bank-state="state" :bank-busy="loading||busy" :connecting="connecting" @connect="connect" />
   <SavingsAccountSettings v-if="simulationControlsEnabled && state" :state="state" :busy="busy"/>
-  <div v-if="loading" role="status" class="bank-loading"><span>연결한 계좌를 확인하고 있어요.</span><div aria-hidden="true" class="bank-skeleton-grid"><div v-for="n in 2" :key="n"><i></i><i></i><i></i></div></div></div>
+  <div v-if="loading&&route.query.configure!=='savings'" role="status" class="bank-loading"><span>연결한 계좌를 확인하고 있어요.</span><div aria-hidden="true" class="bank-skeleton-grid"><div v-for="n in 2" :key="n"><i></i><i></i><i></i></div></div></div>
   <AccountStatusPanel v-else-if="loadError" heading-id="bank-load-error" title="연결 계좌를 불러오지 못했어요." :description="loadError" error>
    <template #actions><button class="secondary" @click="retryLoad">다시 시도</button></template>
   </AccountStatusPanel>
-  <AccountStatusPanel v-else-if="state&&!state.available" class="bank-unavailable" heading-id="bank-unavailable-title" title="실제 계좌 연결을 준비하고 있어요." description="계좌 연결이 가능해지면 여기에서 안내할게요."/>
-  <template v-else-if="state">
+  <AccountStatusPanel v-else-if="state&&!state.available&&route.query.configure!=='savings'" class="bank-unavailable" heading-id="bank-unavailable-title" title="실제 계좌 연결을 준비하고 있어요." description="계좌 연결이 가능해지면 여기에서 안내할게요."/>
+  <template v-else-if="state&&!loading&&route.query.configure!=='savings'">
    <section v-if="!state.accounts.length&&(route.query.configure!=='savings'||state.environment!=='READ_ONLY')" class="bank-empty bank-register" aria-labelledby="bank-register-title">
     <div class="bank-welcome-art" aria-hidden="true"><span class="bank-welcome-orbit"></span><span class="bank-welcome-card"><UiIcon name="accounts"/><i></i><i></i></span><span class="bank-welcome-check"><UiIcon name="check"/></span></div>
     <span v-if="state.environment==='SANDBOX'" class="bank-register__badge">금융결제원 테스트 환경</span>
     <h2 id="bank-register-title">아직 연결한 계좌가 없어요.</h2><p>금융결제원에서 본인 인증을 마치면<br>여러 은행의 계좌를 한곳에서 관리할 수 있어요.</p>
-    <button class="primary bank-connect" @click="connect" :disabled="busy" :aria-busy="connecting">{{connecting?'인증 화면 여는 중…':'계좌 연결하기 →'}}</button>
+    <button class="primary bank-connect" @click="connect()" :disabled="busy" :aria-busy="connecting">{{connecting?'인증 화면 여는 중…':'계좌 연결하기 →'}}</button>
     <ol class="bank-register-steps"><li><b>1</b><span>본인 인증</span></li><li><b>2</b><span>계좌 선택·동의</span></li><li><b>3</b><span>앱에서 확인</span></li></ol>
     <p class="bank-register__note">계좌번호와 은행 비밀번호는 금융결제원 인증 화면에서만 입력해요.<template v-if="state.environment==='SANDBOX'"> 테스트 정보로 등록한 계좌·잔액이 표시될 수 있어요.</template></p>
    </section>
@@ -125,9 +125,9 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
       <small v-if="account.numberDisplayReady===false" class="bank-mask-source">새로고침으로 번호 표시를 확인해 주세요.</small>
       <span v-if="state.transferConsentEnabled&&account.status==='ACTIVE'" class="bank-consent-state" :class="{'bank-consent-state--needed':!account.transferAgreed}">{{account.transferAgreed?'출금 동의 완료':'출금 동의 필요'}}</span>
       <p v-if="account.status==='REVOKING'" class="bank-account__notice">연결 해제를 다시 확인해 주세요.</p><p v-else-if="account.status==='EXPIRED'" class="bank-account__notice">계좌 추가하기에서 다시 인증해 주세요.</p>
-      <div class="bank-account__actions"><template v-if="isSelected(account)"><button v-if="account.numberDisplayReady!==false&&state.queriesAvailable" class="secondary bank-view-button" :disabled="busy" @click="focusInquiry">조회하기<UiIcon name="chevron"/></button><span v-else class="bank-current-note">선택한 계좌</span></template><button v-else-if="account.status==='ACTIVE'" class="secondary" :aria-pressed="false" :disabled="busy" @click="choose(account.id)">기본 계좌로 선택</button>
+      <div class="bank-account__actions"><template v-if="isSelected(account)"><button v-if="account.numberDisplayReady!==false&&state.queriesAvailable" class="secondary bank-view-button" :disabled="busy" @click="focusInquiry">조회하기<UiIcon name="chevron"/></button><span v-else class="bank-current-note">선택한 계좌</span></template><button v-else-if="account.status==='ACTIVE'" class="secondary" :aria-pressed="false" :disabled="busy" @click="choose(account.id)">조회할 계좌 선택</button>
        <details class="bank-account-manage" @toggle="manageToggle"><summary>관리 <UiIcon name="chevron"/></summary><div>
-        <template v-if="state.transferConsentEnabled&&account.status==='ACTIVE'&&!account.transferAgreed"><button class="bank-consent-action" :disabled="busy" @click="connect">출금 동의하기 ↗</button><small>금융결제원에서 같은 계좌를 선택하고 출금에 동의해 주세요.</small></template>
+        <template v-if="state.transferConsentEnabled&&account.status==='ACTIVE'&&!account.transferAgreed"><button class="bank-consent-action" :disabled="busy" @click="connect(account)">출금 동의하기 ↗</button><small>금융결제원에서 같은 계좌를 선택하고 출금에 동의해 주세요.</small></template>
         <button v-if="isSelected(account)" class="bank-clear" :disabled="busy" @click="choose(null)">선택 해제</button><button class="text-link bank-unlink" :disabled="busy" @click="askUnlink(account)">{{account.status==='REVOKING'?'해제 다시 시도':'연결 해제'}}</button>
        </div></details>
       </div>
@@ -151,7 +151,7 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
      <div v-if="state.registrationAvailable" v-show="queryTab==='registration'" id="bank-panel-registration" role="tabpanel" aria-labelledby="bank-tab-registration" class="bank-query-panel"><div class="bank-query-heading"><div><h3>등록·동의 정보</h3><p>계좌 등록 상태와 동의 내역을 확인해요.</p></div><button class="secondary bank-registration-button" :disabled="busy" @click="query('registration')">{{queryBusy==='registration'?'확인 중…':'등록·동의 확인'}}</button></div>
            <dl v-if="registration" class="bank-registration-info" aria-label="금융결제원 계좌 등록 정보"><div><dt>등록 상태</dt><dd>{{registration.active?'사용 중':'해지됨'}}</dd></div><div><dt>예금주</dt><dd>{{registration.holderMasked}}</dd></div><div><dt>계좌 종류</dt><dd>{{accountTypeLabel(registration.accountType)}}</dd></div><div><dt>번호 표시</dt><dd>{{registration.mask}}</dd></div><div><dt>조회 동의</dt><dd>{{registration.inquiryAgreed?'동의함':'미동의'}}<small v-if="registration.inquiryAgreed">{{consentTime(registration.inquiryAgreedAt)}}</small></dd></div><div><dt>출금 동의</dt><dd>{{registration.transferAgreed?'동의함':'미동의'}}<small v-if="registration.transferAgreed">{{consentTime(registration.transferAgreedAt)}}</small></dd></div></dl>
 
-      <div v-if="state.transferConsentEnabled&&(!selected.transferAgreed||(registration&&!registration.transferAgreed))" class="bank-consent-guide"><div><strong>출금 동의가 필요해요.</strong><p>금융결제원에서 같은 계좌를 선택하고 출금에 동의해 주세요. 인증 갱신만으로는 동의가 추가되지 않아요.</p></div><button class="secondary" :disabled="busy" @click="connect">출금 동의하기 ↗</button></div>
+      <div v-if="state.transferConsentEnabled&&(!selected.transferAgreed||(registration&&!registration.transferAgreed))" class="bank-consent-guide"><div><strong>출금 동의가 필요해요.</strong><p>금융결제원에서 같은 계좌를 선택하고 출금에 동의해 주세요. 인증 갱신만으로는 동의가 추가되지 않아요.</p></div><button class="secondary" :disabled="busy" @click="connect(selected)">출금 동의하기 ↗</button></div>
       <p v-if="!registration" class="bank-query-placeholder">등록·동의 확인을 누르면 최신 정보가 표시돼요.</p>
      </div>
      <p v-if="queryError" role="alert" class="alert">{{queryError}}</p><p v-if="queryBusy" role="status" class="bank-inquiry__note">선택한 계좌 정보를 확인하고 있어요.</p><p class="bank-inquiry__note bank-query-footnote">조회한 정보는 앱의 저축 기록이나 카드 보상에 반영되지 않아요.</p>

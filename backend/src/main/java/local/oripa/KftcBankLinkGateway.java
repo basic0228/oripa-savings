@@ -46,7 +46,7 @@ final class KftcBankLinkGateway implements BankLinkGateway {
  public String environment(){return available()?"SANDBOX":"DISABLED";}
  public boolean queriesAvailable(){return available()&&settings.sandboxQueriesEnabled()&&settings.transactionPrefixConfigured();}
  public boolean refreshAvailable(){return available();}
- public boolean transferConsentEnabled(){return available()&&settings.sandboxTransfersEnabled();}
+ public boolean transferConsentEnabled(){return available()&&(settings.sandboxConsentEnabled()||settings.sandboxTransfersEnabled());}
  public boolean renewAvailable(){return available();}
  public boolean registrationAvailable(){return queriesAvailable()&&registrations!=null;}
  public KftcRegistrationApi.Registration registration(String credential,String reference){if(!registrationAvailable())throw new KftcFailure(KftcFailure.Reason.DISABLED);var result=registrations.read(usable(credential),subject(credential),SecretValue.of(reference));if(result==null)throw Api.fault(404,"BANK_REGISTRATION_NOT_FOUND","금융결제원 등록 정보를 찾지 못했어요. 계좌를 다시 연결해 주세요.","RECONNECT_ACCOUNT");return result;}
@@ -59,6 +59,8 @@ final class KftcBankLinkGateway implements BankLinkGateway {
  }
  private void ready(){if(!available())throw new KftcFailure(KftcFailure.Reason.SPECIFICATION_REQUIRED);}
  public String authorize(String state,String callback){ready();return auth.authorize(URI.create(callback),state,settings.sandboxTransfersEnabled()?Set.of("login","inquiry","transfer"):Set.of("login","inquiry")).toASCIIString();}
+ public boolean sandboxTransferActionsEnabled(){return settings.sandboxTransfersEnabled();}
+ public String authorizeConsent(String state,String callback){ready();if(!transferConsentEnabled())throw UnconfiguredBankLinkGateway.unavailable();return auth.authorize(URI.create(callback),state,Set.of("login","inquiry","transfer")).toASCIIString();}
  public Grant exchange(String code,String callback){
   ready();var tokens=token.exchange(SecretValue.of(code),URI.create(callback),clock.instant());
   if(!tokens.scopes().containsAll(Set.of("login","inquiry")))throw KftcFailure.invalidResponse();

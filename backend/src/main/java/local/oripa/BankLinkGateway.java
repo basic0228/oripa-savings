@@ -15,6 +15,8 @@ interface BankLinkGateway {
  boolean available();
  String authorize(String state,String callback);
  Grant exchange(String code,String callback);
+ default String authorizeConsent(String state,String callback){throw UnconfiguredBankLinkGateway.unavailable();}
+ default boolean sandboxTransferActionsEnabled(){return transferConsentEnabled();}
  default boolean refreshAvailable(){return false;}
  default boolean transferConsentEnabled(){return false;}
  default boolean renewAvailable(){return false;}

@@ -65,43 +65,54 @@ async function save(){
 }
 </script>
 <template>
- <section v-if="props.bankState?.available!==false||hasPair" class="bank-context v16-savings-settings" aria-labelledby="savings-availability-title">
-  <div>
-   <h2 id="savings-availability-title">저축 계좌 설정</h2>
-   <p v-if="(!ready&&!usingBank)||(bankBusy&&!connecting)" role="status">이용할 수 있는 계좌를 확인하고 있어요.</p>
-   <form v-else-if="hasPair" class="v16-qa-accounts" @submit.prevent="save">
-    <p>본인 명의의 서로 다른 출금 계좌와 저축 계좌를 선택해 주세요.</p>
-    <p v-if="usingBank" class="savings-bank-note">선택은 이 브라우저에만 저장돼요. 계좌 조회 동의나 계좌 선택으로 이체 권한이 생기지는 않아요.</p>
-    <label>출금 계좌<select v-model="selectedSource" aria-label="출금 계좌"><option v-if="usingBank" disabled value="">출금 계좌 선택</option><option v-for="a in sourceChoices" :key="a.id" :value="a.id">{{a.label}}</option></select></label>
-    <label>저축 계좌<select v-model="selectedTarget" aria-label="저축 계좌"><option v-if="usingBank" disabled value="">저축 계좌 선택</option><option v-for="a in targetChoices" :key="a.id" :value="a.id" :disabled="a.id===selectedSource">{{a.label}}</option></select></label>
-    <button type="submit" class="primary" :disabled="!allowed">{{back?'저장하고 팩으로 돌아가기':'설정 저장'}}</button>
-   </form>
-   <div v-else-if="usingBank" class="savings-link-entry">
-    <p>본인 명의의 서로 다른 계좌 두 개를 연결한 뒤 출금 계좌와 저축 계좌를 선택할 수 있어요.</p>
-    <p>금융결제원 인증 화면에서 조회에 동의할 계좌를 선택해 주세요. 계좌를 연결해도 이체는 실행되지 않아요.</p>
-    <button class="primary" type="button" :disabled="bankBusy||connecting" :aria-busy="connecting" @click="emit('connect')">{{connecting?'인증 화면 여는 중…':'계좌 연결하기'}}</button>
+ <section class="savings-setup" aria-labelledby="savings-availability-title">
+  <header class="savings-setup__header">
+   <h2 id="savings-availability-title">어느 계좌에 저축할까요?</h2>
+   <p>보낼 계좌와 받을 계좌를 정해요. 설정만으로 돈이 이동하지는 않아요.</p>
+  </header>
+  <p v-if="(!ready&&!usingBank)||(bankBusy&&!connecting)" role="status">선택할 수 있는 계좌를 확인하고 있어요.</p>
+  <form v-else-if="hasPair" @submit.prevent="save">
+   <div class="savings-setup__roles">
+    <label><span><b aria-hidden="true">1</b> 돈을 보낼 계좌</span><small>저축할 돈이 빠져나가는 내 통장</small><select v-model="selectedSource" :disabled="bankBusy"><option disabled value="">보낼 계좌 선택</option><option v-for="a in sourceChoices" :key="a.id" :value="a.id" :disabled="a.id===selectedTarget">{{a.label}}</option></select></label>
+    <label><span><b aria-hidden="true">2</b> 돈을 모을 계좌</span><small>보낸 돈을 모아둘 내 통장</small><select v-model="selectedTarget" :disabled="bankBusy"><option disabled value="">모을 계좌 선택</option><option v-for="a in targetChoices" :key="a.id" :value="a.id" :disabled="a.id===selectedSource">{{a.label}}</option></select></label>
    </div>
-   <template v-else>
-    <dl class="savings-role-status">
-     <div><dt>출금 계좌</dt><dd>{{loadFailed&&!usingBank?'확인할 수 없음':sourceChoices.length?'선택 가능한 계좌 있음':'선택된 계좌 없음'}}</dd></div>
-     <div><dt>입금 계좌</dt><dd>{{loadFailed&&!usingBank?'확인할 수 없음':targetChoices.length?'선택 가능한 계좌 있음':'선택된 계좌 없음'}}</dd></div>
-    </dl>
-    <p v-if="loadFailed&&!usingBank" role="alert">계좌 정보를 확인하지 못했어요. 다시 확인해 주세요.</p>
-    <button v-if="loadFailed" type="button" class="secondary" @click="load">계좌 정보 다시 확인</button>
-    <p v-else>저축에 사용할 출금 계좌와 입금 계좌를 아직 모두 선택할 수 없어요.</p>
+   <p v-if="usingBank" class="savings-setup__note">선택은 이 브라우저에 저장돼요. 지금은 실제 송금에 사용할 수 없어요.</p>
+   <button type="submit" class="primary" :disabled="!allowed">{{back?'저장하고 팩으로 돌아가기':'저축 계좌 저장'}}</button>
+  </form>
+  <template v-else>
+   <ol class="savings-setup__roles">
+    <li><span><b aria-hidden="true">1</b> 돈을 보낼 계좌</span><small>저축할 돈이 빠져나가는 내 통장</small></li>
+    <li><span><b aria-hidden="true">2</b> 돈을 모을 계좌</span><small>보낸 돈을 모아둘 내 통장</small></li>
+   </ol>
+   <p v-if="loadFailed&&!usingBank" role="alert">계좌 정보를 확인하지 못했어요.</p>
+   <button v-if="loadFailed&&!usingBank" type="button" class="secondary" @click="load">다시 확인</button>
+   <template v-else-if="usingBank">
+    <p>내 이름으로 된 서로 다른 계좌 두 개를 먼저 연결해 주세요.</p>
+    <button class="primary" type="button" :disabled="bankBusy||connecting" :aria-busy="connecting" @click="emit('connect')">{{connecting?'인증 화면 여는 중…':'계좌 연결하기'}}</button>
    </template>
-   <p v-if="notice" role="status">{{notice}}</p>
-   <p v-if="error" role="alert">{{error}}</p>
+   <p v-else>아직 저축에 사용할 계좌를 선택할 수 없어요.</p>
+  </template>
+  <p v-if="notice" role="status">{{notice}}</p>
+  <p v-if="error" role="alert">{{error}}</p>
+  <footer class="savings-setup__footer">
+   <RouterLink to="/accounts/linked" class="text-link">계좌 조회·연결 관리</RouterLink>
    <RouterLink v-if="back" :to="back" class="text-link">팩 상세로 돌아가기</RouterLink>
-   <RouterLink v-else to="/accounts/linked" class="text-link">계좌 연결·관리로 돌아가기</RouterLink>
-  </div>
+  </footer>
  </section>
 </template>
 
 <style scoped>
-.savings-role-status{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:10px;margin:12px 0}
-.savings-role-status div{padding:10px 12px;border:1px solid var(--ui-border);border-radius:9px;background:var(--ui-surface)}
-.savings-role-status dt{font-weight:600}.savings-role-status dd{margin:4px 0 0;color:var(--ui-muted);overflow-wrap:anywhere}
-.v16-savings-settings .text-link{display:inline-flex;align-items:center;min-height:44px}
-.savings-link-entry p{margin:0 0 7px;word-break:keep-all;line-height:1.55}.savings-link-entry .primary{width:fit-content;min-height:44px;margin:8px 0}
+.savings-setup{margin:0 auto 24px;padding:clamp(16px,4vw,28px);background:#fafbf5;border:1px solid #dce3d6;border-radius:16px;color:#314f3d;width:100%}
+.savings-setup__header h2{margin:0;font-size:clamp(20px,4vw,25px);line-height:1.4}
+.savings-setup p{margin:12px 0;font-size:14px;line-height:1.65;word-break:keep-all}
+.savings-setup__roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0;padding:0;list-style:none}
+.savings-setup__roles>li,.savings-setup__roles>label{display:grid;gap:8px;min-width:0;padding:14px;background:#edf2e5;border-radius:12px}
+.savings-setup__roles span{display:flex;align-items:center;gap:8px;font-weight:650}
+.savings-setup__roles b{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#dce8d4;font-size:12px}
+.savings-setup__roles small,.savings-setup .savings-setup__note{color:#52694e;font-size:13px;line-height:1.65}
+.savings-setup select{width:100%;min-width:0;min-height:44px;border:1px solid #ccd8c1;border-radius:8px;background:#fafbf5;font-size:16px;padding:6px 8px}
+.savings-setup .primary,.savings-setup .secondary{min-height:44px}
+.savings-setup__footer{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;border-top:1px solid #dce3d6}
+.savings-setup__footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:520px){.savings-setup__roles{grid-template-columns:minmax(0,1fr)}}
 </style>

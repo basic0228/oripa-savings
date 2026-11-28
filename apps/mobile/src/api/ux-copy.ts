@@ -16,6 +16,7 @@ const messages: Record<string,string> = {
   PACK_VERSION_CHANGED: '팩 내용이 달라졌어요. 보낼 금액을 다시 확인해 주세요.',
   OPENING_IN_PROGRESS: '결과를 확인 중인 기록이 있어요. 다시 보내지 말고 이전 결과를 확인해 주세요.',
   DAILY_REWARD_LIMIT_REACHED: '오늘의 카드 보상 10회를 모두 이용했어요. 한국 시간 자정 이후 다시 이용해 주세요.',
+  BANK_CONSENT_NOT_CONFIRMED:'선택한 계좌의 출금 동의가 확인되지 않았어요. 금융결제원 화면에서 같은 계좌를 골라 다시 동의해 주세요.',
   BANK_LINK_NO_ACCOUNTS: '조회에 동의한 계좌를 찾지 못했어요. 금융결제원의 테스트 정보와 계좌 선택을 확인한 뒤 다시 연결해 주세요.',
   BANK_LINK_PROVIDER_UNAVAILABLE: '금융결제원 인증 결과를 확인하지 못했어요. 테스트 정보와 등록한 콜백 주소를 확인한 뒤 다시 연결해 주세요.',
   BANK_LINK_SESSION_EXPIRED: '계좌 연결 시간이 지났어요. 계좌 연결하기를 눌러 다시 인증해 주세요.',
