@@ -16,7 +16,7 @@ class PublicBootstrapPostgresTest {
     try(Connection c=DriverManager.getConnection(url,user,password)){
       assertEquals("PostgreSQL",c.getMetaData().getDatabaseProductName());assertEquals("oripa_mock_test",c.getCatalog());
       try{
-        for(String name:List.of("V1__ledger_schema.sql","V2__mock_provider_and_seed.sql","V3__local_members.sql","V4__imported_catalog.sql","V5__publish_catalog.sql","V6__virtual_catalog_rewards.sql","V7__catalog_reward_activation.sql","V8__activate_virtual_catalog_rewards.sql","V9__member_mail_security.sql","V10__collection_policy.sql","V11__activate_collection_policy.sql","V13__original_rewards.sql","V14__activate_original_rewards.sql","V15__fixed_pack_prices.sql","V16__activate_fixed_pack_prices.sql","V17__bank_account_links.sql","V18__bank_mask_positions.sql","V19__sandbox_bank_transfers.sql","V20__sandbox_recipient_check.sql","V21__inactive_rarity_policy_drafts.sql","V22__application_rarity_binding.sql","V23__application_rarity_activation.sql","V24__mail_delivery_replacement.sql","V25__collector_points.sql","V26__collector_profile.sql","V27__qa_transfer_accounts.sql"))try(var in=getClass().getClassLoader().getResourceAsStream("db/public/"+name)){assertNotNull(in);Files.writeString(scripts.resolve(name),new String(in.readAllBytes(),StandardCharsets.UTF_8).replace("oripa_mock",schema));}
+        for(String name:List.of("V1__ledger_schema.sql","V2__mock_provider_and_seed.sql","V3__local_members.sql","V4__imported_catalog.sql","V5__publish_catalog.sql","V6__virtual_catalog_rewards.sql","V7__catalog_reward_activation.sql","V8__activate_virtual_catalog_rewards.sql","V9__member_mail_security.sql","V10__collection_policy.sql","V11__activate_collection_policy.sql","V13__original_rewards.sql","V14__activate_original_rewards.sql","V15__fixed_pack_prices.sql","V16__activate_fixed_pack_prices.sql","V17__bank_account_links.sql","V18__bank_mask_positions.sql","V19__sandbox_bank_transfers.sql","V20__sandbox_recipient_check.sql","V21__inactive_rarity_policy_drafts.sql","V22__application_rarity_binding.sql","V23__application_rarity_activation.sql","V24__mail_delivery_replacement.sql","V25__collector_points.sql","V26__collector_profile.sql","V27__qa_transfer_accounts.sql","V28__bank_consent_intent.sql"))try(var in=getClass().getClassLoader().getResourceAsStream("db/public/"+name)){assertNotNull(in);Files.writeString(scripts.resolve(name),new String(in.readAllBytes(),StandardCharsets.UTF_8).replace("oripa_mock",schema));}
         var migrations=Flyway.configure().dataSource(url,user,password).defaultSchema(history).schemas(history).cleanDisabled(true).locations("filesystem:"+scripts.toAbsolutePath().toString().replace('\\','/'));
         migrations.target("4").load().migrate();
         UUID priorUser=UUID.randomUUID();try(var stmt=c.prepareStatement("INSERT INTO "+schema+".app_user(user_id,identity_ref,status) VALUES (?,?,'ACTIVE')")){stmt.setObject(1,priorUser);stmt.setString(2,"mock:publication-preservation-fixture");stmt.executeUpdate();}
@@ -88,13 +88,17 @@ class PublicBootstrapPostgresTest {
         try(var rs=c.createStatement().executeQuery("SELECT collector_points,md5((to_jsonb(r)-'collector_points')::text) FROM "+schema+".card_grant r WHERE opening_id='"+opening+"'")){
           assertTrue(rs.next());assertNull(rs.getObject(1));assertEquals(preserved.get("card_grant"),rs.getString(2));
         }
+        assertEquals(1,migrations.target("28").load().migrate().migrationsExecuted);
+        try(var rs=c.createStatement().executeQuery("SELECT data_type,is_nullable FROM information_schema.columns WHERE table_schema='"+schema+"' AND table_name='bank_link_intent' AND column_name='consent_account_id'")){
+          assertTrue(rs.next());assertEquals("uuid",rs.getString(1));assertEquals("YES",rs.getString(2));
+        }
         // Older deployed artifact: old SQL resource set, target 24, and default Flyway validation.
         var rollback=Flyway.configure().dataSource(url,user,password).defaultSchema(history).schemas(history)
           .cleanDisabled(true).locations("filesystem:"+legacy.toAbsolutePath().toString().replace('\\','/')).target("24").load();
         rollback.validate();
         assertEquals(0,rollback.migrate().migrationsExecuted);
         Properties profile=new Properties();try(var in=getClass().getResourceAsStream("/application-railway.properties")){assertNotNull(in);profile.load(in);}
-        assertEquals("27",profile.getProperty("spring.flyway.target"));
+        assertEquals("28",profile.getProperty("spring.flyway.target"));
         assertEquals("classpath:db/public",profile.getProperty("spring.flyway.locations"));
         assertNull(profile.getProperty("oripa.application-rarity-enabled"));
 
