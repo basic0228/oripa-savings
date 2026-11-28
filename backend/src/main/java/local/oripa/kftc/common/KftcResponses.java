@@ -14,8 +14,14 @@ public final class KftcResponses {
     }
     public static void bankSuccess(JsonNode body) {
         if(body==null||!body.isObject())throw KftcFailure.invalidResponse();
-        if(!"A0000".equals(text(body,"rsp_code",5)))throw new KftcFailure(KftcFailure.Reason.API_REJECTED);
-        if(!"000".equals(text(body,"bank_rsp_code",3)))throw new KftcFailure(KftcFailure.Reason.BANK_REJECTED);
+        String providerCode=text(body,"rsp_code",5);
+        if(!"A0000".equals(providerCode)) {
+            JsonNode bankCode=body.get("bank_rsp_code");
+            throw new KftcFailure(KftcFailure.Reason.API_REJECTED,providerCode,
+                bankCode!=null&&bankCode.isTextual()?bankCode.textValue():null);
+        }
+        String bankCode=text(body,"bank_rsp_code",3);
+        if(!"000".equals(bankCode))throw new KftcFailure(KftcFailure.Reason.BANK_REJECTED,providerCode,bankCode);
     }
     public static void matches(JsonNode body,String key,String expected) {
         if(!expected.equals(text(body,key,100)))throw KftcFailure.invalidResponse();

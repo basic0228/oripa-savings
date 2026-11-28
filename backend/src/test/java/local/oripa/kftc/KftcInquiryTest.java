@@ -36,6 +36,25 @@ class KftcInquiryTest {
         response.put("bank_rsp_code","000").put("rsp_code","A0001").put("rsp_message","fixture-secret");
         assertFalse(assertThrows(KftcFailure.class,()->api.read(token,reference,id,at)).toString().contains("fixture-secret"));
     }
+    @Test void failureCodesAreAllowlistedAndTheProviderMessageIsNeverRetained() {
+        var response=response();
+        var api=new KftcBalanceApi(r->response);
+        response.put("rsp_code","A0001").put("bank_rsp_code","123").put("rsp_message","private-payload");
+        var rejected=assertThrows(KftcFailure.class,()->api.read(token,reference,id,at));
+        assertEquals(KftcFailure.Reason.API_REJECTED,rejected.reason());
+        assertEquals("A0001",rejected.providerCode());
+        assertEquals("123",rejected.bankCode());
+        assertFalse(rejected.toString().contains("private-payload"));
+        response.put("rsp_code","A00/1").put("bank_rsp_code","acc");
+        rejected=assertThrows(KftcFailure.class,()->api.read(token,reference,id,at));
+        assertNull(rejected.providerCode());
+        assertNull(rejected.bankCode());
+        response.put("rsp_code","A0000").put("bank_rsp_code","999");
+        var bankRejected=assertThrows(KftcFailure.class,()->api.read(token,reference,id,at));
+        assertEquals(KftcFailure.Reason.BANK_REJECTED,bankRejected.reason());
+        assertEquals("A0000",bankRejected.providerCode());
+        assertEquals("999",bankRejected.bankCode());
+    }
     @Test void datesAndReferencesAreValidatedBeforeTransport() {
         var api=new KftcBalanceApi(r->{fail("invalid requests must not reach transport");return null;});
         assertThrows(KftcFailure.class,()->api.read(token,reference,id,"20260230000000"));

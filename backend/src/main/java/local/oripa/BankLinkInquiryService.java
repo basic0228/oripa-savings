@@ -5,6 +5,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import local.oripa.kftc.common.KftcFailure;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import static local.oripa.Api.*;
@@ -12,6 +15,8 @@ import static local.oripa.Api.*;
 /** Explicit member-scoped reads. No balance/history is persisted or sent to the reward ledger. */
 @Service
 class BankLinkInquiryService {
+ private static final Logger LOG=LoggerFactory.getLogger(BankLinkInquiryService.class);
+ private enum Inquiry { BALANCE, TRANSACTIONS }
  private final JdbcTemplate jdbc;private final BankLinkGateway gateway;private final BankLinkSecrets secrets;private final ObjectMapper json;
  private final Set<UUID> inFlight=ConcurrentHashMap.newKeySet();
  private static final ZoneId KST=ZoneId.of("Asia/Seoul");
@@ -40,7 +45,7 @@ class BankLinkInquiryService {
  Map<String,Object> balance(UUID user,long version,UUID account){
   begin(user);try{var s=snapshot(user,version,account);var result=gateway.balance(credential(s),reference(s));unchanged(s);
    return obj("accountId",account,"balanceKrw",result.balanceKrw(),"availableKrw",result.availableKrw(),"bankName",result.bankName(),"productName",result.productName(),"accountType",result.accountType(),"checkedAt",Instant.now().toString());
-  }catch(Fault e){throw e;}catch(RuntimeException ignored){throw unavailable();}finally{inFlight.remove(user);}
+  }catch(Fault e){throw e;}catch(RuntimeException e){throw queryFailed(Inquiry.BALANCE,e);}finally{end(user);}
  }
  Map<String,Object> transactions(UUID user,long version,UUID account,LocalDate from,LocalDate to,String direction,String cursor){
   available();if(from==null||to==null||from.isAfter(to)||to.isAfter(LocalDate.now(KST))||ChronoUnit.DAYS.between(from,to)>92||!Set.of("A","I","O").contains(direction))throw fault(400,"INVALID_REQUEST","조회 기간은 최대 93일로 선택해 주세요.","CHANGE_PERIOD");
@@ -49,7 +54,16 @@ class BankLinkInquiryService {
    String next=result.hasNext()?cursor(result.nextTrace(),s,from,to,direction):null;
    var items=result.entries().stream().map(e->obj("date",e.date().toString(),"time",e.time().toString(),"direction",e.direction(),"type",e.type(),"description",e.description(),"amountKrw",e.amountKrw(),"balanceAfterKrw",e.balanceAfterKrw())).toList();
    return obj("accountId",account,"items",items,"nextCursor",next,"checkedAt",Instant.now().toString());
-  }catch(Fault e){throw e;}catch(RuntimeException ignored){throw unavailable();}finally{inFlight.remove(user);}
+  }catch(Fault e){throw e;}catch(RuntimeException e){throw queryFailed(Inquiry.TRANSACTIONS,e);}finally{end(user);}
+ }
+ private Fault queryFailed(Inquiry inquiry,RuntimeException failure){
+  // Never log the throwable, upstream payload, request parameters, or account/member identifiers.
+  if(failure instanceof KftcFailure kftc){
+   LOG.warn("Bank inquiry failed: operation={} reason={} providerCode={} bankCode={}",inquiry,kftc.reason(),kftc.providerCode(),kftc.bankCode());
+  }else{
+   LOG.warn("Bank inquiry failed: operation={} reason=INTERNAL",inquiry);
+  }
+  return unavailable();
  }
  Fault unavailable(){return fault(503,"BANK_LINK_QUERY_FAILED","계좌 정보를 조회하지 못했어요. 잠시 후 다시 확인해 주세요.","RETRY_QUERY");}
  String cursor(String trace,Snapshot s,LocalDate from,LocalDate to,String direction){
