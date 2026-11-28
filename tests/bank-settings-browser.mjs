@@ -25,9 +25,10 @@ try{
  for(const width of [320,1280]){
   const page=await browser.newPage({viewport:{width,height:850}})
   page.setDefaultTimeout(12000)
-  let consentStarts=0,completes=0,confirmed=false
+  let consentStarts=0,completes=0,confirmed=false,selected=null
   const mutations=[]
-  const state=()=>({available:true,queriesAvailable:true,registrationAvailable:true,transferSupported:false,transferConsentEnabled:true,sandboxTransferActionsEnabled:false,provider:'KFTC',environment:'SANDBOX',accounts:[{...bank,transferAgreed:confirmed}]})
+  const second={...bank,id:'other-account',bankCode:'088',bankName:'신한',mask:'***2',transferAgreed:true}
+  const state=()=>({available:true,queriesAvailable:true,registrationAvailable:true,transferSupported:false,transferConsentEnabled:true,sandboxTransferActionsEnabled:false,provider:'KFTC',environment:'SANDBOX',accounts:[{...bank,transferAgreed:confirmed,selected:selected===bank.id},{...second,selected:selected===second.id}]})
   await page.route('**/*',async route=>{
    const request=route.request(),url=new URL(request.url())
    if(url.hostname!=='127.0.0.1'){
@@ -42,6 +43,8 @@ try{
    if(path==='/auth/session')data={member}
    if(path==='/me/qa-transfer')data={available:true,accountIds:qa.map(a=>a.id)}
    if(path==='/me/bank-links')data=state()
+   if(path==='/me/bank-links/selection'){assert.ok([bank.id,second.id,null].includes(request.postDataJSON().accountId));selected=request.postDataJSON().accountId;data=state()}
+   if(path==='/me/bank-links/'+second.id+'/balance')data={balanceKrw:42000,availableKrw:40000,productName:'테스트 통장'}
    if(path==='/me/bank-links/'+bank.id+'/consent'){
     assert.equal(request.method(),'POST')
     consentStarts++
@@ -74,20 +77,33 @@ try{
   assert.equal(await selects.last().inputValue(),'target')
   assert.deepEqual(mutations,[])
   await page.getByRole('link',{name:'계좌 조회·연결 관리'}).click()
+  const firstCard=page.locator('.bank-account').filter({has:page.getByRole('heading',{name:'KB',exact:true})})
+  const secondCard=page.locator('.bank-account').filter({has:page.getByRole('heading',{name:'신한',exact:true})})
+  await secondCard.getByRole('button',{name:'잔액·내역 보기'}).click()
+  const inquiry=page.locator('.bank-inquiry[aria-labelledby="bank-inquiry-title"]')
+  await inquiry.getByRole('heading',{name:'신한'}).waitFor()
+  assert.equal(await inquiry.evaluate(el=>el===document.activeElement),true)
+  assert.deepEqual(mutations,['/me/bank-links/selection'])
+  await inquiry.getByRole('button',{name:'잔액 확인',exact:true}).click()
+  await inquiry.getByText('42,000원',{exact:true}).waitFor()
+  await inquiry.getByRole('tab',{name:'거래내역'}).click()
+  await inquiry.getByRole('button',{name:'거래내역 조회'}).waitFor()
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+  assert.deepEqual(mutations.splice(0),['/me/bank-links/selection','/me/bank-links/'+second.id+'/balance'])
   async function startConsent(){
-   await page.locator('.bank-account-manage summary').click()
-   await page.getByRole('button',{name:/출금 동의하기/}).click()
+   await firstCard.getByText('계좌 관리',{exact:true}).click()
+   await firstCard.getByRole('button',{name:/출금 동의하기/}).click()
    await page.getByRole('heading',{name:'인증 화면 (테스트 대역)'}).waitFor()
   }
   await startConsent()
   await page.goto(base+'#/accounts/linked?link=cancelled')
   await page.getByText('은행 인증을 취소했어요.').waitFor()
   assert.equal(completes,0)
-  assert.equal(await page.getByText('출금 동의 완료',{exact:true}).count(),0)
+  assert.equal(await firstCard.getByText('출금 동의 완료',{exact:true}).count(),0)
   await startConsent()
   await page.goto(base+'#/accounts/linked?complete=unconfirmed-ticket')
   await page.getByText(/출금 동의가 확인되지 않았어요/).waitFor()
-  assert.equal(await page.getByText('출금 동의 완료',{exact:true}).count(),0)
+  assert.equal(await firstCard.getByText('출금 동의 완료',{exact:true}).count(),0)
   await startConsent()
   assert.equal(consentStarts,3)
   await page.goto(base+'#/accounts/linked?complete=fixture-ticket')
@@ -96,7 +112,7 @@ try{
   const startPath='/me/bank-links/'+bank.id+'/consent',completePath='/me/bank-links/complete'
   assert.deepEqual(mutations,[startPath,startPath,completePath,startPath,completePath])
   assert.equal(await page.getByRole('button',{name:/출금 동의하기/}).count(),0)
-  assert.equal(await page.getByText('출금 동의 완료',{exact:true}).count(),1)
+  assert.equal(await firstCard.getByText('출금 동의 완료',{exact:true}).count(),1)
   await page.close()
   console.log('Saving setup and consent browser fixture passed at '+width+'px')
  }

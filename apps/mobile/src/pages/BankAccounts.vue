@@ -60,6 +60,14 @@ async function load(){const current=++run;loading.value=true;loadError.value='';
 async function retryLoad(){error.value='';await load()}
 async function connect(account?:LinkedBankAccount){if(busy.value||!state.value?.available||(account&&!state.value.transferConsentEnabled))return;busy.value=true;connecting.value=true;error.value='';try{const result=await (account?startBankConsent(account.id):startBankLink()),url=new URL(result.authorizationUrl);const bank=url.protocol==='https:'&&((state.value.environment==='SANDBOX'&&url.hostname==='testapi.openbanking.or.kr')||(state.value.environment==='READ_ONLY'&&url.hostname==='openapi.openbanking.or.kr'))&&!url.username&&!url.password&&(!url.port||url.port==='443');const fixture=state.value.environment==='TEST'&&['127.0.0.1','localhost'].includes(location.hostname)&&url.origin===location.origin;if(!bank&&!fixture)throw new Error('계좌 인증 주소를 확인할 수 없어요.');if(!disposed){if(route.query.configure==='savings'&&auth.member?.id)sessionStorage.setItem('oripa.savings.return.'+auth.member.id,safeContextReturnTo(route.query.returnTo));location.assign(url.href)}}catch(e){if(!disposed)error.value=userMessage(e)}finally{if(!disposed){busy.value=false;connecting.value=false}}}
 async function choose(id:string|null){if(busy.value)return;clearQueries();busy.value=true;error.value='';try{const result=await selectBankAccount(id);if(!disposed){state.value=visibleBankState(result);message.value=id?'기본 조회 계좌를 선택했어요.':'기본 계좌 선택을 해제했어요.'}}catch(e){if(!disposed)error.value=userMessage(e)}finally{if(!disposed)busy.value=false}}
+async function openInquiry(account:LinkedBankAccount){
+ if(busy.value)return
+ if(!isSelected(account))await choose(account.id)
+ if(disposed||selected.value?.id!==account.id)return
+ queryTab.value='balance'
+ await nextTick()
+ focusInquiry()
+}
 watch(confirm,open=>{if(!open)unlinkError.value=''})
 function askUnlink(account:LinkedBankAccount){if(busy.value)return;removing.value=account;unlinkError.value='';confirm.value=true}
 async function unlink(){if(busy.value||!removing.value)return;clearQueries();busy.value=true;unlinkError.value='';const id=removing.value.id;try{const result=await unlinkBankAccount(id);if(!disposed){state.value=visibleBankState(result);error.value='';confirm.value=false;removing.value=undefined;message.value='계좌 연결을 해제했어요.';await nextTick();statusElement.value?.focus()}}catch(e){if(!disposed){unlinkError.value=userMessage(e);}}finally{if(!disposed)busy.value=false}}
@@ -89,8 +97,8 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
  <section class="bank-accounts v16-account-shell" :data-account-screen="route.query.configure==='savings' ? 'settings' : route.path==='/accounts' ? 'connect' : 'manage'">
   <div v-if="state?.available&&route.query.configure!=='savings'" class="bank-connection-bar">
    <div class="bank-context"><span class="bank-environment" v-if="state.environment==='SANDBOX'||state.environment==='TEST'"><i aria-hidden="true"></i>테스트 환경</span><p class="bank-readonly"><UiIcon name="shield"/><span>{{state.transferConsentEnabled?'잔액 조회와 출금 동의를 테스트할 수 있어요. 실제 돈은 이동하지 않아요.':'계좌 조회만 할 수 있어요. 실제 돈은 이동하지 않아요.'}}</span></p></div>
-   <div v-if="route.query.configure!=='savings'||(state.accounts.length&&state.environment!=='READ_ONLY')" class="bank-connection-actions">
-    <button v-if="state.accounts.length&&(route.query.configure!=='savings'||state.environment!=='READ_ONLY')" class="primary bank-add" @click="connect()" :disabled="busy||loading" :aria-busy="connecting"><UiIcon name="plus"/>{{connecting?'인증 화면 여는 중…':'계좌 추가하기'}}</button>
+   <div class="bank-connection-actions">
+    <button v-if="state.accounts.length" class="primary bank-add" @click="connect()" :disabled="busy||loading" :aria-busy="connecting"><UiIcon name="plus"/>{{connecting?'인증 화면 여는 중…':'계좌 추가하기'}}</button>
     <RouterLink v-if="route.query.configure!=='savings'&&state?.available" class="secondary bank-savings-entry" :to="{path:'/accounts/linked',query:{configure:'savings'}}">저축 계좌 설정</RouterLink>
    </div>
   </div>
@@ -107,7 +115,7 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
    <section v-if="!state.accounts.length&&(route.query.configure!=='savings'||state.environment!=='READ_ONLY')" class="bank-empty bank-register" aria-labelledby="bank-register-title">
     <div class="bank-welcome-art" aria-hidden="true"><span class="bank-welcome-orbit"></span><span class="bank-welcome-card"><UiIcon name="accounts"/><i></i><i></i></span><span class="bank-welcome-check"><UiIcon name="check"/></span></div>
     <span v-if="state.environment==='SANDBOX'" class="bank-register__badge">금융결제원 테스트 환경</span>
-    <h2 id="bank-register-title">아직 연결한 계좌가 없어요.</h2><p>금융결제원에서 본인 인증을 마치면<br>여러 은행의 계좌를 한곳에서 관리할 수 있어요.</p>
+    <h2 id="bank-register-title">아직 연결한 계좌가 없어요.</h2><p>은행 인증을 마치면 연결한 계좌의 잔액과 거래내역을 확인할 수 있어요.</p>
     <button class="primary bank-connect" @click="connect()" :disabled="busy" :aria-busy="connecting">{{connecting?'인증 화면 여는 중…':'계좌 연결하기 →'}}</button>
     <ol class="bank-register-steps"><li><b>1</b><span>본인 인증</span></li><li><b>2</b><span>계좌 선택·동의</span></li><li><b>3</b><span>앱에서 확인</span></li></ol>
     <p class="bank-register__note">계좌번호와 은행 비밀번호는 금융결제원 인증 화면에서만 입력해요.<template v-if="state.environment==='SANDBOX'"> 테스트 정보로 등록한 계좌·잔액이 표시될 수 있어요.</template></p>
@@ -115,20 +123,20 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
    <template v-else-if="state.accounts.length">
     <div class="bank-workspace">
     <section class="bank-list" aria-labelledby="bank-list-title">
-     <div class="bank-list-head"><div><h2 id="bank-list-title" class="bank-list-title">내 계좌 <span>{{state.accounts.length}}</span></h2><p>조회할 계좌를 골라 주세요.</p></div>
-      <details v-if="state.refreshAvailable||state.renewAvailable" class="bank-tools" @toggle="manageToggle"><summary>연결 관리 <UiIcon name="chevron"/></summary><div><button v-if="state.refreshAvailable" class="bank-refresh-button" @click="refreshRegistration" :disabled="busy" aria-label="등록 정보 새로고침" :aria-busy="refreshing"><UiIcon name="refresh" :class="{'bank-spinning':refreshing}"/>{{refreshing?'새로고침 중…':'등록 정보 새로고침'}}</button><button v-if="state.renewAvailable" class="bank-refresh-button bank-renew-button" :disabled="busy" aria-label="인증 갱신" @click="renewAuthentication">{{renewing?'갱신 중…':'인증 갱신'}}</button><small>새로 추가한 계좌는 등록 정보를 새로고침해 주세요.</small></div></details>
+     <div class="bank-list-head"><div><h2 id="bank-list-title" class="bank-list-title">내 계좌 <span>{{state.accounts.length}}</span></h2><p>계좌마다 잔액과 거래내역을 볼 수 있어요.</p></div>
+      <details v-if="state.refreshAvailable||state.renewAvailable" class="bank-tools" @toggle="manageToggle"><summary>연결 도구 <UiIcon name="chevron"/></summary><div><button v-if="state.refreshAvailable" class="bank-refresh-button" @click="refreshRegistration" :disabled="busy" aria-label="계좌 목록 새로고침" :aria-busy="refreshing"><UiIcon name="refresh" :class="{'bank-spinning':refreshing}"/>{{refreshing?'새로고침 중…':'계좌 목록 새로고침'}}</button><button v-if="state.renewAvailable" class="bank-refresh-button bank-renew-button" :disabled="busy" aria-label="인증 갱신" @click="renewAuthentication">{{renewing?'갱신 중…':'인증 갱신'}}</button><small>추가한 계좌가 안 보일 때 목록을 새로고침해 주세요.</small></div></details>
      </div>
-     <p v-if="needsNumberRefresh" class="bank-number-notice">번호 표시를 다시 확인해야 해요. 연결 관리에서 등록 정보를 새로고침해 주세요.</p>
+     <p v-if="needsNumberRefresh" class="bank-number-notice">번호 표시를 다시 확인해야 해요. 연결 도구에서 계좌 목록을 새로고침해 주세요.</p>
      <div class="bank-account-grid"><article v-for="account in state.accounts" :key="account.id" class="bank-account" :class="{'bank-account--selected':isSelected(account),'bank-selection':isSelected(account),'bank-account--inactive':account.status!=='ACTIVE'}" :data-bank="account.bankCode">
       <div class="bank-account__head"><span class="bank-mark" aria-hidden="true">{{bankMonogram(account)}}</span><div><h3>{{account.bankName}}</h3><p>{{account.label}}</p></div><span v-if="account.status==='EXPIRED'" class="bank-badge bank-badge--warning">인증 만료</span><span v-else-if="account.status==='REVOKING'" class="bank-badge bank-badge--warning">해제 확인 중</span><span v-else-if="isSelected(account)" class="bank-badge"><UiIcon name="check"/>선택됨</span></div>
       <strong class="bank-mask" :class="{'bank-mask--pending':account.numberDisplayReady===false}">{{numberLabel(account)}}</strong>
       <small v-if="account.numberDisplayReady===false" class="bank-mask-source">새로고침으로 번호 표시를 확인해 주세요.</small>
       <span v-if="state.transferConsentEnabled&&account.status==='ACTIVE'" class="bank-consent-state" :class="{'bank-consent-state--needed':!account.transferAgreed}">{{account.transferAgreed?'출금 동의 완료':'출금 동의 필요'}}</span>
       <p v-if="account.status==='REVOKING'" class="bank-account__notice">연결 해제를 다시 확인해 주세요.</p><p v-else-if="account.status==='EXPIRED'" class="bank-account__notice">계좌 추가하기에서 다시 인증해 주세요.</p>
-      <div class="bank-account__actions"><template v-if="isSelected(account)"><button v-if="account.numberDisplayReady!==false&&state.queriesAvailable" class="secondary bank-view-button" :disabled="busy" @click="focusInquiry">조회하기<UiIcon name="chevron"/></button><span v-else class="bank-current-note">선택한 계좌</span></template><button v-else-if="account.status==='ACTIVE'" class="secondary" :aria-pressed="false" :disabled="busy" @click="choose(account.id)">조회할 계좌 선택</button>
-       <details class="bank-account-manage" @toggle="manageToggle"><summary>관리 <UiIcon name="chevron"/></summary><div>
-        <template v-if="state.transferConsentEnabled&&account.status==='ACTIVE'&&!account.transferAgreed"><button class="bank-consent-action" :disabled="busy" @click="connect(account)">출금 동의하기 ↗</button><small>금융결제원에서 같은 계좌를 선택하고 출금에 동의해 주세요.</small></template>
-        <button v-if="isSelected(account)" class="bank-clear" :disabled="busy" @click="choose(null)">선택 해제</button><button class="text-link bank-unlink" :disabled="busy" @click="askUnlink(account)">{{account.status==='REVOKING'?'해제 다시 시도':'연결 해제'}}</button>
+      <div class="bank-account__actions"><button v-if="account.status==='ACTIVE'&&account.numberDisplayReady!==false&&state.queriesAvailable" class="secondary bank-view-button" :disabled="busy" @click="openInquiry(account)">잔액·내역 보기<UiIcon name="chevron"/></button><button v-else-if="account.status==='ACTIVE'&&!isSelected(account)" class="secondary" :disabled="busy" @click="choose(account.id)">조회할 계좌로 선택</button>
+       <details class="bank-account-manage" @toggle="manageToggle"><summary>계좌 관리 <UiIcon name="chevron"/></summary><div>
+        <template v-if="state.transferConsentEnabled&&account.status==='ACTIVE'&&!account.transferAgreed"><button class="bank-consent-action" :disabled="busy" @click="connect(account)">출금 동의하기 ↗</button><small>이 계좌에서 돈을 보낼 때 필요한 동의예요. 동의만으로 돈이 나가지는 않아요.</small></template>
+        <button v-if="isSelected(account)" class="bank-clear" :disabled="busy" @click="choose(null)">기본 조회 계좌 해제</button><button class="text-link bank-unlink" :disabled="busy" @click="askUnlink(account)">{{account.status==='REVOKING'?'해제 다시 시도':'연결 해제'}}</button>
        </div></details>
       </div>
      </article></div>
@@ -151,12 +159,12 @@ onBeforeUnmount(()=>{disposed=true;run++;clearQueries()})
      <div v-if="state.registrationAvailable" v-show="queryTab==='registration'" id="bank-panel-registration" role="tabpanel" aria-labelledby="bank-tab-registration" class="bank-query-panel"><div class="bank-query-heading"><div><h3>등록·동의 정보</h3><p>계좌 등록 상태와 동의 내역을 확인해요.</p></div><button class="secondary bank-registration-button" :disabled="busy" @click="query('registration')">{{queryBusy==='registration'?'확인 중…':'등록·동의 확인'}}</button></div>
            <dl v-if="registration" class="bank-registration-info" aria-label="금융결제원 계좌 등록 정보"><div><dt>등록 상태</dt><dd>{{registration.active?'사용 중':'해지됨'}}</dd></div><div><dt>예금주</dt><dd>{{registration.holderMasked}}</dd></div><div><dt>계좌 종류</dt><dd>{{accountTypeLabel(registration.accountType)}}</dd></div><div><dt>번호 표시</dt><dd>{{registration.mask}}</dd></div><div><dt>조회 동의</dt><dd>{{registration.inquiryAgreed?'동의함':'미동의'}}<small v-if="registration.inquiryAgreed">{{consentTime(registration.inquiryAgreedAt)}}</small></dd></div><div><dt>출금 동의</dt><dd>{{registration.transferAgreed?'동의함':'미동의'}}<small v-if="registration.transferAgreed">{{consentTime(registration.transferAgreedAt)}}</small></dd></div></dl>
 
-      <div v-if="state.transferConsentEnabled&&(!selected.transferAgreed||(registration&&!registration.transferAgreed))" class="bank-consent-guide"><div><strong>출금 동의가 필요해요.</strong><p>금융결제원에서 같은 계좌를 선택하고 출금에 동의해 주세요. 인증 갱신만으로는 동의가 추가되지 않아요.</p></div><button class="secondary" :disabled="busy" @click="connect(selected)">출금 동의하기 ↗</button></div>
+      <div v-if="state.transferConsentEnabled&&selected.transferAgreed&&registration&&!registration.transferAgreed" class="bank-consent-guide"><div><strong>출금 동의가 필요해요.</strong><p>금융결제원에서 같은 계좌를 선택하고 출금에 동의해 주세요. 인증 갱신만으로는 동의가 추가되지 않아요.</p></div><button class="secondary" :disabled="busy" @click="connect(selected)">출금 동의하기 ↗</button></div>
       <p v-if="!registration" class="bank-query-placeholder">등록·동의 확인을 누르면 최신 정보가 표시돼요.</p>
      </div>
      <p v-if="queryError" role="alert" class="alert">{{queryError}}</p><p v-if="queryBusy" role="status" class="bank-inquiry__note">선택한 계좌 정보를 확인하고 있어요.</p><p class="bank-inquiry__note bank-query-footnote">조회한 정보는 앱의 저축 기록이나 카드 보상에 반영되지 않아요.</p>
     </section>
-    <section v-else class="bank-inquiry bank-inquiry-empty"><UiIcon name="accounts"/><h2>{{!selected?'계좌를 선택해 주세요.':'계좌 정보를 준비하고 있어요.'}}</h2><p>{{!selected?'내 계좌에서 조회할 계좌를 고르면 잔액과 거래내역을 확인할 수 있어요.':'번호 표시와 조회 설정을 확인한 뒤 이용할 수 있어요.'}}</p></section>
+    <section v-else class="bank-inquiry bank-inquiry-empty"><UiIcon name="accounts"/><h2>{{!selected?'계좌를 선택해 주세요.':'계좌 정보를 준비하고 있어요.'}}</h2><p>{{!selected?'계좌 목록에서 ‘잔액·내역 보기’를 눌러 주세요.':'번호 표시와 조회 설정을 확인한 뒤 이용할 수 있어요.'}}</p></section>
     </div>
     <details class="bank-register bank-guide"><summary><span><UiIcon name="shield"/>계좌 연결 안내</span><UiIcon name="chevron"/></summary><div class="bank-guide-body"><p>계좌 추가하기를 누르면 금융결제원 인증 화면이 열려요. 연결할 계좌의 필요한 권한에 동의하면 이 화면으로 돌아와요.</p><ol class="bank-register-steps"><li><b>1</b><span>본인 인증</span></li><li><b>2</b><span>계좌 선택·조회 동의</span></li><li><b>3</b><span>앱에서 확인</span></li></ol><p class="bank-register__note">계좌번호와 은행 비밀번호는 이 앱에 입력하지 않아요.<template v-if="state.environment==='SANDBOX'"> 현재 금융결제원 테스트 환경으로, 테스트 계좌·잔액이 표시될 수 있어요. 실제 송금은 진행되지 않아요.</template></p></div></details>
    </template>
